@@ -1,0 +1,28 @@
+- Dependencias
+- Connasence
+- Principios SOLID
+- Arquitecturas limpias
+- El frontend
+  - Patron observador
+  - Frameworks reactivos: ¿Por que React, Vue y Angular?
+  - Componentes de vista puros
+  - Componentes
+  - Modulos
+- Arquitecturas recursivas
+  - Organizacion de carpetas
+  - Servicios
+  - Controladores
+  - Vistas
+  - Constantes
+  - Páginas
+  - Modelo de dominio: Interfaces y tipos
+  - Gestion de estado
+    - La URL como fuente de la verdad
+    - One way data flow + Floating state
+- Otros
+  - Patrones de frontend
+    - MVC
+    - MVVM
+    - MVVC
+  - Hexagonal & ports and adapters
+  - Funcional vs Orientacion a Objetos
