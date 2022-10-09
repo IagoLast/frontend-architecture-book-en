@@ -6,10 +6,22 @@ Un objeto (en el contexto de la programación orientada a objetos) es una instan
 
 ```ts
 class Person {
-  fistName: string;
+  name: string;
+
+  constructor(name: string) {
+    this.name = name;
+  }
 
   greet(name: string) {
-    return `Hi ${name} my name is ${this.firstName}!`;
+    return `Hi ${name}, my name is ${this.firstName}!`;
   }
 }
+
+const alice = new Person("Alice");
+const bob = new Person("Bob");
+
+alice.greet("Bob"); // Hi Bob, my name is Alice
+bob.greet("Alice"); // Hi Alice, my name is Bob
 ```
+
+?
