@@ -1,12 +1,12 @@
 # Estado del arte
 
-## Principios SOLID
+## Principios SOLID
 ## Arquitecturas limpias en backend
-## Patrones
-### MVC
-### MVVM
-### MVVC
-### Patron observador
+## Patrones
+### MVC
+### MVVM
+### MVVC
+### Patron observador
 
-## Funcional vs Orientacion a Objetos
-## Hexagonal & ports and adapters
+## Funcional vs Orientacion a Objetos
+## Hexagonal & ports and adapters

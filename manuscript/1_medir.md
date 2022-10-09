@@ -1,6 +1,6 @@
-# Medir para mejorar
+# Medir para mejorar
 
-## Medir el acoplamiento:
-## Dependencias
-## Connasence
-## Medir el orden
+## Medir el acoplamiento:
+## Dependencias
+## Connasence
+## Medir el orden
