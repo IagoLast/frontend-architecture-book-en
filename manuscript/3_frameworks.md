@@ -2,7 +2,9 @@
 
 ## ¿Por que React, Vue y Angular?
 
-Some text here
+- Explicar en que contexto nace Angular 1.0, el primer framework de frontend.
+- Que problemas resuelve.
+- Como ha evolucionado el frontend desde ese momento
 
 ## Lo mejor de cada casa:
 

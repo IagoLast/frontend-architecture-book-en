@@ -1,5 +1,10 @@
 # Arquitecturas recursivas.
 
+- En este capítulo se plantea una arquitectura para proyectos de frontend.
+- Como se organizan sus carpetas.
+- Como se organizan las dependendencias
+- Cómo se maneja el estado.
+
 ## Introducción y principios
 
 Some text here
