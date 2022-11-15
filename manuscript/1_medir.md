@@ -1,27 +1,28 @@
 # Medir para mejorar
 
 > "Lo que no se define no se puede medir. Lo que no se mide, no se puede mejorar. Lo que no se mejora, se degrada siempre"
-> 
-> \- Lord Kelvin 
-> 
+>
+> \- Lord Kelvin
 
 Uno de los primeros pasos que tendremos que dar durante nuestro camino hacia una buena arquitectura es el de establecer una serie de métricas formales que nos ayuden a valorar de forma objetiva su calidad.
 
-Generalmente los programadores hacen referencia a términos como acoplamiento, código espaguetti, dependencias o cohesión de una forma vaga y poco precisa. 
+Generalmente los programadores hacen referencia a términos como acoplamiento, código espaguetti, dependencias o cohesión de una forma vaga y poco precisa.
 
 Para intentar romper con esta tendencia, vamos a dedicar este capítulo a definir dos métricas. Por un lado los **diagramas de dependencia** y por otro la "connasence", palabra que por cierto, no he logrado traducir.
 
-
 ## Acoplamiento
+
 ## Cohesión
+
 ## Conacimiento
 
 El connacimiento es un concepto introducido por Mellir Page Jones en su artículo [Comparing Techniques by Means of Encapsulation and Connasence](https://dl.acm.org/doi/pdf/10.1145/130994.131004) y desarrollado en el capítulo 8 de su libro [What Every Programmer Should Know About Object-Oriented Design](https://www.amazon.com/Every-Programmer-Should-Object-Oriented-Design/dp/0932633315).
 
 **Nota sobre el término "conacimiento".**
 
-En el propio paper Mellir hace una mención a la elección del término. Basándome en sus palabras he decidido traducirlo como *"conacimiento"* ya que me parece una traducción más adecuada que otras alternativas como "conocimiento" o "conciencia".
+En el propio paper Mellir hace una mención a la elección del término. Basándome en sus palabras he decidido traducirlo como _"conacimiento"_ ya que me parece una traducción más adecuada que otras alternativas como "conocimiento" o "conciencia".
 
+{width: "70%"}
 ![](resources/img/2/conacimiento.png)
 
 Terminología aparte, el conacimiento es una métrica formal para evaluar las dependencias de un proyecto de software. En el artículo se define connacimiento de la siguiente forma:
@@ -32,7 +33,7 @@ Aunque esta definición es bastante ambigua y no dista mucho de la definición d
 
 - **Fuerza:** La fuerza mide la facilidad con la que el conacimiento puede ser eliminado. Un conacimiento fuerte es más difícil de refactorizar que un conacimiento débil.
 - **Localidad:** La localidad mide la distancia a la que dos elementos son connacientes. Dos lineas dentro de un mismo método tendrán una localidad mas cercana que una clase que se utiliza dentro de otro módulo.
-- **Grado:** El grado mide el número de entidades que son conacientes entre si.   Si una función solo se usa en un lugar tendra un connacimiento de un grado menor que una función que se utilice en miles de lineas en la base de código.
+- **Grado:** El grado mide el número de entidades que son conacientes entre si. Si una función solo se usa en un lugar tendra un connacimiento de un grado menor que una función que se utilice en miles de lineas en la base de código.
 
 Con estas características podemos establecer una jerarquía en base a la fuerza que nos permite ordenar los diferentes tipos de conacimiento.
 
@@ -40,7 +41,7 @@ Con estas características podemos establecer una jerarquía en base a la fuerza
 
 #### Conacimiento de nombre
 
-El conacimiento de nombre se produce cuando múltiples piezas deben estar de acuerdo en un nombre. Los nombres de los métodos, parámetros o las propias variables son ejemplos de esta forma de conacimiento. 
+El conacimiento de nombre se produce cuando múltiples piezas deben estar de acuerdo en un nombre. Los nombres de los métodos, parámetros o las propias variables son ejemplos de esta forma de conacimiento.
 
 Sí el nombre de un método cambia, las piezas que llaman a ese método deben cambiarse para usar el nuevo nombre.
 
@@ -48,35 +49,29 @@ El conacimiento de nombre es el más débil y por lo general no se puede elimina
 
 **Ejemplo: Analizando conacimiento**
 
-
 ```ts
 class BookLibrary {
-	constructor(name: string, books: Book[]) { }
-	addBook(book: Book) {}
+  constructor(name: string, books: Book[]) {}
+  addBook(book: Book) {}
 }
-
 ```
 
 **Ejemplo: Conacimiento de nombre global potencialmente peligroso**
 
 Las variables globales presentan conacimiento de nombre. Por definición su localidad es "global" y cambiarla puede requerir cambios en módulos diferentes. Además su grado puede crecer indefinidamente y por ello su uso se desaconseja.
- 
 
 **Ejemplo: Conacimiento de nombre local inocuo**
 
 ```ts
 const libros = [];
-libros.push('Frontend Architecture');
+libros.push("Frontend Architecture");
 ```
-
-
 
 #### Conacimiento de tipo
 
-El conacmiento de tipo se produce cuando múltiples piezas deben estar de acuerdo en el tipo de una entidad. Los argumentos de las funciones son un ejemplo de esta forma de conacimiento. 
+El conacmiento de tipo se produce cuando múltiples piezas deben estar de acuerdo en el tipo de una entidad. Los argumentos de las funciones son un ejemplo de esta forma de conacimiento.
 
 Si una función espera un array y lo cambiamos a un Set. Las llamadas a la función deben modificarse para preservar el comportamiento del sistema.
-
 
 **Ejemplo**
 
@@ -86,11 +81,11 @@ Imaginemos un archivo `library.service.ts` que exporta una función `createLibra
 // library.service.ts
 
 export function createLibrary(books: Book[]) {
- // ...
-} 
+  // ...
+}
 ```
 
-Imaginemos que esa función es utilizada en otro archivo `file1.ts` 
+Imaginemos que esa función es utilizada en otro archivo `file1.ts`
 
 ```
 // file1.ts
@@ -108,8 +103,8 @@ Si se produce un cambio de tipo en el parámetro `books` de la función `createL
 // library.service.ts
 
 export function createLibrary(books: Set<Book>) {
- // ...
-} 
+  // ...
+}
 ```
 
 ...se deben realizar cambios en `file1.ts` para mantener el comportamiento del software.
@@ -128,7 +123,7 @@ const library = createLibrary(books);
 
 #### Conacimiento de significado
 
-El conacimiento de significado se produce cuando múltiples piezas deben ponerse de acuerdo en el significado de un valor concreto. 
+El conacimiento de significado se produce cuando múltiples piezas deben ponerse de acuerdo en el significado de un valor concreto.
 
 **Ejemplo: Asignando números a roles**
 
@@ -139,11 +134,11 @@ funciton addBookToLibrary(library: ILibrary, book: IBook, user: IUser) {
 	if (user.role === 1) {
 		throw Error(`You don't have permissions to add a book to the library`);
 	}
-	
+
 	if (user.role === 2) {
 		throw Error(`You don't have permissions to add a book to the library`);
 	}
-	
+
 	library.add(book);
 }
 ```
@@ -158,11 +153,11 @@ funciton addBookToLibrary(library: ILibrary, book: IBook, user: IUser) {
 	if (user.role === GUEST) {
 		throw Error(`You don't have permissions to add a book to the library`);
 	}
-	
+
 	if (user.role === READER) {
 		throw Error(`You don't have permissions to add a book to the library`);
 	}
-	
+
 	library.add(book);
 }
 ```
@@ -174,7 +169,7 @@ En el código refactorizado podemos ver cómo hemos reducido la fuerza del conac
 Otro ejemplo frecuente de conacimiento de significado aparece de forma recurrente cuando hablamos de dinero. Observemos el siguiente código:
 
 ```ts
-const price = 10.50;
+const price = 10.5;
 ```
 
 ¿En qué moneda se expresa el precio? De forma implícita nuestro código está asumiendo que el significado de el número `price` está expresado en Euros, dolares o cualquier otra divisa. Si el jefe de producto decide expandirse a estados unidos y que los precios estén expresados en dólares por defecto tendremos que hacer cambios en el software por todas partes debido a este conacimiento de significado.
@@ -182,29 +177,27 @@ const price = 10.50;
 Una solución sencilla es hacer este significado explícito en el código:
 
 ```ts
-import {Price, USD} from 'money';
+import { Price, USD } from "money";
 
-const price = Price(10.50, USD);
+const price = Price(10.5, USD);
 ```
-
 
 #### Conacimiento de posición
 
 El conacimiento de posición se produce cuando múltiples piezas tienen que ponerse de acuerdo en el órden de valores.
-
 
 **Ejemplo: useState**
 
 Un ejemplo común es la función `useState` de React que devuelve un array con dos posiciones. La primera posición contiene una referencia al estado y la segunda una función que permite actualizarlo de forma reactiva.
 
 ```ts
-const [state, setState] = useState('dummy_state');
+const [state, setState] = useState("dummy_state");
 ```
 
 Una forma que tendríamos de eliminar este conacimiento sería devolver un objeto. Donde el orden de los valores no importa, transformando el conacimiento de posición en conacimiento de nombre y tipo:
 
 ```ts
-const {state, setState} = useStateConasence('dummy_state');
+const { state, setState } = useStateConasence("dummy_state");
 ```
 
 **Ejemplo: Argumentos de funciones**
@@ -218,7 +211,11 @@ function sendEmail(email: string, subject?: string, body?: string, attachments?:
 Cada vez que usemos esa función o leamos código donde se utiliza tendremos que acordarnos de que significan las posiciones de los argumentos. Además si por algún motivo hay que añadir un parámetro obligatorio tendremos que hacer cambios por todas partes.
 
 ```ts
-sendEmail('dummy@example.com', 'This contains connasence of position', 'was this the body?');
+sendEmail(
+  "dummy@example.com",
+  "This contains connasence of position",
+  "was this the body?"
+);
 ```
 
 Por eso en mi experiencia personal es buena idea crear un objeto `args` cuando tenemos más de dos parámetros.
@@ -238,24 +235,106 @@ De esta forma queda claro al utilizar la función que valor tiene cada parámetr
 
 ```ts
 sendEmail({
-  email: 'dummy@email.com',
-  subject: 'This has no connasence',
-})
+  email: "dummy@email.com",
+  subject: "This has no connasence",
+});
 ```
-
-
 
 #### Conacimiento de algoritmo
 
+El conacimeinto de algoritmo se produce cuando múltiples piezas deben ponerse de acuerdo en un determinado algoritmo para funcionar.
 
+**Ejemplo Comprobar número DNI**
+
+```ts
+funciton addCheckDigit(dni: number): string {
+	// ... Calcular el valor de la letra del DNI
+	return dni + letraDNI;
+}
+
+
+function checkDNI(dni: string): boolean {
+	// ... Comprobar el valor de la letra del DNI
+	return isValid;
+}
+
+```
+
+**Ejemplo: Encoding**
+
+El ejemplo clásico de conacimiento de algoritmo es el de algoritmos de codificación y decodificación. Por ejemplo a la hora de abrir un archivo en node hay que especificar el la coficicación (encoding).
+
+```js
+const contents = await readFile(filePath, { encoding: "utf8" });
+```
 
 ### Conacimiento dimámico
+
+El conacimiento dinámico sólo puede ser detectado en tiempo de ejecución, por lo que es más fuerte que el estático.
+
 #### Conacimiento de ejecución
+
+El conacimiento de ejecución se produce cuando dos piezas deben ponerse de acuerdo en el orden de ejecución de un determinado conjunto de instrucciones.
+
+- Muy común en programación imperativa
+- Poco común en programación funcional
+- En muchas ocasiones no se puede eliminar.
+- No pasa nada cuando es local
+  - Los problemas aparecen cuando es global
+
+**Ejemplo: Bucle**
+
+```ts
+while (i < numbers.length) {
+  total += numbers[i];
+  i++;
+}
+```
+
+```ts
+const total = numbers.reduce((sum, n) => sum + n, 0);
+```
+
 #### Conacimiento de tiempo
+
+El conacimiento de tiempo se produce cuando múltiples elementos deben ponerse de acuerdo en el tiempo en el que se ejecutarán ciertas órdenes.
+
+**Ejemplo: Refresh token de oauth**
+
+**Ejemplo: Mostrar y esconder un toast**
+
+```ts
+const toast = new Toast("Cambios guardados con éxito");
+toast.show();
+toast.hide();
+```
+
 #### Conacimiento de valor
+
+El conacimiento de valor se produce cuando múltiples piezas tienen que ponerse de acuerdo en cómo debe cambiar un cierto valor. Es importante no confundir este tipo de conacimiento es diferente con el conacimiento de significado.
+
+**Ejemplo Valores hard-coded:**
+
+Un ejemplo clásico para ilustrar el conacimiento de valor es el de los tests, donde es habitual jugar con ciertos valores predefinidos para comprobar si el resultado de un tests es el adecuado.
+
+Imaginemos que estamos probando una función que suma un array de números de la siguiente forma:
+
+```ts
+test("should sum two numbers when the numbers are positive integers", () => {
+  const actual = sum([1, 4]);
+  expect(actual).toEqual(5);
+});
+```
+
+Existe un conacimiento local entre la el valor 5 de la linea 3 y los valores 1 y 4 de la linea 2. Cabe destacar que ninguno de estos números tiene un significado asociado y es su valor el que genera el conacimiento entre las diferentes instrucciones.
+
 #### Conacimiento de identidad
 
- 
+El conacimiento de identidad se produce cuando múltiples piezas tienen que ponerse de acuerdo en las referencias a un objeto. Es históricamente una de las causas más frecuentes de bugs en javascript, haste el punto de que muchas personas adoptan un estilo de programación en el que solo se utilizan objetos inmutables donde cada operación generará nuevos objetos en lugar de modificar los existentes.
+
+**Ejemplo: Referencias a objetos**
+
+En javascript se pasan objetos por valor o por referencia.
 
 ## Diagramas de dependencias
 

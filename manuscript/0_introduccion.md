@@ -1,6 +1,6 @@
 # Introducción
 
-Hay una ley no escrita que dice que todo libro de programación que hable sobre arquitectura debe dar su propia definición de arquitectura. Como no quiero ser una excepción mi definición será  etimológica.
+Hay una ley no escrita que dice que todo libro de programación que hable sobre arquitectura debe dar su propia definición de arquitectura. Como no quiero ser una excepción mi definición será etimológica.
 
 La palabra arquitectura proviende añadir el ﬁsubfijo _"-ura"_ que indica "una actividad" a la palabra griega _ἀρχιτέκτων_ compuesta a su vez porﬁ dos partes: ἀρχι _"quien que guía"_ _"quien manda"_ y τέκτων _"quien construye"_ o en este caso _"quién programa"_.
 
@@ -8,7 +8,7 @@ Por ello me gusta definir la arquitectura de software de la siguiente manera.
 
 > _"La arquitectura de software es la actividad que se encarga de de guiar la construcción de del software."_
 
-Esta definición es intencionadamente ambigua pero tal y como dice Richard Feynman los nombres de las cosas no importan demasiado siempre que entendamos sus propiedades y cualidades. 
+Esta definición es intencionadamente ambigua pero tal y como dice Richard Feynman los nombres de las cosas no importan demasiado siempre que entendamos sus propiedades y cualidades.
 
 En el caso de la arquitectura de software creo que lo fundamental es que entendamos su utilidad y su sentido. Quizá una mejor introducción para este libro sea "Para qué es necesaria una arquitectura".
 
@@ -34,24 +34,20 @@ Y lo compara con esta otra imagen, que simboliza una arquitectura "limpia"
 
 ### Dependencias
 
-
 A través de esta sencilla metáfora nos podemos hacer una idea intuitiva del concepto de **dependencia** que trataremos en detalle en el capítulo siguiente. Por el momento basta con decir que existe una dependencia entre una pieza de software "A" y una pieza "B" cuando la pieza "A" necesita conocer de alguna forma a la pieza "B" para realizar su función.
 
 En nuestra metáfora las dependencias son esos pequeños hilos que conectan cada una de los objetos de oficina. De la misma forma que para cambiar las tijeras de la imagen necesitaríamos desatar nudos en el bolígrafo y la grapadora, si quisiéramos realizar cambios en una pieza "B" de un software es posible que tengamos que "desatar nudos" en las piezas que dependan de ella.
 
-
 ### Abstracciones detalles e interfaces
 
+Ahora que tenemos una idea intuitiva del concepto de dependencia podemos discutir los objetivos principales de una buena arquitectura.
 
-Ahora que tenemos una idea intuitiva del concepto de dependencia podemos discutir los objetivos principales de una buena arquitectura. 
-
-En mi opinión podriamos resumir el objetivo principal como *“reducir al mínimo la carga cognitiva que soportan los desarrolladores”*. Para reducir esta carga cognitiva las arquitecturas organizarán las dependencias, estandarizarán procesos y en general reducirán al mínimo las sorpresas y comportamientos inesperados.
+En mi opinión podriamos resumir el objetivo principal como _“reducir al mínimo la carga cognitiva que soportan los desarrolladores”_. Para reducir esta carga cognitiva las arquitecturas organizarán las dependencias, estandarizarán procesos y en general reducirán al mínimo las sorpresas y comportamientos inesperados.
 
 Pongamos ejemplos:
 
 - Grifo agua caliente agua fria
 - Pedales coche
-
 
 #### Organizar las dependencias
 
@@ -59,39 +55,33 @@ Organizar las dependencias es, en mi opinión, el objetivo fundamental de las ar
 
 Cuando las dependencias entre piezas de software no están claras cualquier cambio es susceptible de afectar a cualquier dependencia de forma recursiva aumentando considerablemente la carga cognitiva que soporta el desarrollador.
 
-
 Veámoslo con un ejemplo ¿Cuantas piezas se ven afectadas si cambiamos la pieza A?
 
 ![](./resources/img/1/dependencias_1.png)
-
 
 Efectivamente… los cambios se pueden propagan por todas las piezas destacadas.
 
 ![](./resources/img/1/dependencias_2.png)
 
-
 A grandes rasgos una buena arquitectura debe organizar las dependencias de forma que se simplifiquen
-
 
 ![](./resources/img/1/transformation.png)
 
-
 Pero ¿Cómo hacemos esto en código?
-
 
 #### Interfaces abstracciones y detalles
 
 Para discutir acerca de cómo se deben organizar las dependencias es importante que entendamos los siguientes conceptos:
 
-* **Abstracción** (del latín abstrahere, 'alejar, sustraer, separar') es una operación mental destinada a aislar conceptualmente una propiedad o función concreta de un objeto, y pensar qué es, ignorando otras propiedades del objeto en cuestión.
-* **Detalle** es una parte, hecho o circunstancia que contribuye a formar o completar una cosa pero no es indispensable en ella.
-* **Interfaz** es la conexión funcional entre dos sistemas, programas, dispositivos o componentes de cualquier tipo, que proporciona una comunicación de distintos niveles de abstracción, permitiendo el intercambio de información.
+- **Abstracción** (del latín abstrahere, 'alejar, sustraer, separar') es una operación mental destinada a aislar conceptualmente una propiedad o función concreta de un objeto, y pensar qué es, ignorando otras propiedades del objeto en cuestión.
+- **Detalle** es una parte, hecho o circunstancia que contribuye a formar o completar una cosa pero no es indispensable en ella.
+- **Interfaz** es la conexión funcional entre dos sistemas, programas, dispositivos o componentes de cualquier tipo, que proporciona una comunicación de distintos niveles de abstracción, permitiendo el intercambio de información.
 
 Para ilustrar estos términos vamos a poner un pequeño ejemplo aplicándolos en mundo de la automoción.
 
 Cuando hablamos de coches no es lo mismo hacerlo desde el punto de vista del conductor que desde el punto de vista del mecánico. Para conducir un coche tienes que saber una serie de cosas diferentes a las que tiene que saber el mecánico para realizar reparaciones. A esta “serie de cosas que hay que saber sobre algo” la denominaremos interfaz. Al punto de vista desde el que se mira lo conocemos como nivel de abstracción y a todas las características irrelevantes del coche desde un determinado nivel de abstracción se denominan detalles. Pongamos un ejemplo.
 
-Por lo general cualquier conductor sabe que al girar el volante en sentido horario el coche girará a la derecha y al presionar el pedal central el coche frenará. Para el nivel de abstracción “conductor” el volante y los pedales son una interfaz que expone el coche para poder conducirlo. Mientras que el modelo exacto de motor o el tamaño de las ruedas son  detalles de implementación dado que no es necesario saber que modelo de motor tiene un coche para conducirlo.
+Por lo general cualquier conductor sabe que al girar el volante en sentido horario el coche girará a la derecha y al presionar el pedal central el coche frenará. Para el nivel de abstracción “conductor” el volante y los pedales son una interfaz que expone el coche para poder conducirlo. Mientras que el modelo exacto de motor o el tamaño de las ruedas son detalles de implementación dado que no es necesario saber que modelo de motor tiene un coche para conducirlo.
 
 ¿Qué pasaría si la industria automovilística hubiese decidido exponer las interfaces erróneas? ¿Qué pasaría si para conducir un coche hubiese que conocer exactamente todos sus detalles de implementación?
 
@@ -101,25 +91,21 @@ Ahora volvamos al software.
 
 Cómo programador estaremos saltando continuamente entre diferentes niveles de abstracción. No es lo mismo la interfaz gráfica que la capa que envía datos al servidor. Cuando hacemos un console.log() estamos dando un salto de fé, las funciones en sí mismas son una abstracción de la que simplemente tenemos que conocer su interfaz (nombre y parámetros) para realizar una tarea, el cómo se realiza esa tarea es un detalle de implementación.
 
-
 Por eso uno de los objetivos de una buena arquitectura es organizar y definir correctamente las interfaces y los detalles que existirán en cada nivel de abstracción para organizar las dependencias.
 
 Volvamos a nuestro ejemplo. Ahora que conocemos la diferencia entre detalle e interfaz podemos matizar y decir que la dependencia entre dos piezas de software sólo depende de la interfaz que la pieza exponga y el resto se considerará un detalle de implementación.
 
-Esto hace que si conseguimos hacer que la interfaz de una pieza se mantenga estable actuará como una barrera que evita que los cambios se propaguen por el código cada vez que cambiemos la implementación. 
+Esto hace que si conseguimos hacer que la interfaz de una pieza se mantenga estable actuará como una barrera que evita que los cambios se propaguen por el código cada vez que cambiemos la implementación.
 
 Pongamos un ejemplo sencillo:
 
-Ejemplo: 
+Ejemplo:
 
-	Función pasar a mayúsculas forEach / Map / 
+    Función pasar a mayúsculas forEach / Map /
 
     - La interfaz no cambia, recibe un array de strings y devuelve el array con los elementos pasados a mayúsculas
 
-
-
 Muchos lectores probablemente se hayan dado cuenta de que los conceptos de interfaz y abstracción pueden aplicarse tanto a clases, como funciones como archivos de forma indistinta. En el siguiente capítulo veremos una metodología formal para medir y clasificar las dependencias.
-
 
 ## Objetivos de una buena arquitectura
 
@@ -143,7 +129,6 @@ Cómo se dice en el texto previo, la arquitectura busca hacer la vida más senci
 
 ### Establecer abstracciones
 
-
 ```
 	- Toda la información debe estar correctamente abstraída.
 	- Las dependencias deben ser estables.
@@ -164,7 +149,6 @@ Cómo se dice en el texto previo, la arquitectura busca hacer la vida más senci
 - Volviendo a la automoción el modelo de motor no depende del material del volante.
 ```
 
-
 ### Aburrir
 
 ```
@@ -174,19 +158,15 @@ Cómo se dice en el texto previo, la arquitectura busca hacer la vida más senci
 - Una arquitectura establece librerias y patrones conocidos.
 ```
 
-
 ![](./resources/img/1/3.svg)
-
 
 ### Ordenar
 
 ```
 - Siguiendo lo anterior una arquitectura define donde se situa cada pieza
 - Ayuda a los desarrolladores a encontrarlas
-- 
+-
 ```
-
-
 
 ## Resumen
 
