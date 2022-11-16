@@ -87,7 +87,7 @@ export function createLibrary(books: Book[]) {
 
 Imaginemos que esa función es utilizada en otro archivo `file1.ts`
 
-```
+```ts
 // file1.ts
 import {createLibrary} from 'library.service.ts';
 
