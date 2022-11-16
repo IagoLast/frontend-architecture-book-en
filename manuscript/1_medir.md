@@ -29,7 +29,7 @@ Terminología aparte, el conacimiento es una métrica formal para evaluar las de
 
 _"Dos elementos de software A y B son connacientes si existe algún cambio en A que haga necesario un cambio en B para preservar el comportamiento del sistema. "_
 
-Aunque esta definición es bastante ambigua y no dista mucho de la definición de dependencia que hemos dado en este texto Mellir se aventura a definir diferentes tipos de conacimiento y define las siguientes características:
+Aunque esta definición es bastante ambigua y no dista mucho de la definición de dependencia que hemos dado en este texto, Mellir se aventura a definir diferentes tipos de conacimiento y establece las siguientes características:
 
 - **Fuerza:** La fuerza mide la facilidad con la que el conacimiento puede ser eliminado. Un conacimiento fuerte es más difícil de refactorizar que un conacimiento débil.
 - **Localidad:** La localidad mide la distancia a la que dos elementos son connacientes. Dos lineas dentro de un mismo método tendrán una localidad mas cercana que una clase que se utiliza dentro de otro módulo.
@@ -188,7 +188,7 @@ El conacimiento de posición se produce cuando múltiples piezas tienen que pone
 
 **Ejemplo: useState**
 
-Un ejemplo común es la función `useState` de React que devuelve un array con dos posiciones. La primera posición contiene una referencia al estado y la segunda una función que permite actualizarlo de forma reactiva.
+Un ejemplo claro de conacimiento de posición lo tenemos en la función `useState` de React. Esta función devuelve un array con dos posiciones. La primera posición contiene una referencia al estado y la segunda una función que permite actualizarlo de forma reactiva.
 
 ```ts
 const [state, setState] = useState("dummy_state");
@@ -242,9 +242,15 @@ sendEmail({
 
 #### Conacimiento de algoritmo
 
-El conacimeinto de algoritmo se produce cuando múltiples piezas deben ponerse de acuerdo en un determinado algoritmo para funcionar.
+El conacimeinto de algoritmo se produce cuando múltiples piezas deben ponerse de acuerdo en un determinado algoritmo para funcionar. Aunque este conacimiento puede parecer obvio, puede causar errores ya que es bastante difícil de detectar.
 
 **Ejemplo Comprobar número DNI**
+
+Todos los ciudadanos españoles tienen asignado un número asociado a su _Documento Nacional de Identidad_ o DNI. Este número se suele acompañar de un dígito de control.
+
+Para obtener el dígito de control basta realizar el módulo 23 del número del DNI y asignar el la letra correspondiente de la siguiente lista: `TRWAGMYFPDXBNJZSQVHLCKE`.
+
+Si en nuestro código tenemos una función llamada `addCheckDigit` y otra función llamada `checkDNI` estas dos funciones son conacientes entre sí incluso aunque no existan dependencias explícitas entre ellas.
 
 ```ts
 funciton addCheckDigit(dni: number): string {
@@ -260,9 +266,13 @@ function checkDNI(dni: string): boolean {
 
 ```
 
+Si se decide cambiar el algoritmo tendrán que cambiarse ambas funciones a la vez para preservar la corrección del sistema.
+
 **Ejemplo: Encoding**
 
-El ejemplo clásico de conacimiento de algoritmo es el de algoritmos de codificación y decodificación. Por ejemplo a la hora de abrir un archivo en node hay que especificar el la coficicación (encoding).
+Otro ejemplo clásico de conacimiento de algoritmo es la codificación y decodificación. Por ejemplo a la hora de abrir un archivo en node hay que especificar el la coficicación utilizando el parámetro `encoding`.
+
+Si un archivo se guarda en formato `ascii` y se decodifica utilizando otra codificación es probable que nos encontremos con errores por lo que tendremos conacimiento de algoritmo entre `readFile` y `writeFile`.
 
 ```js
 const contents = await readFile(filePath, { encoding: "utf8" });
@@ -270,19 +280,17 @@ const contents = await readFile(filePath, { encoding: "utf8" });
 
 ### Conacimiento dimámico
 
-El conacimiento dinámico sólo puede ser detectado en tiempo de ejecución, por lo que es más fuerte que el estático.
+El conacimiento dinámico sólo puede ser detectado en tiempo de ejecución, por lo que es más fuerte que el estático. Aunque personalmente considero que el conacimiento de algoritmo entraría dentro de esta categoría, la mayoría de la literatura sólamente incluye el conacimiento de ejecución, de tiempo, de valor y de referencia.
 
 #### Conacimiento de ejecución
 
-El conacimiento de ejecución se produce cuando dos piezas deben ponerse de acuerdo en el orden de ejecución de un determinado conjunto de instrucciones.
+El conacimiento de ejecución se produce cuando dos piezas deben ponerse de acuerdo en el orden de ejecución de un determinado conjunto de instrucciones. Este tipo de conacimiento es, por definición, muy común en programación imperativa y casi inexistente en programación funcional.
 
-- Muy común en programación imperativa
-- Poco común en programación funcional
-- En muchas ocasiones no se puede eliminar.
-- No pasa nada cuando es local
-  - Los problemas aparecen cuando es global
+Es importante recordar que en muchas ocasiones es imposible de eliminar y es perfectamente válido tenerlo a nivel local.
 
 **Ejemplo: Bucle**
+
+En el siguiente bucle tenemos un conacimiento de ejecución entre la linea 3 y la línea 4 dado que al intercambiar estas instrucciones variaríamos el comportamiento del sistema.
 
 ```ts
 while (i < numbers.length) {
@@ -291,27 +299,92 @@ while (i < numbers.length) {
 }
 ```
 
-```ts
-const total = numbers.reduce((sum, n) => sum + n, 0);
+**Ejemplo: Condición de carrera**
+
+Imaginemos este componente en react. Cada vez que cambia la propiedad `id` se ejecutará el callback de `useEffect` y se actualizará el estado con nuevos datos.
+
+```tsx
+export default function DataDisplayer(props) {
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const response = await fetch(`https://swapi.dev/api/people/${props.id}/`);
+      const newData = await response.json();
+      setData(newData);
+    };
+
+    fetchData();
+  }, [props.id]);
+
+  if (data) {
+    return <div>{data.name}</div>;
+  }
+  return null;
+}
 ```
+
+Sin embargo este código presenta una pequeña condición de carrera. Nadie nos garantiza que el fetch se resuelva en orden y se puede dar el caso de que una primera petición se resuelva después de una segunda petición.
+
+![](resources/img/2/race_condition.png)
+
+1. El componente padre cambia la propiedad ID del DataDisplayer
+2. DataDisplayer lanza una petición al servidor con id:1
+3. Inmediatamente después el componente padre vuelve a cambiar el ID a `2`
+4. Data displayer lanza otra petición con id:2
+5. Por algún motivo de red (más habitual de lo que pensamos!) la petición 2 se resuelve primero.
+6. A continuación se resuelve la petición con id:1
+7. El componente se queda en un estado inconsistene debido a el orden de las respuestas.
 
 #### Conacimiento de tiempo
 
-El conacimiento de tiempo se produce cuando múltiples elementos deben ponerse de acuerdo en el tiempo en el que se ejecutarán ciertas órdenes.
+El conacimiento de tiempo se produce cuando múltiples elementos deben ponerse de acuerdo en el tiempo en el que se ejecutarán ciertas órdenes. A diferencia del conacimiento de la sección previa donde sólamente importa el orden de ejecución, en el conacimiento de tiempo se tiene en cuenta el momento exacto o la duración de algún acontecimiento concreto.
 
 **Ejemplo: Refresh token de oauth**
 
-**Ejemplo: Mostrar y esconder un toast**
+Cuando nos autenticamos contra un sistema utilizando Oauth es frecuente que obtengamos una respuesta como esta:
+
+```json
+{
+  "access_token": "AYjcyMzY3ZDhiNmJkNTY",
+  "refresh_token": "RjY2NjM5NzA2OWJjuE7c",
+  "token_type": "bearer",
+  "expires": 3600
+}
+```
+
+El hecho de que obtengamos un campo llamado `refresh_token` y otro llamado `expires` nos indica que el token de acceso caducará después de 3600 segundos (1h). Si estamos utilizando un token de acceso para hacer peticiones a una API existe un conacimiento temporal desde el momento en el que obtenemos el token.
+
+Este tipo de conacimiento es muy difícil de detectar y está escondido en el código.
 
 ```ts
-const toast = new Toast("Cambios guardados con éxito");
-toast.show();
-toast.hide();
+// The client will obtain an access token internally
+const client = await ApiClient.create(credentials);
+// This call needs to be done before the token expires.
+client.doSomething();
+```
+
+**Ejemplo: Mostrar y esconder un toast**
+
+Otro ejemplo de conacimiento temporal más sencillo de entender puede darse en los modales o los toasts. Donde tenemos que esperar un tiempo concreto antes de esconderlo para que el usuario tenga tiempo a leer su contenido.
+
+```ts
+async function showSavedChangesToast() {
+  const toast = new Toast("Cambios guardados con éxito");
+  // This line and the following one have a temporal connasence.
+  await toast.show(2000);
+  // We cannot hide the toast before 2 seconds have passed.
+  await toast.hide();
+}
 ```
 
 #### Conacimiento de valor
 
-El conacimiento de valor se produce cuando múltiples piezas tienen que ponerse de acuerdo en cómo debe cambiar un cierto valor. Es importante no confundir este tipo de conacimiento es diferente con el conacimiento de significado.
+El conacimiento de valor se produce cuando múltiples piezas tienen que ponerse de acuerdo en cómo debe cambiar un cierto valor. No debemos confundir este tipo de conacimiento con el conacimiento de significado.
+
+Mientras el conacimiento de significado establece una convención por la cual un valor cualquiera representa un concepto de nuestra lógica de negocio el conacimiento de valor hace referencia a un valor concreto.
+
+Con el conacimiento de significado te puedo decir que 1 significa "abierto" y "0" significa cerrado e inmediatamente después cambiar la convención y decir que `true` significa abierto y `false` significa cerrado. Con el conacimiento de valor dirámos que "la función devolvera un `1` o que la función devolverá un `0`, haciendo referencia a valores concretos.
 
 **Ejemplo Valores hard-coded:**
 
@@ -326,15 +399,24 @@ test("should sum two numbers when the numbers are positive integers", () => {
 });
 ```
 
-Existe un conacimiento local entre la el valor 5 de la linea 3 y los valores 1 y 4 de la linea 2. Cabe destacar que ninguno de estos números tiene un significado asociado y es su valor el que genera el conacimiento entre las diferentes instrucciones.
+Obsérvese que no hay ningún significado asociado a los números y son los valores concretos los que dan coherencia al programa. Decimos por tanto que existe un conacimiento local entre la el valor 5 de la linea 3 y los valores 1 y 4 de la linea 2. Es por tanto, el valor exacto de cada número el que genera el conacimiento entre las diferentes instrucciones.
 
 #### Conacimiento de identidad
 
-El conacimiento de identidad se produce cuando múltiples piezas tienen que ponerse de acuerdo en las referencias a un objeto. Es históricamente una de las causas más frecuentes de bugs en javascript, haste el punto de que muchas personas adoptan un estilo de programación en el que solo se utilizan objetos inmutables donde cada operación generará nuevos objetos en lugar de modificar los existentes.
+El conacimiento de identidad se produce cuando múltiples piezas tienen que ponerse de acuerdo en las referencias a un objeto. Es históricamente una de las causas más frecuentes de bugs en javascript, haste el punto de que muchas personas adoptan un estilo de programación inmutables.
 
 **Ejemplo: Referencias a objetos**
 
-En javascript se pasan objetos por valor o por referencia.
+En javascript se pasan objetos por valor o por referencia. Esto quiere decir
+
+```ts
+let a = [1, 2];
+let b = a;
+
+b.push(3);
+
+console.log(a); // [1, 2, 3]
+```
 
 ## Diagramas de dependencias
 
