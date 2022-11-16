@@ -129,36 +129,44 @@ El conacimiento de significado se produce cuando múltiples piezas deben ponerse
 
 Imaginemos que el código que se encarga de añadir libros a una librería virtual comprueba el rol del usuario antes de decidir si permite añadir el libro:
 
-```
-funciton addBookToLibrary(library: ILibrary, book: IBook, user: IUser) {
-	if (user.role === 1) {
-		throw Error(`You don't have permissions to add a book to the library`);
-	}
+```ts
+function addBookToLibrary(
+  library: ILibrary,
+  book: IBook,
+  user: IUser
+) {
+  if (user.role === 1) {
+    throw Error(`You don't have permissions`);
+  }
 
-	if (user.role === 2) {
-		throw Error(`You don't have permissions to add a book to the library`);
-	}
+  if (user.role === 2) {
+    throw Error(`You don't have permissions`);
+  }
 
-	library.add(book);
+  library.add(book);
 }
 ```
 
 En este ejemplo los valores primitivos de javascript 1 y 2 se están utilizando para representar roles de usuarios.
 Este tipo de conacimiento es más peligroso porque los analizadores sintácticos o Typescript no pueden detectarlo. La buena noticia, es que podemos transformarlo en conacimiento de tipo o de nombre transformándolo en una constante:
 
-```
-import { GUEST, READER } from 'constants/roles';
+```ts
+import { GUEST, READER } from "constants/roles";
 
-funciton addBookToLibrary(library: ILibrary, book: IBook, user: IUser) {
-	if (user.role === GUEST) {
-		throw Error(`You don't have permissions to add a book to the library`);
-	}
+function addBookToLibrary(
+  library: ILibrary,
+  book: IBook,
+  user: IUser
+) {
+  if (user.role === GUEST) {
+    throw Error(`You don't have permissions`);
+  }
 
-	if (user.role === READER) {
-		throw Error(`You don't have permissions to add a book to the library`);
-	}
+  if (user.role === READER) {
+    throw Error(`You don't have permissions`);
+  }
 
-	library.add(book);
+  library.add(book);
 }
 ```
 
@@ -205,7 +213,11 @@ const { state, setState } = useStateConasence("dummy_state");
 Este es un tema bastante polémico. Hay personas que argumentan que el orden de los argumentos que reciben las funciones sirven para representar la importancia de los mismos. En mi caso soy bastante radical y veo conacimiento de nombre por todas partes, por lo que cuando escribo código mis funciones reciben un único parámetro `args`.
 
 ```ts
-function sendEmail(email: string, subject?: string, body?: string, attachments?: IFile[]) { ... }
+function sendEmail(
+	email: string,
+	subject?: string,
+	body?: string,
+	attachments?: IFile[]) { ... }
 ```
 
 Cada vez que usemos esa función o leamos código donde se utiliza tendremos que acordarnos de que significan las posiciones de los argumentos. Además si por algún motivo hay que añadir un parámetro obligatorio tendremos que hacer cambios por todas partes.
@@ -303,13 +315,15 @@ while (i < numbers.length) {
 
 Imaginemos este componente en react. Cada vez que cambia la propiedad `id` se ejecutará el callback de `useEffect` y se actualizará el estado con nuevos datos.
 
-```tsx
+```jsx
 export default function DataDisplayer(props) {
   const [data, setData] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
-      const response = await fetch(`https://swapi.dev/api/people/${props.id}/`);
+      const response = await fetch(
+        `https://swapi.dev/api/people/${props.id}/`
+      );
       const newData = await response.json();
       setData(newData);
     };
