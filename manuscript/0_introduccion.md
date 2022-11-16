@@ -24,13 +24,13 @@ En este post presenta la siguiente imagen junto al texto:
 
 > "En la imagen de abajo, si quieres reemplazar las tijeras por un cuchillo, ¿qué tienes que hacer? Tienes que desatar los hilos que van al bolígrafo, al tintero, a la cinta y al compás. Luego tienes que volver a atar esos artículos a un cuchillo. Tal vez eso funcione para el cuchillo, pero ¿qué pasa si el bolígrafo y la cinta dicen: "Espera, necesitábamos tijeras". Así que ahora el bolígrafo y la cinta no funcionan y hay que cambiarlos, lo que a su vez afecta a los objetos atados a ellos. Es un desastre..."
 
-![](./resources/img/1/0.png)
+![](resources/img/1/0.png)
 
 Y lo compara con esta otra imagen, que simboliza una arquitectura "limpia"
 
 > "Ahora, ¿cómo reemplazamos las tijeras? Solo tenemos que sacar el hilo de las tijeras de debajo de los Post-it y añadir un nuevo hilo que se ata a un cuchillo. Mucho más fácil. A las notas Post-it no les importa porque la cuerda ni siquiera estaba atada."
 
-![](./resources/img/1/1.png)
+![](resources/img/1/1.png)
 
 ### Dependencias
 
@@ -57,15 +57,15 @@ Cuando las dependencias entre piezas de software no están claras cualquier camb
 
 Veámoslo con un ejemplo ¿Cuantas piezas se ven afectadas si cambiamos la pieza A?
 
-![](./resources/img/1/dependencias_1.png)
+![](resources/img/1/dependencias_1.png)
 
 Efectivamente… los cambios se pueden propagan por todas las piezas destacadas.
 
-![](./resources/img/1/dependencias_2.png)
+![](resources/img/1/dependencias_2.png)
 
 A grandes rasgos una buena arquitectura debe organizar las dependencias de forma que se simplifiquen
 
-![](./resources/img/1/transformation.png)
+![](resources/img/1/transformation.png)
 
 Pero ¿Cómo hacemos esto en código?
 
@@ -158,7 +158,7 @@ Cómo se dice en el texto previo, la arquitectura busca hacer la vida más senci
 - Una arquitectura establece librerias y patrones conocidos.
 ```
 
-![](./resources/img/1/3.png)
+![](resources/img/1/3.png)
 
 ### Ordenar
 
