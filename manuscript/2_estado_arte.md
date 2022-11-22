@@ -4,23 +4,9 @@ A lo largo de la historia de la informática se han propuesto inumerables princi
 
 Uno de los libros sin duda más influyentes ha sido [Clean Architecture de Robert C. Martin](https://www.amazon.com/Clean-Architecture-Craftsmans-Software-Structure/dp/0134494164), donde se describen entre otras muchas cosas los siempre presentes principios SOLID. Sobre estos principios se han planteado nuevas aproximaciones como las [arquitecturas hexagonales](<https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)>), sobre las que recomiendo leer el artículo del Javier Vélez titulado [Ni nueva arquitectura ni Hexagonal](https://javiervelezreyes.com/ni-nueva-ni-arquitectura-ni-hexagonal/) en el que a grandes rasgos defiende que las arquitecturas hexagonales no son más que una forma de aplicar los principios de arquitecturas limpias propuestos por Robert C Martin en su libro.
 
-Por todo esto vamos a dedicar este capítulo a encontrar y estudiar estos conceptos "universales" que ya han demostrado su utilidad en el mundo del backend e intentar adaptarlos al mundo del frontend.
+En este capítulo vamos a intentar encontrar y estudiar estos conceptos "universales" que ya han demostrado su utilidad en el mundo del backend e intentar adaptarlos al mundo del frontend.
 
 ## Arquitecturas limpias
-
-### Aspectos de una arquitectura
-
-#### Desarrollo
-
-#### Despliegue
-
-#### Operación
-
-#### Manteinimiento
-
-#### Mantener abiertas opciones
-
-#### Independencia de la plataforma
 
 ### Inversión de dependencias
 
@@ -53,6 +39,9 @@ El conpceto fundamental en torno al que gira una arquitectura limpia es la regla
 - El reto de conectar casos de uso a la vista.
 
 ### Principios SOLID
+
+- Explicar la polémica en torno a los principios.
+- Libro SOLID IS NOT SOLID
 
 #### Single responsibility
 

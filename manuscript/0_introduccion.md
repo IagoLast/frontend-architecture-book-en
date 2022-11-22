@@ -109,13 +109,15 @@ Muchos lectores probablemente se hayan dado cuenta de que los conceptos de inter
 
 ## Objetivos de una buena arquitectura
 
-Si tuviese que resumir en una frase el principal objetivo de una arquitectura de software diría "Facilitar el trabajo de las personas que trabajan en el proyecto."
+La tarea de un arquitecto, según Robert C Martin, es minimizar la cantidad de recursos (humanos) necesarios para mantener un sistema de software. Por lo general la parte en la que más recursos consume es una organización de las dependencias y será a la que más tiempo dediquemos en este texto. Sin embargo hay muchos otros aspectos de una buena arquitectura que seria conveniente mencionar.
 
 Cuando empiezas a trabajar en un proyecto con una buena arquitectura es fácil ponerse al día, es fácil entender cómo están organizadas las piezas y es fácil entender cómo se relacionan entre sí. Esta arquitectura también nos facilita trabajar centrándonos en una sola pieza, reduciendo el esfuerzo mental necesario y asegurándonos que los cambios que realicemos no se propagaran por todas partes produciendo comportamientos inesperados.
 
 Para lograr todo esto las arquitecturas deben establecer organizar las dependencias teniendo en cuenta varios aspectos de los que daremos una definición inutitiva.
 
-### Establecer una separación de responsabilidades
+### Organizar dependencias
+
+#### Establecer una separación de responsabilidades
 
 En primer lugar tenemos que hablar de la separación de responsabilidades en software. Por suerte es un tema que ya poca gente discute y ha permeado en cualquier desarrollador independientemente de sus años de experiencia.
 
@@ -127,7 +129,7 @@ Cómo se dice en el texto previo, la arquitectura busca hacer la vida más senci
 - El contenido de un archivo estara relacionado con una función concreta.
 ```
 
-### Establecer abstracciones
+#### Establecer abstracciones
 
 ```
 	- Toda la información debe estar correctamente abstraída.
@@ -135,21 +137,21 @@ Cómo se dice en el texto previo, la arquitectura busca hacer la vida más senci
 	- Se debe ocultar la información que no es relevante para el exterior.
 ```
 
-### Minimizar el acoplamiento
+#### Minimizar el acoplamiento
 
 ```
 - Una buena arquitectura hace que los componentes no dependan de demasiadas piezas.
 - Podremos reemplazarlas de forma sencilla.
 ```
 
-### Maximizar la cohesión
+#### Maximizar la cohesión
 
 ```
 - Las piezas que dependen entre sí lo hacen por un motivo de peso
 - Volviendo a la automoción el modelo de motor no depende del material del volante.
 ```
 
-### Aburrir
+#### Aburrir
 
 ```
 - Una buena arquitectura es aburrida. No da sorpresas
@@ -160,13 +162,47 @@ Cómo se dice en el texto previo, la arquitectura busca hacer la vida más senci
 
 ![](resources/img/1/3.png)
 
-### Ordenar
+#### Ordenar
 
 ```
 - Siguiendo lo anterior una arquitectura define donde se situa cada pieza
 - Ayuda a los desarrolladores a encontrarlas
 -
 ```
+
+### Desarrollo
+
+Una buena arquitectura se encarga de que sea fácil trabajar en el sistema.
+
+
+### Despliegue
+
+Una buena arquitectura se encarga de que un sistema sea fácil de desplegar.
+
+* Generalmente en un click con un botón
+* Poca gente piensa en esto desde el principio
+
+
+### Operación
+
+??? Releer a Robert
+
+
+### Mantenimiento
+
+Por lo general mantener un sistema es siempre la parte más costosa.
+Una buena arquitectura debe mitigar el coste de mantenimiento de un sistema.
+
+### Mantener abiertas opciones
+
+Una buena arquitectura mantiene todas las posibles opciones abiertas.
+
+Cada decisión que se toma sacrifica otras: Typescript vs Javascript? React o Vue? 
+
+### Independencia de la plataforma
+
+==Esto aplica?==
+
 
 ## Resumen
 
