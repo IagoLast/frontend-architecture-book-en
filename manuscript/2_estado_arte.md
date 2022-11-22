@@ -11,19 +11,25 @@ Por todo esto vamos a dedicar este capítulo a encontrar y estudiar estos concep
 ### Aspectos de una arquitectura
 
 #### Desarrollo
+
 #### Despliegue
+
 #### Operación
+
 #### Manteinimiento
+
 #### Mantener abiertas opciones
+
 #### Independencia de la plataforma
 
 ### Inversión de dependencias
 
 - Explicar concepto
 - ¿Tiene sentido aplicar inversión de dependencias en Typescript ?
-	- Plantear alternativas. *¿Envolver objetos?*. 
+  - Plantear alternativas. _¿Envolver objetos?_.
 
 ### La regla de la dependencia
+
 El conpceto fundamental en torno al que gira una arquitectura limpia es la regla de la dependendica. Explicar.
 
 ### Entidades
@@ -32,9 +38,8 @@ El conpceto fundamental en torno al que gira una arquitectura limpia es la regla
 - Explicar cómo se traduce en el mundo del frontend.
 - Explicar que con Typescript se puede hacer con tipos.
 - Debate sobre modelos anémicos.
-	- https://blog.inf.ed.ac.uk/sapm/2014/02/04/the-anaemic-domain-model-is-no-anti-pattern-its-a-solid-design/
-	- https://franiglesias.github.io/anemic-objects/
- 	
+  - https://blog.inf.ed.ac.uk/sapm/2014/02/04/the-anaemic-domain-model-is-no-anti-pattern-its-a-solid-design/
+  - https://franiglesias.github.io/anemic-objects/
 
 ### Casos de uso
 
@@ -42,19 +47,21 @@ El conpceto fundamental en torno al que gira una arquitectura limpia es la regla
 - Explicar cómo se traduce en el mundo del frontend.
 - Explicar que con Typescript se puede hacer con tipos.
 - ¿Logica en el frontend? ¿Qué es un caso de uso en el frontend?
-	- Ejemplo: Renderizar mapas
-	- Ejemplo: Lógica de presentación
-	- Ejemplo: Validación de formularios
+  - Ejemplo: Renderizar mapas
+  - Ejemplo: Lógica de presentación
+  - Ejemplo: Validación de formularios
 - El reto de conectar casos de uso a la vista.
-
-
 
 ### Principios SOLID
 
 #### Single responsibility
+
 #### Open Closed
+
 #### LSP
+
 #### ISP
+
 #### DIP
 
 ### Principios aplicados a componentes
@@ -62,8 +69,8 @@ El conpceto fundamental en torno al que gira una arquitectura limpia es la regla
 En el libro de clean architecture se habla de principios de componentes y menciona acoplamiento y cohesión.
 
 #### Cohesion
-#### Acoplamiento
 
+#### Acoplamiento
 
 ## Patrones
 
@@ -88,9 +95,10 @@ Some text here
 Typescript y javascript se pueden beneficiar de todas las aproximaciones. ¿Podemos elegir lo mejor de cada parte?
 
 ### Funcional
-### Orientado a objetos
-### Programación imperativa
 
+### Orientado a objetos
+
+### Programación imperativa
 
 ## Arquitectura Hexagonal & ports and adapters
 
