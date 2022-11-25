@@ -89,10 +89,10 @@ Imaginemos que esa función es utilizada en otro archivo `file1.ts`
 
 ```ts
 // file1.ts
-import {createLibrary} from 'library.service.ts';
+import { createLibrary } from "library.service.ts";
 
-const book1 = new Book('Frontend Testing');
-const book2 = new Book('Frontend Architecture');
+const book1 = new Book("Frontend Testing");
+const book2 = new Book("Frontend Architecture");
 
 const library = createLibrary([book1, book2]); // <-- Conacimiento de tipo
 ```
