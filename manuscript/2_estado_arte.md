@@ -8,35 +8,104 @@ En este capítulo vamos a intentar encontrar y estudiar estos conceptos "univers
 
 ## Arquitecturas limpias
 
-### Inversión de dependencias
+"Arquitectura limpia" es el término utilizado para describir una forma de estructurar el software descrita en su libro homónimo. Este tipo de arquitecturas han sentado las bases para otras muchas pero sus principios básicos se conservan en todas ellas.
 
-- Explicar concepto
-- ¿Tiene sentido aplicar inversión de dependencias en Typescript ?
-  - Plantear alternativas. _¿Envolver objetos?_.
+A mi entender, la idea fundamental detrás de las arquitecturas limpias consiste en separar claramente "el código nuestras aplicaciones que da dinero" (_lógica de negocio_) de el código necesario para que las aplicaciones funcionen.
+
+Veámoslo con un ejemplo: _"Un banco concediendo una hipoteca"_
+
+Los bancos ofrecían préstamos a un determinado tipo de interes durante un númeo de años y obtenían un beneficio de esto.
+
+Dentro del argot bancario, se definen una serie de entidades cómo, _Préstamo_, `_Tipo de interés_ o _Cliente_ que todo banquero conoce y maneja a diario.
+
+A partir de estas entidades los banqueros aplicarán diferentes reglas que darán sentido a su negocio y les permitirán ganar dinero. Este conjuto de reglas es lo que se conoce como **lógica de negocio**
+
+Obsérvese que las hipotecas y los bancos existían mucho antes de que existiese el primer ordenador. Todo lo anteriormente mencionado pude existir sin la necesidad de que existan ordenadores. Es perféctamente posible anotar los datos de un cliente en un folio, calcular con papel y bolígrafo las condiciones de su hipoteca y firmarla.
+
+Decimos por tanto, que el medio por el cual se recolectan los datos del cliente, el medio para calcular las condiciones de la hipoteca y cómo se firma son **detalles** que lógica de negocio no necesita conocer. La lógica de negocio se limita a establecer reglas que podrán ser implementadas de diferentes formas.
+
+_"Se notificará mensualmente al cliente de la cuota mensual aplicada."_
+
+¿Cómo se notifica? ¿Se envía un correo físico? ¿Un SMS? ¿Estará disponible en la web? ¿Se le llamará por teléfono? ¿O lo haremos mediante un asistente de voz?
 
 ### La regla de la dependencia
 
-El conpceto fundamental en torno al que gira una arquitectura limpia es la regla de la dependendica. Explicar.
+Como acabamos de ver el concepto fundamental de las arquitecturas limpias es que la dependencia fluye desde fuera hacia dentro. Las entidades no saben nada de las reglas de negocio y las reglas de negocio no saben nada de los detalles de implementación. Bajo este enfoque, la base de datos es un detalle, interfaz de usuario es un detalle y las comunicaciones con otros sistemas son detalles.
 
 ### Entidades
 
-- Explicar concepto de entidad.
-- Explicar cómo se traduce en el mundo del frontend.
-- Explicar que con Typescript se puede hacer con tipos.
-- Debate sobre modelos anémicos.
-  - https://blog.inf.ed.ac.uk/sapm/2014/02/04/the-anaemic-domain-model-is-no-anti-pattern-its-a-solid-design/
-  - https://franiglesias.github.io/anemic-objects/
+Siguiendo con el ejemplo de los préstamos ¿Cómo modelamos las entidades en el mundo del frontend?
+
+Las entidades son el núcleo de nuestra arquitectura. Son los cimientos sobre los que se construirá el resto de la aplicación y todo el código dependerá de ellas de una forma u otra.
+
+Idealmente la única dependencia que tendrán las entidades es el lenguaje de programación que elijamos.
+
+Personalmente, recomiendo modelar las entidades utilizando tipos e interfaces de Typescript.
+
+```ts
+// IMortage.d.ts
+
+export interface IMortage {
+  interest: number;
+  amount: number;
+  years: number;
+}
+```
+
+Hay gente que recomienda utilizar clases, sin embargo como se verá a lo largo de este texto, soy partidario de seguir un estilo de programación bastante influenciado por la programación funcional y por lo tanto prefiero utilizar [POJOS](https://es.wikipedia.org/wiki/Plain_Old_Java_Object) fuertemente tipados en su lugar.
 
 ### Casos de uso
 
-- Explicar concepto de entidad.
-- Explicar cómo se traduce en el mundo del frontend.
-- Explicar que con Typescript se puede hacer con tipos.
-- ¿Logica en el frontend? ¿Qué es un caso de uso en el frontend?
-  - Ejemplo: Renderizar mapas
-  - Ejemplo: Lógica de presentación
-  - Ejemplo: Validación de formularios
-- El reto de conectar casos de uso a la vista.
+Los casos de uso contienen toda la lógica y reglas que podemos aplicar a nuestras endidades para que _el negocio funcione_. También se conocen como lógica de negocio.
+
+Los casos de uso sólamente deben conocer a las entidades y nunca, bajo ningún concepto deben conocer detalles como el framework, la interfaz de usuario o el origen de los datos.
+
+Personalmente me gusta agrupar funciones puras en archivos cohesionados a los que llamo `servicios`, por ejemplo un `mortage.service.ts`
+
+```ts
+import IMortage from "types/IMortage";
+
+export function computeTotal(mortage: IMortage): number {
+  return mortage.amount * mortage.interest * mortage.years;
+}
+
+// ... Otras funciones relacionadas
+
+export default { computeTotal };
+```
+
+La ventaja que tiene esta aproximación es que al tratarse de funciones puras la lógica de negocio es múy fácil de probar.
+
+#### ¿Hay lógica de negocio en el frontend?
+
+Aunque por lo general el grueso de la lógica de negocio debería vivir en el backend (por seguridad, coherencia entre los diferentes clientes...etc) la respuesta es clara: El frontend tiene lógica de negocio.
+
+Validar un formulario antes de enviarlo puede considerarse lógica de negocio, pintar correctamente un mapa en el cliente utilizando WebGL es lógica de negocio (¡y bastante compleja!) ocultar o mostrar elementos en la UI es lógica de negocio y deshabilitar un botón mientras se ejecuta una petición es lógica de negocio.
+
+Uno de los retos a los que nos enfrentamos los desarrolladores frontend es a no acoplar nuestra vista a la lógica de negocio. Por suerte existen múltiples patrones y técnicas que desde hace años ofrecen soluciones a este problema.
+
+### Detalles
+
+Una vez tenemos modelado el concepto _Hipoteca_ y tenemos un servicio que nos permite calcular el dinero total una vez pagados los intereses ¿Cómo queremos mostrar esto al usuario?
+
+La maravilla de las arquitecturas limpias es que llegados a este punto tenemos todas las opciones disponibles. El código que hemos escrito hasta ahora podría utilizarse en un servidor de node y ofrecer una API Rest para calcular hipotecas, podríamos implementarla en un asistente de voz y pedirle a Alexa que calcule costes de hipotecas o incluso podríamos utilizarla dentro de nuestra aplicación web hecha en React.
+
+```tsx
+import IMortage from "types/IMortage";
+import mortageService from "services/mortage.service";
+
+function MortageComponent(props: IMortage) {
+  return (
+    <section>
+      <h2>Calculador de hipoteca </h2>
+      <span>Cantidad prestada: {props.amount}</span>
+      <span>Tipo de interes: {props.interest}</span>
+      <span>Años de duración: {props.years}</span>
+      <span>Total: {mortageService.computeTotal(props.amount)}</span>
+    </section>
+  );
+}
+```
 
 ### Principios SOLID
 
@@ -160,7 +229,7 @@ function createUser(data: IUserData) {
 }
 ```
 
-En el ejemplo de arriba vemos un caso exagerado pero tristemente frecuente de código que claramente no pertenece a la función rompiendo totalmente la coherencia de la misma. Si queremos cambiar la fecha con la que se envía el mensaje de caducidad de las tarjetas tendríamos que modificar la función `createUser`. O cuando alguien trabaje en la función checkCards tendrá que tener en cuenta (carga cognitiva) que puede romper la creación de usuarios sin querer.
+En el ejemplo de arriba vemos un caso exagerado pero tristemente frecuente de código que claramente no pertenece a la función rompiendo totalmente su cohesión. Si queremos cambiar la fecha con la que se envía el mensaje de caducidad de las tarjetas tendríamos que modificar la función `createUser`. O cuando alguien trabaje en la función checkCards tendrá que tener en cuenta (carga cognitiva) que puede romper la creación de usuarios sin querer.
 
 #### Open Closed
 

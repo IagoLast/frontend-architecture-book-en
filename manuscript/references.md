@@ -4,5 +4,8 @@
 - https://programmerclick.com/article/7374178928/
 - https://developer.mozilla.org/en-US/docs/Glossary/MVC
 - https://www.amazon.es/Enterprise-Application-Architecture-Addison-Wesley-Signature/dp/0321127420
+- https://blog.inf.ed.ac.uk/sapm/2014/02/04/the-anaemic-domain-model-is-no-anti-pattern-its-a-solid-design/
+- https://franiglesias.github.io/anemic-objects/
+
 
 
