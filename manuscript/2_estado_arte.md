@@ -233,11 +233,79 @@ En el ejemplo de arriba vemos un caso exagerado pero tristemente frecuente de c�
 
 #### Open Closed
 
+Para sorpresa de muchos, este principio no ha sido enunciado por Robert C Martin, lo enunció beltran mayers y lo hizo de la siguiente forma:
+
+> _"SOFTWARE ENTITIES (CLASSES, MODULES, FUNCTIONS, ETC.) SHOULD BE OPEN FOR EXTENSION, BUT CLOSED FOR MODIFICATION.
+> "_
+
+- Mencionar el contexto en el que fue escrito. API management, las librerías se distribuían en CD.
+
+Cuando un cambio, en teoría pequeño, acaba resultando en una cascada de cambios en diferentes módulos decimos que el programa tiene una mala arquitectura. El OCP intenta evitar estas _cascadas de cambios_ fomentando el diseño de módulos que sean **fáciles de extender sin necesidad de ser modificados** de forma que cuando aparecen nuevos requisitos simplemente hay que añadir nuevo código y nunca modificar el existente.
+
+**Ejemplo: Sistema de plugins CARTO**
+
+==TODO: Pedir permiso a CARTO para este fragmento==
+
+- Cuando trabajé en CARTO forme parte del equipo encargado de Reveal, una plataforma que generaba informes geoespaciales sobre lugares físicos.
+- Esta plataforma generaba informes donde se podían estudiar diferentes caracteristicas de estas lugares y de la zona donde estaban ubicadas. Datos demográficos, puntos de interés, área accesible andando, tráfico peatonal.
+- Cuando diseñamos el sistema lo hicimos aplicando una arquitectura limpia. Por un lado teniamos las entidades (Lugar) y un servicio que dada una entidad generaba el informe. Este informe no era la web final. Era un objeto intermedio "report" que contenía los datos de forma independiente a la representación.
+- Estos datos se enviaban a un web-reporter que generaba la web a partir del informe.
+- Al poco tiempo un cliente nos pidió generar los informes en .pdf y nuestro sistema estaba diseñado con el OCP en mente, de forma que sin necesidad de modificar el código existente, pudimos añadir un nuevo "pdf-reporter" sin esfuerzo.
+
+- Obsérvese que en este ejemplo se ha aplicado:
+  - SRP: para separar las responsabilidades de cada módulo.
+  - OCP:
+  - ISP:
+
+**Ejemplo: Sistema de plugins webpack/babel/postCSS**
+
+##### Conclusión
+
+- No volverse locos aplicando este principio.
+- Lo que se busca es evitar cascadas de cambios.
+- Hay que intentar anticiparse al cambio.
+
 #### LSP
+
+En 1994 [Barbara Liskov](https://es.wikipedia.org/wiki/Barbara_Liskov) y [Jeannette Wing](https://es.wikipedia.org/wiki/Jeannette_Wing) publicaron un paper titulado [A behavioral notion of subtyping](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf) en el que redefinen la noción de subtipo haciendo incapié en las relaciones semánticas que deben de tener los tipos y los supertipos. Haciendo sobre-simplificación (probablemente incorrecta), podríamos decir que hasta este trabajo las definiciones de tipo y subtipo tenían una visión exclusivamente formal utilizando herramientas [la varianza y la contravarianza](<https://en.wikipedia.org/wiki/Covariance_and_contravariance_(computer_science)>). Sin embargo Liskov y Wing se proponen ir más alla y dar una definición foral de la relación entre tipo y supertipo desde un punto de vista semántico y conductual.
+
+![Primera página del paper de Liskov y Wing](resources/img/3/LSP.png)
+
+Veámoslo con unos ejemplos:
+
+**Pilas y Colas**
+
+Imaginemos que nos hemos vuelto locos y decidimos utilizar clases en Typescript. Imaginemos también que por algun motivo el arquitecto decide crear una interfaz llamada `DataStructure<T>`, que define dos métodos `get` y `put`
+
+```ts
+interface Datastructure<T> {
+  get: T;
+  set: (item: T) => void;
+}
+```
+
+Ahora creamos una nueva clase `Pila` que nos sirve para representar [esta estructura de datos](<https://es.wikipedia.org/wiki/Pila_(inform%C3%A1tica)#:~:text=Una%20pila%20(stack%20en%20ingl%C3%A9s,%2C%20primero%20en%20salir%C2%BB).>) y una nueva clase `Cola` para representar [Colas](<https://es.wikipedia.org/wiki/Cola_(inform%C3%A1tica)>).
+
+```ts
+class Stack implements Datastructure { ... }
+class Queue implements Datastructure { ... }
+```
+
+Podemos ver que estrictamente hablando estas clases son invariantes. Podemos usar una cola y una pila indistintamente y el compilador no va a protestar. Sin embargo **su coportamiento es diferente** y es esto a lo que hacen referencia Wing y Liskov en su artículo. No solo basta con que "compile", ya que el sistema de tipos no es suficiente para capturar todos los errores posibles de un sistema si no que hay que razonar sobre el comportamiento de los subtipos para preservar el comportamiento correcto.
+
+Robert C Martin leyó este artículo y decidió que era buena idea incluirlo como uno de sus principios SO**L**ID ya que el apellido de la autora le encajaba perfectamente a su acrónimo.
+
+La reflexión que hace Robert es que la definición de subtipos de Liskov y Wing debería aplicarse a cualquier interfaz: _"Cualquier implementación de un interfaz debería preservar el comportamiento"_
 
 #### ISP
 
 #### DIP
+
+#### Conclusión sobre los principios SOLID
+
+===TODO===
+
+Todo gira en torno a lo mismo: Definir interfaces claras que nos permitan trabajar a diferentes niveles de abstracción. Evitar que las dependencias se propaguen en exceso permitiendo a los programadores razonar sobre pequeños problemas de forma asilada. Evitar añadir carga cognitiva con detalles y razonar sobre abstracciones (interfaces) siempre que sea posible.
 
 ### Principios aplicados a componentes
 
