@@ -434,5 +434,14 @@ console.log(a); // [1, 2, 3]
 
 ## Diagramas de dependencias
 
+En este libro se van a utilizar dos tipos de diagramas.
+
+- Diagramas de dependencia. 
+  - Simplemente tienen "Piezas" o "Elementos", representados por rectángulos.
+  - Relaciones de dependencia. 
+    - Representadas por una flecha donde la dirección de la flecha coincide con la de la dependencia.
+- Diagramas de secuencia
+  - Siguiendo el estandard UML
+
 - https://github.com/pahen/madge
 - https://github.com/dyatko/arkit
