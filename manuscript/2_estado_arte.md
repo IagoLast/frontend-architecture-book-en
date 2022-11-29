@@ -295,11 +295,117 @@ Podemos ver que estrictamente hablando estas clases son invariantes. Podemos usa
 
 Robert C Martin leyó este artículo y decidió que era buena idea incluirlo como uno de sus principios SO**L**ID ya que el apellido de la autora le encajaba perfectamente a su acrónimo.
 
-La reflexión que hace Robert es que la definición de subtipos de Liskov y Wing debería aplicarse a cualquier interfaz: _"Cualquier implementación de un interfaz debería preservar el comportamiento"_
+La reflexión que hace Robert es que la definición de subtipos de Liskov y Wing debería aplicarse a cualquier interfaz: _"Cualquier implementación de un interfaz debería preservar el comportamiento"_. Además extiende este concepto no sólo a funciones si no a interfaces de cualquier nivel, como por ejemplo una API REST.
+
+Para ilustrar LSP utiliza lo que llama el problema del cuadrado rectángulo. Imaginemos que tenemos una clase rectángulo:
+
+```ts
+class Rectangle {
+  set width(value) {
+    this.#width = value;
+  }
+  set height(value) {
+    this.#height = value;
+  }
+  // El área se calcula multuplicando anchura por altura
+  get area() {
+    return this.#width * this.#height;
+  }
+}
+```
+
+Esta clase tiene métodos para establecer su anchura (width) y su altura (height) y un getter para obtener el área. Esta clase puede utilizarse en algún fragmento de nuestro código así:
+
+```ts
+const figura = new Rectangle();
+
+figura.width = 2;
+figura.height = 3;
+
+figura.area; // 6
+```
+
+Ahora imaginemos que queremos crear una clase cuadrado, esta clase extiende de rectángulo y sobreescribe los setters obligando a que altura y anchura tengan el mismo tamaño.
+
+```ts
+class Square extends Rectangle {
+  set width(value) {
+    this.#width = value;
+    this.#height = value;
+  }
+  set height(value) {
+    this.#width = value;
+    this.#height = value;
+  }
+}
+```
+
+¿Preserva esta subclase el comportamiento anterior?
+
+```ts
+const figura = new Square();
+
+figura.width = 2;
+figura.height = 3;
+
+// Este código cambia al utilizar un cuadado rompiendo el LSP
+figura.area; // 9
+```
+
+Como podemos ver en el código superior el comportamiento cambia y por tanto decimos que no cumple LSP.
+
+###### Conclusión
+
+El LSP nos dice simplemente que a la hora de implementar una interfaz tenemos que asegurarnos de que cualquier implementación de esta interfaz es totalmente intercambiable. Esto implica que los detalles de implementación no van a exponerse nunca "hacia arriba".
+
+Esto es aplicable a cualquier nivel en el software. Desde una función, por ejemplo, `Array.sort()` es una interfaz que implementa un algoritmo de ordenación, sin embargo como programadores no sabemos el detalle de implementación, podría ser quicksort o mergesort. O a nivel de sistema, `Notifier.sendSMS(message)` podría estar montando utilizando Twillio o podría ser una implementación propia.
 
 #### ISP
 
+El principio se segregación de interfaces (ISP) es quizá uno de los más sencillos de entender. En esencia, nos dice que por lo general es mala idea depender de cosas que no vamos a necesitar y que por lo tanto es buena idea dividir los conceptos con los que trabajamos tratando de maximizar la cohesión y minimizar el acoplamiento.
+
+De nuevo este principio se puede aplicar a cualquier nivel, desde funciones hasta la arquitectura del sistema completo.
+
+===TODO===
+
+Ejemplo, mostrar tambien diagrama en el que procesar pago conozca demasiadas cosas.
+
+```ts
+interface IProps {}
+
+function calcularPrecioTotal(props: IProps) {
+  return (
+    <article>
+      <div> {props.nombre} </div>
+      <div>{props.precio * props.impuestos - props.descuento}</div>
+    </article>
+  );
+}
+```
+
 #### DIP
+
+El principio de inversión de dependencias es desde mi punto de vista el más importante de todos, este principio dice:
+
+> _"Un sistema es más flexible si depende de abstracciones en lugar de depender de detalles"_
+
+En lenguajes tipados estáticamente como Java o Kotlin, esto se traduce a que los imports deberían hacer referencia a interfaces o clases abstractas.
+
+Sin embargo en el mundo del Javascript / Typescript es más difícil de implementar este principio y donde diremos que sólo deberíamos depender de "abstracciones estables".
+
+Por ejemplo, imaginemos que nuestro product manager quiere enviar analíticas a Google Analytics cada vez que un usuario haga click en un botón.
+
+```ts
+function FooComponent() {
+  return (
+    <button
+      onClick={() => googleAnalytics.send("foo-button-clicked")}
+    >
+      click me
+    </button>
+  );
+}
+```
 
 #### Conclusión sobre los principios SOLID
 
