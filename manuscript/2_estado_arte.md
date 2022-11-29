@@ -107,7 +107,7 @@ function MortageComponent(props: IMortage) {
 }
 ```
 
-### Principios SOLID
+## Principios
 
 **SOLID** es un acrónimo ideado por Robert C Martin que representa cinco ideas básicas de que, según su autor, deberían seguirse en programación orientada a objetos para obtener un código más mantenible.
 
@@ -117,7 +117,7 @@ Esta situación ha llevado a algunos a escribir [libros completos](https://solid
 
 Con todo, creo que vale la pena repasar estos principios poniendo el foco en las ideas subyacentes y centrándonos en entender el problema que se intenta solucionar. También quiero recordar al lector/a que, irónicamente, en la programación casi nada es binario, y que dentro de cada posible decisión hay muchas gamas de grises por lo que ninguno de estos principios debe verse como una verdad absoluta, si no como unas guías que en muchos casos es buena idea seguir.
 
-#### Single responsibility
+### Single responsibility
 
 Este principio es de los más conocidos y a la vez el de los menos comprendidos. La mayoría de la gente, e incluso la Wikipedia enumeran este principio como:
 
@@ -129,27 +129,27 @@ Sin embargo, la definición que nos da Robert C Martin en su libro es:
 
 Viendo esta definición, parece que que el problema de este principio es que es bastante genérico y puede dar lugar a diferentes de interpretaciones. Empecemos por hacernos algunas preguntas.
 
-##### ¿Qué es un módulo?
+#### ¿Qué es un módulo?
 
 En el contexto de SRP (Single Responsability Principle) aplicado al frontend un módulo es una función, una clase, o simplemente un archivo (.js | .ts).
 
-##### ¿Qué es una responsabilidad?
+#### ¿Qué es una responsabilidad?
 
 Una responsabilidad, también según el propio Robert, puede definirse como _un motivo para cambiar_. Los motivos más habituales para cambiar software es arreglar errores, añadir nuevas funcionalidades o mejorar su calidad.
 
-##### ¿Qué es un actor?
+#### ¿Qué es un actor?
 
 Esta es de las preguntas más complejas. Existe un consenso acerca de que un actor puede definirse como `un agente del cambio`. El product manager puede ser un actor, el desarrollador encargado de esa parte del software es un actor...etc
 
 Lo importante aquí es entender que existen diferentes niveles de abstracción que afectarán a diferentes actores. Al product manager no le importan los detalles de implementación y se centrará en el comportamiento del software mientras que los programadores conocerán los nombres de las funciones y cómo interactuan entre ellas.
 
-#### Coherencia y Cohesión:
+### Coherencia y Cohesión:
 
 El código puede estar no-cohesionado, es decir, un mismo concepto puede estar repartido en distintos lugares o puede ser incoherente, es decir conceptos que no tienen nada que ver están mezclados en un mismo módulo.
 
 Mi consejo es centrarse en luchar contra lo segundo en lugar de hacer una sola cosa infinitamente. Por lo general, antes de aplica SPR conviente preguntarse si un módulo tiene conceptos mezclados en lugar de preguntarse si un módulo hace una sola cosa, o si es resonsabilidad de un único actor.
 
-##### Conclusión
+#### Conclusión
 
 El esfuerzo mental necesario para programar es elevado, cuantas más cosas tenga que tener un programador en la cabeza más probable es que cometa un error. Esto es algo de lo que una de las primeras personas en llamarse programadoras, [Edsger Dijkstra](https://es.wikipedia.org/wiki/Edsger_Dijkstra), calló en la cuenta en la segunda mitad del siglo XX. Edsger defendía un enfoque modular del software creando pequeñas unidades que se puedan verificar y comprender de forma independiente.
 
@@ -231,7 +231,7 @@ function createUser(data: IUserData) {
 
 En el ejemplo de arriba vemos un caso exagerado pero tristemente frecuente de código que claramente no pertenece a la función rompiendo totalmente su cohesión. Si queremos cambiar la fecha con la que se envía el mensaje de caducidad de las tarjetas tendríamos que modificar la función `createUser`. O cuando alguien trabaje en la función checkCards tendrá que tener en cuenta (carga cognitiva) que puede romper la creación de usuarios sin querer.
 
-#### Open Closed
+### Open Closed
 
 Para sorpresa de muchos, este principio no ha sido enunciado por Robert C Martin, lo enunció beltran mayers y lo hizo de la siguiente forma:
 
@@ -259,13 +259,13 @@ Cuando un cambio, en teoría pequeño, acaba resultando en una cascada de cambio
 
 **Ejemplo: Sistema de plugins webpack/babel/postCSS**
 
-##### Conclusión
+#### Conclusión
 
 - No volverse locos aplicando este principio.
 - Lo que se busca es evitar cascadas de cambios.
 - Hay que intentar anticiparse al cambio.
 
-#### LSP
+### LSP
 
 En 1994 [Barbara Liskov](https://es.wikipedia.org/wiki/Barbara_Liskov) y [Jeannette Wing](https://es.wikipedia.org/wiki/Jeannette_Wing) publicaron un paper titulado [A behavioral notion of subtyping](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf) en el que redefinen la noción de subtipo haciendo incapié en las relaciones semánticas que deben de tener los tipos y los supertipos. Haciendo sobre-simplificación (probablemente incorrecta), podríamos decir que hasta este trabajo las definiciones de tipo y subtipo tenían una visión exclusivamente formal utilizando herramientas [la varianza y la contravarianza](<https://en.wikipedia.org/wiki/Covariance_and_contravariance_(computer_science)>). Sin embargo Liskov y Wing se proponen ir más alla y dar una definición foral de la relación entre tipo y supertipo desde un punto de vista semántico y conductual.
 
@@ -354,13 +354,13 @@ figura.area; // 9
 
 Como podemos ver en el código superior el comportamiento cambia y por tanto decimos que no cumple LSP.
 
-###### Conclusión
+##### Conclusión
 
 El LSP nos dice simplemente que a la hora de implementar una interfaz tenemos que asegurarnos de que cualquier implementación de esta interfaz es totalmente intercambiable. Esto implica que los detalles de implementación no van a exponerse nunca "hacia arriba".
 
 Esto es aplicable a cualquier nivel en el software. Desde una función, por ejemplo, `Array.sort()` es una interfaz que implementa un algoritmo de ordenación, sin embargo como programadores no sabemos el detalle de implementación, podría ser quicksort o mergesort. O a nivel de sistema, `Notifier.sendSMS(message)` podría estar montando utilizando Twillio o podría ser una implementación propia.
 
-#### ISP
+### ISP
 
 El principio se segregación de interfaces (ISP) es quizá uno de los más sencillos de entender. En esencia, nos dice que por lo general es mala idea depender de cosas que no vamos a necesitar y que por lo tanto es buena idea dividir los conceptos con los que trabajamos tratando de maximizar la cohesión y minimizar el acoplamiento.
 
@@ -383,7 +383,7 @@ function calcularPrecioTotal(props: IProps) {
 }
 ```
 
-#### DIP
+### DIP
 
 El principio de inversión de dependencias es desde mi punto de vista el más importante de todos, este principio dice:
 
@@ -407,7 +407,7 @@ function FooComponent() {
 }
 ```
 
-#### Conclusión sobre los principios SOLID
+### Conclusión
 
 ===TODO===
 
