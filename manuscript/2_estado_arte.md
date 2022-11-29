@@ -439,7 +439,7 @@ Some text here
 
 Some text here
 
-## Paradigmas de programación
+## Paradigmas
 
 Typescript y javascript se pueden beneficiar de todas las aproximaciones. ¿Podemos elegir lo mejor de cada parte?
 
