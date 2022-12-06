@@ -2,21 +2,21 @@
 
 A lo largo de la historia de la informática se han propuesto inumerables principios y patrones para ayudarnos a ordenar las dependencias y en definitiva mejorar la arquitectura de un sistema. Por diferentes motivos la mayoría de esta literatura ha estado casi siempre orientada exclusivamente al backend, sin embargo muchos de esos conceptos pueden ser considerados "universales" y pueden utilizarse como punto de partida para proponer diferentes soluciones adaptadas al mundo del frontend.
 
-Uno de los libros sin duda más influyentes ha sido [Clean Architecture de Robert C. Martin](https://www.amazon.com/Clean-Architecture-Craftsmans-Software-Structure/dp/0134494164), donde se describen entre otras muchas cosas los siempre presentes principios SOLID. Sobre estos principios se han planteado nuevas aproximaciones como las [arquitecturas hexagonales](<https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)>), sobre las que recomiendo leer el artículo del Javier Vélez titulado [Ni nueva arquitectura ni Hexagonal](https://javiervelezreyes.com/ni-nueva-ni-arquitectura-ni-hexagonal/) en el que a grandes rasgos defiende que las arquitecturas hexagonales no son más que una forma de aplicar los principios de arquitecturas limpias propuestos por Robert C Martin en su libro.
+En este capítulo vamos a revisar el estado del arte en cuanto a arquitectura de software se refiere. Revisaremos los conceptos y principios más relevantes en este ámbito, así como los patrones y prácticas más utilizados.
 
-En este capítulo vamos a intentar encontrar y estudiar estos conceptos "universales" que ya han demostrado su utilidad en el mundo del backend e intentar adaptarlos al mundo del frontend.
+En primer lugar, hablaremos de las arquitecturas limpias, que se basan en una serie de principios y reglas que permiten crear sistemas más robustos y fáciles de mantener. Veremos también los principios más conocidos que se aplican en desarrollo software.
+
+Posteriormente, repasaremos algunos patrones en arquitectura de software aplicados a frontend, es decir, las soluciones y estructuras más utilizadas en la actualidad. Estos patrones nos permiten resolver problemas comunes de manera eficiente y evitar errores comunes en el diseño de sistemas.
+
+Por último, haremos un breve repaso sobre los paradigmas de programación y comentaremos las arquitecturas hexagonales en frontend. Estas arquitecturas permiten aislar la lógica de negocio de la interfaz gráfica y facilitan la integración con diferentes plataformas y sistemas.
 
 ## Arquitecturas limpias
 
-"Arquitectura limpia" es el término utilizado para describir una forma de estructurar el software descrita en su libro homónimo. Este tipo de arquitecturas han sentado las bases para otras muchas pero sus principios básicos se conservan en todas ellas.
+"Arquitectura limpia" es el término utilizado para describir una forma de estructurar el software descrita en su [libro homónimo](https://www.amazon.com/Clean-Architecture-Craftsmans-Software-Structure/dp/0134494164). Este tipo de arquitecturas han sentado las bases para otras muchas pero sus principios básicos se conservan en todas ellas.
 
 A mi entender, la idea fundamental detrás de las arquitecturas limpias consiste en separar claramente "el código nuestras aplicaciones que da dinero" (_lógica de negocio_) de el código necesario para que las aplicaciones funcionen.
 
-Veámoslo con un ejemplo: _"Un banco concediendo una hipoteca"_
-
-Los bancos ofrecían préstamos a un determinado tipo de interes durante un númeo de años y obtenían un beneficio de esto.
-
-Dentro del argot bancario, se definen una serie de entidades cómo, _Préstamo_, `_Tipo de interés_ o _Cliente_ que todo banquero conoce y maneja a diario.
+Veámoslo con un ejemplo que creo que todo el mundo entenderá, _"las hipotecas bancarias."_. A grandes rasgos podemos decir que los bancos ofrecen préstamos a un determinado tipo de interes durante un númeo de años y obtenían un beneficio de esto. Dentro del argot bancario, se definen una serie de entidades cómo, _Préstamo_, `_Tipo de interés_ o _Cliente_ que todo banquero conoce y maneja a diario.
 
 A partir de estas entidades los banqueros aplicarán diferentes reglas que darán sentido a su negocio y les permitirán ganar dinero. Este conjuto de reglas es lo que se conoce como **lógica de negocio**
 
@@ -30,7 +30,7 @@ _"Se notificará mensualmente al cliente de la cuota mensual aplicada."_
 
 ### La regla de la dependencia
 
-Como acabamos de ver el concepto fundamental de las arquitecturas limpias es que la dependencia fluye desde fuera hacia dentro. Las entidades no saben nada de las reglas de negocio y las reglas de negocio no saben nada de los detalles de implementación. Bajo este enfoque, la base de datos es un detalle, interfaz de usuario es un detalle y las comunicaciones con otros sistemas son detalles.
+Como acabamos de ver, el concepto fundamental de las arquitecturas limpias es que la dependencia fluye desde fuera hacia dentro. Las entidades no saben nada de las reglas de negocio y las reglas de negocio no saben nada de los detalles de implementación. Bajo este enfoque, la forma en la que se guarda la información es un detalle, interfaz de usuario es un detalle y las comunicaciones con otros sistemas son considerados detalles.
 
 ### Entidades
 
@@ -38,9 +38,7 @@ Siguiendo con el ejemplo de los préstamos ¿Cómo modelamos las entidades en el
 
 Las entidades son el núcleo de nuestra arquitectura. Son los cimientos sobre los que se construirá el resto de la aplicación y todo el código dependerá de ellas de una forma u otra.
 
-Idealmente la única dependencia que tendrán las entidades es el lenguaje de programación que elijamos.
-
-Personalmente, recomiendo modelar las entidades utilizando tipos e interfaces de Typescript.
+Idealmente la única dependencia que tendrán las entidades es el lenguaje de programación que elijamos. En el caso de typescript me gusta modelar las entidades utilizando tipos e interfaces.
 
 ```ts
 // IMortage.d.ts
@@ -56,9 +54,9 @@ Hay gente que recomienda utilizar clases, sin embargo como se verá a lo largo d
 
 ### Casos de uso
 
-Los casos de uso contienen toda la lógica y reglas que podemos aplicar a nuestras endidades para que _el negocio funcione_. También se conocen como lógica de negocio.
+Los casos de uso contienen toda la lógica y reglas que podemos aplicar a nuestras endidades para que _el negocio funcione_. Por esto también se conocen como _lógica de negocio._
 
-Los casos de uso sólamente deben conocer a las entidades y nunca, bajo ningún concepto deben conocer detalles como el framework, la interfaz de usuario o el origen de los datos.
+Los casos de uso sólamente deben conocer a las entidades y nunca, bajo ningún concepto, deben conocer detalles como el framework, la interfaz de usuario o el origen de los datos.
 
 Personalmente me gusta agrupar funciones puras en archivos cohesionados a los que llamo `servicios`, por ejemplo un `mortage.service.ts`
 
@@ -78,17 +76,23 @@ La ventaja que tiene esta aproximación es que al tratarse de funciones puras la
 
 #### ¿Hay lógica de negocio en el frontend?
 
-Aunque por lo general el grueso de la lógica de negocio debería vivir en el backend (por seguridad, coherencia entre los diferentes clientes...etc) la respuesta es clara: El frontend tiene lógica de negocio.
+Aunque por lo general el grueso de la lógica de negocio debería vivir en el backend (por seguridad, coherencia entre los diferentes clientes...etc) la respuesta es clara: **El frontend tiene lógica de negocio.**
 
 Validar un formulario antes de enviarlo puede considerarse lógica de negocio, pintar correctamente un mapa en el cliente utilizando WebGL es lógica de negocio (¡y bastante compleja!) ocultar o mostrar elementos en la UI es lógica de negocio y deshabilitar un botón mientras se ejecuta una petición es lógica de negocio.
 
-Uno de los retos a los que nos enfrentamos los desarrolladores frontend es a no acoplar nuestra vista a la lógica de negocio. Por suerte existen múltiples patrones y técnicas que desde hace años ofrecen soluciones a este problema.
+Hay gente que argumenta que como esta lógica no es estrictamente necesaria para que exista el negocio, por ejemplo en ejemplo de las hipotecas el requisito _"Deshabilitar el botón de calcular hipoteca mientras no se han introducido todos los datos"_ no debe considerarse como tal. Muchos autores lo denominan _"Logica de presentación"_ o _"lógica de vista"_.
+
+Sin embargo, como habitualmente la forma en la que denominemos a las cosas no afecta a sus características fundamentales. Y es este caso uno de los retos a los que nos enfrentamos los desarrolladores frontend es a no acoplar detalles a la lógica de negocio.
+
+Por suerte existen múltiples patrones y técnicas que desde hace años ofrecen soluciones a este problema.
 
 ### Detalles
 
 Una vez tenemos modelado el concepto _Hipoteca_ y tenemos un servicio que nos permite calcular el dinero total una vez pagados los intereses ¿Cómo queremos mostrar esto al usuario?
 
 La maravilla de las arquitecturas limpias es que llegados a este punto tenemos todas las opciones disponibles. El código que hemos escrito hasta ahora podría utilizarse en un servidor de node y ofrecer una API Rest para calcular hipotecas, podríamos implementarla en un asistente de voz y pedirle a Alexa que calcule costes de hipotecas o incluso podríamos utilizarla dentro de nuestra aplicación web hecha en React.
+
+Uno de los aspectos clave de una buena arquitectura es precisamente este. Una buena arquitectura permite, entre otras cosas, retrasar decisiones dando tiempo al equipo a pensar con tiempo la mejor solución posible.
 
 ```tsx
 import IMortage from "types/IMortage";
@@ -106,6 +110,68 @@ function MortageComponent(props: IMortage) {
   );
 }
 ```
+
+## Paradigmas
+
+Los paradigmas de programación son una serie de categorías en las que podemos clasificar diferentes filosofías y teorías de programación. Cada uno de ellos tiene sus propios pros y contras. A grandes rasgos podemos decir que un determinado paradigma de programación "limita" lo que se nos permite hacer como programadores.
+
+- Mencionar a ada lovelace como primera programadora
+- Mencionar a Konrad Zuse como primer programador práctico (?) o al menos el primero que vió los resultados de su código.
+  - https://www.youtube.com/watch?v=aUXnhVrT4CI
+- En última instancia los programas son largas cadenas de unos y ceros.
+  - Como dato curioso, cualquier programa puede ser reducido a un número.
+- Si existen lenguajes de programación no es para las máquinas, los lenguajes existen para que los humanos sean más productivos.
+- A lo largo de la historia los lenguajes han ido evolucionando.
+- El kaos, la programación funcional y la programación orientada a objetos.
+- Intentar dar un poco de historia.
+- Fortran + Cobol
+- Dijstra + Teorema de la programación estructurada
+  - Todo programa puede reducirse a secuencia, condicion y bucle.
+- Lisp basado en lambda cálculo
+  - Conceptos de la programación funcional son extremadamente útiles.
+- Programación orientada a objetos.
+- Programación declarativa:
+
+  - Por ejemplo: React --> Decimos qué queremos pero el motor de React se encarga de servirlo.
+
+- Conclusiónes
+
+  - A lo largo de la historia han surgido diferentes paradigmas de programación que recomiendan no hacer ciertas cosas.
+  - El objetivo final es producir código más mantenible.
+  - Typescript puede considerarse multi-paradigma y ofrece herramientas de los paradigmas mencionados.
+
+- **Programación imperativa:** se enfoca en cómo ejecutar una tarea específica utilizando instrucciones específicas y cambiando el estado de la memoria del programa.
+- **Programación declarativa:** se enfoca en qué se quiere hacer en lugar de cómo hacerlo, permitiendo a la computadora deducir el mejor método para realizar la tarea.
+- **Programación orientada a objetos:** se enfoca en la creación de objetos que contienen datos y métodos, permitiendo una mayor modularidad y reutilización de código.
+- **Programación funcional:** se enfoca en el uso de funciones matemáticas y el manejo de datos en forma de expresiones y no de instrucciones imperativas.
+- **Programación lógica:** se enfoca en la utilización de reglas lógicas para resolver problemas de manera declarativa.
+- **Programación reactiva:**
+
+### Funcional
+
+La programación funcional es un paradigma de programación que se centra en el cálculo y la resolución de problemas a través de la composición y aplicación de funciones matemáticas. Surgió como una forma de mejorar la eficiencia y la legibilidad del código, al enfocarse en el uso de funciones puras y evitar el uso de estado mutable y efectos secundarios.
+
+Las ventajas de la programación funcional incluyen una mayor facilidad para probar y depurar el código, una mayor escalabilidad y una mayor facilidad para trabajar con concurrencia y paralelismo. Sin embargo, su principal inconveniente es que puede ser difícil de aprender y entender para programadores acostumbrados a paradigmas de programación más tradicionales.
+
+La programación funcional es fácil de probar debido a que las funciones en este paradigma son puras, es decir, no tienen efectos secundarios y su comportamiento es determinístico. Esto significa que dado un conjunto de entradas, una función funcional siempre producirá el mismo resultado de salida, sin importar el estado del programa en un momento dado.
+
+Esto hace que sea muy fácil probar las funciones, ya que solo se necesita verificar que para un conjunto de entradas se obtiene el resultado esperado, sin tener que preocuparse por el estado del programa o por efectos secundarios en otros componentes del código. Esto permite detectar errores de forma más rápida y eficiente, lo que mejora la calidad del código.
+
+La programación funcional es buena para trabajar concurrentemente debido a que promueve el uso de datos inmutables y evita el uso de estado mutable. Esto significa que los datos no pueden ser modificados una vez que son creados, lo que garantiza que se mantengan en un estado consistente durante toda la ejecución del programa.
+
+Esto facilita la implementación de concurrencia, ya que las funciones pueden trabajar de forma simultánea sobre los mismos datos sin tener que preocuparse por conflictos o interbloqueos. Además, el uso de datos inmutables también permite implementar paralelismo de forma más eficiente, ya que las operaciones pueden ejecutarse en diferentes hilos de forma concurrente sin tener que sincronizar el acceso a los datos.
+
+En Typescript se pueden utilizar características de la programación funcional como la inferencia de tipos, la composición de funciones y el uso de operadores como map, filter y reduce. Además, Typescript también admite el uso de funciones de orden superior y el concepto de tipos de datos inmutables.
+
+### Orientado a objetos
+
+La programación orientada a objetos es un paradigma de programación que se basa en el concepto de "objetos", los cuales son entidades que tienen características y comportamientos. La programación orientada a objetos busca modelar la realidad en el mundo de la informática, haciendo que el código sea más fácil de entender y mantener.
+
+### Programación imperativa
+
+La programación imperativa es un paradigma de programación que se enfoca en la ejecución de órdenes o instrucciones para realizar una tarea específica. En este enfoque, se utilizan estructuras de control de flujo como bucles y condicionales para determinar el orden en que se deben ejecutar las instrucciones. La programación imperativa también incluye la manipulación de variables y la asignación de valores a estas para controlar el comportamiento del programa. Este paradigma se caracteriza por su enfoque en la ejecución de tareas y su énfasis en la lógica y la secuencia de ejecución de las instrucciones.
+
+Los origenes de la programación imperativa se remontan a la década de 1950, cuando se desarrollaron lenguajes de programación como FORTRAN y COBOL que permitían a los programadores escribir código que se ejecutaba en un orden secuencial. Con el tiempo, estos lenguajes evolucionaron y se añadieron nuevas características como estructuras de control de flujo y la manipulación de variables. Actualmente, la programación imperativa sigue siendo uno de los paradigmas más utilizados en la industria del desarrollo de software.
 
 ## Principios
 
@@ -131,7 +197,9 @@ Viendo esta definición, parece que que el problema de este principio es que es 
 
 #### ¿Qué es un módulo?
 
-En el contexto de SRP (Single Responsability Principle) aplicado al frontend un módulo es una función, una clase, o simplemente un archivo (.js | .ts).
+En el contexto de la programación informática, un módulo es un pedazo de código que realiza una función específica o conjunto de funciones. Esto podría ser un programa independiente, una biblioteca de funciones o un paquete que contiene una colección de módulos relacionados.
+
+Cuando aplicamos esta definición al mundo del frontend podemos decir que un módulo es una función, una clase, o simplemente un archivo.
 
 #### ¿Qué es una responsabilidad?
 
@@ -229,35 +297,31 @@ function createUser(data: IUserData) {
 }
 ```
 
-En el ejemplo de arriba vemos un caso exagerado pero tristemente frecuente de código que claramente no pertenece a la función rompiendo totalmente su cohesión. Si queremos cambiar la fecha con la que se envía el mensaje de caducidad de las tarjetas tendríamos que modificar la función `createUser`. O cuando alguien trabaje en la función checkCards tendrá que tener en cuenta (carga cognitiva) que puede romper la creación de usuarios sin querer.
+En el ejemplo de arriba vemos un caso exagerado pero tristemente frecuente de código que claramente no pertenece a la función rompiendo totalmente su cohesión. Si queremos cambiar la fecha con la que se envía el mensaje de caducidad de las tarjetas tendríamos que modificar la función `createUser`. O cuando alguien trabaje en la función `checkCards` tendrá que tener en cuenta (carga cognitiva) que puede romper la creación de usuarios sin querer.
 
 ### Open Closed
 
-Para sorpresa de muchos, este principio no ha sido enunciado por Robert C Martin, lo enunció beltran mayers y lo hizo de la siguiente forma:
+Para sorpresa de muchos, este principio no ha sido enunciado por Robert C Martin, lo enunció Beltran Mayers y lo hizo de la siguiente forma:
 
-> _"SOFTWARE ENTITIES (CLASSES, MODULES, FUNCTIONS, ETC.) SHOULD BE OPEN FOR EXTENSION, BUT CLOSED FOR MODIFICATION.
-> "_
+> _"SOFTWARE ENTITIES (CLASSES, MODULES, FUNCTIONS, ETC.) SHOULD BE OPEN FOR EXTENSION, BUT CLOSED FOR MODIFICATION."_
 
-- Mencionar el contexto en el que fue escrito. API management, las librerías se distribuían en CD.
+Por dar un poco de contexto, esta frase fue escrita en los años 80, cuando para actualizar a la última versión de una librería tenías que conseguirla físicamente e introducir breaking changes era un problema incluso más grande que ahora.
 
-Cuando un cambio, en teoría pequeño, acaba resultando en una cascada de cambios en diferentes módulos decimos que el programa tiene una mala arquitectura. El OCP intenta evitar estas _cascadas de cambios_ fomentando el diseño de módulos que sean **fáciles de extender sin necesidad de ser modificados** de forma que cuando aparecen nuevos requisitos simplemente hay que añadir nuevo código y nunca modificar el existente.
+La idea detrás de este principio es evitar que un cambio, en teoría pequeño, resulte en una cascada de cambios en diferentes módulos.
+
+El OCP intenta aboga por el diseño de módulos que sean **fáciles de extender sin necesidad de ser modificados** de forma que cuando aparecen nuevos requisitos simplemente hay que añadir nuevo código en lugar de modificar el existente evitando estos cambios en cascada. Veámoslo con un ejemplo.
 
 **Ejemplo: Sistema de plugins CARTO**
 
 ==TODO: Pedir permiso a CARTO para este fragmento==
 
-- Cuando trabajé en CARTO forme parte del equipo encargado de Reveal, una plataforma que generaba informes geoespaciales sobre lugares físicos.
-- Esta plataforma generaba informes donde se podían estudiar diferentes caracteristicas de estas lugares y de la zona donde estaban ubicadas. Datos demográficos, puntos de interés, área accesible andando, tráfico peatonal.
-- Cuando diseñamos el sistema lo hicimos aplicando una arquitectura limpia. Por un lado teniamos las entidades (Lugar) y un servicio que dada una entidad generaba el informe. Este informe no era la web final. Era un objeto intermedio "report" que contenía los datos de forma independiente a la representación.
-- Estos datos se enviaban a un web-reporter que generaba la web a partir del informe.
-- Al poco tiempo un cliente nos pidió generar los informes en .pdf y nuestro sistema estaba diseñado con el OCP en mente, de forma que sin necesidad de modificar el código existente, pudimos añadir un nuevo "pdf-reporter" sin esfuerzo.
+Cuando trabajé en CARTO formé parte del equipo encargado de Reveal, una plataforma que generaba informes geoespaciales sobre lugares físicos. Esta plataforma permitía estudiar diferentes características de estos lugares y de la zona en la que estaban ubicados, como datos demográficos, puntos de interés, área accesible a pie, tráfico peatonal, entre otros.
 
-- Obsérvese que en este ejemplo se ha aplicado:
-  - SRP: para separar las responsabilidades de cada módulo.
-  - OCP:
-  - ISP:
+Diseñamos el sistema siguiendo una arquitectura limpia, donde teníamos las entidades (Lugar) y un servicio que, dada una entidad, generaba un informe. Este informe no era la página web final; era un objeto intermedio llamado "report" que contenía los datos de forma independiente a su representación visual. Los datos del informe se enviaban a un "web-reporter" que generaba la página web a partir del informe.
 
-**Ejemplo: Sistema de plugins webpack/babel/postCSS**
+![Esquema de Reveal](resources/img/3/carto_reveal_scheme_0.png)
+
+Al poco tiempo, un cliente nos solicitó generar los informes en formato .pdf, y gracias a que habíamos diseñado el sistema con el principio de Open/Closed (OCP) en mente, pudimos añadir un nuevo "pdf-reporter" sin tener que modificar el código existente. Esto nos permitió agregar la nueva funcionalidad de forma rápida y sencilla.
 
 #### Conclusión
 
@@ -356,11 +420,19 @@ Como podemos ver en el código superior el comportamiento cambia y por tanto dec
 
 ##### Conclusión
 
-El LSP nos dice simplemente que a la hora de implementar una interfaz tenemos que asegurarnos de que cualquier implementación de esta interfaz es totalmente intercambiable. Esto implica que los detalles de implementación no van a exponerse nunca "hacia arriba".
+El LSP nos dice simplemente que **a la hora de implementar una interfaz tenemos que asegurarnos de que cualquier implementación de esta interfaz es totalmente intercambiable. Esto implica que los detalles de implementación no van a exponerse nunca "hacia arriba".**
 
 Esto es aplicable a cualquier nivel en el software. Desde una función, por ejemplo, `Array.sort()` es una interfaz que implementa un algoritmo de ordenación, sin embargo como programadores no sabemos el detalle de implementación, podría ser quicksort o mergesort. O a nivel de sistema, `Notifier.sendSMS(message)` podría estar montando utilizando Twillio o podría ser una implementación propia.
 
 ### ISP
+
+---
+
+El principio de segregación de interfaces (Interface Segregation Principle) establece que las interfaces deben ser lo más pequeñas y específicas posibles, evitando definir métodos que no sean utilizados por todas las clases que la implementan. En otras palabras, este principio señala que es mejor tener varias interfaces pequeñas y específicas que una sola gran y genérica.
+
+De esta manera, se evita la creación de interfaces muy grandes y poco específicas que obliguen a las clases que las implementen a implementar métodos que no utilizan, lo que genera código innecesario y dificulta la mantenibilidad del sistema. Además, esto permite que las clases puedan implementar solo las interfaces que necesiten, lo que mejora la flexibilidad y la reutilización de código.
+
+---
 
 El principio se segregación de interfaces (ISP) es quizá uno de los más sencillos de entender. En esencia, nos dice que por lo general es mala idea depender de cosas que no vamos a necesitar y que por lo tanto es buena idea dividir los conceptos con los que trabajamos tratando de maximizar la cohesión y minimizar el acoplamiento.
 
@@ -423,31 +495,119 @@ En el libro de clean architecture se habla de principios de componentes y mencio
 
 ## Patrones
 
+Los patrones de diseño en software son soluciones típicas a problemas comunes que se presentan en el diseño de aplicaciones y sistemas de software. Estos patrones proporcionan una forma estructurada y probada de abordar y resolver estos problemas de manera eficiente, y son ampliamente utilizados por los desarrolladores de software para mejorar la calidad y la fiabilidad de sus sistemas.
+
+Hay varios tipos diferentes de patrones de diseño, como los patrones de creación, que se utilizan para controlar la forma en que se crean y se utilizan los objetos en una aplicación; los patrones de comportamiento, que se enfocan en la interacción entre los objetos en un sistema; y los patrones de estructura, que se centran en cómo se organizan y se relacionan los diferentes elementos de un sistema.
+
+Los patrones de diseño son una herramienta valiosa para los desarrolladores de software ya que les permiten aplicar soluciones probadas a problemas comunes en lugar de tener que inventar soluciones desde cero, lo que puede ahorrar tiempo y esfuerzo y ayudar a garantizar la calidad y la estabilidad del sistema resultante. Además, los patrones de diseño también pueden facilitar la comunicación y la colaboración entre desarrolladores, ya que proporcionan un lenguaje común para hablar sobre el diseño de software.
+
+### Patrones clásicos (Gang of Four)
+
+- Explicar en que contexto se definieron estos patrones
+- Estos patrones estan muy orientados a programación orientada a objetos y la mayoría de la literatura es java-oriented
+- Eso hace que no tenga sentido aplicar muchos de ellos a typescript directamente sin embargo merece la pena repasar las ideas detrás de ellos para extraer su esencia.
+
+#### Patrones creacionales
+
+[https://refactoring.guru/es/design-patterns/creational-patterns](https://refactoring.guru/es/design-patterns/creational-patterns)
+
+##### Factoría
+
+##### Factoría asbtracta
+
+##### Builder
+
+##### Prototype
+
+##### Singleton
+
+#### Patrones estructurales
+
+##### Adaptador
+
+##### Bridge
+
+##### Composite
+
+##### Decorator
+
+##### Facade
+
+##### Flyweight
+
+##### Proxy
+
+#### Patrones de comportamiento
+
+##### Chain of Responsibility
+
+##### Command
+
+##### Iterator
+
+##### Mediator
+
+##### Memento
+
+##### Observer
+
+##### State
+
+##### Strategy
+
+##### Template Method
+
+##### Visitor
+
 ### MVC
 
-Some text here
+El patrón de diseño de software modelo-vista-controlador es uno de los patrones de diseño más populares y ampliamente utilizados en el desarrollo de aplicaciones de software. Este patrón se basa en la separación de responsabilidades en tres componentes principales: la vista, el controlador y el modelo.
+
+La vista es la parte de la aplicación que se encarga de presentar la interfaz de usuario al usuario final. Esta parte de la aplicación se encarga de recoger la entrada del usuario, procesarla y mostrarla en la interfaz de usuario.
+
+El controlador es la parte de la aplicación que se encarga de gestionar las interacciones entre la vista y el modelo. El controlador recibe la entrada del usuario desde la vista, la procesa y la envía al modelo para que realice la acción correspondiente.
+
+El modelo es la parte de la aplicación que se encarga de almacenar y gestionar la información de la aplicación. El modelo es el encargado de llevar a cabo las operaciones necesarias sobre la información y devolver el resultado al controlador para que sea presentado al usuario a través de la vista.
+
+El patrón vista-controlador permite separar las responsabilidades de cada componente de la aplicación, lo que facilita el mantenimiento y extensión del código. Además, permite reutilizar fácilmente componentes individuales en diferentes aplicaciones.
+
+Uno de los principales beneficios del patrón vista-controlador es que permite a los desarrolladores cambiar la interfaz de usuario de la aplicación sin tener que modificar el resto del código. Esto es especialmente útil en aplicaciones que requieren ser adaptadas a diferentes dispositivos o plataformas.
+
+En resumen, el patrón vista-controlador es un patrón de diseño de software muy útil para desarrollar aplicaciones que requieren una interfaz de usuario y una gestión eficiente de la información. Gracias a la separación de responsabilidades en los componentes vista, controlador y modelo, el patrón vista-controlador facilita el mantenimiento y extensión del código y permite una fácil reutilización de componentes individuales.
 
 ### MVVM
 
-Some text here
+El patrón de diseño de software Modelo-Vista-VistaModelo (MVVM en inglés) es una variante del patrón vista-controlador que se ha vuelto muy popular en el desarrollo de aplicaciones de interfaz de usuario.
+
+Al igual que el patrón vista-controlador, MVVM separa la aplicación en tres componentes principales: la vista, el modelo y el vista modelo. La vista se encarga de presentar la interfaz de usuario al usuario final y recoger su entrada. El modelo almacena y gestiona la información de la aplicación.
+
+La principal diferencia entre MVVM y vista-controlador es el componente vista modelo, que se encarga de gestionar las interacciones entre la vista y el modelo. En lugar de enviar directamente la entrada del usuario al modelo como en el patrón vista-controlador, en MVVM el vista modelo recibe la entrada de la vista y la procesa antes de enviarla al modelo.
+
+Esta arquitectura permite una mayor separación de responsabilidades entre los componentes de la aplicación, lo que facilita el mantenimiento y extensión del código. Además, al tener un componente dedicado a gestionar las interacciones entre la vista y el modelo, MVVM permite una mayor flexibilidad en la interfaz de usuario y una mejor reutilización de componentes individuales.
+
+En resumen, el patrón MVVM es una variante del patrón vista-controlador que se ha vuelto muy popular en el desarrollo de aplicaciones de interfaz de usuario. MVVM permite una mayor separación de responsabilidades entre los componentes de la aplicación, lo que facilita el mantenimiento y extensión del código, y permite una mayor flexibilidad y reutilización de componentes individuales.
 
 ### MVVC
 
-Some text here
+El patrón de diseño de software Modelo-Vista-Controlador-Vista (MVVC en inglés) es una variante del patrón vista-controlador que se ha vuelto popular en el desarrollo de aplicaciones web.
+
+Al igual que en el patrón vista-controlador, en MVVC la aplicación se divide en tres componentes principales: la vista, el modelo y el controlador. La vista se encarga de presentar la interfaz de usuario al usuario final y recoger su entrada. El modelo almacena y gestiona la información de la aplicación. El controlador gestiona las interacciones entre la vista y el modelo.
+
+La principal diferencia entre MVVC y vista-controlador es la inclusión de un cuarto componente llamado vista controlador. Este componente se encarga de gestionar las interacciones entre la vista y el controlador, permitiendo una mayor separación de responsabilidades y facilitando el mantenimiento y extensión del código.
+
+En resumen, el patrón MVVC es una variante del patrón vista-controlador que se ha vuelto popular en el desarrollo de aplicaciones web. MVVC incluye un cuarto componente, la vista controlador, que permite una mayor separación de responsabilidades y facilita el mantenimiento y extensión del código.
 
 ### Patron observador
 
-Some text here
+El patrón observador es un patrón de diseño muy útil en el desarrollo de aplicaciones frontend, ya que permite que diferentes partes de una interfaz de usuario se comuniquen y actualicen de manera dinámica. Por ejemplo, si tenemos un formulario que permite al usuario ingresar una dirección de correo electrónico y un botón de envío, el patrón observador nos permitiría verificar la validez del correo electrónico en tiempo real y habilitar o deshabilitar el botón de envío en función de si el correo es válido o no.
 
-## Paradigmas
+Otro ejemplo podría ser una aplicación que muestra una lista de elementos y una barra de búsqueda. Cuando el usuario escribe en la barra de búsqueda, el patrón observador nos permitiría actualizar la lista de elementos en tiempo real para mostrar solo aquellos que coinciden con la búsqueda.
 
-Typescript y javascript se pueden beneficiar de todas las aproximaciones. ¿Podemos elegir lo mejor de cada parte?
+En general diremos que el patrón observador es un patrón de diseño de software que permite que un objeto reciba notificaciones de cambios en otro objeto. Esto se logra mediante la definición de una interfaz común para los objetos que deseen recibir notificaciones (observadores) y una forma para que los objetos que realizan cambios (sujetos) notifiquen a los observadores cuando ocurren cambios.
 
-### Funcional
+La idea detrás del patrón observador es permitir que diferentes objetos en una aplicación se comuniquen entre sí **sin necesidad de conocerse directamente.** Esto facilita la adición, eliminación y actualización de objetos en una aplicación de manera dinámica, ya que los objetos solo necesitan implementar la interfaz de observador y registrarse para recibir notificaciones de cambios en el sujeto.
 
-### Orientado a objetos
-
-### Programación imperativa
+[https://refactoring.guru/design-patterns/observer/typescript/example](https://refactoring.guru/design-patterns/observer/typescript/example)
 
 ## Arquitectura Hexagonal & ports and adapters
 
