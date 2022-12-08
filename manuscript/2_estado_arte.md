@@ -147,6 +147,85 @@ Los paradigmas de programación son una serie de categorías en las que podemos 
 - **Programación lógica:** se enfoca en la utilización de reglas lógicas para resolver problemas de manera declarativa.
 - **Programación reactiva:**
 
+### Programación imperativa clásica.
+
+La programación imperativa es un paradigma de programación que se enfoca en la ejecución de órdenes o instrucciones para realizar una tarea específica.
+
+Los origenes de la programación imperativa se remontan a la década de 1950, cuando se desarrollaron lenguajes de programación como FORTRAN y COBOL que permitían a los programadores escribir código que se ejecutaba en un orden secuencial, sin apenas instrucciones de control de flujo dado que como podemos ver en la siguiente imagen, el conjunto de instrucciones era muy reducido:
+
+![](resources/img/3/fortran_manual.png)
+
+Como resultado Los programas eran planos y no existia el concepto de anidación. Para alterar la secuencia del programa había que usar las etiquetas de las instrucciones ( un número en las 5 primeras columnas de cada linea.)
+
+Obsérvese que el `IF` no se parece a los que estamos ahora acostumbrados si no que un IF recibe un valor y 3 números indicando la instrucción a la que se transferirá el control si el valor es menor igual o mayor a cero:
+
+```fortran
+C DECLARAMOS UNA VARIABLE "VALOR"
+  100 VALOR = 1
+C SALTO CONDICIONAL DEPENDIENDO VALOR
+  IF (VALOR) 200, 300, 400
+C BLOQUE CUANDO EL VALOR ES MENOR A CERO
+  200 WRITE(6, 201)
+  201 FORMAT("MENOR QUE CERO")
+  202 GO TO 500
+C BLOQUE CUANDO VALOR ES IGUAL A CERO
+  300 WRITE(6, 301)
+  301 FORMAT("IGUAL QUE CERO")
+  302 GO TO 500
+C BLOQUE CUANDO VALOR ES MAYOR A CERO
+  400 WRITE(6, 401)
+  401 FORMAT("MAYOR QUE CERO")
+  403 GO TO 500
+C FINAL DEL PROGRAMA
+  500 STOP
+```
+
+Esto hace que el flujo sea bastante dificil de seguir y de depurar. Obsérvese un ejemplo más complejo de un programa que calcula el área de un triángulo dados sus 3 lados:
+
+```fortran
+C AREA OF A TRIANGLE - HERON'S FORMULA
+C INPUT - CARD READER UNIT 5, INTEGER INPUT, ONE BLANK CARD FOR END-OF-DATA
+C OUTPUT - LINE PRINTER UNIT 6, REAL OUTPUT
+C INPUT ERROR DISPAY ERROR MESSAGE ON OUTPUT
+  501 FORMAT(3I5)
+  601 FORMAT(4H A= ,I5,5H  B= ,I5,5H  C= ,I5,8H  AREA= ,F10.2,
+     $13H SQUARE UNITS)
+  602 FORMAT(10HNORMAL END)
+  603 FORMAT(23HINPUT ERROR, ZERO VALUE)
+      INTEGER A,B,C
+   10 READ(5,501) A,B,C
+      IF(A.EQ.0 .AND. B.EQ.0 .AND. C.EQ.0) GO TO 50
+      IF(A.EQ.0 .OR.  B.EQ.0 .OR.  C.EQ.0) GO TO 90
+      S = (A + B + C) / 2.0
+      AREA = SQRT( S * (S - A) * (S - B) * (S - C) )
+      WRITE(6,601) A,B,C,AREA
+      GO TO 10
+   50 WRITE(6,602)
+      STOP
+   90 WRITE(6,603)
+      STOP
+      END
+```
+
+Como se puede ver, en la programación imperativa temprana, uno de los principales problemas era la falta de abstracción y modularidad. Esto hacía difícil escribir programas grandes y complejos, ya que todo tenía que ser escrito de manera lineal con poca o ninguna capacidad para reutilizar código o dividir un programa en piezas más pequeñas y manejables.
+
+A medida que los programas se hacían más largos, parecía claro que el uso de `GOTO` suponía un problema bastante grande hasta el punto de que [Edsger Dijkstra](https://es.wikipedia.org/wiki/Edsger_Dijkstra) escribió su famoso arículo [go to considered harmful](https://homepages.cwi.nl/~storm/teaching/reader/Dijkstra68.pdf) donde alertaba del uso de esta instrucción y sentaba las bases de la programación estructurada.
+
+### Programación estructurada
+
+- El goto plantea un problema.
+- No hay una clara separación entre funciones, todo se basa en variables globales y GOTO
+- Aparece el concepto de abstracción. Podemos abstraernos de ciertas partes del código generando "funciones".
+
+- https://es.wikipedia.org/wiki/Programaci%C3%B3n_estructurada
+- https://desarrolloweb.com/articulos/programacion-estructurada
+
+#### El problema de la programación imperativa clásica
+
+### Orientado a objetos
+
+La programación orientada a objetos es un paradigma de programación que se basa en el concepto de "objetos", los cuales son entidades que tienen características y comportamientos. La programación orientada a objetos busca modelar la realidad en el mundo de la informática, haciendo que el código sea más fácil de entender y mantener.
+
 ### Funcional
 
 La programación funcional es un paradigma de programación que se centra en el cálculo y la resolución de problemas a través de la composición y aplicación de funciones matemáticas. Surgió como una forma de mejorar la eficiencia y la legibilidad del código, al enfocarse en el uso de funciones puras y evitar el uso de estado mutable y efectos secundarios.
@@ -162,16 +241,6 @@ La programación funcional es buena para trabajar concurrentemente debido a que 
 Esto facilita la implementación de concurrencia, ya que las funciones pueden trabajar de forma simultánea sobre los mismos datos sin tener que preocuparse por conflictos o interbloqueos. Además, el uso de datos inmutables también permite implementar paralelismo de forma más eficiente, ya que las operaciones pueden ejecutarse en diferentes hilos de forma concurrente sin tener que sincronizar el acceso a los datos.
 
 En Typescript se pueden utilizar características de la programación funcional como la inferencia de tipos, la composición de funciones y el uso de operadores como map, filter y reduce. Además, Typescript también admite el uso de funciones de orden superior y el concepto de tipos de datos inmutables.
-
-### Orientado a objetos
-
-La programación orientada a objetos es un paradigma de programación que se basa en el concepto de "objetos", los cuales son entidades que tienen características y comportamientos. La programación orientada a objetos busca modelar la realidad en el mundo de la informática, haciendo que el código sea más fácil de entender y mantener.
-
-### Programación imperativa
-
-La programación imperativa es un paradigma de programación que se enfoca en la ejecución de órdenes o instrucciones para realizar una tarea específica. En este enfoque, se utilizan estructuras de control de flujo como bucles y condicionales para determinar el orden en que se deben ejecutar las instrucciones. La programación imperativa también incluye la manipulación de variables y la asignación de valores a estas para controlar el comportamiento del programa. Este paradigma se caracteriza por su enfoque en la ejecución de tareas y su énfasis en la lógica y la secuencia de ejecución de las instrucciones.
-
-Los origenes de la programación imperativa se remontan a la década de 1950, cuando se desarrollaron lenguajes de programación como FORTRAN y COBOL que permitían a los programadores escribir código que se ejecutaba en un orden secuencial. Con el tiempo, estos lenguajes evolucionaron y se añadieron nuevas características como estructuras de control de flujo y la manipulación de variables. Actualmente, la programación imperativa sigue siendo uno de los paradigmas más utilizados en la industria del desarrollo de software.
 
 ## Principios
 
@@ -418,7 +487,7 @@ figura.area; // 9
 
 Como podemos ver en el código superior el comportamiento cambia y por tanto decimos que no cumple LSP.
 
-##### Conclusión
+##### Conclusión
 
 El LSP nos dice simplemente que **a la hora de implementar una interfaz tenemos que asegurarnos de que cualquier implementación de esta interfaz es totalmente intercambiable. Esto implica que los detalles de implementación no van a exponerse nunca "hacia arriba".**
 
