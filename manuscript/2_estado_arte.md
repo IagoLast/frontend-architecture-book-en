@@ -115,6 +115,8 @@ function MortageComponent(props: IMortage) {
 
 Los paradigmas de programación son una serie de categorías en las que podemos clasificar diferentes filosofías y teorías de programación. Cada uno de ellos tiene sus propios pros y contras. A grandes rasgos podemos decir que un determinado paradigma de programación "limita" lo que se nos permite hacer como programadores.
 
+
+
 - Mencionar a ada lovelace como primera programadora
 - Mencionar a Konrad Zuse como primer programador práctico (?) o al menos el primero que vió los resultados de su código.
   - https://www.youtube.com/watch?v=aUXnhVrT4CI
@@ -149,13 +151,11 @@ Los paradigmas de programación son una serie de categorías en las que podemos 
 
 ### Programación imperativa clásica.
 
-La programación imperativa es un paradigma de programación que se enfoca en la ejecución de órdenes o instrucciones para realizar una tarea específica.
-
-Los origenes de la programación imperativa se remontan a la década de 1950, cuando se desarrollaron lenguajes de programación como FORTRAN y COBOL que permitían a los programadores escribir código que se ejecutaba en un orden secuencial, sin apenas instrucciones de control de flujo dado que como podemos ver en la siguiente imagen, el conjunto de instrucciones era muy reducido:
+Los origenes de la programación imperativa se remontan a la década de 1950, cuando se desarrollaron lenguajes de programación como FORTRAN y COBOL que permitían a los programadores escribir código que se ejecutaba en un orden secuencial utilizando un conjunto reducido de instrucciones.
 
 ![](resources/img/3/fortran_manual.png)
 
-Como resultado Los programas eran planos y no existia el concepto de anidación. Para alterar la secuencia del programa había que usar las etiquetas de las instrucciones ( un número en las 5 primeras columnas de cada linea.)
+Como resultado Los programas eran prácticamente lineales y no existia el concepto de anidación ni de subrutina. Para alterar la secuencia del programa había que "Saltar" a las etiquetas de las instrucciones ( un número en las 5 primeras columnas de cada linea.)
 
 Obsérvese que el `IF` no se parece a los que estamos ahora acostumbrados si no que un IF recibe un valor y 3 números indicando la instrucción a la que se transferirá el control si el valor es menor igual o mayor a cero:
 
@@ -180,7 +180,15 @@ C FINAL DEL PROGRAMA
   500 STOP
 ```
 
-Esto hace que el flujo sea bastante dificil de seguir y de depurar. Obsérvese un ejemplo más complejo de un programa que calcula el área de un triángulo dados sus 3 lados:
+1. Primero, se declara una variable llamada "VALOR" y se le asigna el valor 1.
+2. Luego, se realiza un salto condicional utilizando la estructura IF (condición) sentencia1, sentencia2, sentencia3. Esto significa que si la condición se cumple (es decir, si VALOR es menor que cero), se ejecutará la sentencia1 (que en este caso es el bloque 200), si no se cumple y VALOR es igual a cero, se ejecutará la sentencia2 (que en este caso es el bloque 300), y si no se cumple ni la sentencia1 ni la sentencia2 (es decir, si VALOR es mayor que cero), se ejecutará la sentencia3 (que en este caso es el bloque 400).
+3. A continuación, se encuentran tres bloques diferentes que se ejecutan dependiendo de si la variable VALOR es menor que cero, igual a cero o mayor que cero.
+4. En el primer bloque (200), se escribe en la salida estándar (6) el mensaje "MENOR QUE CERO" utilizando un formato específico (201). Luego, se salta al final del programa utilizando la sentencia GO TO (202).
+5. En el segundo bloque (300), se escribe en la salida estándar (6) el mensaje "IGUAL QUE CERO" utilizando un formato específico (301). Luego, se salta al final del programa utilizando la sentencia GO TO (302).
+6. En el tercer bloque (400), se escribe en la salida estándar (6) el mensaje "MAYOR QUE CERO" utilizando un formato específico (401). Luego, se salta al final del programa utilizando la sentencia GO TO (403).
+7. Finalmente, el programa llega al final y se detiene utilizando la sentencia STOP (500).
+
+Como se puede ver, este tipo de programación hace que el flujo sea bastante dificil de seguir y de depurar. Esto se ve de forma clara en el siguiente ejemplo, un programa que [calcula el área de un triángulo dados sus lados](https://es.wikipedia.org/wiki/F%C3%B3rmula_de_Her%C3%B3n).
 
 ```fortran
 C AREA OF A TRIANGLE - HERON'S FORMULA
@@ -207,7 +215,24 @@ C INPUT ERROR DISPAY ERROR MESSAGE ON OUTPUT
       END
 ```
 
-Como se puede ver, en la programación imperativa temprana, uno de los principales problemas era la falta de abstracción y modularidad. Esto hacía difícil escribir programas grandes y complejos, ya que todo tenía que ser escrito de manera lineal con poca o ninguna capacidad para reutilizar código o dividir un programa en piezas más pequeñas y manejables.
+En la programación imperativa temprana, uno de los principales problemas era la falta de abstracción y modularidad. Esto hacía difícil escribir programas grandes y complejos, ya que todo tenía que ser escrito de manera lineal, utilizando variables globales y con poca o ninguna capacidad para reutilizar código o dividir un programa en piezas más pequeñas y manejables.
+
+Comparémoslo con un programa moderno:
+
+```ts
+function main(a, b, c) {
+  _checkValues(a, b, c);
+  _computeArea(a, b, c);
+}
+
+function _checkValues(a, b, c) {
+  if (a === 0 || b === 0 || c === 0) {
+    throw Error("Zero value");
+  }
+}
+
+function _computeArea() {}
+```
 
 A medida que los programas se hacían más largos, parecía claro que el uso de `GOTO` suponía un problema bastante grande hasta el punto de que [Edsger Dijkstra](https://es.wikipedia.org/wiki/Edsger_Dijkstra) escribió su famoso arículo [go to considered harmful](https://homepages.cwi.nl/~storm/teaching/reader/Dijkstra68.pdf) donde alertaba del uso de esta instrucción y sentaba las bases de la programación estructurada.
 
