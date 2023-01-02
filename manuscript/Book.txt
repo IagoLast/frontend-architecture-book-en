@@ -1,6 +1,10 @@
 0_introduccion.md
 1_medir.md
-2_estado_arte.md
-3_frameworks.md
-4_a_recursivas.md
+2_arquitecturas_limpias.md
+3_paradigmas_de_programacion.md
+4_principios.md
+5_patrones.md
+6_arquitectura_hexagonal.md
+7_librerias_y_frameworks.md
+8_arquitecturas_recursivas.md
 references.md
