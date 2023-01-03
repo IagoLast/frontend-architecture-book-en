@@ -32,25 +32,13 @@ Aunque no es estrictamente necesario creo que es interesante entender cómo func
 
 ### Código binario.
 
-Seguro que el lector ha escuchado cientos de veces la frase de "en la informática todo son unos y ceros" pero ¿realmente se ha parado a pensar cómo funciona todo eso?.
-Empecemos por el principio, la numeración binaria no es más que una forma de representar los números utilizando dos símbolos, el uno (1) y el cero (0).
-De la misma forma que para representar el numero cinco podemos utilizar diferentes sistemas:
+Seguro que el lector ha escuchado cientos de veces la frase de "en la informática todo son unos y ceros" pero ¿realmente se ha parado a pensar cómo funciona todo eso?¿Cómo funciona el código binario?. En realidad es muy sencillo, la numeración binaria no es más que una forma de representar los números utilizando dos símbolos, el uno (1) y el cero (0).
 
-- Palabras: `cinco`
-- Números romanos: `V`
-- Numeros Árabes: `5`
-- Binario: `101`
-
-En mi experiencia, la forma más sencilla de entender el código binario es la metáfora de los cubos de agua.
-Imaginemos 4 cubos de agua donde, de derecha a izquierda van doblando su capacidad. Un litro, dos litros, cuatro litros y ocho litros:
-
-![](resources/img/3/water_0.png)
-
-Ahora imaginemos que escribimos un 0 si el cubo está vacío y que escribimos un 1 si el cubo está lleno de agua.
+En mi experiencia la forma más sencilla de entender el código binario ustilizando cubos de agua. Imaginemos 4 cubos de agua que de derecha a izquierda van doblando su capacidad. (Un litro, dos litros, cuatro litros y ocho litros). Para que sea más claro escribimos un 0 debajo el cubo si este está vacío y escribimos un 1 si está lleno.
 
 ![](resources/img/3/water_1.png)
 
-Si "llenamos los cubos" y sumamos el total de litros, tendremos el número en base 10 correspondiente al número en binario. Por ejemplo
+Al "llenar los cubos" y sumar el total de litros, tendremos el número en base 10 correspondiente al número en binario escrito debajo. Por ejemplo
 si queremos representar el numero nueve, en binario será `1001`:
 
 ![](resources/img/3/water_2.png)
