@@ -2,39 +2,91 @@
 
 Los paradigmas de programación son una serie de categorías en las que podemos clasificar diferentes filosofías y teorías de programación. Cada uno de ellos tiene sus propios pros y contras. A grandes rasgos podemos decir que un determinado paradigma de programación "limita" lo que se nos permite hacer como programadores.
 
-- Mencionar a ada lovelace como primera programadora
-- Mencionar a Konrad Zuse como primer programador práctico (?) o al menos el primero que vió los resultados de su código.
-  - https://www.youtube.com/watch?v=aUXnhVrT4CI
-- En última instancia los programas son largas cadenas de unos y ceros.
-  - Como dato curioso, cualquier programa puede ser reducido a un número.
-- Si existen lenguajes de programación no es para las máquinas, los lenguajes existen para que los humanos sean más productivos.
-- A lo largo de la historia los lenguajes han ido evolucionando.
-- El kaos, la programación funcional y la programación orientada a objetos.
-- Intentar dar un poco de historia.
-- Fortran + Cobol
-- Dijstra + Teorema de la programación estructurada
-  - Todo programa puede reducirse a secuencia, condicion y bucle.
-- Lisp basado en lambda cálculo
-  - Conceptos de la programación funcional son extremadamente útiles.
-- Programación orientada a objetos.
-- Programación declarativa:
+En este capítulo revisaremos los paradigmas de programación más importantes y estudiaremos su origen, ventajas e inconvenientes.
+Empezando por orígenes de la programación y terminando por su aplicación en programación frontend moderna donde gracias a lenguajes como
+Typescript podemos utilizar lo mejor de cada paradigma.
 
-  - Por ejemplo: React --> Decimos qué queremos pero el motor de React se encarga de servirlo.
+## Un poco de historia.
 
-- Conclusiónes
+En el año 1936 Reino unido y Alemania se enfrentaban militarmente en lo que hoy en día conocemos como "la segunda guerra mundial". Uno de los grandes dolores de cabeza para el bando Aliado era que los alemanes utilizaban una máquina llamada "Enigma" para cifrar todas sus comunicaciones.
 
-  - A lo largo de la historia han surgido diferentes paradigmas de programación que recomiendan no hacer ciertas cosas.
-  - El objetivo final es producir código más mantenible.
-  - Typescript puede considerarse multi-paradigma y ofrece herramientas de los paradigmas mencionados.
+Simplificandolo mucho, podemos decir que la máquina Enigma se trataba de una maquina de escribir que cambiaba las letras en función de la configuración de una serie de rotores. Para descifrar los mensajes escritos con Enigma es suficiente con conocer la configuración original y realizar el proceso inverso, pero si esta configuración se desconoce hay que probar todas las combinaciones posibles hasta que una de ellas resulte en un mensaje con sentido.
 
-- **Programación imperativa:** se enfoca en cómo ejecutar una tarea específica utilizando instrucciones específicas y cambiando el estado de la memoria del programa.
-- **Programación declarativa:** se enfoca en qué se quiere hacer en lugar de cómo hacerlo, permitiendo a la computadora deducir el mejor método para realizar la tarea.
-- **Programación orientada a objetos:** se enfoca en la creación de objetos que contienen datos y métodos, permitiendo una mayor modularidad y reutilización de código.
-- **Programación funcional:** se enfoca en el uso de funciones matemáticas y el manejo de datos en forma de expresiones y no de instrucciones imperativas.
-- **Programación lógica:** se enfoca en la utilización de reglas lógicas para resolver problemas de manera declarativa.
-- **Programación reactiva:**
+Dado que probar todas estas combinaciones a mano en un tiempo razonable era una tarea casi imposible, [Alan Turing](https://es.wikipedia.org/wiki/Alan_Turing), el matemático británico encargado de descifrar los codigos alemanes se planteó construir una máquina que le ayudase en su misión.
+
+Cómo resultado se creo [el "Bombe"](https://es.wikipedia.org/wiki/Bombe), una máquina que ayudó a los aliados a romper el cifrado de la máquina enigma, a ganar la guerra y, suponemos, a animar a Turing a proseguir en sus investigaciones sobre lo que el llamaba "Máquinas de computar". La función del Bombe, era probar diferentes configuraciones de la máquina Enigma una velocidad sobre-humana hasta dar con la correcta.
+
+Aunque esta máquina funcionaba correctamente, no podría realizar funciones diferentes a su propósito original de descifrar códigos. Turing quería ir más allá y crear una máquina que pudiese realizar cualquier cálculo que se le solicitase.
+
+En 1945 presentó su [propuesta para el desarrollo de un motor de computación automático.](https://www.npl.co.uk/getattachment/about-us/History/Famous-faces/Alan-Turing/turing-proposal-Alan-LR.pdf?lang=en-GB) donde se describe detalladamente el funcionamiento y piezas de uno de los primeros ordenadores de la historia.
+
+Una de las ideas brillantes de Turing fué plantear el concepto de lo que hoy en día se conoce como máquina de turing universal. Una máquina que no tiene una función específica si no que puede ejecutar cualquier programa gracias a que en su memoria tiene mezclados instrucciones y datos.
+
+Gracias a esta universalidad, el programador puede crear un programa arbitrario y hacer que la máquina lo ejecute, sea descifrar códigos secretos, calcular trayectorias de proyectiles, o subir una foto a una red social. Este principio de [máquina Turing universal](https://es.wikipedia.org/wiki/M%C3%A1quina_de_Turing_universal) sigue vigente en los ordenadores modernos, la principal diferencia es que los programas escritos por Turing se almacenaban en forma de tarjetas perforadas y hoy en día disponemos de lenguajes de programación que transforman palabras en "lenguaje máquina".
+
+![Tarjetas perforadas con instrucciones](<resources/img//3/Punch_cards_in_tray_for_Pilot_ACE_computer_built_at_the_National_Physical_Laboratory_c._1950_(9672239226).jpg>)
+
+## Sumando números a bajo nivel
+
+Aunque no es estrictamente necesario creo que es interesante entender cómo funciona un ordenador a bajo nivel y cómo un procesador entiende y ejecuta instrucciones en binario. Conocer esto, nos dará perspectiva sobre por que y para qué surgieron los primeros lenguajes de programación y sobre todo, que papel juega la arquitectura de software en todo esto.
+
+### Código binario.
+
+Seguro que el lector ha escuchado cientos de veces la frase de "en la informática todo son unos y ceros" pero ¿realmente se ha parado a pensar cómo funciona todo eso?.
+Empecemos por el principio, la numeración binaria no es más que una forma de representar los números utilizando dos símbolos, el uno (1) y el cero (0).
+De la misma forma que para representar el numero cinco podemos utilizar diferentes sistemas:
+
+- Palabras: `cinco`
+- Números romanos: `V`
+- Numeros Árabes: `5`
+- Binario: `101`
+
+En mi experiencia, la forma más sencilla de entender el código binario es la metáfora de los cubos de agua.
+Imaginemos 4 cubos de agua donde, de derecha a izquierda van doblando su capacidad. Un litro, dos litros, cuatro litros y ocho litros:
+
+![](resources/img/3/water_0.png)
+
+Ahora imaginemos que escribimos un 0 si el cubo está vacío y que escribimos un 1 si el cubo está lleno de agua.
+
+![](resources/img/3/water_1.png)
+
+Si "llenamos los cubos" y sumamos el total de litros, tendremos el número en base 10 correspondiente al número en binario. Por ejemplo
+si queremos representar el numero nueve, en binario será `1001`:
+
+![](resources/img/3/water_2.png)
+
+Para representar el número 10 tendremos `1010`:
+
+![](resources/img/3/water_3.png)
+
+Y para representar el 3 tendremos `0011`:
+
+![](resources/img/3/water_4.png)
+
+Obsérvese que al igual que con nuestros "números tradicionales" los ceros a la izquierda se puede ignorar. El número ocho se puede respresentar `8` o `00000008`, en binario el numero uno se puede representar `1` 0 `000000000...000001`.
+
+Dado que hacer computadoras que funcionen con cubos y agua no sería demasiado práctico, hoy en día utilizamos transistores y electricidad, pero la idea esencial es la misma.
+
+### Sumando números binarios
+
+Ahora que conocemos el código binario y sabemos que podemos almacenar números utilziando electricidad y transistores me gustaría hacer un ejercicio mental donde diseñamos un pequeño ordenador que recibe instrucciones en binario y ejecutamos un programa de ejemplo para entender la importancia de los lenguajes de programación.
+
+- Explicar cómo se suman dos números en binario.
+- Explicar que esto se hacia mediante tarjetas perforadas.
+- Luego apareció el lenguaje ensamblador.
+- A continuación aparecieron lenguajes más avanzados (Fortran y COBOL).
+- Concluir que los lenguajes de programación existen para facilitar la vida a los programadores.
+  - Lo dificil de programar no es esciribir código que funcione, es esciribr código fácil de mantener.
+  - La arquitectura juega un papel fundamental en esto.
+- Los lenguajes han ido evolucionando y se han presentado lo que llamamos "Paradigmas de programación"
 
 ## Programación imperativa clásica. de programación
+
+**Conceptos apartado**
+
+- Explicar los origenes de programación imperativa.
+- Era programación lineal, con saltos aleatorios, sin bucles y con variables globales.
+- Presentaba muchos problemas cuando los programas crecían.
 
 Los origenes de la programación imperativa se remontan a la década de 1950, cuando se desarrollaron lenguajes de programación como FORTRAN y COBOL que permitían a los programadores escribir código que se ejecutaba en un orden secuencial utilizando un conjunto reducido de instrucciones.
 
@@ -123,16 +175,30 @@ A medida que los programas se hacían más largos, parecía claro que el uso de 
 
 ## Programación estructurada de programación
 
-- El goto plantea un problema.
-- No hay una clara separación entre funciones, todo se basa en variables globales y GOTO
-- Aparece el concepto de abstracción. Podemos abstraernos de ciertas partes del código generando "funciones".
+**Conceptos apartado**
+
+- Vistos los problemas de la programación estructurada clásica se producen varios eventos fundamentales:
+
+  - Dijstra publica el GOTO es un problema
+  - El teorema de la programación estructurada simplifica todo en 3 grandes instrucciones.
+  - Toma fuerza el concepto de proceso o "subrutina". Aparece el concepto de abstracción. Podemos abstraernos de ciertas partes del código generando "funciones".
 
 - https://es.wikipedia.org/wiki/Programaci%C3%B3n_estructurada
 - https://desarrolloweb.com/articulos/programacion-estructurada
 
+---
+
 ### El problema de la programación imperativa clásica de programación
 
 ## Orientado a objetos de programación
+
+**Conceptos apartado**
+
+- La programación orientada a objetos es otro paradigma de programación.
+- Se popularizó en la década de los 90
+- Se basa en que el código contiene Objetos, que se pueden crear y que comparten una estructura común a su "Clase".
+- Los objetos guardan estado en atributos y exponen comportamiento en métodos.
+- Los objetos permiten encapsular y abstraer información de forma sencilla.
 
 La programación orientada a objetos es un paradigma de programación que se basa en el concepto de "objetos", los cuales son entidades que tienen características y comportamientos. La programación orientada a objetos busca modelar la realidad en el mundo de la informática, haciendo que el código sea más fácil de entender y mantener.
 
@@ -151,3 +217,16 @@ La programación funcional es buena para trabajar concurrentemente debido a que 
 Esto facilita la implementación de concurrencia, ya que las funciones pueden trabajar de forma simultánea sobre los mismos datos sin tener que preocuparse por conflictos o interbloqueos. Además, el uso de datos inmutables también permite implementar paralelismo de forma más eficiente, ya que las operaciones pueden ejecutarse en diferentes hilos de forma concurrente sin tener que sincronizar el acceso a los datos.
 
 En Typescript se pueden utilizar características de la programación funcional como la inferencia de tipos, la composición de funciones y el uso de operadores como map, filter y reduce. Además, Typescript también admite el uso de funciones de orden superior y el concepto de tipos de datos inmutables.
+
+## Typescript, el lenguaje del frontend.
+
+- En el momento de escribir estas lineas Typescript es mi lenguaje favorito para programación frontend.
+- Ofrece características de programación imperativa, funcional y orientada a objetos.
+- ¿Cómo se debe usar Typescript?
+  - En mi experiencia es mala idea usar "Objetos" es mejor tener funciones puras y POJOS.
+  - Ejemplos y pros y contras.
+
+## Conclusión
+
+- Los lenguajes de programación se inventaron para facilitar la vida de los programadores.
+- Las máquinas trabajan estrictamente en binario.
