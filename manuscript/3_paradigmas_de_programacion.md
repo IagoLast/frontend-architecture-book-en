@@ -68,7 +68,7 @@ Ahora que conocemos el código binario y sabemos que podemos almacenar números 
   - La arquitectura juega un papel fundamental en esto.
 - Los lenguajes han ido evolucionando y se han presentado lo que llamamos "Paradigmas de programación"
 
-## Programación imperativa clásica. de programación
+## Programación imperativa clásica.
 
 **Conceptos apartado**
 
@@ -113,7 +113,7 @@ C FINAL DEL PROGRAMA
 6. En el tercer bloque (400), se escribe en la salida estándar (6) el mensaje "MAYOR QUE CERO" utilizando un formato específico (401). Luego, se salta al final del programa utilizando la sentencia GO TO (403).
 7. Finalmente, el programa llega al final y se detiene utilizando la sentencia STOP (500).
 
-Como se puede ver, este tipo de programación hace que el flujo sea bastante dificil de seguir y de depurar. Esto se ve de forma clara en el siguiente ejemplo, un programa que [calcula el área de un triángulo dados sus lados](https://es.wikipedia.org/wiki/F%C3%B3rmula_de_Her%C3%B3n).
+Como se puede ver, este tipo de programación hace que el flujo sea bastante dificil de seguir y de depurar. Esto se ve de forma clara en el programa (sacado de la Wikipedia) que [calcula el área de un triángulo dados sus lados](https://es.wikipedia.org/wiki/F%C3%B3rmula_de_Her%C3%B3n).
 
 ```fortran
 C AREA OF A TRIANGLE - HERON'S FORMULA
@@ -140,61 +140,175 @@ C INPUT ERROR DISPAY ERROR MESSAGE ON OUTPUT
       END
 ```
 
-En la programación imperativa temprana, uno de los principales problemas era la falta de abstracción y modularidad. Esto hacía difícil escribir programas grandes y complejos, ya que todo tenía que ser escrito de manera lineal, utilizando variables globales y con poca o ninguna capacidad para reutilizar código o dividir un programa en piezas más pequeñas y manejables.
-
-Comparémoslo con un programa moderno:
+En la programación imperativa temprana, uno de los principales problemas era la falta de abstracción y modularidad. Esto hacía difícil escribir programas grandes y complejos, ya que todo tenía que ser escrito de manera lineal, utilizando variables globales y con poca o ninguna capacidad para reutilizar código o dividir un programa en piezas más pequeñas y manejables. Comparémoslo con un programa moderno:
 
 ```ts
 function main(a, b, c) {
-  _checkValues(a, b, c);
-  _computeArea(a, b, c);
-}
-
-function _checkValues(a, b, c) {
-  if (a === 0 || b === 0 || c === 0) {
-    throw Error("Zero value");
+  if (!_checkIfValuesAreValid(a, b, c)) {
+    return "Invalid values, cannot compute area!";
   }
+  return _computeArea(a, b, c);
 }
 
-function _computeArea() {}
+function _checkIfValuesAreValid(a, b, c) {
+  return a >= 0 && b >= 0 && c >= 0;
+}
+
+function _computeArea(a, b, c) {
+  const s = (a + b + c) / 2;
+  const area = Math.sqrt(s * (s - a) * (s - b) * (s - c));
+  return area;
+}
 ```
 
-A medida que los programas se hacían más largos, parecía claro que el uso de `GOTO` suponía un problema bastante grande hasta el punto de que [Edsger Dijkstra](https://es.wikipedia.org/wiki/Edsger_Dijkstra) escribió su famoso arículo [go to considered harmful](https://homepages.cwi.nl/~storm/teaching/reader/Dijkstra68.pdf) donde alertaba del uso de esta instrucción y sentaba las bases de la programación estructurada.
+En este ejemplo, podemos ver que el programa se compone de una función principal `main` y dos sub-rutinas: `_checkIfValuesAreValid` y `_computeArea`. Esto hace que el programa sea mucho más fácil de leer y de entender, ya que cada función tiene un propósito concreto.
 
-## Programación estructurada de programación
+Si queremos analizar el comportamiento de `_checkIfValuesAreValid`, podemos hacerlo de forma independiente, sin tener que preocuparnos por el resto del programa, lo mismo ocurre con `_computeArea` donde el valor de `area` sólamente depende del valor de los tres parámetros de entrada.
 
-**Conceptos apartado**
+Además en la función main está claro que sólamente existen dos caminos posibles: o bien los valores son válidos y se calcula el área, o bien los valores no son válidos y se devuelve un mensaje de error.
 
-- Vistos los problemas de la programación estructurada clásica se producen varios eventos fundamentales:
+Estas estructuras (funciones y condicionales) que hoy nos parecen evidentes, no lo eran tanto en la programación imperativa temprana. De hecho, el GOTO era de las formas más habituales de controlar el flujo de un programa.
 
-  - Dijstra publica el GOTO es un problema
-  - El teorema de la programación estructurada simplifica todo en 3 grandes instrucciones.
-  - Toma fuerza el concepto de proceso o "subrutina". Aparece el concepto de abstracción. Podemos abstraernos de ciertas partes del código generando "funciones".
+## Programación estructurada
 
-- https://es.wikipedia.org/wiki/Programaci%C3%B3n_estructurada
-- https://desarrolloweb.com/articulos/programacion-estructurada
+En 1986 BÖhm, Corrado, and Jacopini Guiseppe publicaron lo que hoy en día se conoce como [teorema de la programación estructurada](https://en.wikipedia.org/wiki/Structured_program_theorem). En este paper demuestran que cualquier función computable puede ser representada por una combinación de tres tipos de instrucciones: secuencia, selección y repetición.
+
+- La secuencia consiste básicamente en un subgrograma (conjunto de instrucciones) uno tras otro.
+- La selección consiste en ejecutar un subprograma si se cumple una condición, y otra si no se cumple.
+- La repetición consiste en ejecutar una subprograma mientras se cumpla una condición.
+
+* Un subprograma no es más que un conjunto de instrucciones que se ejecutan de forma secuencial.
+
+Al contrario de lo que se pueda pensar, este teorema no entra a valorar si se debe o no cambiar el estilo de programación, sino que se limita a demostrar que cualquier función computable puede ser representada por una combinación de las tres instrucciones anteriores.
+
+No obstante, apenas dos años más tarde, [Edsger Dijkstra](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) publicó un artículo en el que afirmaba que el uso del GOTO era un problema y que debería ser eliminado de los lenguajes de programación modernos. Esto abrió un debate en la comunidad que duró varios años y que acabo dandole la razon a Dijkstra y es quizá el motivo por el que lenguajes como Typescript no contemplan el uso del GOTO.
+
+Quizá la lección que podemos aprender de todo esto es que el GOTO permite saltar desde una instrucción a literalmente cualquier parte del programa, para luego realizar sucesivos saltos similares. Esto produce sobre el programador una carga cognitiva muy alta, ya que para entender el flujo de un programa con GOTOs, es necesario tener en mente el estado de todas las variables y rehacer todos esos saltos mentalmente.
+
+Hoy en día no existe el GOTO pero seguimos teniendo saltos en el software mediante el uso de instrucciones condicionales. La complejidad de estos saltos se puede medir utilizando la llamada [complejidad ciclomática](https://es.wikipedia.org/wiki/Complejidad_ciclom%C3%A1tica), una medida de la complejidad de un programa basada en el número de caminos posibles que puede tomar un programa.
+
+## Programación funcional
+
+La programación funcional es un paradigma de programación que se centra en el cálculo y la resolución de problemas a través de la composición y aplicación de funciones matemáticas. Tiene su origen en el llamado [cálculo lambda](https://es.wikipedia.org/wiki/C%C3%A1lculo_lambda), desarrollado en la década de 1930 por [Alonzo Church](https://es.wikipedia.org/wiki/Alonzo_Church) y [Stephen Kleene](https://es.wikipedia.org/wiki/Stephen_Kleene).
+
+Esta base matemática hace que podamos utilizar herramientas formales para razonar sobre el comportamiento del código e incluso demostrar que se comporta de forma correcta.
+
+Las ventajas de la programación funcional incluyen una mayor facilidad para probar y depurar el código, una mayor escalabilidad y una mayor facilidad para trabajar con concurrencia y paralelismo. Sin embargo, su principal inconveniente es que puede ser difícil de aprender y entender para programadores acostumbrados a paradigmas de programación más tradicionales.
+
+Analizar en detalle todos los pros y contras de cada paradigma de programación nos llevaría capítulos enteros, por lo que nos limitaremos a destacar las ideas clave que es interesante tener en mente cuando trabajemos en aplicaciones frontend con typescript.
+
+### Funciones como objetos de primer orden
+
+En Typescript las funciones son objetos de primer orden lo que significa que podemos asignarlas a variables, pasarlas como parámetros a otras funciones, devolverlas como resultado de otras funciones, etc. Esta característica que puede parecer tan básica no esta presente en otros lenguajes de programación y nos ofrece un mundo de posibilidades.
+
+### Funciones puras y efectos secundarios
+
+Una de las características de la programación funcional es que las funciones son puras, es decir, no tienen efectos secundarios y su comportamiento es determinístico, veámoslo con unos ejemplos.
+
+```ts
+const contador = 0;
+
+function incrementar(incremento: number) {
+  return contador + incremento;
+}
+```
+
+En este caso tenemos una función `incrementar` que recibe un número y devuelve el resultado de sumarle 1 al contador. Esta función no puede considerarse pura porque el resultado de la función depende de un estado externo, en este caso la variable `contador`. Si llamamos a la función varias veces, el resultado será diferente cada vez.
+
+```ts
+const x = incrementar(123);
+```
+
+Viendo esa linea es imposible conocer el valor de x.
+
+Como hemos visto, ya en la programación imperativa temprana se desaconseja el uso de variables globales. Por lo general cualquier función impura puede transformarse en una función pura pasando como parámetros todos los datos que necesita para realizar su trabajo.
+
+```ts
+function incrementarPura(contador: number, incremento: number) {
+  return contador + incremento;
+}
+```
+
+En este caso la función `incrementarPura`no depende de ningún estado externo y su valor de retorno depende exclusivamente de los valores de los parámetros.
+
+```ts
+const x = incrementar(0, 8);
+const y = incrementar(2, 4);
+const z = incrementar(4, 6);
+```
+
+En este fragmento de código podemos conocer los valores esperados de `x`, `y` y `z` conociendo los valores de los argumentos.
+
+Otra característica de las funciones puras es que no tienen efectos secundarios, es decir, no modifican el estado del programa. Veamos un ejemplo:
+
+```ts
+const estado = {
+  valor: 1,
+};
+
+function incrementar(estado, incremento) {
+  estado.valor += incremento;
+}
+```
+
+En el ejemplo anterior, la función `incrementar` modifica el estado del programa, en este caso el objeto `estado`.
+
+Esto suele dar muchos problemas, especialmente en programas más grandes donde no es tan obvia la relación entre las funciones y el estado del programa.
+
+```ts
+const estado = { valor: 1 };
+
+incrementar(estado, 1);
+hacerUnaCosa(estado);
+hacerOtraCosa(estado);
+incrementar(estado, 10);
+```
+
+En el ejemplo anterior ¿Cúal es el valor final de `estado.valor`? En un principio todo apunta a que es `12`. Sin embargo, si `hacerUnaCosa` o `hacerOtraCosa` modifican el estado del programa, el valor final de `estado.valor` podría ser `2` o `11` o cualquier cosa inesperada.
+
+Este es el problema de los efectos secundarios, que la relación entre las funciones y el estado del programa no es obvia y hace que razonar sobre el comportamiento del programa se vuelva un problema muy complejo.
+
+Con todo lo anterior la moraleja que sacamos de la programación funcional es que las funciones deben ser puras y no deben tener efectos secundarios. Veamos un ejemplo:
+
+```ts
+function incrementar(estado, valor) {
+  return estado.valor + valor,
+}
+```
+
+Esta aproximación no tiene efectos secundarios y es pura, por lo que podemos usarla sin miedo a sufrir los problemas que se han descrito anteriormente.
+
+```ts
+const estado = { valor: 1 };
+
+estado.valor = incrementar(estado, 1);
+hacerUnaCosa(estado);
+hacerOtraCosa(estado);
+estado.valor = incrementar(10);
+```
+
+En el ejemplo anterior podemos decir con certeza que si se siguen los principios explicados en esta sección, el valor final de `estado.valor` será `12`. Ya que por convención sabemos que `hacerUnaCosa` y `hacerOtraCosa` no modifican el estado del programa.
+
+### Inmutabilidad
+
+Recuros:
+
+- https://stackoverflow.com/questions/34385243/why-is-immutability-so-important-or-needed-in-javascript
+- 
+
+
+- Explicar que es la inmutabilidad
+- Explicar que se puso de moda a raiz de react. Principalmente por temas de rendimiento.
+- Aunque en muchos casos es recomendable, ES UNA HERRAMIENTA MAS. Y en ocasiones no pasa nada por modificar el estado de ciertos objetos.
+- Decir que para condiciones de carrera es muy util. (Explicar el bug de CARTO).
 
 ---
 
-### El problema de la programación imperativa clásica de programación
+Para reforzar el concepto de que las funciones deben ser puras y no tener efectos secundarios, la programación funcional hace uso de la inmutabilidad. La inmutabilidad es un concepto que se basa en que los datos no pueden ser modificados, solo pueden ser creados y eliminados. De forma que nuestros programas deben reasignar valores si queremos modificarlos.
 
-## Orientado a objetos de programación
 
-**Conceptos apartado**
 
-- La programación orientada a objetos es otro paradigma de programación.
-- Se popularizó en la década de los 90
-- Se basa en que el código contiene Objetos, que se pueden crear y que comparten una estructura común a su "Clase".
-- Los objetos guardan estado en atributos y exponen comportamiento en métodos.
-- Los objetos permiten encapsular y abstraer información de forma sencilla.
 
-La programación orientada a objetos es un paradigma de programación que se basa en el concepto de "objetos", los cuales son entidades que tienen características y comportamientos. La programación orientada a objetos busca modelar la realidad en el mundo de la informática, haciendo que el código sea más fácil de entender y mantener.
-
-## Funcional de programación
-
-La programación funcional es un paradigma de programación que se centra en el cálculo y la resolución de problemas a través de la composición y aplicación de funciones matemáticas. Surgió como una forma de mejorar la eficiencia y la legibilidad del código, al enfocarse en el uso de funciones puras y evitar el uso de estado mutable y efectos secundarios.
-
-Las ventajas de la programación funcional incluyen una mayor facilidad para probar y depurar el código, una mayor escalabilidad y una mayor facilidad para trabajar con concurrencia y paralelismo. Sin embargo, su principal inconveniente es que puede ser difícil de aprender y entender para programadores acostumbrados a paradigmas de programación más tradicionales.
 
 La programación funcional es fácil de probar debido a que las funciones en este paradigma son puras, es decir, no tienen efectos secundarios y su comportamiento es determinístico. Esto significa que dado un conjunto de entradas, una función funcional siempre producirá el mismo resultado de salida, sin importar el estado del programa en un momento dado.
 
@@ -205,6 +319,18 @@ La programación funcional es buena para trabajar concurrentemente debido a que 
 Esto facilita la implementación de concurrencia, ya que las funciones pueden trabajar de forma simultánea sobre los mismos datos sin tener que preocuparse por conflictos o interbloqueos. Además, el uso de datos inmutables también permite implementar paralelismo de forma más eficiente, ya que las operaciones pueden ejecutarse en diferentes hilos de forma concurrente sin tener que sincronizar el acceso a los datos.
 
 En Typescript se pueden utilizar características de la programación funcional como la inferencia de tipos, la composición de funciones y el uso de operadores como map, filter y reduce. Además, Typescript también admite el uso de funciones de orden superior y el concepto de tipos de datos inmutables.
+
+## Programación orientada a objetos
+
+**Conceptos apartado**
+
+- La programación orientada a objetos es otro paradigma de programación.
+- Se popularizó en la década de los 90
+- Se basa en que el código contiene Objetos, que se pueden crear y que comparten una estructura común a su "Clase".
+- Los objetos guardan estado en atributos y exponen comportamiento en métodos.
+- Los objetos permiten encapsular y abstraer información de forma sencilla.
+
+La programación orientada a objetos es un paradigma de programación que se basa en el concepto de "objetos", los cuales son entidades que tienen características y comportamientos. La programación orientada a objetos busca modelar la realidad en el mundo de la informática, haciendo que el código sea más fácil de entender y mantener.
 
 ## Typescript, el lenguaje del frontend.
 
@@ -218,3 +344,7 @@ En Typescript se pueden utilizar características de la programación funcional 
 
 - Los lenguajes de programación se inventaron para facilitar la vida de los programadores.
 - Las máquinas trabajan estrictamente en binario.
+
+```
+
+```
