@@ -1,15 +1,15 @@
 # Arquitecturas recursivas.
 
-- En este capítulo se plantea una arquitectura para proyectos de frontend.
-- Como se organizan sus carpetas.
-- Como se organizan las dependendencias
+- En este capítulo se plantea una arquitectura para proyectos de _frontend_.
+- Cómo se organizan sus carpetas.
+- Cómo se organizan las dependendencias.
 - Cómo se maneja el estado.
 
 ## Introducción y principios
 
 Some text here
 
-## Organizacion de carpetas
+## Organización de carpetas
 
 Some text here
 
@@ -41,7 +41,7 @@ Some text here
 
 Some text here
 
-## Gestion de estado
+## Gestión de estado
 
 Some text here
 
@@ -53,7 +53,7 @@ Some text here
 
 Some text here
 
-## One way data flow + Floating state
+## _One way data flow_ + _Floating state_
 
 Some text here
 
@@ -61,15 +61,15 @@ Some text here
 
 Some text here
 
-## Auth0
+## _Auth0_
 
 Some text here
 
-## Firebase
+## _Firebase_
 
 Some text here
 
-## Oauth
+## _Oauth_
 
 Some text here
 
@@ -81,6 +81,6 @@ Some text here
 
 Some text here
 
-## Modals y tooltips
+## _Modals_ y _tooltips_
 
 Some text here
