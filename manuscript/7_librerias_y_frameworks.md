@@ -1,10 +1,10 @@
-# Frameworks
+# _Frameworks_
 
-## ¿Por que React, Vue y Angular?
+## ¿Por qué React, Vue y Angular?
 
-- Explicar en que contexto nace Angular 1.0, el primer framework de frontend.
-- Que problemas resuelve.
-- Como ha evolucionado el frontend desde ese momento
+- Explicar en qué contexto nace Angular 1.0, el primer _framework_ de _frontend_.
+- Qué problemas resuelve.
+- Cómo ha evolucionado el _frontend_ desde ese momento.
 
 
 ---
@@ -18,7 +18,7 @@ Un sistema de plantillas que facilita la creación de interfaces de usuario atra
 
 Una biblioteca de componentes preconstruidos que pueden ser reutilizados en diferentes aplicaciones.
 
-Una herramienta de testing integrada que permite a los desarrolladores probar su código de forma rápida y eficiente.
+Una herramienta de _testing_ integrada que permite a los desarrolladores probar su código de forma rápida y eficiente.
 
 Una herramienta de depuración integrada que facilita la identificación y solución de errores en el código.
 ---
@@ -43,6 +43,6 @@ Some text here
 
 Some text here
 
-## Hooks
+## _Hooks_
 
 Some text here
