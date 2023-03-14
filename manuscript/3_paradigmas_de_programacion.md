@@ -184,17 +184,17 @@ Hoy en día no existe el GOTO, pero seguimos teniendo saltos en el _software_ me
 
 ## Programación funcional
 
-La programación funcional es un paradigma de programación que se centra en el cálculo y la resolución de problemas a través de la composición y aplicación de funciones matemáticas. Tiene su origen en el llamado [cálculo lambda](https://es.wikipedia.org/wiki/C%C3%A1lculo_lambda), desarrollado en la década de 1930 por [Alonzo Church](https://es.wikipedia.org/wiki/Alonzo_Church) y [Stephen Kleene](https://es.wikipedia.org/wiki/Stephen_Kleene).
-
-Esta base matemática hace que podamos utilizar herramientas formales para razonar sobre el comportamiento del código e incluso demostrar que se comporta de forma correcta.
+La programación funcional es un paradigma de programación que se centra en el cálculo y la resolución de problemas a través de la composición y aplicación de funciones matemáticas. Tiene su origen en un área de las matemáticas denominada [cálculo lambda](https://es.wikipedia.org/wiki/C%C3%A1lculo_lambda), desarrollado en la década de 1930 por [Alonzo Church](https://es.wikipedia.org/wiki/Alonzo_Church) y [Stephen Kleene](https://es.wikipedia.org/wiki/Stephen_Kleene). Este origen matemático facilita la creación de herramientas formales para razonar sobre el comportamiento del código e incluso demostrar que se comporta de forma correcta.
 
 Las ventajas de la programación funcional incluyen una mayor facilidad para probar y depurar el código, una mayor escalabilidad y una mayor facilidad para trabajar con concurrencia y paralelismo. Sin embargo, su principal inconveniente es que puede ser difícil de aprender y entender para programadores acostumbrados a paradigmas de programación más tradicionales.
 
-Analizar en detalle todos los pros y contras de cada paradigma de programación nos llevaría capítulos enteros, por lo que nos limitaremos a destacar las ideas clave que es interesante tener en mente cuando trabajemos en aplicaciones _frontend_ con typescript.
+Analizar en profundidad este paradigma de programación nos podría llevar un capítulo entero, por lo que nos vamos a centrar en los 3 conceptos que, en mi opinión, tienen una aplicación directa en el mundo del frontend y en Typescript.
 
 ### Funciones como objetos de primer orden
 
-En Typescript las funciones son objetos de primer orden lo que significa que podemos asignarlas a variables, pasarlas como parámetros a otras funciones, devolverlas como resultado de otras funciones, etc. Esta característica que puede parecer tan básica no esta presente en otros lenguajes de programación y nos ofrece un mundo de posibilidades.
+En Typescript las funciones son tratadas como objetos. Lo que significa que entre otras cosas podemos asignarlas a variables, pasarlas como parámetros o devolverlas como resultado de otras funciones. Esta característica que puede parecer tan básica no esta presente en otros lenguajes de programación y supone una gran ventaja para el programador en términos de arquitectura.
+
+> TODO: Ejemplo de como en Java es una liada inyectar implementaciones y como en typescript es simplemente pasar una función.
 
 ### Funciones puras y efectos secundarios
 
@@ -208,7 +208,7 @@ function incrementar(incremento: number) {
 }
 ```
 
-En este caso tenemos una función `incrementar` que recibe un número y devuelve el resultado de sumarle 1 al contador. Esta función no puede considerarse pura, porque el resultado de la función depende de un estado externo, en este caso la variable `contador`. Si llamamos a la función varias veces, el resultado será diferente cada vez.
+En primer lugar tenemos que aclarar que cuando hablamos de funciones puras nos referimos a que el valor de retorno de una función depende exclusivamente de los valores de sus parámetros. En este caso tenemos una función `incrementar` que recibe un número y devuelve el resultado de sumarle 1 al contador. Esta función no puede considerarse pura, porque el resultado de la función depende de un estado externo, en este caso la variable `contador`. Si llamamos a la función varias veces, el resultado será diferente cada vez.
 
 ```ts
 const x = incrementar(123);
@@ -234,86 +234,159 @@ const z = incrementar(4, 6);
 
 En este fragmento de código podemos conocer los valores esperados de `x`, `y` y `z` conociendo los valores de los argumentos.
 
-Otra característica de las funciones puras es que no tienen efectos secundarios, es decir, no modifican el estado del programa. Veamos un ejemplo:
-
-```ts
-const estado = {
-  valor: 1,
-};
-
-function incrementar(estado, incremento) {
-  estado.valor += incremento;
-}
-```
-
-En el ejemplo anterior, la función `incrementar` modifica el estado del programa, en este caso el objeto `estado`.
-
-Esto suele dar muchos problemas, especialmente en programas más grandes donde no es tan obvia la relación entre las funciones y el estado del programa.
-
-```ts
-const estado = { valor: 1 };
-
-incrementar(estado, 1);
-hacerUnaCosa(estado);
-hacerOtraCosa(estado);
-incrementar(estado, 10);
-```
-
-En el ejemplo anterior ¿Cúal es el valor final de `estado.valor`? En un principio todo apunta a que es `12`. Sin embargo, si `hacerUnaCosa` o `hacerOtraCosa` modifican el estado del programa, el valor final de `estado.valor` podría ser `2`, `11` o cualquier cosa inesperada.
-
-Este es el problema de los efectos secundarios, que la relación entre las funciones y el estado del programa no es obvia y hace que razonar sobre el comportamiento del programa se vuelva un problema muy complejo.
-
-Con todo lo anterior la moraleja que sacamos de la programación funcional es que las funciones deben ser puras y no deben tener efectos secundarios. Veamos un ejemplo:
-
-```ts
-function incrementar(estado, valor) {
-  return estado.valor + valor,
-}
-```
-
-Esta aproximación no tiene efectos secundarios y es pura, por lo que podemos usarla sin miedo a sufrir los problemas que se han descrito anteriormente.
-
-```ts
-const estado = { valor: 1 };
-
-estado.valor = incrementar(estado, 1);
-hacerUnaCosa(estado);
-hacerOtraCosa(estado);
-estado.valor = incrementar(10);
-```
-
-En el ejemplo anterior podemos decir con certeza que si se siguen los principios explicados en esta sección, el valor final de `estado.valor` será `12`, ya que por convención sabemos que `hacerUnaCosa` y `hacerOtraCosa` no modifican el estado del programa.
-
 ### Inmutabilidad
 
-Recursos:
+Decimos que una estructura de datos es inmutable si sus propiedades no pueden ser modificadas una vez creadas.
+Es decir, una vez que se crea un objeto o una variable, su valor no puede ser alterado.
 
-- https://stackoverflow.com/questions/34385243/why-is-immutability-so-important-or-needed-in-javascript
-- 
+Las ventajas de la inmutabilidad se entienden mejor con un ejemplo ilustrado:
 
+Imaginemos que tenemos que implementar dos funciones `venderConDescuentoPorcentual` y `venderConDescuentoFijo`, ambas funciones reciben un objeto `Producto` y ejecutan la función `charge` para cobrar al usuario el precio final aplicando el descuento indicado.
 
-- Explicar qué es la inmutabilidad.
-- Explicar qué se puso de moda a raíz de _react_. Principalmente por temas de rendimiento.
-- Aunque en muchos casos es recomendable, ES UNA HERRAMIENTA MÁS. Y en ocasiones no pasa nada por modificar el estado de ciertos objetos.
-- Decir que para condiciones de carrera es muy útil (explicar el _bug_ de CARTO).
+Una versión mutable y propensa a errores del código puede ser esta:
+
+```ts
+const product1 = {
+  nombre: 'Producto 1',
+  price: {
+    value: 10,
+    currency: 'EUR'
+    discount: 0,
+    final: 10
+  }
+};
+
+function venderConDescuentoPorcentual(userEmail, product, discount) {
+  product.price.discount = discount;
+  // Calculamos el precio final
+  const product.price.final = product.price.value * product.price.discount;
+  // Cobramos al usuario el precio final
+  charge(product, userEmail);
+}
+
+function venderConDescuentoFijo(userEmail, product, discount){
+  product.price.final = product.price.value - discount;
+  // Cobramos al usuario el precio final
+  charge(product, userEmail);
+}
+```
+
+Es posible que este código se utilice de esta forma:
+
+```ts
+const product1 = {
+  nombre: 'Producto 1',
+  price: {
+    value: 10,
+    currency: 'EUR'
+    discount: 0,
+    final: 10
+  }
+};
+
+// Al usuario1 se le cobran 5€ y se sobreescribe el valor del producto.
+venderConDescuentoFijo('user1@example.com', product1, 5);
+// Al usuario2 se le cobran 4€ y se sobreescribe el precio final del producto a 4€
+venderConDescuentoPorcentual('user2@example.com', product1, .8);
+```
+
+O de esta:
+
+```ts
+const product1 = {
+  nombre: 'Producto 1',
+  price: {
+    value: 10,
+    currency: 'EUR'
+    discount: 0,
+    final: 10
+  }
+};
+
+// Al usuario2 se le cobran 8€ y se sobrescribe el precio final
+venderConDescuentoPorcentual('user2@example.com', product1, .8);
+// Al usuario se le cobran 3€ y se vuelve a sobreescribir el precio final del producto.
+venderConDescuentoFijo('user1@example.com', product1, 5);
+```
+
+En este ejemplo vemos una versión exagerada de los problemas que puede ocasionar la mutabilidad. Es interesante ver como incluso pasando un producto como parámetro el hecho de mutarlo hace que aparezcan efectos no deseados en el resto del código que hacen que sea una locura de mantener.
+
+Vamos a ver el mismo código siguiento una aproximación funcional:
+
+```ts
+
+const product1 = {
+  nombre: 'Producto 1',
+  price: {
+    value: 10,
+    currency: 'EUR'
+    discount: 0,
+    final: 10
+  }
+};
+
+function venderConDescuentoPorcentual(userEmail, product, discount) {
+  const productCopy = structuredClone(product);
+
+  productCopy.price.discount = discount;
+  productCopy.price.final = product.price.value * product.price.discount;
+
+  charge(productCopy, userEmail);
+}
+
+function venderConDescuentoFijo(userEmail, product, discount){
+  const productCopy = structuredClone(product);
+  productCopy.price.final = product.price.value - discount;
+
+  // Cobramos al usuario el precio final
+  charge(productCopy, userEmail);
+}
+```
+
+En esta versión hemos cambiado el código para que cree una copia del producto antes de realizar cualquier operación. De esta forma tan sencilla el producto que se pasa por parámetro no se modifica permaneciendo inmutable.
+
+```ts
+const p1 = {
+  nombre: 'Producto 1',
+  price: {
+    value: 10,
+    currency: 'EUR'
+    discount: 0,
+    final: 10
+  }
+};
+
+// Al usuario1 se le cobran 5€ siempre.
+venderConDescuentoFijo('user1@example.com', p1, 5);
+// Al usuario2 se le cobran 8€ siempre
+venderConDescuentoPorcentual('user2@example.com', p1, .8);
+```
+
+```ts
+const p1 = {
+  nombre: 'Producto 1',
+  price: {
+    value: 10,
+    currency: 'EUR'
+    discount: 0,
+    final: 10
+  }
+};
+
+// Al usuario2 se le cobran 8€ siempre
+venderConDescuentoPorcentual('user2@example.com', p1, .8);
+// Al usuario1 se le cobran 5€ siempre.
+venderConDescuentoFijo('user1@example.com', p1, 5);
+```
+
+Siendo formales, con este pequeño cambio hemos eliminado conacimiento de identidad y de ejecución. Dos formas de conacimiento dinámico muy difícil de detectar.
+
+> TODO:
+>
+> - Explicar que la inmutabilidad es muy util en entornos paralelos, donde multiples hilos de ejecución pueden estar modificando el mismo objeto.
+> - Explicar que se trata de una herramienta más y que no hay que volverse locos haciendo que todo sea inmutable.
 
 ---
-
-Para reforzar el concepto de que las funciones deben ser puras y no tener efectos secundarios, la programación funcional hace uso de la inmutabilidad. La inmutabilidad es un concepto que se basa en que los datos no pueden ser modificados, solo pueden ser creados y eliminados. De forma que nuestros programas deben reasignar valores si queremos modificarlos.
-
-
-
-
-
-La programación funcional es fácil de probar debido a que las funciones en este paradigma son puras, es decir, no tienen efectos secundarios y su comportamiento es determinístico. Esto significa que, dado un conjunto de entradas, una función funcional siempre producirá el mismo resultado de salida, sin importar el estado del programa en un momento dado.
-
-Esto hace que sea muy fácil probar las funciones, ya que solo se necesita verificar que para un conjunto de entradas se obtiene el resultado esperado, sin tener que preocuparse por el estado del programa o por efectos secundarios en otros componentes del código. Esto permite detectar errores de forma más rápida y eficiente, lo que mejora la calidad del código.
-
-La programación funcional es buena para trabajar concurrentemente debido a que promueve el uso de datos inmutables y evita el uso de estado mutable. Esto significa que los datos no pueden ser modificados una vez que son creados, lo que garantiza que se mantengan en un estado consistente durante toda la ejecución del programa.
-
-Esto facilita la implementación de concurrencia, ya que las funciones pueden trabajar de forma simultánea sobre los mismos datos sin tener que preocuparse por conflictos o interbloqueos. Además, el uso de datos inmutables también permite implementar paralelismo de forma más eficiente, ya que las operaciones pueden ejecutarse en diferentes hilos de forma concurrente sin tener que sincronizar el acceso a los datos.
-
-En Typescript se pueden utilizar características de la programación funcional como la inferencia de tipos, la composición de funciones y el uso de operadores como _map_, _filter_ y _reduce_. Además, Typescript también admite el uso de funciones de orden superior y el concepto de tipos de datos inmutables.
 
 ## Programación orientada a objetos
 
@@ -339,6 +412,10 @@ La programación orientada a objetos es un paradigma de programación que se bas
 
 - Los lenguajes de programación se inventaron para facilitar la vida de los programadores.
 - Las máquinas trabajan estrictamente en binario.
+
+```
+
+```
 
 ```
 
