@@ -390,33 +390,169 @@ Siendo formales, con este pequeño cambio hemos eliminado conacimiento de identi
 
 ## Programación orientada a objetos
 
-**Conceptos apartados**
+La programación orientada a objetos es un paradigma de programación que se basa en el concepto de "objetos", entidades que sirven para encapsular comportamientos y datos y que, al menos en teoría, ayudan al programador a realizar su tarea.
 
-- La programación orientada a objetos es otro paradigma de programación.
-- Se popularizó en la década de los 90.
-- Se basa en que el código contiene objetos, que se pueden crear y que comparten una estructura común a su «Clase».
-- Los objetos guardan estado en atributos y exponen comportamiento en métodos.
-- Los objetos permiten encapsular y abstraer información de forma sencilla.
+Personalmente no soy muy fan de aplicar programación orientada a objetos en entornos frontend ya que, como veremos más adelante, existen otras opciones en mi opinión mucho mejores.
+Con todo, creo que la programación orientada a objetos define una serie de principios y conceptos que es conveniente conocer.
 
-La programación orientada a objetos es un paradigma de programación que se basa en el concepto de «objetos», los cuales son entidades que tienen características y comportamientos. La programación orientada a objetos busca modelar la realidad en el mundo de la informática, haciendo que el código sea más fácil de entender y mantener.
+### Clases y Objetos
+
+En programación orientada a objetos una clase puede ser vista como una plantilla o un molde que define la estructura y el comportamiento de los objetos que se crean a partir de ella. Los objetos son cada una de las instancias concretas de una clase.
+
+### Herencia
+
+La herencia es una propiedad que tienen los lenguajes orientados a objetos que permite a un objeto heredar propiedades y comportamientos de otro objeto. En Typescript se puede definir una clase que herede de otra clase usando la palabra reservada `extends`.
+
+La herencia en Typescrip/Javascript se implementa mediante el uso de prototipos y estrictamente hablando no existen clases, son todo objetos que tienen una propiedad especial llamada prototipo que apunta a otro objeto.
+
+Personalmente no recomiendo hacer uso de la herencia. La herencia crea dependencias entre clases que pueden no ser evidentes haciendo que el código se vuelva muy complejo de entender y que por lo general son difíciles de deshacer.
+
+### Encapsulación
+
+Uno de los grandes principios de la programación orientada a objetos es el de la encapsulación. Como hemos visto en el apartado correspondiente los primeros programas definian una serie de variables "globales" y todo el estado del programa estaba mezclado y accesible desde todas partes.
+
+La encapsulación busca agrupar los datos y los comportamientos que dependen de esos datos en un mismo para que puedan ser fácilmente utilizados desde dentro pero que no puedan ser accedidos desde fuera.
+
+```ts
+class Persona {
+  private yearOfBirth: number;
+
+  constructor(yearOfBirth: number) {
+    this.yearOfBirth = yearOfBirth;
+  }
+
+  public getAge() {
+    const currentYear = new Date().getFullYear();
+    const age = currentYear - this.yearOfBirth;
+    return age;
+  }
+}
+
+let persona = new Persona(1990);
+const edad = persona.getAge();
+
+persona.yearOfBirth = 1991; // This does not work.
+```
+
+En cierta medida, la encapsulación puede ser vista como una forma de conseguir una especie de _"inmutabilidad parcial"_ dado que aunque el objeto sigue teniendo un estado mutable es posible limitar
+su modificación desde fuera.
+
+### Abstracción
+
+La abstracción es para mi, uno de los conceptos fundamentales de orientación a objetos y de arquiectura de software en general.
+
+La abstracción en software se puede definir como una operación mental destinada a aislar conceptualmente una propiedad o función concreta de una entidad ignorando otras propiedades del objeto en cuestión. Si nos centramos en orientación a objetos, estas abstracciones son las llamadas "clases".
+
+Cada clase representa una entidad concreta de nuestra lógica de negocio y representia mediante un conjunto de atributos las propiedades de la entidad y un conjunto de métodos que representan las operaciones que podemos realizar sobre la entidad.
+
+```ts
+class Person {
+  constructor() {}
+
+  public getFullName(): string {}
+}
+
+class PersonFromSpain extends Person {
+  constructor(private nombre, private apellidos: Array<string>) {
+    super();
+  }
+
+  public getFullName() {
+    return this.nombre + " " + this.apellidos.join(" ");
+  }
+}
+
+class PersonFromUSA extends Person {
+  constructor(
+    private firstName,
+    private middleName,
+    private lastName
+  ) {
+    super();
+  }
+
+  public getFullName() {
+    return (
+      this.firstName + " " + this.middleName + " " + this.lastName
+    );
+  }
+}
+```
+
+En este ejemplo tenemos dos clases que representan personas, una persona de España y otra de USA. Cada una de estas clases tiene un método `getFullName` que devuelve el nombre completo de la persona. Sin embargo, la forma en la que se construye el nombre completo es diferente en cada uno de los paises.
+
+Sin embargo hemos creado una abstracción `Person` que contiene un método `getFullName()` que nos devolverá un string con el nombre completo independientemente del país de la persona. Esto hace que podamos usarlo ignorando los "detalles".
+
+```ts
+function sayHi(person: Person) {
+  return `Hi ${person.getFullName()}`;
+}
+```
+
+En este ejemplo hemos creado una función `sayhi` que sencillamente devuelve un string saludando a una persona por su nombre completo.
+La función `sayHi` depende exclusivamente de la clase `Person`, pero no de la clase `PersonFromSpain` o `PersonFromUSA`. Esto nos permite cambiar la implementación de `PersonFromSpain` o `PersonFromUSA` sin que la función `sayHi` se vea afectada.
+
+Como he dicho anteriormente, no me gusta demasiado la programación orientada a objetos porque es relativamente fácil crear las abstracciones equivocadas y crear dependencias entre clases que pueden ser difíciles de deshacer. Pero si me parece útil poner ejemplos para entender el concepto de abstracción de forma sencilla.
+
+### Modularidad
+
+Otro concepto arraigado en la orientación a objetos es el de la modularidad. La modularidad se podría definir como la tendencia a dividir un sistema complejo en partes más pequeñas donde cada parte tiene una alta cohesión interna y una baja dependencia con el resto de partes.
+
+Al hablar de alta cohesión nos referimos a que las piezas de cada módulo tienen una relación estrecha entre sí. Mientras que al hablar de bajo acoplamiento nos referimos a que las piezas de cada módulo no dependen demasiado de las demás.
+
+Volviendo a nuestro ejemplo anterior, podríamos tener un módulo de recursos humanos, que conociese perfectamente todos los detalles de todos los tipos de `Persona` que podemos tener en nuestro sistema y por otra parte tener un módulo de `OnboardingDePersonas` que se encargase de dar la bienvenida a las personas que se incorporan a la empresa pero que no conoce nada de los detalles de cada tipo de persona.
+
+> TODO: Dibujo con un diagrama de dependencias?
 
 ## Typescript, el lenguaje del _frontend_
 
-- En el momento de escribir estas líneas Typescript es mi lenguaje favorito para programación _frontend_.
-- Ofrece características de programación imperativa, funcional y orientada a objetos.
-- ¿Cómo se debe usar Typescript?
-  - En mi experiencia es mala idea usar «Objetos», es mejor tener funciones puras y POJOS.
-  - Ejemplos, pros y contras.
+En el momento de escribir estas líneas, TypeScript es mi lenguaje favorito para programación frontend. Como un superconjunto tipado de JavaScript, TypeScript ofrece características de programación imperativa, funcional y orientada a objetos, que permiten a los desarrolladores escribir código seguún sus preferencias personales.
+
+En mi experiencia, es mala idea usar "Objetos" en TypeScript para el desarrollo frontend. En lugar de eso, es preferible optar por funciones puras y [POJOs (Plain Old JavaScript Objects)](https://en.wikipedia.org/wiki/Plain_old_Java_object). Esto significa que debemos priorizar el uso de funciones que no tengan efectos secundarios ni dependan de un estado mutable, y objetos simples que se comporten como estructuras de datos.
+
+```ts
+class Rectangulo {
+  constructor(private ancho: number, private alto: number) {}
+
+  getArea(): number {
+    return this.ancho * this.alto;
+  }
+}
+
+const rectangulo = new Rectangulo(4, 6);
+console.log(rectangulo.getArea());
+```
+
+```ts
+interface Rectangulo {
+  ancho: number;
+  alto: number;
+}
+
+function getArea(rectangulo: Rectangulo): number {
+  return rectangulo.ancho * rectangulo.alto;
+}
+
+const rectangulo: Rectangulo = { ancho: 4, alto: 6 };
+console.log(getArea(rectangulo));
+```
+
+**Pros:**
+
+1. **Simplicidad:** Al usar funciones puras y POJOs, el código es más fácil de leer y entender. Las funciones puras son más predecibles, ya que siempre devuelven el mismo resultado para los mismos argumentos.
+2. **Testabilidad:** Las funciones puras y los POJOs son más fáciles de probar, ya que no dependen del estado interno de un objeto. Esto facilita la escritura de pruebas unitarias y reduce la probabilidad de errores.
+3. **Reusabilidad:** Las funciones puras y los POJOs son más fáciles de reutilizar en diferentes partes de la aplicación o incluso en otros proyectos, ya que no están atados a una instancia específica de un objeto. Además el llamado duck typing permite que podamos cambiar los objetos con mucha más flexibilidad que si usaramos clases.
+
+**Contras:**
+
+1. **Mayor cantidad de código:** Al no utilizar objetos y métodos, es posible que se necesite escribir más código para manejar el estado y la lógica de la aplicación.
+2. **Menor encapsulamiento:** Al utilizar funciones puras y POJOs, la responsabilidad de mantener y gestionar el estado se traslada al desarrollador, lo que puede resultar en un menor encapsulamiento de la lógica de negocio.
 
 ## Conclusión
 
-- Los lenguajes de programación se inventaron para facilitar la vida de los programadores.
-- Las máquinas trabajan estrictamente en binario.
+En este apartado hemos repasado los diferentes paradigmas de programación que han existido a lo largo de la historia.
+Hemos empezado viendo cómo los primeros programadores se enfrentaron a la necesitad de esciribr programas cada vez más complejos y como los lenguajes evolucionaron para cubrir esa necesiadd dando como resultado tres paradigmas fundamentales: la programación imperativa, la programación funcional y la programación orientada a objetos.
 
-```
+De cada uno de esos paradigmas hemos repasado sus características fundamentales y hemos hecho una valoración de sus pros y sus contras.
 
-```
-
-```
-
-```
+Por último y dado que Typescript ofrece características de todos ellos, hemos dado una serie de consejos acerca de qué características del lenguaje y que enfoque usar en el desarrollo frontend.
