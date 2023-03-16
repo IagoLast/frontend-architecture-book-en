@@ -1,69 +1,28 @@
 # Paradigmas de programación
 
-Los paradigmas de programación son una serie de categorías en las que podemos clasificar diferentes filosofías y teorías de programación. Cada uno de ellos tiene sus propios pros y contras. A grandes rasgos podemos decir que un determinado paradigma de programación «limita» lo que se nos permite hacer como programadores.
-
-En este capítulo revisaremos los paradigmas de programación más importantes y estudiaremos su origen, ventajas e inconvenientes. Empezando por orígenes de la programación y terminando por su aplicación en programación _frontend_ moderna donde gracias a lenguajes como Typescript podemos utilizar lo mejor de cada paradigma.
+Los paradigmas de programación son categorías que nos permiten clasificar diferentes filosofías y teorías de programación. Cada uno de ellos tiene sus propias ventajas y desventajas, y en términos generales, pueden limitar lo que los programadores pueden hacer. En este capítulo, revisaremos los paradigmas de programación más importantes, estudiaremos su origen, ventajas e inconvenientes, comenzando por los orígenes de la programación y terminando con su aplicación en la programación frontend moderna donde gracias a lenguajes como Typescript, podemos aprovechar lo mejor de cada paradigma
 
 ## Un poco de historia
 
-En el año 1936 Reino unido y Alemania se enfrentaban militarmente en lo que hoy en día conocemos como «la segunda guerra mundial». Uno de los grandes dolores de cabeza para el bando Aliado era que los alemanes utilizaban una máquina llamada «Enigma» para cifrar todas sus comunicaciones.
+En 1936, el Reino Unido y Alemania se enfrentaron militarmente en lo que hoy conocemos como "la Segunda Guerra Mundial". Uno de los grandes desafíos para el bando Aliado era que los alemanes utilizaban una máquina llamada "Enigma" para cifrar todas sus comunicaciones.
 
-Simplificándolo mucho, podemos decir que la máquina Enigma se trataba de una máquina de escribir que cambiaba las letras en función de la configuración de una serie de rotores. Para descifrar los mensajes escritos con Enigma es suficiente con conocer la configuración original y realizar el proceso inverso, pero si esta configuración se desconoce hay que probar todas las combinaciones posibles hasta que una de ellas resulte en un mensaje con sentido.
+Simplificando bastante, podemos decir que la máquina Enigma era una máquina de escribir que cambiaba las letras en función de la configuración de una serie de rotores. Para descifrar los mensajes escritos con Enigma, es suficiente conocer la configuración original y realizar el proceso inverso, pero si esta configuración se desconoce, hay que probar todas las combinaciones posibles hasta que una de ellas resulte en un mensaje con sentido.
 
-Dado que probar todas estas combinaciones a mano en un tiempo razonable era una tarea casi imposible, [Alan Turing](https://es.wikipedia.org/wiki/Alan_Turing), el matemático británico encargado de descifrar los códigos alemanes se planteó construir una máquina que le ayudase en su misión.
+Dado que probar todas estas combinaciones a mano en un tiempo razonable era una tarea casi imposible, [Alan Turing](https://es.wikipedia.org/wiki/Alan_Turing), uno de los matemáticos británico encargado de descifrar los códigos alemanes, se planteó construir una máquina que le ayudase en su misión.
 
-Como resultado se creó [el "Bombe"](https://es.wikipedia.org/wiki/Bombe), una máquina que ayudó a los aliados a romper el cifrado de la máquina Enigma, a ganar la guerra y, suponemos, a animar a Turing a proseguir en sus investigaciones sobre lo que él llamaba «Máquinas de computar». La función del Bombe era probar diferentes configuraciones de la máquina Enigma una velocidad sobrehumana hasta dar con la correcta.
+Como resultado, se creó [el "Bombe"](https://es.wikipedia.org/wiki/Bombe), una máquina que ayudó a los aliados a romper el cifrado de la máquina Enigma, a ganar la guerra y, suponemos, a animar a Turing a proseguir en sus investigaciones sobre lo que él llamaba "máquinas de computar". La función del Bombe era probar diferentes configuraciones de la máquina Enigma a una velocidad sobrehumana hasta dar con la correcta.
 
-Aunque esta máquina funcionaba correctamente, no podría realizar funciones diferentes a su propósito original de descifrar códigos. Turing quería ir más allá y crear una máquina que pudiese realizar cualquier cálculo que se le solicitase.
+Aunque esta máquina funcionaba correctamente, no podía realizar funciones diferentes a su propósito original de descifrar códigos. Turing quería ir más allá y crear una máquina que pudiese realizar cualquier cálculo que se le solicitase.
 
-En 1945 presentó su [propuesta para el desarrollo de un motor de computación automático](https://www.npl.co.uk/getattachment/about-us/History/Famous-faces/Alan-Turing/turing-proposal-Alan-LR.pdf?lang=en-GB) donde se describe detalladamente el funcionamiento y piezas de uno de los primeros ordenadores de la historia.
+En 1945, presentó su [propuesta para el desarrollo de un motor de computación automático](https://www.npl.co.uk/getattachment/about-us/History/Famous-faces/Alan-Turing/turing-proposal-Alan-LR.pdf?lang=en-GB), donde se describe detalladamente el funcionamiento y piezas e instrucciones de uno de los primeros ordenadores de la historia.
 
-Una de las ideas brillantes de Turing fue plantear el concepto de lo que hoy en día se conoce como «máquina de turing universal». Una máquina que no tiene una función específica, sino que puede ejecutar cualquier programa gracias a que en su memoria tiene mezclados instrucciones y datos.
+Una de las ideas brillantes de Turing fue plantear el concepto de lo que hoy en día se conoce como "máquina de Turing universal". Una máquina que no tiene una función específica, sino que puede ejecutar cualquier programa gracias a que en su memoria tiene mezclados instrucciones y datos.
 
-Gracias a esta universalidad, el programador puede crear un programa arbitrario y hacer que la máquina lo ejecute, sea descifrar códigos secretos, calcular trayectorias de proyectiles o subir una foto a una red social. Este principio de [máquina Turing universal](https://es.wikipedia.org/wiki/M%C3%A1quina_de_Turing_universal) sigue vigente en los ordenadores modernos, la principal diferencia es que los programas escritos por Turing se almacenaban en forma de tarjetas perforadas y hoy en día disponemos de lenguajes de programación que transforman palabras en «lenguaje máquina».
+Gracias a esta universalidad, el programador puede crear un programa arbitrario y hacer que la máquina lo ejecute, ya sea descifrar códigos secretos, calcular trayectorias de proyectiles o subir una foto a una red social. Este principio de [máquina Turing universal](https://es.wikipedia.org/wiki/M%C3%A1quina_de_Turing_universal) sigue vigente en los ordenadores modernos; la principal diferencia es que los programas escritos por Turing se almacenaban en forma de tarjetas perforadas, y hoy en día disponemos de lenguajes de programación que transforman palabras en "lenguaje máquina".
 
-![Tarjetas perforadas con instrucciones](<resources/img//3/Punch_cards_in_tray_for_Pilot_ACE_computer_built_at_the_National_Physical_Laboratory_c._1950_(9672239226).jpg>)
+![Tarjetas perforadas con instrucciones](<resources/img//3/Punch_cards_in_tray_for_Pilot_ACE_computer_built_at_the_National_Physical_Laboratory_c._1950_(9672239226).jpg>).
 
-## Sumando números a bajo nivel
-
-Aunque no es estrictamente necesario creo que es interesante entender cómo funciona un ordenador a bajo nivel y cómo un procesador entiende y ejecuta instrucciones en binario. Conocer esto nos dará perspectiva sobre por qué y para qué surgieron los primeros lenguajes de programación y, sobre todo, qué papel juega la arquitectura de _software_ en todo esto.
-
-### Código binario
-
-Seguro que el lector ha escuchado cientos de veces la frase de «en la informática todo son unos y ceros», pero ¿realmente se ha parado a pensar cómo funciona todo eso? ¿Cómo funciona el código binario? En realidad es muy sencillo, la numeración binaria no es más que una forma de representar los números utilizando dos símbolos, el uno (1) y el cero (0).
-
-En mi experiencia la forma más sencilla de entender el código binario utilizando cubos de agua. Imaginemos 4 cubos de agua que de derecha a izquierda van doblando su capacidad (un litro, dos litros, cuatro litros y ocho litros). Para que sea más claro escribimos un 0 debajo del cubo si este está vacío y escribimos un 1 si está lleno.
-
-![alt_text](resources/img/3/water_1.png)
-
-Al «llenar los cubos» y sumar el total de litros, tendremos el número en base a 10 correspondiente al número en binario escrito debajo. Por ejemplo, si queremos representar el número nueve, en binario será `1001`:
-
-![alt_text](resources/img/3/water_2.png)
-
-Para representar el número 10 tendremos `1010`:
-
-![alt_text](resources/img/3/water_3.png)
-
-Y para representar el 3 tendremos `0011`:
-
-![alt_text](resources/img/3/water_4.png)
-
-Obsérvese que al igual que con nuestros «números tradicionales» los ceros a la izquierda se pueden ignorar. El número ocho se puede respresentar `8` o `00000008`, en binario el número uno se puede representar `1` o `000000000...000001`.
-
-Dado que hacer computadoras que funcionen con cubos y agua no sería demasiado práctico, hoy en día utilizamos transistores y electricidad, pero la idea esencial es la misma.
-
-### Sumando números binarios
-
-Ahora que conocemos el código binario y sabemos que podemos almacenar números utilizando electricidad y transistores me gustaría hacer un ejercicio mental donde diseñamos un pequeño ordenador que recibe instrucciones en binario y ejecutamos un programa de ejemplo para entender la importancia de los lenguajes de programación.
-
-- Explicar cómo se suman dos números en binario.
-- Explicar que esto se hacía mediante tarjetas perforadas.
-- Luego apareció el lenguaje ensamblador.
-- A continuación aparecieron lenguajes más avanzados (Fortran y COBOL).
-- Concluir que los lenguajes de programación existen para facilitar la vida a los programadores.
-  - Lo difícil de programar no es esciribir código que funcione, es escribir código fácil de mantener.
-  - La arquitectura juega un papel fundamental en esto.
-- Los lenguajes han ido evolucionando y se han presentado lo que llamamos «Paradigmas de programación».
+Esto implica un aspecto clave: todos los programas que escribamos tendrán una capacidad de cómputo equivalente a la de una máquina de Turing universal, y por lo tanto, la forma en que los representamos no afecta su ejecución ni su poder. Los paradigmas, los lenguajes y todas las herramientas que utilizamos como programadores son abstracciones sobre esta "Máquina de Turing", las cuales permiten a los humanos razonar sobre los programas de manera sencilla. Sin embargo, en términos prácticos, estas abstracciones no ofrecen ninguna ventaja para las computadoras, ya que, en última instancia, solo entienden unos y ceros.
 
 ## Programación imperativa clásica
 
