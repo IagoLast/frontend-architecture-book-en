@@ -296,58 +296,124 @@ function useChangePasswordComponent() {
 Por su parte el hook (controlador), no sabe nada de lo que sucede en la vista y se limita a guardar una variable `password` y ofrecer una función `handleChange` que puede ser utilizada por una vista para actualizar el valor de la variable `password`.
 Destacar también que passwordError no se guarda en un estado, si no que se calcula a partir del estado `password` utilizando el servicio de contraseñas. De cómo gestionar correctamente el estado se hablará en otra sección del este libro.
 
-## Contenentes con estado
+## Componentes con estado y componentes puros.
 
-En el ejemplo anterior hemos visto un componente `ChangePasswordComponent` que tiene un estado interno. Este estado interno es el que se utiliza para guardar la contraseña que el usuario va introduciendo en el input. Este estado interno es el que se utiliza para calcular el mensaje de error que se muestra cuando la contraseña es demasiado corta.
-
-Otro ejemplo más común de componentes con estado son aquellos que hacen una petición web. Imaginemos un componente `ChangeUsername` que permite al usuario modificar su nombre. Este componente realizará una petición al servidor para ver si el nombre de usuario está disponible o no.
+Uno de los objetivos fundamentales de la arquitectura del software es definir cómo se organiza la gestión de estado. Este tema se explicará de forma detallada en su sección correspondiente. Por ahora, basta con decir que podemos distinguir dos tipos de componentes: Componentes con estado y componentes "puros". A grandes rasgos podemos decir que los componentes puros son aquellos cuya UI resultante depende exclusivamente de sus propiedades.
 
 ```tsx
-import userRepository from "repositories/user.repository";
+function Saludar(props: PropsWithChildren<{ name: string }>) {
+  return <div>Hola {props.name}</div>;
+}
+```
 
-function ChangeUsernameComponent() {
-  const [error, setError] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [username, setUsername] = useState("");
+Este componente tiene un comportamiento determinista que depende exclusivamente del valor de `nombre`:
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    userRepository
-      .changeUsername(username)
-      .then(() => {
-        console.info("Username available");
-      })
-      .catch((err) => {
-        console.error("Username not available");
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  }
+```tsx
+<Saludar nombre="iago" /> // => <div>Hola iago</div>
+<Saludar nombre="juan" /> // => <div>Hola juan</div>
+```
 
-  if (isLoading) {
-    return <span>Loading...</span>;
-  }
+Por el contrario podríamos crear un componente `Counter` que tiene un estado interno que se incrementa cada vez que se hace click en un botón.
 
+```tsx
+function Counter() {
+  // Para complicarlo mas, se inicializa con un valor aleatorio entre 0 y 100
+  const [count, setCount] = useState(Math.floor(Math.random() * 100));
   return (
-    <form onSubmit={handleSubmit}>
-      <input type="text" value={username} onChange={handleChange} />
-      <button type="submit">Change username</button>
-      {error ? <span>{error}</span> : null}
-    </form>
+    <div>
+      <button onClick={() => setCount(count + 1)}>Increment</button>
+      <span>{count}</span>
+    </div>
   );
 }
 ```
 
-Este componente tiene un estado interno que se actualiza a si mismo de forma asíncrona cuando el usuario pulsa el botón de enviar. Este estado interno se utiliza para mostrar un mensaje de error cuando el nombre de usuario no está disponible. También tenemos la variable `isLoading` que se utiliza para mostrar un mensaje de carga mientras se está realizando la petición.
+```tsx
+// Al renderizar el Counter es imposible saber el valor que tendrá el contador
+<Counter /> // => <div><button>Increment</button><span>???</span></div>
+```
 
-Aunque tener componentes con estado no es necesariamente una mala práctica, estos componentes son más complicados de probar y por lo general de mantener. En ocasiones puede ser una buena idea descomponerlos en dos, el componente conteneder y un componente de vista.
+Este ejemplo puede parecer trivial, pero el problema aquí es que estamos creando una relación oculta entre el estado y la UI resultante. Imaginemos el kaos que esto puede suponer encontrar un error causado por un estado incorrecto en una aplicación con un árbol de más de 1000 componentes todos interactuando entre ellos.
 
-## Componentes funcionales
+Que los componentes tengan estado no es malo de por sí, pero es importante aplicar una serie de normas para hacer que las dependencias sean tan explícitas y claras como sea posible. La norma general dice:
 
-Some text here
+**Manten el estado lo más cerca posible de la UI que lo utiliza. En caso de que dos componentes compartan el mismo estado, muévelo al primer componente padre e inyéctalo mediante atributos**
 
-Some text here
+### Componentes puros
+
+Cualquier componente con estado puede transformarse en un componente funcional de forma sencilla siguiendo los siguientes pasos:
+
+1. Identificar el estado que se utiliza en el componente.
+2. Identificar los métodos que modifican el estado.
+3. Crear un componente puro que reciba el estado y los métodos como atributos.
+4. Crear un componente contenedor que se encargue de gestionar el estado y pasarle comunicárselo al componente puro.
+
+```tsx
+/**
+ * Componente contenedor cuya función es gestionar el estado.
+ */
+function CounterContainer() {
+  const [count, setCount] = useState(Math.floor(Math.random() * 100));
+  return (
+    <Counter count={count} increment={() => setCount(count + 1)} />
+  );
+}
+
+/**
+ * Componente puro que recibe el estado y los métodos como atributos.
+ * No tiene estado interno y su resultado depende exclusivamente de sus propiedades.
+ */
+function Counter(
+  props: PropsWithChildren<{ count: number; increment: () => void }>
+) {
+  return (
+    <div>
+      <button onClick={props.increment}>Increment</button>
+      <span>{props.count}</span>
+    </div>
+  );
+}
+```
+
+Trabajar con componentes puros tiene una serie de ventajas. Para empezar un componente puro es muy fácil de probar unitariamente. Basta con renderizarlo con un conjunto de propiedades conocidas y comprobar que el resultado cumple con lo esperado. Para probar los callbacks bastaría con comprobar que se ejecutan cuando el usuario interactua con el componente de una forma determinada.
+
+```tsx
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+test('Counter should render "123" when count is 123', () => {
+  render(<Counter count={123} increment={jest.fn()} />);
+  expect(screen.getByText("123")).toBeVisible();
+});
+
+test("Counter call the increment spy when the increment button is clicked", async () => {
+  const spy = jest.fn();
+  render(<Counter count={123} increment={spy} />);
+  await userEvent.click(screen.getByText("Increment"));
+  expect(spy).toHaveBeenCalled();
+});
+```
+
+Es importante recordar que en muchas ocasiones no es complicado realizar los tests desde el componente contenedor y si se da el caso, es preferible hacerlo desde ahí porque los tests deben de parecerse tanto como sea posible al código de producción y esto implica evitar en la medida de lo posible el uso de test doubles.
+
+En este caso particular el único reto es conocer el estado inicial, pero podemos inyectar un stub en el método `Math.random` para que siempre devuelva el mismo valor y así poder predecir el valor inicial del contador en el entorno del test. Sabiendo esto, podemos probar el componente contenedor de la siguiente forma:
+
+```tsx
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+test('Counter should render "123" when count is 123', async () => {
+  // Inyectamos un stub en Math.random para que siempre devuelva el mismo valor 0.123
+  jest.spyOn(Math, "random").mockReturnValue(0.123);
+  render(<CounterContainer />);
+  // Comprobamos que el contador se ha inicializado correctamente
+  expect(screen.getByText("123")).toBeVisible();
+  // Incrementamos el contador
+  await userEvent.click(screen.getByText("Increment"));
+  // Comprobamos que el contador se ha incrementado correctamente
+  expect(screen.getByText("124")).toBeVisible();
+});
+```
 
 ## Páginas
 
@@ -396,6 +462,10 @@ Some text here
 ## _Modals_ y _tooltips_
 
 Some text here
+
+```
+
+```
 
 ```
 
