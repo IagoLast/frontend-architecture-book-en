@@ -415,9 +415,141 @@ test('Counter should render "123" when count is 123', async () => {
 });
 ```
 
+De nuevo y como en casi todo cuando hablamos de ingeniería, no se debe aplicar ciegamente y transformar absolutamente todos nuestros componentes en compontentes puros con un container. Incluso [Dan Avramov reniega parcialmente](https://medium.com/@dan_abramov/smart-and-dumb-components-7ca2f9a7c7d0 de esta práctica] por considerar que la gente la aplica de forma dogmática y sin sentido.
+
 ## Páginas
 
-Some text here
+React nace como una librería de UI para generar componentes de forma declarativa. React no es un frámework y como tal no tiene una forma estándard de definir rutas.
+
+En la mayoría de los proyectos SPA se utiliza [React router](https://reactrouter.com/) y creo que el futuro está en [Tanstack router](https://tanstack.com/router).
+
+A grandes rasgos, la función de ambas librerías es mapear una ruta (URL) del navegador a un componente.
+
+```tsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+import {
+  createBrowserRouter,
+  RouterProvider,
+} from "react-router-dom";
+
+/**
+ * El router se encarga de asociar una ruta (path) a un componente react (element).
+ */
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <div>Hello world!</div>,
+  },
+  {
+    path: "/foo",
+    element: <div>FOO</div>,
+  },
+]);
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <RouterProvider router={router} />
+  </React.StrictMode>
+);
+```
+
+En mi caso, me gusta denominar a estos componentes asociados a una ruta como páginas. Estas páginas pueden tener a su vez componentes hijos asociados a una url que también denominaremos `páginas`
+
+```tsx
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <RootPage />,
+    children: [
+      {
+        path: "events/:id",
+        element: <EventPage />,
+      },
+      {
+        path: "profile",
+        element: <ProfilePage />,
+      },
+    ],
+  },
+]);
+```
+
+Gracias a esta estructura nuestra aplicación renderizará una serie de componentes en función de la ruta actual. Este patrón se está imponiendo en el desarrollo de aplicaciones web y los dos grandes frameworks de aplicaciones React Next.js y Remix se basan en esta estructura.
+
+![](/img/8/remix_0.png)
+![](/img/8/remix_1.png)
+![](/img/8/remix_2.png)
+![](/img/8/remix_3.png)
+
+Next.js por su parte, en su versión 13, sugiere usar lo que llaman _el directorio app_ donde cada carpeta se corresponde a un fragmento de la url y estas carpetas pueden contener a su vez otras carpetas que representan otros fragmentos. Se establece por tanto un sistema análogo, con la diferencia de que en el caso de Next.js la relación entre las rutas y los componentes es es implícita y se deduce a partir de una convención de nombres y estructuras de carpetas y en el caso de react router esta relación se define de forma explícita en el código.
+
+Sabiendo esto, y aunque no sea necesario, creo que es muy recomendable que las aplicaciones sigan una estructura similar a la recomendada por Next.js que se puede resumir de la siguiente manera:
+
+1. Tener una carpeta `pages` en el directorio `src` del proyecto.
+2. Dentro de esta carpeta crear una carpeta por cada ruta de la aplicación.
+3. En el caso de tener rutas anidadas, crear una carpeta pages por cada ruta anidada y repetir.
+
+> TODO: Imagen de ejemplo ? Link a repo de github?
+
+### Arquitectura recursiva
+
+Dentro de cada una de estas páginas podemos tener una carpeta `components` con todos los componentes que se utilizan **exclusivamente en esa página**. Esto nos permite tener una estructura de carpetas muy limpia y fácil de entender donde las dependencias entre componentes siempre están claras y las normas son muy sencillas de seguir.
+
+```
+├── pages
+├──── invoice_list
+├────── invoice_list.controller.ts
+├────── invoice_list.page.spec.tsx
+├────── invoice_list.page.tsx
+├────── invoice_list.service.ts
+├────── components
+├──────── invoice_list_item
+├────────── invoice_list_item.component.spec.tsx
+├────────── invoice_list_item.component.stories.tsx
+├────────── invoice_list_item.component.tsx
+├────── pages
+├──────── invoice_details.controller.tsx
+├──────── invoice_details.page.tsx
+├──────── invoice_details.service.tsx
+├──────── invoice_details.spec.tsx
+├──────── components
+```
+
+Seguir esta convención tiene una serie de implicaciones que me gustaría destacar. En primer lugar cualquier persona puede leer y entender esta convención en menos de un minuto y esto aporta mucho valor y acelera el onboarding de nuevas personas. En segundo lugar podemos intuir donde puede estar el origen de un problema sin demasiado esfuero. Si un cliente nos reporta que tiene un error cuando navega a `example.com/invoices/123` podemos intuir que el problema está en la página `invoice_details.page.tsx` y no en la página `invoice_list.page.tsx` o en el componente `invoice_list_item.component.tsx`. Por último y en mi opinión lo más importante es que sabemos que los cambios que hagamos en `invoice_list_item`, siempre que se sigan las normas de gestión de dependencias, jamás van a afectar a componentes hermanos en la jerarquía de carpetas.
+
+¿Y donde van los componentes que se comparten en diferentes lugares? Por ejemplo en la lista de facturas y en el detalle de facturas? Sencillo, en la carpeta `components` de primer nivel.
+
+```
+├── /components
+├──── invoice_amount
+├────── invoice_amount.component.tsx
+├────── invoice_amount.spec.tsx
+├── /pages
+├──── /invoice_list
+├────── invoice_list.page.tsx
+├────── invoice_list.controller.ts
+├────── invoice_list.page.spec.tsx
+├────── /components
+├────── /pages
+```
+
+Algo similar ocurre con los servicios, si un servicio se utiliza en una página o componente debe estar co-localizado en la carpeta de esa página o componente. Si un servicio se utiliza en varias páginas o componentes debe estar en la carpeta `services` de primer nivel.
+
+Por ejemplo si nuestra aplicación tiene una página de facturas y una página de clientes, y en ambas necesitamos un servicio para, por ejemplo calcular el precio total incluyendo impuestos de las facturas, este servicio debe estar en la carpeta `services` de primer nivel.
+
+```
+├── /components
+├──── invoice_amount
+├────── invoice_amount.component.tsx
+├────── invoice_amount.spec.tsx
+├── /pages
+├── /services
+├──── invoices.service.tsx
+├──── invoices.service.spec.tsx
+```
+
+Es cierto que esta forma de estructurar las aplicaciones es muy _verbosa_ pero en mi experiencia este tipo de monotonía es buena dado que reduces al mínimo la complejidad de tu aplicación y por tanto la complejidad de tu código. Es trivial saber donde va cada cosa y por tanto se simplifican las revisiones de código y se reduce a cero el esfuerzo mental que tienen que hacer los programadores para nombrar y ubicar los archivos.
 
 ## Gestión de estado
 
@@ -462,6 +594,14 @@ Some text here
 ## _Modals_ y _tooltips_
 
 Some text here
+
+```
+
+```
+
+```
+
+```
 
 ```
 
