@@ -6,7 +6,13 @@ El problema de estos principios es que son bastante ambiguos y mucha gente, en u
 
 Con todo, creo que vale la pena repasar estos principios poniendo el foco en las ideas subyacentes y centrándonos en entender el problema que se intenta solucionar. También quiero recordar al lector/a que, irónicamente, en la programación casi nada es binario, y que dentro de cada posible decisión hay muchas gamas de grises, por lo que ninguno de estos principios debe verse como una verdad absoluta, sino como unas guías que en muchos casos es buena idea seguir.
 
-## _Single responsibility_
+## Coherencia y cohesión
+
+El código puede estar no-cohesionado, es decir, un mismo concepto puede estar repartido en distintos lugares o puede ser incoherente, es decir, conceptos que no tienen nada que ver están mezclados en un mismo módulo.
+
+Mi consejo es centrarse en luchar contra lo segundo en lugar de hacer una sola cosa infinitamente. Por lo general, antes de aplicar SPR conviene preguntarse si un módulo tiene conceptos mezclados en lugar de preguntarse si un módulo hace una sola cosa o si es responsabilidad de un único actor.
+
+## Single responsibility
 
 Este principio es de los más conocidos y a la vez de los menos comprendidos. La mayoría de la gente, e incluso la Wikipedia, enumeran este principio como:
 
@@ -33,12 +39,6 @@ Una responsabilidad, también según el propio Robert, puede definirse como _un 
 Esta es de las preguntas más complejas. Existe un consenso acerca de que un actor puede definirse como `un agente del cambio`. El _product manager_ puede ser un actor, el desarrollador encargado de esa parte del _software_ es un actor, etc.
 
 Lo importante aquí es entender que existen diferentes niveles de abstracción que afectarán a diferentes actores. Al _product manager_ no le importan los detalles de implementación y se centrará en el comportamiento del _software_ mientras que los programadores conocerán los nombres de las funciones y cómo interactúan entre ellas.
-
-## Coherencia y cohesión
-
-El código puede estar no-cohesionado, es decir, un mismo concepto puede estar repartido en distintos lugares o puede ser incoherente, es decir, conceptos que no tienen nada que ver están mezclados en un mismo módulo.
-
-Mi consejo es centrarse en luchar contra lo segundo en lugar de hacer una sola cosa infinitamente. Por lo general, antes de aplicar SPR conviene preguntarse si un módulo tiene conceptos mezclados en lugar de preguntarse si un módulo hace una sola cosa o si es responsabilidad de un único actor.
 
 ### Conclusión
 
@@ -122,9 +122,9 @@ function createUser(data: IUserData) {
 
 En el ejemplo de arriba vemos un caso exagerado, pero tristemente frecuente de código que no pertenece a la función rompiendo totalmente su cohesión. Si queremos cambiar la fecha con la que se envía el mensaje de caducidad de las tarjetas tendríamos que modificar la función `createUser`. Cuando alguien trabaje en la función `checkCards` tendrá que tener en cuenta (carga cognitiva) que puede romper la creación de usuarios sin querer.
 
-## _Open Closed_
+## Open Closed
 
-Para sorpresa de muchos, este principio no ha sido enunciado por Robert C. Martin, lo enunció Beltran Mayers y lo hizo de la siguiente forma:
+Para sorpresa de muchos, este principio no ha sido enunciado por Robert C. Martin, lo enunció Bertrand Meyer y lo hizo de la siguiente forma:
 
 > _SOFTWARE ENTITIES (CLASSES, MODULES, FUNCTIONS, ETC.) SHOULD BE OPEN FOR EXTENSION, BUT CLOSED FOR MODIFICATION_.
 
@@ -154,7 +154,7 @@ Al poco tiempo, un cliente nos solicitó generar los informes en formato .pdf, y
 
 ## LSP
 
-En 1994 [Barbara Liskov](https://es.wikipedia.org/wiki/Barbara_Liskov) y [Jeannette Wing](https://es.wikipedia.org/wiki/Jeannette_Wing) publicaron un _paper_ titulado [_A behavioral notion of subtyping_](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf) en el que redefinen la noción de subtipo haciendo hincapié en las relaciones semánticas que deben tener los tipos y los supertipos. Haciendo sobre-simplificación (probablemente incorrecta), podríamos decir que hasta este trabajo las definiciones de tipo y subtipo tenían una visión exclusivamente formal utilizando herramientas [la varianza y la contravarianza](<https://en.wikipedia.org/wiki/Covariance_and_contravariance_(computer_science)>). Sin embargo, Liskov y Wing se proponen ir más alla y dar una definición foral de la relación entre tipo y supertipo desde un punto de vista semántico y conductual.
+En 1994 [Barbara Liskov](https://es.wikipedia.org/wiki/Barbara_Liskov) y [Jeannette Wing](https://es.wikipedia.org/wiki/Jeannette_Wing) publicaron un _paper_ titulado [_A behavioral notion of subtyping_](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf) en el que redefinen la noción de subtipo haciendo hincapié en las relaciones semánticas que deben tener los tipos y los supertipos. Haciendo sobre-simplificación (probablemente incorrecta), podríamos decir que hasta este trabajo las definiciones de tipo y subtipo tenían una visión exclusivamente formal utilizando herramientas [la varianza y la contravarianza](<https://en.wikipedia.org/wiki/Covariance_and_contravariance_(computer_science)>). Sin embargo, Liskov y Wing se proponen ir más alla y dar una definición formal de la relación entre tipo y supertipo desde un punto de vista semántico y conductual.
 
 ![Primera página del paper de Liskov y Wing](resources/img/3/LSP.png)
 
@@ -243,7 +243,7 @@ Como podemos ver en el código superior el comportamiento cambia y por tanto dec
 
 #### Conclusión
 
-El LSP nos dice simplemente que **a la hora de implementar una interfaz tenemos que asegurarnos de que cualquier implementación de esta interfaz es totalmente intercambiable. Esto implica que los detalles de implementación no van a exponerse nunca «hacia arriba»**. 
+El LSP nos dice simplemente que **a la hora de implementar una interfaz tenemos que asegurarnos de que cualquier implementación de esta interfaz es totalmente intercambiable. Esto implica que los detalles de implementación no van a exponerse nunca «hacia arriba»**.
 
 Esto es aplicable a cualquier nivel en el _software_. Desde una función, por ejemplo, `Array.sort()` es una interfaz que implementa un algoritmo de ordenación. Sin embargo, como programadores no sabemos el detalle de implementación, podría ser _quicksort_ o _mergesort_. A nivel de sistema, `Notifier.sendSMS(message)` podría estar montado utilizando Twillio o podría ser una implementación propia.
 

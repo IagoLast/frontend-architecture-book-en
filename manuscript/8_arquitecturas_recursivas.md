@@ -553,7 +553,172 @@ Es cierto que esta forma de estructurar las aplicaciones es muy _verbosa_ pero e
 
 ## Gestión de estado
 
-Some text here
+La gestión del estado es uno de los problemas más grandes a los que se enfrentan los frontenders. No tener unas directrices claras al respecto puede llevar un proyecto al fracaso y hacer que las personas que trabajan en él se sientan frustradas y desmotivadas porque cada pequeña tarea se convierte en un problema gigante.
+
+En este apartado veremos los escenarios típicos donde los programadores tienen que gestionar el estado de una aplicación y veremos las diferentes soluciones que existen para uno de ellos.
+
+### Qué es el estado?
+
+¿Qué es el estado?
+
+En última instancia, el estado está formado por los valores de un conjunto de variables, y la función principal de React es transformar esos valores de variables en una interfaz de usuario.
+
+Un siguiente paso en esta reflexión es preguntarse: ¿de dónde vienen los valores de esas variables?
+
+En primer lugar, tenemos los valores "hard-coded". Estos valores no son variables en el sentido tradicional de la palabra, ya que no cambian durante la ejecución del programa, pero sí los vemos desde el punto de vista del estado, a partir del cual React generará una UI.
+
+```tsx
+const BASE_URL = process.env.BASE_URL || "https://api.example.com";
+
+const MAXIMUM_ITEMS_PER_PAGE: number = 20;
+
+const Hello1 = ({ name }: { name: string }) => (
+  <div>Hola {name}!</div>
+);
+
+const Hello2 = ({ name }: { name: string }) => (
+  <div>Bienvenido, {name}!</div>
+);
+```
+
+El propio código es una variable importante a tener en cuenta dentro de este estado y es comúnmente la variable que se modifica para corregir errores.
+
+Dentro de las variables de estado, podemos distinguir:
+
+- Código
+- Variables de entorno estáticas
+
+Luego, tenemos las variables dinámicas, cuyo valor se conoce exclusivamente en tiempo de ejecución. Dentro de este grupo podemos distinguir:
+
+- Variables de sistema: incluyen el idioma del sistema, la fecha y hora, la versión del navegador y del sistema operativo, y el tamaño de pantalla.
+- Variables de servidor: son valores que generalmente se almacenan en una base de datos y se transfieren dinámicamente al cliente utilizando tecnologías como REST, GraphQL, RPC, WebSockets o Server-Sent Events.
+- Variables de usuario: valores que el usuario introduce en la aplicación, como texto en formularios, opciones de selección, interacciones con elementos de la interfaz de usuario, entre otros.
+- Variables de navegador: valores que se almacenan en el navegador del usuario, como cookies, almacenamiento local o de sesión, índices de bases de datos, entre otros.
+
+### Por qué analizar el estado ?
+
+¿Por qué analizar el estado?
+
+Como se ha mencionado, la tarea del frontend es transformar un estado en una interfaz de usuario (UI). Por lo tanto, verificar el comportamiento de un frontend es tan "simple" como comprobar que, dado un estado S, el resultado UI es el esperado.
+
+frontend(app, estado) = interfaz
+
+La tarea del programador es modificar una pequeña parte de este estado, llamado estado estático (código o app), para que el resultado final sea el esperado. Si lo pensamos, cada programa, cada estado dinámico y cada interfaz gráfica pueden representarse como números enteros. Todos ellos estarán almacenados en la memoria del ordenador en algún momento, y por lo tanto, todos ellos pueden representarse con un conjunto arbitrario de unos y ceros, y por lo tanto, con un número.
+
+Sabiendo esto, podríamos decir que una de las tareas del programador es encontrar la función App:
+
+App(DS) = UI
+
+Esta función es un mapeo entre dos números con potencialmente infinitos valores. Para demostrar que el software es correcto, la "mejor" forma es aplicar la fuerza bruta y comprobar que para cada posible estado dinámico (DS), la interfaz obtenida es la esperada. El problema es que el número de valores posibles de DS es increíblemente grande, y tenemos que tomar atajos y reducirlo. Es aquí donde entran en juego las principales ideas de este texto.
+
+Tenemos que encontrar el subconjunto de variables relevantes del estado que afectan a la UI y comprobar que todos los valores de su clase de equivalencia nos dan el resultado esperado.
+
+Veámoslo con un ejemplo.
+
+Tenemos que escribir un programa que imprima un encabezado con el texto "SEGURO" si el navegador usa HTTPS y "INSEGURO" en cualquier otro caso.
+
+```ts
+function App1() {
+  if (window.location.protocol === "https") {
+    return <h1>SEGURO</h1>;
+  }
+  return <h1>INSEGURO</h1>;
+}
+```
+
+¿Influye la zona horaria en este programa? ¿Influye el lenguaje? ¿El tamaño de pantalla? Todo esto son variables que el programa contiene en su estado en el momento de su ejecución. Sin embargo, podemos razonar y concluir que podemos ignorarlas. Podemos abstraernos de ellas y considerar que simplemente necesitamos conocer la URL para demostrar que el código es correcto.
+
+```
+App1(http) = <h1>INSEGURO</h1>
+App1(https) = <h1>SEGURO</h1>
+```
+
+Cada "if" en nuestro código representa una unidad de información (bit), por lo que podríamos crear una tabla de verdad para comprobar qué sucede en cada caso:
+
+App1(0) = 0
+App1(1) = 1
+
+Podríamos realizar más pruebas modificando todas las variables de estado que se nos ocurran; sin embargo, resulta evidente que esas variables no van a afectar al resultado. Esas pruebas serían una pérdida de tiempo. Una de las tareas fundamentales de la arquitectura de software es que estas dependencias resulten siempre evidentes. El programador debe poder abstraerse de cuantas más variables mejor y razonar sobre cada funcionalidad de forma aislada. Esta es la razón fundamental detrás de todos los principios y patrones; todos ellos apuntan a lo mismo: la abstracción y encapsulación son dos formas de reducir al máximo el número de variables en juego.
+
+Imaginemos una app que depende de 3 variables: a, b y c. Por simplicidad, esas 3 variables pueden expresarse en forma binaria.
+
+App(a,b,c) = UI
+
+```
+0 | 0 | 0 | 0
+0 | 1 | 1 | 1
+1 | 0 | 0 | 0
+1 | 1 | 1 | 1
+0 | 0 | 0 | 0
+0 | 0 | 1 | 1
+```
+
+En este ejemplo, la variable "c" no influye en el resultado, por lo que podemos ignorarla y abstraernos de ella o, lo que es lo mismo, crear una pieza "App(a,b)" que encapsule ese comportamiento. Esta es la idea fundamental detrás del SRP: cuantas menos responsabilidades tenga una pieza, menos variables tendremos en la ecuación.
+
+Relacionado con esto, tenemos el principio Open/Closed. Visto desde esta perspectiva, significa que, llegado el caso, tenemos garantizado por diseño que añadir nuevas variables a nuestro algoritmo no modificará el resultado final.
+
+Liskov nos dice que podríamos intercambiar una variable "b" por otra "B" siempre que su comportamiento se conserve.
+
+### ¿Qué es el estado de una aplicación?
+
+Podríamos definir el estado de una aplicación web como la información que se mantiene y se actualiza durante la interacción del usuario con la aplicación que representa datos como la configuración de la aplicación, las preferencias del usuario, el progreso de una tarea o los resultados de una búsqueda. En definitiva, _el estado representa el conjunto de variables y datos que determinan la forma en que la aplicación se comporta y se muestra al usuario en un momento dado._
+
+La url en la que nos encontramos es parte del estado, el texto introducido en un campo es parte del estado, el idioma o el propio usuario que está navegando son parte del estado. En resumen, todo lo que se muestra en la pantalla es parte del estado.
+
+Podemos por tanto decir que la misión del frontend es transformar ese estado en HTML y CSS para representar la aplicación de forma que el usuario final pueda interactuar con ella de forma intuitiva y agradable. Podemos hacer un ejercicio teórico y representar la aplicación como una función que recibe el estado y devuelve la interfaz de usuario (UI) que se muestra en la pantalla.
+
+```
+f(S) = UI
+```
+
+Pensándolo bien, quizá este ejercicio no sea tan teórico, quizá si le damos una vuelta nos damos cuenta de que esto es en cierta forma [lo que hace React](https://react.dev/reference/react-dom/client/createRoot#createroot), transformar un estado implícito o explícito en una UI.
+
+En última instancia las apliacciónes de react tienen un archivo `index` que se encarga de renderizar la aplicación (App) en el DOM.
+
+```ts
+// index.tsx
+import { createRoot } from "react-dom/client";
+import App from "./App";
+
+const domNode = document.getElementById("root");
+const root = createRoot(domNode);
+root.render(<App />);
+```
+
+Y esta `App` es una función que dado un estado devuelve una UI.
+
+```ts
+function App() {}
+```
+
+En problema es que el estado de esta aplicación no es explícito. Es decir, no consta exclusivamente de atributos (la clase App no es un componente puro). Si no que depende de muchas más cosas que veremos a continuación. Simplificar y ordenar este estado implícito es uno de los retos más interesantes de la programación frontend.
+
+### ¿Dónde se almacena el estado de una aplicación?
+
+El estado de una aplicación frontend se almacena en diferentes lugares, pero principalmente
+
+> TODO: completar
+
+---
+
+- Estado efímero vs persistencia:
+
+  - Las variables y los objetos en memoria son estado efímero.
+  - El sessionstorage o las cookies.
+  - El locarlstorage, o la base de datos del servidor.
+
+- La idea es llegar a que la URL es el origen de todo. Que sabiendo la URL, y lo que hay en el navegador (cookies, storage, etc) se pueden llegar a reconstruir las variables en memoria y por tanto reconstruir la aplicación.
+
+---
+
+- ## ¿Qué es una sesión?
+- Estado global vs estado local
+
+### Sesiones
+
+Una sesión en el contexto de la informática es un período de tiempo en el que un usuario interactúa con un sistema o aplicación, estableciendo una conexión con el mismo y realizando diversas acciones. Durante una sesión, se establecen parámetros y variables de estado que se utilizan para rastrear la actividad del usuario y mantener la sesión activa y segura. Una sesión puede finalizar cuando el usuario cierra la conexión con el sistema, cuando hay una desconexión involuntaria o cuando el sistema establece un tiempo de expiración para mantener la seguridad de la sesión.
+
+La implementación de las sesiones en la informática varía dependiendo del sistema o aplicación en cuestión, pero generalmente involucra la utilización de identificadores únicos de sesión, también conocidos como tokens de sesión. Estos tokens se generan al inicio de la sesión y se envían al usuario, quien los almacena en su navegador o aplicación cliente. A medida que el usuario interactúa con el sistema o aplicación, el token se utiliza para identificar y mantener la sesión activa, lo que permite al usuario continuar su actividad sin tener que iniciar sesión de nuevo en cada nueva acción. Las sesiones también pueden incluir características de seguridad, como el establecimiento de contraseñas temporales o la autenticación de dos factores, para garantizar que la sesión sea segura y evitar accesos no autorizados.
 
 ### El estado es el enemigo
 
@@ -594,6 +759,10 @@ Some text here
 ## _Modals_ y _tooltips_
 
 Some text here
+
+```
+
+```
 
 ```
 
