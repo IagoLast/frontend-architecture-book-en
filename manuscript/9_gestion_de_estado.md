@@ -282,9 +282,155 @@ function Item(props: IItemProps) {
 
 ### Vue
 
-> Todo: Añadir código, explicar ejemplo y enlazar al repositorio
+En el caso de vue tendríamos lo siguiente:
+
+```vue
+<!-- App.vue -->
+<script setup lang="ts">
+import { ref } from "vue";
+import TodoList from "./components/TodoList.vue";
+import TodoForm from "./components/TodoForm.vue";
+
+const items = ref<Array<String>>([]);
+
+function handleAddTodo(todo: string) {
+  items.value.push(todo);
+}
+</script>
+
+<template>
+  <main>
+    <h1>Task list</h1>
+    <TodoForm @add-todo="handleAddTodo" />
+    <TodoList :items="items" />
+  </main>
+</template>
+
+<style scoped>
+main {
+  padding: 32px;
+  border: 1px solid #ccc;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: auto;
+}
+</style>
+```
+
+Un componente padre `App.vue` que gestiona el estado (la lista de tareas). La lista de tareas se modela como [una variable reactiva](https://vuejs.org/api/reactivity-core.html#ref) `items`.
+
+De forma similar a React, Vue añade un observador en este tipo de variables "reactivas" de forma que detecta cambios y automáticamete re-renderiza los componentes que depende de su valor.
+
+En el caso de la `App` la lista de tareas `items` se pasa como atributo al componente `TodoList`.
+
+Como Vue también tiene un flujo de datos unidireccional, el único componente que puede mutar el estado es el padre `App`. Por eso al componente <TodoForm> se le inyecta un callback _(una función que se ejecutará cuando algo suceda)_ que será ejecutada cuando el usuario añada una nueva tarea.
+
+Es importante resaltar como Vue obliga a crear estas interfaces entre componentes. La lista de tareas `<TodoList>` se abstrae totalmente de donde provienen los datos y cómo se añaden nuevas tareas. Y a su vez el formulario desconoce que hace la aplicación cuando se añade una nueva tarea y se limita a notificar que se ha añadido una nueva tarea.
+
+```vue
+<!-- TodoList.vue -->
+<script setup lang="ts">
+import { defineProps } from "vue";
+import TodoItem from "./TodoItem.vue";
+
+defineProps({
+  items: {
+    type: Object,
+    required: true,
+  },
+});
+</script>
+
+<template>
+  <ul>
+    <TodoItem v-for="item in $props.items" :item="item" :key="item" />
+  </ul>
+</template>
+
+<style scoped>
+ul {
+  list-style: none;
+  padding: 0;
+}
+</style>
+```
+
+El componente lista `<TodoList>` recibe la lista de tareas como atributo `items`. Este atributo es de tipo `Array<string>` y es obligatorio.
+
+Personalmente me gusta la forma que tiene Vue de obligar a definir los atributos (propiedades) de un componente. En este caso se define la interfaz del componente con `defineProps` y se le pasa un objeto con los atributos que acepta el componente.
+
+En cuanto a funcionalidad, la responsabilidad de la lista de tareas consiste simplemente en renderizar la lista de tareas y pasar cada tarea a un componente `<TodoItem>`.
+
+```vue
+<!-- TodoItem.vue -->
+<script setup lang="ts">
+defineProps({
+  item: {
+    type: String,
+    required: true,
+  },
+});
+</script>
+
+<template>
+  <li>
+    <p>{{ $props.item }}</p>
+  </li>
+</template>
+```
+
+Por último tenemos el componente `TodoItem` que recibe una tarea como atributo `item` y la renderiza.
+
+```vue
+<!-- TodoForm.vue -->
+<script setup lang="ts">
+import { ref } from "vue";
+
+defineEmits(["addTodo"]);
+const todo = ref("");
+</script>
+
+<template>
+  <form @submit.prevent="$emit('addTodo', todo)">
+    <input placeholder="Write a task" type="text" v-model="todo" />
+    <button type="submit">Add</button>
+  </form>
+</template>
+
+<style scoped>
+input {
+  font-size: 16px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid #ccc;
+}
+
+button {
+  font-size: 16px;
+  background: #db2668;
+  color: white;
+  border: 1px solid #db2668;
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+</style>
+```
+
+En cuanto al formulario vemos que tiene un estado interno `todo` que es una variable reactiva conectada al input de forma que cuando el usuario escribe en el input, el valor de la variable `todo` se actualiza automáticamente.
+
+Sin embargo en lugar de exponer este valor, el formulario emite un evento `addTodo` cuando el usuario pulsa el botón de añadir tarea. El evento `addTodo` se emite con el valor de la variable `todo` como argumento.
+
+Vemos que de esta forma el formulario no tiene que saber nada de la lista de tareas, simplemente notifica que se ha añadido una nueva tarea hacia el exterior.
 
 ## ¿Dónde se almacena el estado de una aplicación?
+
+En los ejemplos anteriores hemos visto un ejemplo de aplicación con estado. Sin embargo ese estado no se persiste al recargar la página o cambiar de rutas.
+Como se ha visto....
+
+> TODO: Escribir seccion
 
 - Navagador
   - Explícito: URL
