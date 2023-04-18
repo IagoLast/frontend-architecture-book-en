@@ -8,24 +8,26 @@ En este apartado veremos TODO
 
 ¿Qué es el estado?
 
-En el contexto de una aplicación web el estado se puede definir como los valores de un conjunto de variables en un instante determinado. Estos valores representan la situación exacta en el que se encuentra una aplicación en un momento concreto.
+En el contexto de una aplicación web el estado se puede definir como _los valores de un conjunto de variables en un instante determinado_. Estos valores representan la situación exacta en el que se encuentra una aplicación en un momento concreto.
 
-Todas estas variables no son más que valores binarios difíciles de interpretar y de generar para las personas por lo que se hacen necesaras las llamadas _interfaces humano-máquina_ para facilitar esta interacción.
+En última instancia podríamos considerar que todas estas variables no son más que valores binarios almacenados en computadoras. Como estos valores son difíciles de interpretar y de generar por las personas se hacen necesaras las llamadas _interfaces humano-máquina_ para facilitar esta interacción.
 
-Por ejemplo, el dinero en nuestra cuenta bancaria será el valor concreto de una variable. Por ejemplo `1000€`. Cuando un humano quiere conocer su saldo puede hacerlo por medio de diferentes interfaces. Podría llamar por teléfono al banco, podría tener un asistente de voz conectado a su cuenta, podría pedir que le enviasen un fax o podría verlo en la web del banco.
+Por ejemplo, el dinero en nuestra cuenta bancaria será el valor concreto de una variable. Cuando una persona quiere conocer su saldo puede hacerlo por medio de diferentes interfaces. Podría llamar por teléfono al banco, podría tener un asistente de voz conectado a su cuenta, podría pedir que le enviasen un fax o podría verlo en la web del banco. En todos estos casos las interfaces tienen una función parecida, transformar ese valor binario que representa el saldo en una información que pueda ser interpretada por el usuario.
 
-Es por esto último por lo que podemos llegar a concluir que la función del frontend es hacer de intermiediario y de traductor. El frontend es esa magia encargada de transformar un conjunto de valores de variables (estado) en una web con la que el usuario puede interactuar de forma sencilla.
+Por todo esto podemos concluir que una de las funciones del frontend es hacer de intermiediario y de traductor. El frontend es esa magia encargada de transformar un conjunto de valores de variables (estado, _S_) en una web con la que el usuario puede interactuar de forma sencilla _(UI)_.
 
-```
-f(S): UI
-f(v1,v2...vn): UI
-```
+$$
+f(S) = UI
+f(v_{1},v_{2}...v_{n}) = UI
+$$
 
-> La función del frontend es transformar un estado conjunto de variables v1,v2..vn con valores concretos en una interfaz gráfica con la que el usuario pueda interactuar.
+O expresado en lenguaje formal:
 
-Un siguiente paso en esta reflexión es preguntarse ¿Qué son y de dónde vienen los valores de esas variables?
+> El frontend es una función $$f$$ que toma como argumento un estado $$S$$, compuesto por un conjunto de variables $$v_{1},v_{2}...v_{n}$$ y devuelve una interfaz $$UI$$ con la que el usuario puede interactuar.
 
-Las variables son uno de los primeros conceptos que se abordan en cualquier curso de programación. Las variables no son mas que nombres que damos a los datos y que podemos clasificar de diferentes formas, en este caso según su origen.
+Un siguiente paso en esta reflexión es preguntarse ¿Qué son y de dónde vienen los valores de esas variables? ¿Cómo se generan? ¿Cómo se modifican? ¿Cómo se almacenan? ¿Cómo se recuperan?
+
+Las variables son uno de los primeros conceptos que se abordan en cualquier curso de programación. Las variables no son mas que nombres que damos a los datos y que podemos clasificar de diferentes formas. En nuestro caso vamos a clasificarlas según su origen.
 
 ### Valores "hard-coded"
 
@@ -49,7 +51,7 @@ const Hello2 = ({ name }: { name: string }) => (
 
 Las constantes de dominio son un tipo de variables que tienen valores constantes durante la ejecución del programa y que sólo pueden ser modificados por el programador.
 
-Un ejemplo sería la url de una API rest, o el máximo número de elementos que queremos solicitar en las peticiones. Es obvio que ambas variables alteran el comportamiento de la aplicación y que distintos valores daran lugar a diferentes interfaces de usuario.
+Un ejemplo sería la URL de una API REST, o el máximo número de elementos que queremos solicitar en las peticiones. Cambios en los valores de estas variables dará como resultado una interfaz de usuario _UI_ diferente.
 
 #### Código fuente
 

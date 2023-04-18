@@ -7,4 +7,5 @@
 6_arquitectura_hexagonal.md
 7_librerias_y_frameworks.md
 8_arquitecturas_recursivas.md
+9_gestion_de_estado.md
 references.md
