@@ -196,17 +196,15 @@ La solución fue que el servidor se redujese hasta el punto de que se limitase a
 
 El servidor web perdió poco a poco fuerza y se convirtió en un poco más que un CDN, un lugar donde almacenar archivos estáticos, entre ellos uno llamado index.html donde el equipo de frontend hace su magia.
 
-De pronto, pasamos de un modelo donde el cliente pide al servidor una página por cada URL, a un modelo donde solamente tenemos una página, que carga un montón de JavaScript y que dependiendo de las interacciones de los usuarios pedirá más datos al servidor para poder pintarlos.  Habían nacido las SPAs
+De pronto, pasamos de un modelo donde el cliente pide al servidor una página por cada URL, a un modelo donde solamente tenemos una página, que carga un montón de JavaScript y que dependiendo de las interacciones de los usuarios pedirá más datos al servidor para poder pintarlos. Habían nacido las SPAs
 
 ## SPA
 
-Esta es también la época dorada de angular.js
+Esta es también la época dorada de Angular.js Por primera vez los frontenders tienen a su disposición una herramienta que prescribe de forma precisa cómo desarrollar una SPA de principio a fin. Angular da respuesta a cómo solicitar datos al servidor, a cómo asociar páginas a fragmentos de urls, y a cómo separar el modelo de datos de la vista de una forma más que elegante.
 
-Por primera vez los frontenders tienen a su disposición una herramienta que prescribe de forma precisa cómo desarrollar una SPA  de principio a fin.
+### Angular.JS
 
-Angular da respuesta a cómo solicitar datos al servidor, a cómo asociar páginas a fragmentos de urls, y a cómo separar el modelo de datos de la vista de una forma más que elegante. 
-
-### Enrutado y navegación
+#### Enrutado y navegación
 
 Recordemos que uno de los problema fundamental de las aplicaciones AJAX era la imposibilidad de coordinar correctamente la URL y el estado de la aplicación, haciendo que funcionalidades tan básicas como el botón de “atras” del navegador quedasen inutilizadas.
 
@@ -226,23 +224,229 @@ todolist.com/#/details/:id
 
 Angular simplemente tenia que observar cambios en la url, concretamente en el fragmento search y cargar la página (componente) asociada a ella.
 
-Además tenía que sobre escribir el comportamiento por defecto de los enlaces (.preventDefault) y de los formularios para evitar que la página se recargase innecesariamente. 
+Además tenía que sobre escribir el comportamiento por defecto de los enlaces (.preventDefault) y de los formularios para evitar que la página se recargase innecesariamente.
+
+#### Modelo de datos
 
 Angular también propuso una arquitectura MVC para el frontend, donde todos los datos vivían en “modelos”, de representan en la vista y existe una capa intermedia que los comunica.
 
 Entre otras cosas esta distinción permitió definir el concepto de “servicios”. Pequeños fragmentos de funcionalidad cuya responsabilidad es manipular modelos (objetos de dominio).
 
-El lector observador habrá notado que todos estos conceptos son otro refrito de las arquitecturas limpias mencionadas previamente en este texto. 
+El lector observador habrá notado que todos estos conceptos son otro refrito de las arquitecturas limpias mencionadas previamente en este texto.
 
-Esta observación es, en mi opinión fundamental, porque constata que por mucho que avance la tecnología y por muy rompedores y revolucionarias que parezcan las nuevas aproximaciones estos conceptos esenciales  sobre arquitectura sms están presentes de una forma u otra en todas ellas. Es por eso que considero que este libro debería tener una fuerte componente teórica. Para ahondar en conceptos que puedan resultar útiles cuando react o vue sean recuerdos de una época anterior.
+Esta observación es, en mi opinión fundamental, porque constata que por mucho que avance la tecnología y por muy rompedores y revolucionarias que parezcan las nuevas aproximaciones estos conceptos esenciales sobre arquitectura sms están presentes de una forma u otra en todas ellas. Es por eso que considero que este libro debería tener una fuerte componente teórica. Para ahondar en conceptos que puedan resultar útiles cuando React o Vue sean recuerdos de una época anterior.
 
-## HSPA
+De nuevo, uno de los conceptos fundamentales en los que se basan las arquitecturas limpias es el de separar el modelo de datos de la vista. Veamos esto con un ejemplo.
 
-- Reconocer el problema de las SPA especialmente en cuanto a hidratación inicial.
+El siguiente HTML muestra una lista con 2 tareas pendientes y una tarea completada:
 
-## PESPA
+```html
+<ul>
+  <li class="todo-item">
+    <input type="checkbox" checked="checked" />
+    <span>Comprar pan</span>
+  </li>
+  <li class="todo-item">
+    <input type="checkbox" />
+    <span>Comprar leche</span>
+  </li>
+  <li class="todo-item">
+    <input type="checkbox" />
+    <span>Comprar huevos</span>
+  </li>
+</ul>
+```
 
-- Remix propone esta aproximación, no la he estudiado lo suficiente como para poder hablar de ella.
+Supongamos que la función para añadir una tarea es la siguiente:
+
+```ts
+function addTodo(id: number, title: string, completed: boolean) {
+  // En primer lugar crearmos un elemento LI
+  const todoItem = document.createElement("li");
+  // Le añadimos la clase correspondiente
+  todoItem.classList.add("todo-item");
+  // Generamos el contenido
+  todoItem.innerHTML = `
+    <input type="checkbox" ${todo.completed ? "checked" : ""} />
+    <span>${todo.title}</span>
+  `;
+  // Y lo añadimos al DOM
+  document.querySelector("ul").appendChild(todoItem);
+}
+```
+
+En este fragmento, el modelo y la vista están mezclados entre sí. Esto tiene una serie de implicaciones. Para empezar, si queremos cambiar el estilo y mostrar una tabla en lugar de una lista desordenada `<ul>` tendriamos que cambiar absulotamente todo el código, incluyendo la lógica para añadir una nueva tarea.
+
+Ahora veamos que pasa con el mismo código si separamos el modelo de datos de la vista.
+
+El modelo de datos no es más que un array de tareas:
+
+```ts
+const todos = [
+  { id: 1, title: "Comprar pan", completed: true },
+  { id: 2, title: "Comprar leche", completed: false },
+  { id: 3, title: "Comprar huevos", completed: false },
+];
+```
+
+La función de añadir una tarea se centra exclusivamente en los datos, y no en la vista, por lo que quedará asi:
+
+```ts
+function addTodo(id: number, title: string, completed: boolean) {
+  todos.push({ id, title, completed });
+}
+```
+
+¿Y la vista? Pues gracias a aplicar una arquitectura limpia el modelo no conoce nada de la vista, por lo que conociendo el modelo podemos crear tantas vistas como queramos o realizar cambios en ella sin tener que tocar el modelo.
+
+Por ejemplo, dado un array de tareas generar una tabla con los TODOs
+
+```ts
+function renderTodosAsTable(todos: Todo[]) {
+  const table = document.createElement("table");
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Titulo</th>
+        <th>Completado</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${todos
+        .map(
+          (todo) => `
+        <tr>
+          <td>${todo.id}</td>
+          <td>${todo.title}</td>
+          <td>${todo.completed ? "Si" : "No"}</td>
+        </tr>
+      `
+        )
+        .join("")}
+    </tbody>
+  `;
+  document.body.appendChild(table);
+}
+```
+
+O generar una lista desordenada
+
+```ts
+function renderTodosAsList(todos: Todo[]) {
+  const list = document.createElement("ul");
+  list.innerHTML = todos
+    .map(
+      (todo) => `
+    <li class="todo-item">
+      <input type="checkbox" ${todo.completed ? "checked" : ""} />
+      <span>${todo.title}</span>
+    </li>
+  `
+    )
+    .join("");
+  document.body.appendChild(list);
+}
+```
+
+Este proceso, de dado un modelo generar una vista, se conoce como “renderizado” y es una de las principales responsabilidades de los frameworks de frontend. En el caso de Angular, podemos crear pequeñas piezas reutilizables llamadas "Componentes".
+
+#### Componentes y reactividad
+
+Aunque ya existian los componentes de vista, fue en mi opinión Angular quien los popularizó. Angular permitia crear elementos HTML personalizados que recibian datos como attributos (propiedades) y renderizaban la vista correspondiente.
+
+En angular podríamos crear un componente <todo-list/> de la siguiente forma:
+
+```html
+<!-- todo-list.html -->
+<ul ng-controller="TodoListController">
+  <li ng-repeat="tarea in tareas">
+    <input
+      type="checkbox"
+      ng-model="tarea.completada"
+      ng-click="completarTarea(tarea)"
+    />
+    <span ng-class="{completada: tarea.completada}"
+      >{{tarea.nombre}}</span
+    >
+  </li>
+</ul>
+```
+
+```ts
+// todo-list.controller.ts
+app.controller("TodoListController", function ($scope) {
+  $scope.tareas = [
+    { nombre: "Comprar leche", completada: false },
+    { nombre: "Pasear al perro", completada: true },
+  ];
+
+  $scope.agregarTarea = function () {
+    $scope.tareas.push({
+      nombre: $scope.nuevaTarea,
+      completada: false,
+    });
+    $scope.nuevaTarea = "";
+  };
+
+  $scope.completarTarea = function (tarea) {
+    tarea.completada = !tarea.completada;
+  };
+});
+```
+
+Entrando en detalle en AngularJS, el $scope actúa como una capa de abstracción entre la vista y el controlador. Cuando se crea un controlador en AngularJS, se crea automáticamente un nuevo objeto $scope que está asociado con ese controlador. Este objeto $scope actúa como un modelo de datos para la vista, es decir, es donde se almacenan los datos que se van a mostrar en la vista.
+
+Para que la vista sepa que tiene que re-renderizarse, AngularJS utiliza un proceso llamado "digest cycle". El digest cycle es un bucle que se ejecuta continuamente en segundo plano para detectar cambios en el $scope y actualizar la vista en consecuencia. Cada vez que se produce un cambio en el $scope (por ejemplo, cuando el usuario hace clic en un botón), AngularJS ejecuta un ciclo de digestión para verificar si hay cambios adicionales en el $scope que deben reflejarse en la vista.
+
+Durante el ciclo de digestión, AngularJS compara los valores actuales del $scope con los valores anteriores y determina si se han producido cambios. Si se detecta algún cambio, AngularJS actualiza automáticamente la vista para reflejar los nuevos datos. De esta manera, AngularJS mantiene la vista y el modelo sincronizados en todo momento.
+
+La clave aquí es que todo este proceso es transparente para el desarrollador. El desarrollador simplemente tiene que definir el modelo de datos y su funcionamiento, y cómo se debe mostrar la vista dados unos datos.
+
+Esta "Reactividad" es una de las ideas fundamentales de los frameworks de frontend modernos, incluyendo, obviamente, React.
+
+#### Persistencia de datos
+
+Una vez tenemos un modelo de datos, una vista y una conexión automática entre ambos, nos queda por resolver el problema de la persistencia de datos. ¿Cómo podemos recuperar y guardar los datos que generan los usuarios?
+
+Como hemos dicho, tradicionalmente estos datos estarán almacenados en una base de datos y para acceder a esa base de datos se utilizará una API expuesta en un servidor.
+
+En el caso de AngularJS, hemos desacoplado el modelo de datos de la vista por lo tanto para acceder al servidor bastaría con [crear un archivo](https://docs.angularjs.org/guide/concepts#service) con una serie de funciones que hagan peticiones HTTP al servidor para manejar los datos.
+
+#### Conclusión
+
+AngularJS sentó las bases del desarrollo web con SPAs y definió una arquitectura y patrones que, en mi opinión siguen vigentes hoy en día.
+
+Con todo, AngularJS tenía problemas de rendimiento bastante serios. Estos problemas unidos a la aparición de nuevos frameworks hicieron que poco a poco AngularJS perdiese popularidad en favor de alternativas como React.
+
+### React
+
+React nace como `una librería de componentes` para el desarrollo de interfaces de usuario. Su objetivo es facilitar la creación de interfaces de usuario complejas y reutilizables.
+
+El problema es que React no es un framework y a diferencia de Vue o Angular, no especifica cómo hacer el enrutado, cómo gestionar la persistencia y por supuesto, no especifica cómo estructurar el código de la aplicación.
+
+Esto ha generado tal Kaos, que en la nueva versión de la documentación de React se recomienda explícitamente utilizar algún framework como Next.js o Gatsby para crear aplicaciones web. Aunque esos frameworks son mas preescriptivos a la hora de estrucutrar el código, su documentación sigue siendo bastante flexible en cuanto a temas fundamentales de arquitectura de software y es precisamente en ese punto donde este texto pretende aportar algo de luz.
+
+## HSPA / PESPA
+
+Uno de los principales problemas que presentan las SPA es que antes de renderizar nada hay que:
+
+- Descargar el javascript de la spa
+- Interpretar este javscript
+- Descargar los recursos necesarios, por ejemplo la lista de TODOS
+- Renderizar la vista
+
+Esto es un problema que se ha ido agravando con el tiempo a medida que los desarrollores añaden cada vez más lineas de código a sus aplicaciones.
+
+Como respuesta a este problema, se han desarrollado una serie de técnicas conocidas como "hidratación inicial".
+
+La hidratación inicial consiste en pre-renderizar la aplicación en el servidor y enviar el HTML resultante al cliente. De esta manera, el cliente no tiene que esperar a que se descargue y ejecute el javascript para ver la aplicación.
+
+Una vez cargado este HTML inicial, el cliente puede descargar el javascript y continuar con la ejecución de la aplicación como si se tratase de una SPA.
+
+Además de todo esto, algunos frameworks proponen hacer con las SPAs lo mismo que se ha hecho con las multi-page-apps y _"mejorarlas de forma progresiva"_ para obtener un mejor rendimiento.
+
+El framework de referencia en esta linea se llama Remix (https://remix.run/). 
 
 ## SSCA
 
@@ -251,3 +455,11 @@ Esta observación es, en mi opinión fundamental, porque constata que por mucho 
 ## Fuentes
 
 - https://www.epicweb.dev/the-webs-next-transition
+
+```
+
+```
+
+```
+
+```
