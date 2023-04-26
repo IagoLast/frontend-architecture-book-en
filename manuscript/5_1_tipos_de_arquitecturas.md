@@ -455,11 +455,3 @@ El framework de referencia en esta linea se llama Remix (https://remix.run/).
 ## Fuentes
 
 - https://www.epicweb.dev/the-webs-next-transition
-
-```
-
-```
-
-```
-
-```

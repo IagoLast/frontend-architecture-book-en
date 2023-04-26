@@ -429,20 +429,424 @@ Vemos que de esta forma el formulario no tiene que saber nada de la lista de tar
 
 ## ¿Dónde se almacena el estado de una aplicación?
 
-En los ejemplos anteriores hemos visto un ejemplo de aplicación con estado. Sin embargo ese estado no se persiste al recargar la página o cambiar de rutas.
-Como se ha visto....
+Recordemos, el estado es el conjunto de valores de las diferentes variables que forman parte de nuestra aplicación y una de las funciones del _frontend_ es transformar todas esas variables en un en una interfaz con la que el usuario pueda interactuar.
 
-> TODO: Escribir seccion
+Podemos clasificar estas variables en variables estáticas, si su valor se conoce en tiempo de compilación, y variables dinámicas, si su valor se conoce en tiempo de ejecución. Y a su vez podemos clasificar estas últimas en variables de sstema, de servidor y de usuario.
 
-- Navagador
-  - Explícito: URL
-  - Implícito: (cookies + sessionstorage)
-- Hooks o Contexto
-- Variables
+Otra consideración que hay que tener presente al analizar las variables que forman el estado es de si se trata de variables de _“solo lectura”_ o si se trata de variables de de lectura y escritura.
 
-## Donde guardar cada cosa
+Esto es importante porque en el caso de las variables de solo lectura, no necesitamos notificar al framework de que se ha producido un cambio en su valor pero en el caso de las variables de lectura y escritura sí que necesitamos notificar al framework de que se ha producido un cambio en su valor para que pueda re-renderizar los componentes afectados.
 
-- El estado debe vivir lo más cerca posible de donde se use.
+Vamos a ilustrar todas estas situaciones mediante una aplicación de ejemplo:
+
+### Ejemplo 0: Variables de solo lectura
+
+Vamos a imaginar una aplicación tan simple que su único objetivo es mostrar al usuario la hora en la que la propia aplicación se ha renderizado.
+
+En React tendríamos algo cómo esto:
+
+```tsx
+// Creamos una función App que representa nuestra aplicación
+export default function App() {
+  /**
+   * El estado de nuestra aplicación está formado por la fecha y el idioma (locale) del navegador
+   */
+  const date = new Date();
+  const locale = navigator.language;
+  /**
+   * La lógica de negocio de nuestra aplicación consiste en formatear la fecha en el idioma del navegador
+   */
+  const formatter = new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  });
+
+  /**
+   * Por último la inferfaz, donde simplemente
+   * renderizamos la fecha formateada en un elemento <pre>
+   */
+  return (
+    <main>
+      <section>
+        <pre>
+          <time dateTime={date.toISOString()}>
+            {formatter.format(date)}
+          </time>
+        </pre>
+      </section>
+    </main>
+  );
+}
+```
+
+Analizando en profundidad esta aplicación podemos ver que el estado está formado por dos variables dinámicas de sistema, `date` y `locale` que son de sólo lectura.
+
+Al ser variables de sólo lectura no necesitamos notificar al framework de que se han producido cambios en su valor, por lo que para almacenarlas es suficiente con utilizar dos constantes.
+
+### Ejemplo 1: Variables de lectura y escritura
+
+Ahora vamos a modificar la aplicación añadiendo un formulario que permita al usuario elegir el idioma en el que se muestra la fecha.
+Por defecto se utilizará el idioma del navegador pero el usuario podrá cambiarlo y la aplicación debe reaccionar (re-renderizarse) cuando estos cambios se produzcan.
+
+```tsx
+import { useState } from "react";
+
+export default function App() {
+  /**
+   * Tenemos una variable state donde
+   * guardamos el estado de la aplicación.
+   */
+  const [state, setState] = useState({
+    date: new Date(),
+    locale: navigator.language,
+  });
+
+  /**
+   * El formateador no cambia.
+   */
+  const formatter = new Intl.DateTimeFormat(state.locale, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  });
+
+  /**
+   * Añadimos un event-handler para cuando el usuario cambia el locale.
+   */
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    // @ts-ignore - TS doesn't know about `elements`
+    const locale = e.target.elements.locale.value;
+    setState({ ...state, locale });
+  }
+
+  return (
+    <>
+      <aside>
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="locale">Locale</label>
+          <input
+            type="text"
+            id="locale"
+            name="locale"
+            defaultValue={state.locale}
+          />
+          <button type="submit">Update</button>
+        </form>
+      </aside>
+
+      <main>
+        <pre>
+          <time dateTime={state.date.toISOString()}>
+            {formatter.format(state.date)}
+          </time>
+        </pre>
+      </main>
+    </>
+  );
+}
+```
+
+Aunque este cambio parece pequeño, podemos estudiar en profundidad varios temas muy interesantes. En primer lugar podemos ver cómo funciona la reactividad en React, y como las llamadas a `setState` provocan que el framework vuelva a renderizar los componentes afectados.
+
+En este caso se ejecuta la función `setState` cuando el usuario envía el formulario. Lo que dispara la funcion `handleSubmit` que a su vez llama a `setState` con un nuevo valor para la variable `locale`.
+
+Sin embargo en este ejemplo esta sucediendo algo muy interesante. El valor del input `locale` **no se está guardando en el estado**. En cambio el valor del input `locale` se está guardando implicitamente en el DOM.
+
+Podemos recuperarlo cuando el usuario envía el formulario mediante `e.target.elements.locale.value` pero no tenemos una variable de estado que esté sincronizada con su valor, como si sucedería en el caso de la fecha. Esto es lo que comunmente se conoce como ["componentes no controlados"](https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components).
+
+Aunque no existe una definición formal, podemos decir que los componentes controlados son aquellos cuyo estado esta representado mediante atributos o propiedades, mientras que los componentes no controlados mantienen un estado interno que no esta visible desde fuera y que por lo tanto no se puede modificar.
+
+En nuestro ejemplo, el input para seleccionar un idioma es un componente no controlado, porque su valor no se guarda en el estado de la aplicación, sino que se guarda en el DOM y sólo se recupera cuando el usuario envía el formulario.
+
+Más de uno sentirá la tentación de convertir el input en un componente controlado y guardar su valor en el estado de la aplicación en la variable `locale`. Sin embargo en este caso esto no es una buena porque al guardar el locale en el estado damos lugar a que la aplicación se intente re-renderizar cada vez que el usuario escribe un caracter en el input.
+
+Ya de por si esto podría provocar problemas de rendimiento pero un problema mucho más grave es que si por ejemplo el usuario escribe `ger` la aplicación intentará formatear la fecha en el locale `g` en el locale `ge` que no son locales válidos y provocarán un error.
+
+```tsx
+import { useState } from "react";
+
+export default function App() {
+  /**
+   * Tenemos una variable state donde
+   * guardamos el estado de la aplicación.
+   */
+  const [state, setState] = useState({
+    date: new Date(),
+    locale: navigator.language,
+  });
+
+  /**
+   * Si `state.locale` no es válido dará un error!
+   */
+  const formatter = new Intl.DateTimeFormat(state.locale, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  });
+
+  /**
+   * Añadimos un event-handler para cuando el usuario cambia el locale.
+   */
+  function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const locale = e.target.value;
+    // Al actualizar el estado la aplicación se vuelve a renderizar y dará un error si el locale no es válido.
+    setState({ ...state, locale });
+  }
+
+  return (
+    <>
+      <aside>
+        <label htmlFor="locale">Locale</label>
+        <input
+          type="text"
+          id="locale"
+          name="locale"
+          value={state.locale}
+          onChange={handleInputChange}
+        />
+      </aside>
+
+      <main>
+        <pre>
+          <time dateTime={state.date.toISOString()}>
+            {formatter.format(state.date)}
+          </time>
+        </pre>
+      </main>
+    </>
+  );
+}
+```
+
+Para arreglar esto podríamos modificar el estado añadiendo dos variables: Una para representar el contenido del input y otra para representar el locale que se está mostrando.
+
+```tsx
+import { useState } from "react";
+
+export default function App() {
+  const [state, setState] = useState({
+    date: new Date(),
+    locale: navigator.language,
+    input: "", // Añadimos la variable input
+  });
+
+  const formatter = new Intl.DateTimeFormat(state.locale, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  });
+
+  /**
+   * Añadimos un event-handler para cuando el usuario cambia el locale.
+   */
+  function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const input = e.target.value;
+    // Al actualizar el estado la aplicación se vuelve a renderizar y dará un error si el locale no es válido.
+    setState({ ...state, input });
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault(); // Evitamos que la página se recargue
+    // Actualizamos el locale con el nuevo valor del input
+    setState({ ...state, locale: state.input });
+  }
+
+  return (
+    <>
+      <aside>
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="input">Locale</label>
+          <input
+            type="text"
+            id="input"
+            name="input"
+            value={state.input}
+            onChange={handleInputChange}
+          />
+          <button type="submit">Go</button>
+        </form>
+      </aside>
+
+      <main>
+        <pre>
+          <time dateTime={state.date.toISOString()}>
+            {formatter.format(state.date)}
+          </time>
+        </pre>
+      </main>
+    </>
+  );
+}
+```
+
+### Ejemplo 2: Flotando el estado
+
+Seguimos iterando con nuestro código de ejemplo. En esta ocasión vamos a intentar dividir el código en varios _componentes_.
+
+Un componente App padre y dos componentes hijos llamados _Sidebar_ y _MainContent_ respectivamente.
+
+Empecemos por _MainContent_. El objetivo de este componente es, dado un locale y una fecha, pintar la fecha en la que se renderiza de forma correcta.
+
+```
+f(locale, fecha) = fecha_con_locale
+```
+
+```tsx
+function MainContent(props: IProps) {
+  const formatter = new Intl.DateTimeFormat(props.locale, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  });
+
+  return (
+    <main>
+      <pre>
+        <time dateTime={props.date.toISOString()}>
+          {formatter.format(props.date)}
+        </time>
+      </pre>
+    </main>
+  );
+}
+```
+
+Por otra parte tenemos el componente `Aside`. ¿Cuál es su función? Podríamos decir que la función de este componente es recibir el input del usuario y emitir un evento cuando este elija un locale válido.
+
+Por tanto este asíde desde fuera puede ser visto como un componente no controlado. Cómo una caja negra que nos va a enviar un evento cada vez que el usuario cambie el valor del locale.
+
+```tsx
+interface ISidebarProps {
+  onLocaleChange: (locale: string) => void;
+}
+
+function Sidebar(props: ISidebarProps) {
+  const [state, setState] = useState({
+    input: "",
+  });
+
+  function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const input = e.target.value;
+    setState({ ...state, input });
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    props.onLocaleChange(state.input);
+  }
+  return (
+    <aside>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="input">Locale</label>
+        <input
+          type="text"
+          id="input"
+          name="input"
+          value={state.input}
+          onChange={handleInputChange}
+        />
+        <button type="submit">Go</button>
+      </form>
+    </aside>
+  );
+}
+```
+
+Finalmente el componente padre `App` queda de la siguiente forma:
+
+```tsx
+export default function App() {
+  const [state, setState] = useState({
+    locale: navigator.language,
+    date: new Date(),
+  });
+
+  function handleLocaleChange(locale: string) {
+    setState({ ...state, locale });
+  }
+
+  return (
+    <>
+      <Sidebar onLocaleChange={handleLocaleChange} />
+      <MainContent date={state.date} locale={state.locale} />
+    </>
+  );
+}
+```
+
+Antes de continuar vamos a analizar algunos aspectos de la aplicación en este punto.
+
+En primer lugar podemos ver que razonar y entender los componentes de forma independiente es trivial. Todos exponen una interfaz clara hacia el _exterior_ e indican a través de sus propiedades que parámetros esperan recibir.
+
+- MainContent recibe una fecha y un locale.
+- SideBar recibe un callback cada vez que el usuario cambie el locale.
+- La app actua como "orquestador" y su responsabilidad es manejar los eventos que emite el sidebar enviando las propiedades adecuadas a los hijos correspondientes.
+
+Podríamos eliminar el estado del Sidebar y moverlo a la app o podríamos añadir estado a MainContent para representar la fecha y el locale pero ¿tendría esto sentido?
+
+En mi experiencia lo mejor es que los componentes hoja (componentes sin hijos) sean componentes de vista, sin estado ni hooks de ningún tipo, es decir cuyo contenido dependa exclusivamente de los valores de sus atributos.
+
+En el caso de necesitar estado, por ejemplo en el sidebar para representar el texto contenido en el input, este debe de vivir lo más abajo posible del árbol de nodos. De esta forma conseguimos que el componente una abstracción y evitamos que los demás componentes tengan que conocer los detalles de implementación y se limiten a interactuar con una interfaz formada por los atributos/propiedades de ese componente.
+
+De hecho, el lector observador se habrá percatado de que no es necesario que Sidebar tenga un estdo y que es suficiente con que ejecute el callback que se le inyecta como propiedad con el valor del input introducido por el usuario cada vez que el formulario se _envía_.
+
+Podríamos refactorizar este componente de la siguiente forma:
+
+```tsx
+function Sidebar(props: ISidebarProps) {
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    // @ts-expect-error Elements is not typed
+    const value = e.target.elements["input"].value;
+    props.onLocaleChange(value);
+  }
+  return (
+    <aside>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="input">Locale</label>
+        <input type="text" id="input" name="input" />
+        <button type="submit">Go</button>
+      </form>
+    </aside>
+  );
+}
+```
+
+Mágicamente hemos conseguido uno de los objetivos de la arquitectura: Desacoplar cada una de las piezas que forman nuestro software para que únicamente conozcan sus interfaces e ignoren los detalles de implementación.
+
+En el caso de Sidebar su interfaz es algo asi como _"tú pasame una función y la voy a ejecutar cada vez que el usuario cambie el locale, del resto me encargo yo"_
+
+Cómo usuario lo único que tienes que saber es que existe un componente <SideBar /> que recibe una propiedad `onLocaleChange` que contiene una función que se va a ejecutar con el `locale` nuevo.
+
+En el caso de MainContent la interfaz dice:
+
+_"Tu pasame una fecha y un locale y yo te lo renderizo"_
+
+Y en el caso de la _App_ no existe interfaz propiamente dicha. Sería algo asi como _"tu ejecútame y yo funciono_.
+
+Lo realmente importante es que mientras mantengamos estas intefaces estables, podremos realizar cambios en las diferentes piezas sin miedo a romper nada y sin necesidad de los temidos "cambios en cascada" por el cual para realizar un pequeño cambio en un componente tenemos que hacer cambios que se propagan inesperadamente por toda nuestra aplicación.
+
+### Ejemplo 3: Añadiendo persistencia en el navegador (localstorage)
+
+### Ejemplo 4: Añadiendo persistencia en el servidor (fetch)
+
 - Si dos componentes comparten el estado se flota al padre.
 - Prop drilling no es un problema, simplemente hace explícita la dependencia entre el estado y la URL.
 - Hay excepciones en las que es interesante crear una variable global (context).
@@ -464,3 +868,11 @@ Some text here
 ### La URL como fuente de la verdad
 
 Some text here
+
+```
+
+```
+
+```
+
+```
