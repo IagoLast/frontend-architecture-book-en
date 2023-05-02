@@ -845,13 +845,163 @@ Lo realmente importante es que mientras mantengamos estas intefaces estables, po
 
 ### Ejemplo 3: Añadiendo persistencia en el navegador (localstorage)
 
+Saltemos ahora a otro de esos temas que de forma histórica han supuesto un reto para los desarrolladores frontend, la gestión de la persistencia.
+
+La persistencia, como su nombre indica, consiste en dotar a una aplicación de la capacidad persistir, es decir, guardar y recuperar un estado previo. Como veremos a continuación hay muchas formas de conseguir esta funcionalidad y cada una de ellas tiene sus ventajas e inconvenientes.
+
+Una de las más sencillas es la api de [localstorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Esta API nos permite guardar datos en el navegador de forma persistente. Es decir, si guardamos un dato en localstorage y cerramos el navegador, al volver a abrirlo el dato seguirá estando ahí.
+
+En nuestro caso puede ser útil para guardar el locale que el usuario ha seleccionado para que la próxima vez que abra la aplicación no tenga que volver a seleccionarlo. Veamos como quedaría el código:
+
+```tsx
+export default function App() {
+  const date = new Date();
+
+  const [state, setState] = useState({
+    // Obtenemos el valor del navegaor o utilizamos el valor por defecto
+    locale: localStorage.getItem("locale") || "en-US",
+  });
+
+  function handleLocaleChange(locale: string) {
+    // Guardamos el valor en el navegador cada vez que se cambia
+    localStorage.setItem("locale", locale);
+    setState({ ...state, locale });
+  }
+
+  return (
+    <>
+      <Sidebar onLocaleChange={handleLocaleChange} />
+      <MainContent date={date} locale={state.locale} />
+    </>
+  );
+}
+```
+
+Es importante destacar que aunque el origen de los datos es localstorage, seguimos utilizando `useState`. Eso es porque de otra forma React sabe que el valor de `locale` ha cambiado en localstorage y por tanto no va a volver a renderizar el componente.
+
+```tsx
+export default function App() {
+  const date = new Date();
+  const locale = localStorage.getItem("locale") || "en-US";
+
+  function handleLocaleChange(locale: string) {
+    localStorage.setItem("locale", locale);
+  }
+
+  return (
+    <>
+      <Sidebar onLocaleChange={handleLocaleChange} />
+      <MainContent date={date} locale={locale} />
+    </>
+  );
+}
+```
+
+En el ejemplo anterior cada vez que hacemos un `localStorage.setItem('locale', x)` React no es consciente de que el valor del locale ha cambiado y no re-rendizara el componente. Esta es precisamente la función principal de `useState`, dar al programador un getter y un setter reactivos asociados al componente donde se declaran.
+
+### Ejemplo: Persistiendo el estado en la URL.
+
+En el ejemplo anterior el estado de la aplicación se guarda en el navegador utilizando la api de localstorage. Sin embargo, como veremos a continuación este método tiene algunas características que, según el caso, pueden resultar ventajas o inconvenientes. Veámos un ejemplo donde usar localstorage es limitante.
+
+Imaginemos que queremos modificar la aplicación anterior de forma que los usuarios puedan compartir el enlace a la aplicación con un estado determinado. Es decir que yo pueda compartir un enlace a mi aplicación mostrando el texto `martes, 2 de mayo, 9:35:08`.
+
+Si ahora mismo copio la url y otra persona la abre verá un texto totalmente diferente, en función de la hora a la que lo abra y el idioma predeterminado de su navegador. Este ejemplo puede parecer absurdo pero pensemos en una aplicación como Google maps, donde la capacidad de compartir unas coordenadas o una ubicación concreta es una característica fundamental. ¿Cómo podemos lograr esto?
+
+Quizá la mejor opción sea modificar la URL de forma que sea posible recosntruir un estado a partir de ella.
+
+```tsx
+export default function App() {
+  // Creamos un objeto search donde se almacenan los query parameters.
+  const search = new URLSearchParams(window.location.search);
+  // Obtenemos la fecha de la url
+  const date = getDateAndPersistValueInURL();
+  // Obtenemos el locale de la url o el valor por defecto.
+  const locale = search.get("locale") ?? "en-US";
+
+  function handleLocaleChange(locale: string) {
+    // Duplicamos la URL actual
+    const newUrl = new URL(window.location.href);
+    // Actualizamos el parámetro locale con el nuevo valor
+    newUrl.searchParams.set("locale", locale);
+    // Navegamos a la nueva url (recargando toda la página)
+    window.location.href = newUrl.href;
+  }
+
+  return (
+    <>
+      <Sidebar onLocaleChange={handleLocaleChange} />
+      <MainContent date={date} locale={locale} />
+    </>
+  );
+}
+
+/**
+ *
+ */
+function getDateAndPersistValueInURL() {
+  // Inicializamos una variable con la fecha actual
+  const now = new Date();
+  // Creamos un objeto search donde se almacenan los query parameters.
+  const search = new URLSearchParams(window.location.search);
+  // Obtenemos el query parameter "date"
+  const date = search.get("date");
+  // Si date no existe
+  if (!date) {
+    // Creamos una nueva URL a partir de la actual
+    const newUrl = new URL(window.location.href);
+    // Añadimos un parámetro date a esa URL con el valor de "now"
+    newUrl.searchParams.set("date", now.toISOString());
+    // Navegamos a esa nueva URL
+    window.location.href = newUrl.href;
+    return now;
+  }
+  // Es el date existe simplemente devolvemos su fecha asociada
+  return new Date(date);
+}
+```
+
+En el ejemplo anterior estamos utilizando la url para persistir el idioma y la fecha en los search parameters `locale` y `date` respectívamente. Esta técnica que nos permite reconstruir fácilmente el estado de la aplicación dada una URL concreta se conoce como [deep linking](https://es.wikipedia.org/wiki/Enlace_profundo).
+
+Parece evidente que poder compartir enlaces a secciones concretas de una webapp supone una gran ventaja desde el punto de vista de usabilidad. Lo que no es tan evidente es la ventaja que esta técnica supone desde el punto de vista del desarrollo. El deep linking nos permite reproducir un estado, y por tanto, nos permite depurar aplicaciones de forma relativamente sencilla.
+
+> "El usuario se queja de que la aplicación no le funciona, esta es la URL:
+> `http://127.0.0.1:5173/?date=2023-05-02T07%3A55%3A39.927Z&locale=jap`
+
+Simplemente viendo la URL podemos ver que el valor de `locale` es `jap`. Esto no es un valor válido (los únicos valores permitidos para el japones son `jp` y `ja_JP`).
+
+Tradicionalmente en la URL simplemente indicamos la _pagina_ en la que se encuentra el usuario, `dashboard`, `ticket-details`, `confirm-booking` pero rara vez la utilizamos para reflejar si un menú está desplegado, si un modal está abierto o incluso el texto introducido en un campo concreto. Un ejemplo de deep linking donde absolutamente todo se refleja en la URL es google maps.
+
+Google maps almacena muchísima información en la URL, la latitud, la longitud, el zoom,
+
+Por ejemplo si buscamos restaurantes cerca de `pontevedra` la URL cambia a:
+
+`https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z`
+
+Si hago click en uno de ellos, hago click en la primera reseña y expando la primera foto de la misma la url cambia a:
+
+`https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm`
+
+Si alguien abre esa URl verá exáctamente la misma foto de una pizza que yo.
+
+#### Entonces ¿Debemos persistir todo el estado en la URL?
+
+¡Absolutamente no! Como todo en ingeniería, el deep linking es una herramienta que conviene conocer y dominar porque además de ventajas de UI/UX supone una serie de ventajas para el desarrollador a la hora de razonar y depurar las aplicaciones.
+
+Sin embargo hay una serie de problemas y limitaciones que debemos tener en cuenta y es que **los datos de la URL son públicos y quedan almacenados en el historial.**
+
+Imaginemos un formulario de "login" en el que los desarrolladores han decidido persistir absolutamente todo en la URL de forma que a medida que el usuario escriba su usuario y su contraseña esta se persiste en la URL. Puede que en un determinado momento la url tenga esta forma:
+
+`wwww.example.com/login?username=iagolast&password=123456`
+
+Ni que decir tiene que esto supone un riesgo para la seguridad más que evidente y que, para colmo, no supone una ventaja en cuanto a UI/UX.
+
 ### Ejemplo 4: Añadiendo persistencia en el servidor (fetch)
 
-- Si dos componentes comparten el estado se flota al padre.
-- Prop drilling no es un problema, simplemente hace explícita la dependencia entre el estado y la URL.
-- Hay excepciones en las que es interesante crear una variable global (context).
-  - Sesión: Es una turra añadir un header de autenticación a cada petición.
-  - Datos de usuario como idioma (i18n)
+Las técncias que hemos visto anteriormente sirven para representar el estado en el cliente. Sin embargo en ciertas aplicaciones es necesario guardar los datos en un servidor central desde donde puedan ser recuperados por el cliente en cualquier momento.
+
+Pensemos de nuevo en google maps, google maps cartografía y almacena datos actualizados de la superficie terrestre en su servidor. Cada vez que un usuario abre la aplicación esta detecta su latitud y su longitud y solicita al servidor el "mapa" actualizado para esta ubicación.
+
+Otro ejemplo puede ser la aplicación de un banco. Donde una vez el usuario esta registrado puede ver su historial de operaciones. Cada vez que el usuario navegue a la sección `/transactions` la aplicación solicitará al servidor del banco la lista actualizada de transacciones que este usuario ha realizado.
 
 ### Flotando el estado
 
@@ -868,6 +1018,10 @@ Some text here
 ### La URL como fuente de la verdad
 
 Some text here
+
+```
+
+```
 
 ```
 
