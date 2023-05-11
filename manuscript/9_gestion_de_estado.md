@@ -2,7 +2,9 @@
 
 La gestión del estado es uno de los problemas más grandes a los que se enfrentan los frontenders. No tener unas directrices claras al respecto puede llevar un proyecto al fracaso y hacer que las personas que trabajan en él se sientan frustradas y desmotivadas porque cada pequeña tarea se convierte en un problema gigante.
 
-En este apartado veremos TODO
+Entre las consecuencias más comunes de una mala gestión del estado nos encontramos una experiencia de usuario deficiente, problemas para mantener el código, y un rendimiento pobre de la aplicación.
+
+En este capítulo vamos a empezar analizando el estado desde un punto de vista teórico, para después pasarlo a la práctica analizando los diferentes lugares donde podemos representar el estado de una aplicación web y cómo debemos comunicar los cambios en el estado a los diferentes componentes de la interfaz de usuario.
 
 ## Qué es el estado?`
 
@@ -87,7 +89,7 @@ Se refiere a todas las variables que generalmente se almacenan en una base de da
 
 Son los valores que el usuario introduce en la aplicación, como texto en formularios, opciones de selección, interacciones con elementos de la interfaz de usuario, entre otros.
 
-### Por qué analizar el estado ?
+### ¿ Por qué analizar el estado ?
 
 LLegados a este punto es probable que el lector se este preguntando a donde nos lleva este ejercicio tan teórico.
 
@@ -196,236 +198,6 @@ function App() {
 ```
 
 En problema es que el estado de esta aplicación no es explícito y razonar sobre el comportamiento de la app ante todas las combinaciones posibles del estado es un problema totalmente inabarcable si no disponemos de la ayuda de una buena arquitectura.
-
-## _One way data flow_
-
-Nota: Aunque este texto se centra en React. Los mismos principios aplican a los principales frameworks de aplicaciones SPA frontend.
-
-- https://vuejs.org/guide/components/props.html#one-way-data-flow
-- https://angular.io/guide/glossary#unidirectional-data-flow
-
-Un concepto que combiene tener claro cuando hablamos de aplicaciones frontend es el llamado _flujo de datos unidireccional_, también conocido como _"One-way data flow"_. Es una técnica comúnmente utilizada en programación reactiva funcional que implica que los datos tienen un solo camino para ser transferidos a otras partes de la aplicación. En esencia, esto significa que los **componentes hijos no pueden actualizar los datos que provienen del componente padre. Los componentes hijos únicamente pueden notificar al componente padre que se ha producido un evento y que el componente padre debe actualizar el estado.**
-
-El flujo de datos unidireccional es un principio fundamental que se encuentra en muchos de los grandes frameworks modernos, como React y Angular2 o VueJS. En React, los datos que provienen de un componente padre se llaman "props".
-
-React por diseño no soporta el enlace de datos bidireccional, es decir, los hijos no pueden actualizar el estado del padre, para asegurar una arquitectura predecible en cuanto al flujo de datos.
-
-En cambio, en React, el flujo de datos se da de la siguiente manera:
-
-- El componente padre mantiene un estado y lo comparte entre sus diferentes hijos. También inyecta a los hijos _"callbacks"_, funciones que los hijos pueden ejecutar cuando ocurren determinados eventos.
-- Los componentes hijos pueden ejecutar las funciones que les inyectó el padre.
-- Cuando se ejecuta una función, el componente padre actualiza su estado.
-- React detecta que el estado ha cambiado y actualiza los componentes hijos con el nuevo estado.
-- Los componentes hijos reciben el nuevo estado y se actualizan.
-
-### ¿Por qué es importante el flujo de datos unidireccional?
-
-A grandes rasgos podemos decir que la gran ventaja de este enfoque es su predictibilidad. Dado un fragmento de estado que ha sido modificado es trivial identificar el componente que lo ha modificado y los componentes que se verán afectados por ese cambio.
-
-## Ejemplo: TODO list
-
-Para entender bien estos conceptos vamos a ver el típico ejemplo de una lista de tareas pendientes _(todo list en inglés)_. Este ejemplo contiene los siguientes componentes:
-
-- `App`:
-- `Item`: Cada una de las tareas
-- `List`: Un componente intermedio cuya función es renderizar la lista de tareas.
-- `Form`: Componente que se encarga de recolectar los datos de la nueva tarea escritos por el usuario.
-
-### React
-
-> TODO: Añadir código, explicar ejemplo y enlazar al repositorio
-
-```tsx
-function App() {
-  const [state, setState] = useState<Array<string>>([]);
-
-  function handleAddItem(item: string) {
-    setState([...state, item]);
-  }
-
-  return (
-    <main>
-      <List items={state} onAddItem={handleAddItem} />
-    </main>
-  );
-}
-```
-
-```tsx
-interface IListProps {
-  items: Array<string>;
-  onAddItem: (item: string) => void;
-}
-
-function List(props: IListProps) {
-  return (
-    <div>
-      {items.map((item) => (
-        <Item key={item} item={item} />
-      ))}
-    </div>
-  );
-}
-```
-
-```tsx
-interface IItemProps {
-  text: string;
-}
-
-function Item(props: IItemProps) {
-  return (
-    <li>
-      <p>{props.text}</p>
-    </li>
-  );
-}
-```
-
-### Vue
-
-En el caso de vue tendríamos lo siguiente:
-
-```vue
-<!-- App.vue -->
-<script setup lang="ts">
-import { ref } from "vue";
-import TodoList from "./components/TodoList.vue";
-import TodoForm from "./components/TodoForm.vue";
-
-const items = ref<Array<String>>([]);
-
-function handleAddTodo(todo: string) {
-  items.value.push(todo);
-}
-</script>
-
-<template>
-  <main>
-    <h1>Task list</h1>
-    <TodoForm @add-todo="handleAddTodo" />
-    <TodoList :items="items" />
-  </main>
-</template>
-
-<style scoped>
-main {
-  padding: 32px;
-  border: 1px solid #ccc;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  max-width: 480px;
-  margin: auto;
-}
-</style>
-```
-
-Un componente padre `App.vue` que gestiona el estado (la lista de tareas). La lista de tareas se modela como [una variable reactiva](https://vuejs.org/api/reactivity-core.html#ref) `items`.
-
-De forma similar a React, Vue añade un observador en este tipo de variables "reactivas" de forma que detecta cambios y automáticamete re-renderiza los componentes que depende de su valor.
-
-En el caso de la `App` la lista de tareas `items` se pasa como atributo al componente `TodoList`.
-
-Como Vue también tiene un flujo de datos unidireccional, el único componente que puede mutar el estado es el padre `App`. Por eso al componente <TodoForm> se le inyecta un callback _(una función que se ejecutará cuando algo suceda)_ que será ejecutada cuando el usuario añada una nueva tarea.
-
-Es importante resaltar como Vue obliga a crear estas interfaces entre componentes. La lista de tareas `<TodoList>` se abstrae totalmente de donde provienen los datos y cómo se añaden nuevas tareas. Y a su vez el formulario desconoce que hace la aplicación cuando se añade una nueva tarea y se limita a notificar que se ha añadido una nueva tarea.
-
-```vue
-<!-- TodoList.vue -->
-<script setup lang="ts">
-import { defineProps } from "vue";
-import TodoItem from "./TodoItem.vue";
-
-defineProps({
-  items: {
-    type: Object,
-    required: true,
-  },
-});
-</script>
-
-<template>
-  <ul>
-    <TodoItem v-for="item in $props.items" :item="item" :key="item" />
-  </ul>
-</template>
-
-<style scoped>
-ul {
-  list-style: none;
-  padding: 0;
-}
-</style>
-```
-
-El componente lista `<TodoList>` recibe la lista de tareas como atributo `items`. Este atributo es de tipo `Array<string>` y es obligatorio.
-
-Personalmente me gusta la forma que tiene Vue de obligar a definir los atributos (propiedades) de un componente. En este caso se define la interfaz del componente con `defineProps` y se le pasa un objeto con los atributos que acepta el componente.
-
-En cuanto a funcionalidad, la responsabilidad de la lista de tareas consiste simplemente en renderizar la lista de tareas y pasar cada tarea a un componente `<TodoItem>`.
-
-```vue
-<!-- TodoItem.vue -->
-<script setup lang="ts">
-defineProps({
-  item: {
-    type: String,
-    required: true,
-  },
-});
-</script>
-
-<template>
-  <li>
-    <p>{{ $props.item }}</p>
-  </li>
-</template>
-```
-
-Por último tenemos el componente `TodoItem` que recibe una tarea como atributo `item` y la renderiza.
-
-```vue
-<!-- TodoForm.vue -->
-<script setup lang="ts">
-import { ref } from "vue";
-
-defineEmits(["addTodo"]);
-const todo = ref("");
-</script>
-
-<template>
-  <form @submit.prevent="$emit('addTodo', todo)">
-    <input placeholder="Write a task" type="text" v-model="todo" />
-    <button type="submit">Add</button>
-  </form>
-</template>
-
-<style scoped>
-input {
-  font-size: 16px;
-  border-radius: 0;
-  border: none;
-  border-bottom: 1px solid #ccc;
-}
-
-button {
-  font-size: 16px;
-  background: #db2668;
-  color: white;
-  border: 1px solid #db2668;
-  border-top-right-radius: 4px;
-  border-bottom-right-radius: 4px;
-}
-</style>
-```
-
-En cuanto al formulario vemos que tiene un estado interno `todo` que es una variable reactiva conectada al input de forma que cuando el usuario escribe en el input, el valor de la variable `todo` se actualiza automáticamente.
-
-Sin embargo en lugar de exponer este valor, el formulario emite un evento `addTodo` cuando el usuario pulsa el botón de añadir tarea. El evento `addTodo` se emite con el valor de la variable `todo` como argumento.
-
-Vemos que de esta forma el formulario no tiene que saber nada de la lista de tareas, simplemente notifica que se ha añadido una nueva tarea hacia el exterior.
 
 ## ¿Dónde se almacena el estado de una aplicación?
 
@@ -1001,32 +773,511 @@ Las técncias que hemos visto anteriormente sirven para representar el estado en
 
 Pensemos de nuevo en google maps, google maps cartografía y almacena datos actualizados de la superficie terrestre en su servidor. Cada vez que un usuario abre la aplicación esta detecta su latitud y su longitud y solicita al servidor el "mapa" actualizado para esta ubicación.
 
-Otro ejemplo puede ser la aplicación de un banco. Donde una vez el usuario esta registrado puede ver su historial de operaciones. Cada vez que el usuario navegue a la sección `/transactions` la aplicación solicitará al servidor del banco la lista actualizada de transacciones que este usuario ha realizado.
+Otro ejemplo puede ser la aplicación de un banco. Donde cada vez que el usuario abra la aplicación, esta solicitará al servidor del banco la lista actualizada de transacciones del usuario. O una aplicación de previsión meteorológica que solicita al servidor la previsión para la ubicación del usuario.
 
-### Flotando el estado
+La comunicación con el servidor es un tema suficientemente interesante como para dedicarle un capítulo entero. Por el momento vamos a limitarnos a estudiar unos aspectos generales.
 
-### ¿Qué es una sesión?
+Vamos a empezar por la relación entre el estado y la comunicación asíncrona utilizando como ejemplo una aplicación de previsión meteorológica.
 
-Una sesión en el contexto de la informática es un período de tiempo en el que un usuario interactúa con un sistema o aplicación, estableciendo una conexión con el mismo y realizando diversas acciones. Durante una sesión, se establecen parámetros y variables de estado que se utilizan para rastrear la actividad del usuario y mantener la sesión activa y segura. Una sesión puede finalizar cuando el usuario cierra la conexión con el sistema, cuando hay una desconexión involuntaria o cuando el sistema establece un tiempo de expiración para mantener la seguridad de la sesión.
+Por simplicidad vamos a hacer una aplicación que simplemente muestra la previsión diaria para Pontevedra, utilizando la API de open-meteo.
 
-La implementación de las sesiones en la informática varía dependiendo del sistema o aplicación en cuestión, pero generalmente involucra la utilización de identificadores únicos de sesión, también conocidos como tokens de sesión. Estos tokens se generan al inicio de la sesión y se envían al usuario, quien los almacena en su navegador o aplicación cliente. A medida que el usuario interactúa con el sistema o aplicación, el token se utiliza para identificar y mantener la sesión activa, lo que permite al usuario continuar su actividad sin tener que iniciar sesión de nuevo en cada nueva acción. Las sesiones también pueden incluir características de seguridad, como el establecimiento de contraseñas temporales o la autenticación de dos factores, para garantizar que la sesión sea segura y evitar accesos no autorizados.
+https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true
 
-### El estado es el enemigo
+La aplicación funciona de la siguiente forma:
 
-Some text here
+- El usuario abre la web-app.
+- La aplicación solicita al servidor la previsión para Pontevedra.
+- El servidor contesta con un JSON con la previsión para Pontevedra.
+- La aplicación muestra la previsión para Pontevedra.
 
-### La URL como fuente de la verdad
+El estado de nuestra aplicación es la previsión para Pontevedra en ese momento que se representa mediante un código de dos dígitos cuyo significado viene dado por la WMO https://www.nodc.noaa.gov/archive/arc0021/0002199/1.1/data/0-data/HTML/WMO-CODE/WMO4677.HTM. `00` significa "día despejado" y `21` significa "lluvisoso".
 
-Some text here
+Para implementar esta aplicación es suficiente con almacenar el estado en una variable:
 
+```tsx
+const [state, setState] = useState("00");
 ```
 
+Y añadir un efecto que se ejecute al montar el componente y que solicite la previsión al servidor:
+
+```tsx
+useEffect(() => {
+  fetch(
+    "https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true"
+  )
+    .then((response) => response.json())
+    .then((data) => setState(data.current_weather.weathercode));
+}, []);
 ```
 
+Aunque este código está "bien" y funciona, tiene un par de problemas que hacen que la experiencia de usuario no sea buena. Para ver este problema de forma clara vamos a asumir que la API tarda 5 segundos en contestar y repasar el flujo de ejecución:
+
+- El usuario abre la web app.
+  - La aplicación realiza la petición al servidor
+    - Como el estado por defecto es `00`, el usuario ve "día despejado" en la previsión.
+  - 5 segundos mas tarde el servidor contesta con el código `22` que significa "nieve".
+  - La aplicación se actualiza para indicar "nieve".
+
+Vemos que durante 5 segundos el usuario ve unos datos erroneos porque la aplicación aún no ha obtenido los datos adecuados. Una posible solución sería
+establecer el estado a `undefined` y mostrar un spinner mientras se obtienen los datos.
+
+```tsx
+function AppDelTiempo() {
+  const [state, setState] = useState(undefined);
+
+  useEffect(() => {
+    fetch(
+      "https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true"
+    )
+      .then((response) => response.json())
+      .then((data) => setState(data.current_weather.weathercode));
+  }, []);
+
+  if (state === undefined) {
+    return <Spinner />;
+  }
+
+  return <Forecast code={state} />;
+}
 ```
 
+Esta solución es mucho mejor. Sin embargo ¿Qué pasa si el la petición al servidor falla? ¿Qué pasa si el servidor está caido? ¿Qué pasa si el usuario no tiene conexión a internet? En todos estos casos el valor de state no se actualizará y el usuario verá una pantalla de carga de forma indefinida creando una situación muy frustrante (que creo que todos hemos vivido) en la que no es posible adivinar si la aplicación está rota o si realmente está cargando.
+
+Tenemos por tanto 3 posibles situaciones en las que se puede encontrar la aplicación:
+
+- La petición al servidor se está realizando.
+- La petición al servidor ha fallado.
+- La petición al servidor ha tenido éxito.
+
+Estas 3 situaciones se deben representar en el estado de nuestra aplicación para poder ofrecer una experiencia de usuario adecuada. Veamos el código resultante:
+
+```tsx
+function AppDelTiempo() {
+  /**
+   * El estado tiene dos atributos fundamentales:
+   * - state: que puede ser "loading", "error" o "success"
+   * - data: que contiene los datos de la previsión
+   */
+  const [state, setState] = useState({
+    state: "loading", // El estado inicial es "loading"
+    data: undefined,
+  });
+
+  useEffect(() => {
+    fetch(
+      "https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true"
+    )
+      .then((response) => response.json())
+      // Cuando la petición se completa con éxito, actualizamos el estado a "success"
+      .then((data) => setState(state: 'success',  data: data.current_weather.weathercode))
+      // Cuando la petición falla, actualizamos el estado a "error"
+      .catch((err) => setState(state: 'error',  data: undefined));
+  }, []);
+
+  // Si el estado es "loading" mostramos un spinner
+  if (state.state === 'loading') {
+    return <Spinner />;
+  }
+  // Si el estado es "error" mostramos un mensaje de error genérico
+  if (state.state === 'error') {
+    return <ErrorMessage />;
+  }
+  // Si el estado es "success" mostramos la previsión
+  return <Forecast code={state} />;
+}
 ```
 
+Una crítica que le podemos hacer a esta aplicación es que el usuario no puede decidir las coordenadas o ciudad de las que quiere obtener la previsión meteorológica. Como hemos visto en este capítulo para añadir esta funcionalidad tendremos que añadir dos nuevas variables `lat` y `lon` a nuestro estado.
+
+Una primera opción es persistir en el estado de la aplicación en el estado de React `useState`:
+
+```tsx
+import { useEffect, useState } from "react";
+
+interface IState {
+  state: "loading" | "success" | "error";
+  data: number | undefined;
+  lat: string;
+  lon: string;
+}
+
+export default function AppDelTiempo() {
+  /**
+   * Es estado se modifica añadiendo latitud y logitud
+   */
+  const [state, setState] = useState<IState>({
+    state: "loading",
+    data: undefined,
+    lat: "42.4310000",
+    lon: "-8.6443500",
+  });
+
+  function handleLatChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setState({ ...state, lat: e.target.value });
+  }
+
+  function handleLonChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setState({ ...state, lon: e.target.value });
+  }
+
+  useEffect(() => {
+    fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current_weather=true`
+    )
+      .then((response) => response.json())
+      .then((data) => {
+        setState((s) => ({
+          ...s,
+          state: "success",
+          data: data.current_weather.weathercode,
+        }));
+      })
+      .catch((err) =>
+        setState((s) => ({ ...s, state: "error", data: undefined }))
+      );
+  }, [state.lat, state.lon]);
+
+  if (state.state === "loading") {
+    return <div> loading </div>;
+  }
+
+  if (state.state === "error") {
+    return <div> Error </div>;
+  }
+
+  return (
+    <>
+      <aside>
+        <input
+          type="text"
+          value={state.lat}
+          onChange={handleLatChange}
+        />
+        <input
+          type="text"
+          value={state.lon}
+          onChange={handleLonChange}
+        />
+      </aside>
+      <main>
+        <Forecast code={state.data} />
+      </main>
+    </>
+  );
+}
 ```
 
+El problema es que al recargar la página perdemos los datos de latitud y longitud, de nuevo podríamos guardar los datos persistiéndolos en localstorage o en la URL. Por motivos didáctivos vamos a volver a persistirlos en la URL:
+
+```tsx
+import { useEffect, useState } from "react";
+
+interface IState {
+  state: "loading" | "success" | "error";
+  data: number | undefined;
+}
+
+export default function AppDelTiempo() {
+  /**
+   * Latitud y longitud se extraen de la query string
+   */
+  const searchParams = new URLSearchParams(window.location.search);
+  const lat = searchParams.get("lat") ?? "42.4310000";
+  const lon = searchParams.get("lon") ?? "-8.6443500";
+
+  /**
+   * El estado refleja la carga de datos
+   */
+  const [state, setState] = useState<IState>({
+    state: "loading",
+    data: undefined,
+  });
+
+  useEffect(() => {
+    fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`
+    )
+      .then((response) => response.json())
+      .then((data) => {
+        setState((s) => ({
+          ...s,
+          state: "success",
+          data: data.current_weather.weathercode,
+        }));
+      })
+      .catch((err) =>
+        setState((s) => ({ ...s, state: "error", data: undefined }))
+      );
+  }, [lat, lon]);
+
+  if (state.state === "loading") {
+    return <div> loading </div>;
+  }
+
+  if (state.state === "error") {
+    return <div> Error </div>;
+  }
+
+  return (
+    <>
+      <aside>
+        {/* Podemos basarnos en el comportamiento por defecto del navegador */}
+        <form>
+          <input name="lat" type="text" defaultValue={lat} />
+          <input name="lon" type="text" defaultValue={lon} />
+          <button type="submit">Go</button>
+        </form>
+      </aside>
+      <main>
+        <Forecast code={state.data} />
+      </main>
+    </>
+  );
+}
 ```
+
+En este ejemplo hemos hecho algunos cambios:
+
+- La información meteorológica se almacena en el servidor y el cliente se limitará a hacer peticiones de datos cuando sea necesario.
+- El estado del cliente consiste en: Coordenadas, estado de la petición que incluye el estado de la red y los datos de la previsión meteorológica.
+  - El estado de la petición se maneja mediante la API `useState` de React. Es un estado local que no se persiste y se pierde al recargar la página.
+  - Las coordenadas se extraen de la URL. Esto permite recargar la página sin perder los datos y compartir una predicción de forma sencilla.
+
+Para las coordenadas utilizamos componentes no controlados y un formulario. El formulario nos permite aprovechar el comportamiento por defecto del navegador y cada vez que se envíe, la página se actualizará con las nuevas coordenadas.
+
+### Ejemplo 5: Añadiendo autenticación y autorización
+
+En el ejemplo anterior hemos visto de forma superficial cómo funciona una aplicación moderna. El servidor almacena datos y el cliente los solicita y los muestra.
+También hemos visto diferentes formas de persistir el estado en el cliente, todas ellas orientadas a mejorar la experiencia de usuario, ya que nos permiten indicar si la aplicación está cargando, permiten al usuario compartir la previsión o recargar la página sin perder los datos y tener que volver a empezar.
+
+¿Qué pasaría si en lugar de una aplicación del tiempo donde los datos son públicos, tuviéramos una aplicación donde los datos son privados? ¿Cómo podemos asegurar que el servidor solo devuelve los datos a usuarios autorizados?
+
+Para ilustrar esta situación vamos a utilizar otro ejemplo: Una aplicación ficticia donde se muestran las transacciones bancarias de un usuario.
+
+Imaginemos que el servidor nos expone una API con un endpoint `/transactions` que devuelven las transacciones de un cierto usuario. ¿Cómo sabe el servidor de que usuario se trata? ¿Cómo sabe el servidor que la petición es legítima?
+
+La primera solución que se nos ocurre sería añadir en cada petición dos parámetros nuevos `username` y `password`. El servidor comprobaría que el usuario y la contraseña son correctos y devolvería los datos.
+
+```
+GET /transactions?username=alice&password=1234
+```
+
+Aunque esta solución es polémica y discutiremos autenticación y autorización en capítulos posteriores, vamos a utilizarla en nuestro ejemplo:
+
+¿Dónde guardamos este estado?
+
+De nuevo: Tenemos las siguientes opciones:
+
+- En el estado de React
+- En la URL
+- En el navegador
+
+La primera opción sería guardar usuario y contraseña en el usuario de React. Nada más abrir la aplicación solicitamos al usuario que los introduzca y los guardamos en una variable `state`. Después en cada petición que se realice al servidor, se adjuntarán los parámetros username y password para que el servidor pueda comprobar que la petición es legítima.
+
+El problema de esta opción es que el estado de react vive en "memoria", esto quiere decir que en cuanto se recargue la página haremos un "logout" sin querer y el usuario tendrá que volver a introducir sus datos.
+
+Para ello podríamos utilizar la segunda opción y guardar los datos en la URL pero no parece una buena idea que el usuario y la contraseña estén visibles para todo el mundo en la barra del navegador.
+
+Queda claro que la única opción seria para guardar este tipo de datos sensibles es utilizar la persistencia del navegador que nos ofrece dos formas de almacenar este tipo de datos: cookies y storage.
+
+Veamos un ejemplo usando sessionStorage:
+
+```tsx
+import { useEffect, useState } from "react";
+
+interface IState {
+  username: string;
+  password: string;
+  state: "loading" | "success" | "error";
+  data: Array<{ name: string; amount: number }>;
+}
+
+export default function AppDelBanco() {
+  /**
+   * El estado refleja la carga de datos
+   */
+  const [state, setState] = useState<IState>({
+    data: [],
+    password: sessionStorage.getItem("password") || "",
+    state: "loading",
+    username: sessionStorage.getItem("username") || "",
+  });
+
+  function fetchData(args: { username: string; password: string }) {
+    if (!args.username || !args.password) {
+      return setState((s) => ({ ...s, state: "success", data: [] }));
+    }
+    return fetch(
+      `/transactions.json?username=${encodeURIComponent(
+        args.username
+      )}&password=${encodeURIComponent(args.password)}`
+    )
+      .then((response) => response.json())
+      .then((data) => {
+        setState((s) => ({
+          ...s,
+          state: "success",
+          data: data,
+        }));
+      })
+      .catch((err) =>
+        setState((s) => ({ ...s, state: "error", data: [] }))
+      );
+  }
+
+  function handleLoginSubmit(e: React.FormEvent<HTMLFormElement>) {
+    // Prevent the browser from reload the page
+    e.preventDefault();
+
+    // @ts-expect-error We know that elements has a field called username
+    const username = e.target.elements.username.value;
+    // @ts-expect-error We know that elements has a field called password
+    const password = e.target.elements.password.value;
+
+    sessionStorage.setItem("username", username);
+    sessionStorage.setItem("password", password);
+
+    setState((s) => ({ ...s, username, password }));
+  }
+
+  function handleLogoutClick() {
+    sessionStorage.setItem("username", "");
+    sessionStorage.setItem("password", "");
+
+    setState((s) => ({ ...s, username: "", password: "" }));
+  }
+
+  useEffect(() => {
+    fetchData({ username: state.username, password: state.password });
+  }, [state.password, state.username]);
+
+  if (state.state === "loading") {
+    return <div> loading </div>;
+  }
+
+  if (state.state === "error") {
+    return <div> Error </div>;
+  }
+
+  return (
+    <>
+      <aside>
+        {state.username ? (
+          <div>
+            {" "}
+            Hello {state.username}
+            <button onClick={handleLogoutClick}>Logout</button>
+          </div>
+        ) : (
+          <form onSubmit={handleLoginSubmit}>
+            <input
+              placeholder="username"
+              name="username"
+              type="text"
+            />
+            <input
+              placeholder="password"
+              name="password"
+              type="password"
+            />
+            <button type="submit">Login</button>
+          </form>
+        )}
+      </aside>
+      <main>
+        <pre>{JSON.stringify(state.data, null, 2)}</pre>
+      </main>
+    </>
+  );
+}
+```
+
+Lo primero que tenemos que entender es que React re-renderiza componentes cuando se producen cambios en las props o en el estado de React (el que se define usando la función `useState`). Como hemos visto anteriormente no podemos guardar el usuario y la contraseña directamente en un estado de React porque este no se persiste así que la opción es guardarlo en `sessionStorage` y sincronizarlo con el estado de React.
+
+Para conseguir esta sincronización tenemos que tener bien claro los puntos en los que se modifica la autenticación:
+
+- Valor inicial
+- Login
+- Logout
+
+El valor inicial se define en la llamada a `useState` y se puede obtener del `sessionStorage`:
+
+```tsx
+const [state, setState] = useState<IState>({
+  // El valor inicial de data es un array vacío
+  data: [],
+  // El valor inicial de state es "loading"
+  state: "loading",
+  // El valor inicial de password se extrae de sessionStorage
+  password: sessionStorage.getItem("password") || "",
+  // El valor inicial de username se extrae de sessionStorage
+  username: sessionStorage.getItem("username") || "",
+});
+```
+
+El login se produce cuando el usuario envía el formulario de login. Esto ejecuta la función `handleLoginSubmit` que se encarga de guardar los datos en el `sessionStorage` y en el estado de React:
+
+```tsx
+function handleLoginSubmit(e: React.FormEvent<HTMLFormElement>) {
+  // 1. Evitamos que el navegador recargue la página (es el comportamiento por defecto)
+  e.preventDefault();
+
+  // 2. Extraemos los datos del formulario utilizando target.elements.
+  const username = e.target.elements.username.value;
+  const password = e.target.elements.password.value;
+
+  // 3. Persistimos los datos en el sessionStorage
+  sessionStorage.setItem("username", username);
+  sessionStorage.setItem("password", password);
+
+  // 4. Notificamos a React de que el estado ha cambiado (esto producirá un re-render)
+  setState((s) => ({ ...s, username, password }));
+}
+```
+
+El proceso inverso se produce cuando el usuario hace click en el botón de logout. Esto ejecuta la función `handleLogoutClick` que se encarga de borrar los datos del `sessionStorage` y del estado de React:
+
+```tsx
+function handleLogoutClick() {
+  // 1. Borramos los datos del sessionStorage
+  sessionStorage.setItem("username", "");
+  sessionStorage.setItem("password", "");
+  // 2. Notificamos a React de que el estado ha cambiado (esto producirá un re-render)
+  setState((s) => ({ ...s, username: "", password: "" }));
+}
+```
+
+Por último tenemos que mencionar que tenemos un efecto de react, que se ejecutará cuando `username` o `password` cambien. Este efecto se encarga de llamar a la función `fetchData` que se encarga de hacer la llamada a la API y actualizar el estado de React con los datos que devuelve la API:
+
+## ¿Cómo se comunica el estado entre los componentes de una aplicación?
+
+### One way data flow
+
+Nota: Aunque este texto se centra en React. Los mismos principios aplican a los principales frameworks de aplicaciones SPA frontend.
+
+- https://vuejs.org/guide/components/props.html#one-way-data-flow
+- https://angular.io/guide/glossary#unidirectional-data-flow
+
+Un concepto que combiene tener claro cuando hablamos de aplicaciones frontend es el llamado _flujo de datos unidireccional_, también conocido como _"One-way data flow"_. Es una técnica comúnmente utilizada en programación reactiva funcional que implica que los datos tienen un solo camino para ser transferidos a otras partes de la aplicación. En esencia, esto significa que los **componentes hijos no pueden actualizar los datos que provienen del componente padre. Los componentes hijos únicamente pueden notificar al componente padre que se ha producido un evento y que el componente padre debe actualizar el estado.**
+
+El flujo de datos unidireccional es un principio fundamental que se encuentra en muchos de los grandes frameworks modernos, como React y Angular2 o VueJS. En React, los datos que provienen de un componente padre se llaman "props".
+
+React por diseño no soporta el enlace de datos bidireccional, es decir, los hijos no pueden actualizar el estado del padre, para asegurar una arquitectura predecible en cuanto al flujo de datos.
+
+En cambio, en React, el flujo de datos se da de la siguiente manera:
+
+- El componente padre mantiene un estado y lo comparte entre sus diferentes hijos. También inyecta a los hijos _"callbacks"_, funciones que los hijos pueden ejecutar cuando ocurren determinados eventos.
+- Los componentes hijos pueden ejecutar las funciones que les inyectó el padre.
+- Cuando se ejecuta una función, el componente padre actualiza su estado.
+- React detecta que el estado ha cambiado y actualiza los componentes hijos con el nuevo estado.
+- Los componentes hijos reciben el nuevo estado y se actualizan.
+
+#### ¿Por qué es importante el flujo de datos unidireccional?
+
+A grandes rasgos podemos decir que la gran ventaja de este enfoque es su predictibilidad. Dado un fragmento de estado que ha sido modificado es trivial identificar el componente que lo ha modificado y los componentes que se verán afectados por ese cambio.
+
+## Conclusión
+
+En este capítulo hemos reflexionado acerca del concepto de estado en una aplicación web. Hemos visto cómo se define el estado y hemos visto que el forntend puede ser visto como una función que transforma este estado en una interfaz gráfica de forma determinista.
+
+También hemos visto que el estado tiene diferentes formas de persistirse cada una con sus ventajas e inconvenientes. Además hemos visto que frameworks como React, implementan una especie de "patrón observador" que le permite re-renderizar la vista cuando ciertas variables (de estado) cambian.
