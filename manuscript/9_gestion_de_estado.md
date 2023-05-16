@@ -1251,14 +1251,198 @@ Por último tenemos que mencionar que tenemos un efecto de react, que se ejecuta
 
 ## ¿Cómo se comunica el estado entre los componentes de una aplicación?
 
+Hasta ahora hemos visto las diferentes formas de persistir el estado.
+
+- Variables locales
+- Estado local de React
+- La URL
+- El navegador (sessionStorage, localStorage, IndexedDB, etc)
+
+De todas ellas, sólamente el estado local de React producirá un re-render de los componentes cuando cambie. Por ello es habitual sincronizar el estado de React `useState` con el estado de la aplicación. En el ejemplo anterior hemos visto como sincronizar el estado de React con el `sessionStorage` para inicializar el estado con un valor recuperado del navegador y actualizarlo cuando el usuario hace login o logout.
+
+Las aplicaciones escritas en frameworks modernas como React están formadas por componentes. Cada componente puede ser visto como una función que dado un fragmento de estado $$`S_1`$$ devuelve un trozo de la interfaz de usuario `UI`.
+
+### Flotando el estado
+
+Como norma general **debemos mover el estado lo más abajo del árbol de componentes que podamos**. Esto significa que el estado debe estar tan abajo y cercano al componente que lo utiliza como se pueda. Vamos a verlo con un ejemplo, un validator de contraseñas:
+
+```tsx
+import { useState } from "react";
+
+export default function ValidadorDeContraseñas() {
+  const [state, setState] = useState({
+    password: "",
+  });
+
+  return (
+    <main>
+      <h1>Validador de contraseñas</h1>
+      <div>
+        <PasswordInput />
+      </div>
+    </main>
+  );
+}
+
+function PasswordInput() {
+  const [state, setState] = useState({
+    password: "",
+    isPasswordVisible: false,
+  });
+
+  return (
+    <div>
+      <label htmlFor="password">Contraseña</label>
+      <input
+        id="password"
+        type={state.isPasswordVisible ? "text" : "password"}
+        value={state.password}
+        onChange={(e) =>
+          setState((s) => ({ ...s, password: e.target.value }))
+        }
+      />
+      <button
+        onClick={() =>
+          setState((s) => ({
+            ...s,
+            isPasswordVisible: !s.isPasswordVisible,
+          }))
+        }
+      >
+        {state.isPasswordVisible ? "Ocultar" : "Mostrar"}
+      </button>
+    </div>
+  );
+}
+```
+
+En este ejemplo tenemos un componente padre `ValidadorDeContraseñas` que contiene un componente hijo `PasswordInput`.
+
+El componente `PasswordInput` es un componente no controlado que tiene su propio estado. Este estado tiene dos propiedades, una para representar la propia contraseña y otra para controlar si esta es visible para el usuario o no.
+
+Cada vez que el usuario modifica la contraseña se ejecuta el callback `onChange` del `input` y se produce un renderizado del componente con la nueva contraseña. De la misma forma, cada vez que el usuario hace click en el botón de mostrar/ocultar contraseña se ejecuta el callback `onClick` del `button` y se produce un renderizado del componente con la contraseña visible/oculta.
+
+Ahora imaginemos que queremos mostrar un mensaje al usuario con los requisitos que debe cumplir la contraseña para ser considerada segura.
+
+Esta funcionalidad se va a implementar en un componente separado llamado `PasswordErrors` que se va a encargar de mostrar los errores que tiene la contraseña. Este componente va a recibir la contraseña como una propiedad y va a devolver un mensaje de error si la contraseña no cumple los requisitos. Por simplicidad el único requisito será que la contraseña tenga al menos 8 caracteres.
+
+```tsx
+interface IPasswordErrorProps {
+  password: string;
+}
+
+function PasswordErrors(props: IPasswordErrorProps) {
+  if (props.password.length >= 8) {
+    return null;
+  }
+  return <p>La contraseña debe tener al menos 8 caracteres</p>;
+}
+```
+
+El componente App nos queda de la siguiente forma:
+
+```tsx
+export default function ValidadorDeContraseñas() {
+  return (
+    <main>
+      <h1>Validador de contraseñas</h1>
+      <PasswordInput />
+      <PasswordErrors password="????" />
+    </main>
+  );
+}
+```
+
+Vemos que por primera vez tenemos que compartir un fragmento de estado. Tenemos que comunicar la contraseña escrita en PasswordInput al componente passwordErrors para que este pueda mostrar el mensaje de error.
+
+Para hacer esto la técnica más sencilla se conoce como **flotar el estado**. Flotar el estado consiste en mover el fragmento de estado que queremos compartir al primer ancestro común de los componentes que lo necesitan. En este caso el primer ancestro común de `PasswordInput` y `PasswordErrors` es `ValidadorDeContraseñas`.
+
+Por tanto, el estado que queremos compartir es la contraseña. La contraseña se encuentra en el componente `PasswordInput` por lo que debemos mover el estado al componente `ValidadorDeContraseñas`.
+
+```tsx
+export default function ValidadorDeContraseñas() {
+  /**
+   * El estado se flota al componente padre
+   */
+  const [state, setState] = useState({
+    password: "",
+  });
+
+  return (
+    <main>
+      <h1>Validador de contraseñas</h1>
+      <PasswordInput
+        onChange={(password) => setState((s) => ({ ...s, password }))}
+        password={state.password}
+      />
+
+      <PasswordErrors password={state.password} />
+    </main>
+  );
+}
+```
+
+```tsx
+interface IPasswordInputProps {
+  password: string;
+  onChange: (password: string) => void;
+}
+
+/**
+ * PasswordInput pasa a ser un componente controlado.
+ *
+ * El valor de la contraseña se pasa por propiedad y recibe un callback
+ * para notificar que el usuario ha cambiado el valor del input.
+ *
+ * El componente mantiene un estado propio para saber si la contraseña es visible o no.
+ */
+function PasswordInput(props: IPasswordInputProps) {
+  const [state, setState] = useState({
+    isPasswordVisible: false,
+  });
+
+  return (
+    <div>
+      <label htmlFor="password">Contraseña</label>
+      <input
+        id="password"
+        type={state.isPasswordVisible ? "text" : "password"}
+        value={props.password}
+        onChange={(e) => props.onChange(e.target.value)}
+      />
+      <button
+        onClick={() =>
+          setState((s) => ({
+            ...s,
+            isPasswordVisible: !s.isPasswordVisible,
+          }))
+        }
+      >
+        {state.isPasswordVisible ? "Ocultar" : "Mostrar"}
+      </button>
+    </div>
+  );
+}
+```
+
+```tsx
+interface IPasswordErrorProps {
+  password: string;
+}
+/**
+ * El componente PasswordErrors recibe la contraseña por propiedad y renderiza los errores.
+ */
+function PasswordErrors(props: IPasswordErrorProps) {
+  if (props.password.length >= 8) {
+    return null;
+  }
+  return <p>La contraseña debe tener al menos 8 caracteres</p>;
+}
+```
+
 ### One way data flow
 
-Nota: Aunque este texto se centra en React. Los mismos principios aplican a los principales frameworks de aplicaciones SPA frontend.
-
-- https://vuejs.org/guide/components/props.html#one-way-data-flow
-- https://angular.io/guide/glossary#unidirectional-data-flow
-
-Un concepto que combiene tener claro cuando hablamos de aplicaciones frontend es el llamado _flujo de datos unidireccional_, también conocido como _"One-way data flow"_. Es una técnica comúnmente utilizada en programación reactiva funcional que implica que los datos tienen un solo camino para ser transferidos a otras partes de la aplicación. En esencia, esto significa que los **componentes hijos no pueden actualizar los datos que provienen del componente padre. Los componentes hijos únicamente pueden notificar al componente padre que se ha producido un evento y que el componente padre debe actualizar el estado.**
+Un concepto que combiene tener claro cuando hablamos de aplicaciones frontend es el llamado _flujo de datos unidireccional_, también conocido como _"One-way data flow"_. Es una técnica comúnmente utilizada en programación reactiva funcional que implica que los datos tienen un solo camino para ser transferidos a otras partes de la aplicación. En esencia, esto significa que los **componentes hijos no pueden actualizar los datos que provienen del componente padre. Los componentes hijos únicamente pueden notificar al componente padre que se ha producido un evento y que el componente padre debe actualizar el estado.**. Como consecuencia de esta actualización se producirá un renderizado de los componentes hijos con el nuevo estado.
 
 El flujo de datos unidireccional es un principio fundamental que se encuentra en muchos de los grandes frameworks modernos, como React y Angular2 o VueJS. En React, los datos que provienen de un componente padre se llaman "props".
 
@@ -1281,3 +1465,10 @@ A grandes rasgos podemos decir que la gran ventaja de este enfoque es su predict
 En este capítulo hemos reflexionado acerca del concepto de estado en una aplicación web. Hemos visto cómo se define el estado y hemos visto que el forntend puede ser visto como una función que transforma este estado en una interfaz gráfica de forma determinista.
 
 También hemos visto que el estado tiene diferentes formas de persistirse cada una con sus ventajas e inconvenientes. Además hemos visto que frameworks como React, implementan una especie de "patrón observador" que le permite re-renderizar la vista cuando ciertas variables (de estado) cambian.
+
+````
+
+```
+
+```
+````
