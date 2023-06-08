@@ -1254,13 +1254,60 @@ Por último tenemos que mencionar que tenemos un efecto de react, que se ejecuta
 Hasta ahora hemos visto las diferentes formas de persistir el estado.
 
 - Variables locales
-- Estado local de React
+- Estado local de React (`useState`)
 - La URL
 - El navegador (sessionStorage, localStorage, IndexedDB, etc)
 
-De todas ellas, sólamente el estado local de React producirá un re-render de los componentes cuando cambie. Por ello es habitual sincronizar el estado de React `useState` con el estado de la aplicación. En el ejemplo anterior hemos visto como sincronizar el estado de React con el `sessionStorage` para inicializar el estado con un valor recuperado del navegador y actualizarlo cuando el usuario hace login o logout.
+De todas estas alternativas, la URL y las variables de navegador son una especie de varaibles globales accesibles por todos los componentes.
 
-Las aplicaciones escritas en frameworks modernas como React están formadas por componentes. Cada componente puede ser visto como una función que dado un fragmento de estado $$`S_1`$$ devuelve un trozo de la interfaz de usuario `UI`.
+Es importante recordar que React no reacciona a cambios en estas variables globales y que sólamente el estado local de React (creado mediante `useState`) producirá un re-render de los componentes cuando cambie. En los ejemplos anteriores apenas tenemos componentes por lo que es bastante sencillo razonar sobre como se comunica el estado entre ellos. En una aplicación real tendremos muchos más componentes y la gestión y comunicación del estado se vuelve algo muy complejo.
+
+Como consecuencia de esto se han propuesto diferentes soluciones como Redux, que en mi opinión complican más las cosas de lo que las simplifican. En este apartado vamos a ver como podemos realizar una correcta gestión del estado utilizando los contextos de React y una técnica conocida como **flotar el estado**
+
+### One way data flow
+
+Un concepto que combiene tener claro cuando hablamos de aplicaciones frontend es el llamado _flujo de datos unidireccional_, también conocido como _"One-way data flow"_. Es una técnica comúnmente utilizada en programación reactiva funcional que implica que los datos tienen un solo camino para ser transferidos a otras partes de la aplicación. En esencia, esto significa que los **componentes hijos no pueden actualizar los datos que provienen del componente padre. Los componentes hijos únicamente pueden notificar al componente padre que se ha producido un evento y que el componente padre debe actualizar el estado.**. Como consecuencia de esta actualización se producirá un renderizado de los componentes hijos con el nuevo estado.
+
+El flujo de datos unidireccional es un principio fundamental que se encuentra en muchos de los grandes frameworks modernos, como React y Angular o VueJS.
+
+En React, los datos que provienen de un componente padre se llaman "props" y por diseño no soporta el enlace de datos bidireccional, es decir, los hijos no pueden actualizar el estado del padre. Esto asegura una arquitectura predecible en cuanto al flujo de datos.
+
+En cambio, en React, el flujo de datos se da de la siguiente manera:
+
+- El componente padre mantiene un estado y lo comparte entre sus diferentes hijos.
+- El componente padre inyecta a los hijos _"callbacks"_ entre las propiedades.
+- Estos callbacks son funciones que los hijos pueden ejecutar cuando ocurren determinados eventos.
+- Los componentes hijos pueden ejecutar las funciones que les inyectó el padre.
+- Cuando se ejecuta una función, el componente padre actualiza su estado.
+- React detecta que el estado ha cambiado y actualiza los componentes hijos con el nuevo estado.
+- Los componentes hijos reciben el nuevo estado y se actualizan.
+
+```tsx
+function Parent() {
+  const [state, setState] = useState({
+    count: 0,
+  });
+
+  /**
+   * Callback que se ejecuta cuando el hijo notifica un click
+   */
+  function handleClick() {
+    setState((s) => ({ ...s, count: s.count + 1 }));
+  }
+  /**
+   * El padre (App) inyecta al hijo el valor del contador (count) y el callback (handleClick)
+   *
+   * Es impotante entender que el hijo no modifica directamente el estado del padre sino que dispara el
+   * evento onClick que a su vez ejecuta el callback handleClick que se encarga de actualizar el estado en el padre.
+   *
+   */
+  return <Child onClick={handleClick} count={state.count} />;
+}
+```
+
+#### ¿Por qué es importante el flujo de datos unidireccional?
+
+A grandes rasgos podemos decir que la gran ventaja de este enfoque es su predictibilidad. Dado un fragmento de estado que ha sido modificado es trivial identificar el componente que lo ha modificado y los componentes que se verán afectados por ese cambio.
 
 ### Flotando el estado
 
@@ -1440,25 +1487,105 @@ function PasswordErrors(props: IPasswordErrorProps) {
 }
 ```
 
-### One way data flow
+### Context API
 
-Un concepto que combiene tener claro cuando hablamos de aplicaciones frontend es el llamado _flujo de datos unidireccional_, también conocido como _"One-way data flow"_. Es una técnica comúnmente utilizada en programación reactiva funcional que implica que los datos tienen un solo camino para ser transferidos a otras partes de la aplicación. En esencia, esto significa que los **componentes hijos no pueden actualizar los datos que provienen del componente padre. Los componentes hijos únicamente pueden notificar al componente padre que se ha producido un evento y que el componente padre debe actualizar el estado.**. Como consecuencia de esta actualización se producirá un renderizado de los componentes hijos con el nuevo estado.
+En ocasiones especiales puede ser necesario compartir un estado entre muchos componentes del árbol de componentes. En estos casos flotar el estado puede ser muy engorroso ya que el estado se tiene que pasar por muchas capas del árbol de componentes compartiendo la misma variable entre absolutamente todos ellos.
 
-El flujo de datos unidireccional es un principio fundamental que se encuentra en muchos de los grandes frameworks modernos, como React y Angular2 o VueJS. En React, los datos que provienen de un componente padre se llaman "props".
+El ejemplo típico es el tema de la aplicación (dark/light). Imaginemos que la aplicación tiene miles de componentes en el árbol, y cada uno de ellos tiene que conocer si el usuario esta en modo oscuro o en modo claro para poder renderizarse correctamente. ¿Tiene sentido que cada uno de ellos reciba una propiedad llamada `theme` de forma obligatoria?
 
-React por diseño no soporta el enlace de datos bidireccional, es decir, los hijos no pueden actualizar el estado del padre, para asegurar una arquitectura predecible en cuanto al flujo de datos.
+En principio si, pero esto crea un problema de mantenimiento haciendo que el código se vuelva engorroso y redundante. Por ello React nos ofrece una API especial llamada Context API que nos permite crear un estado global que puede ser consumido por cualquier componente del árbol de componentes. Sin necesidad de pasar el estado por todas las capas del árbol.
 
-En cambio, en React, el flujo de datos se da de la siguiente manera:
+Internet está lleno de ejemplos de cómo usar esta API, por lo que no vamos a entrar en detalle. Simplemente vamos a mencionarla y explicar algunos casos donde tiene sentido utilizarla y para qué.
 
-- El componente padre mantiene un estado y lo comparte entre sus diferentes hijos. También inyecta a los hijos _"callbacks"_, funciones que los hijos pueden ejecutar cuando ocurren determinados eventos.
-- Los componentes hijos pueden ejecutar las funciones que les inyectó el padre.
-- Cuando se ejecuta una función, el componente padre actualiza su estado.
-- React detecta que el estado ha cambiado y actualiza los componentes hijos con el nuevo estado.
-- Los componentes hijos reciben el nuevo estado y se actualizan.
+El primer caso donde he visto usar la context API es para evitar el llamado `prop drilling`. El `prop drilling` es el nombre que se le da al proceso de pasar las mismas propiedades a través de los diferentes elementos del árbol de componentes de una aplicación.
 
-#### ¿Por qué es importante el flujo de datos unidireccional?
+Imaginemos la siguiente estructura de componentes
 
-A grandes rasgos podemos decir que la gran ventaja de este enfoque es su predictibilidad. Dado un fragmento de estado que ha sido modificado es trivial identificar el componente que lo ha modificado y los componentes que se verán afectados por ese cambio.
+```
+App > Sidebar > Menu > Profile > Avatar
+```
+
+En este caso, el componente `Avatar` necesita conocer las iniciales nombre del usuario para poder renderizarse correctamente. El componente `App` es el que tiene acceso al nombre del usuario, por lo que el estado se tiene que pasar por todos los componentes del árbol de componentes hasta llegar al componente `Avatar`.
+
+```tsx
+function App() {
+  // La app tiene acceso a las iniciales del nombre del usuario
+  const { initials } = useApp();
+
+  return (
+    <div>
+      <Sidebar initials={initials} />
+    </div>
+  );
+}
+
+function Sidebar(props: { initials: string }) {
+  return (
+    <div>
+      <Menu initials={props.initials} />
+    </div>
+  );
+}
+
+function Menu(props: { initials: string }) {
+  return (
+    <div>
+      <Profile initials={props.initials} />
+    </div>
+  );
+}
+
+function Profile(props: { initials: string }) {
+  return (
+    <div>
+      <Avatar initials={props.initials} />
+    </div>
+  );
+}
+
+function Avatar(props: { initials: string }) {
+  return <div>{props.initials}</div>;
+}
+```
+
+Puede ser tentador crear un contexto en la App que permita a cualquiera de sus hijos acceder a estas iniciales para evitar el `prop drilling`.
+
+Sin embargo en mi experiencia no pasa nada por pasar las diferentes propiedades a los componentes por el árbol de forma explícita, de hecho, me parece positivo porque permite al programador conocer de forma rápida que propiedades recibe cada componente y de donde vienen.
+
+Entonces ¿Qué movemos a contextos? En el momento de escribir estas lineas colaboro con TimeTime.in y el código de su aplicación (app.timetime.in) tiene los siguientes contextos/providers:
+
+```tsx
+root.render(
+  <>
+    <Sentry.ErrorBoundary showDialog>
+      <QueryClientProvider client={queryClient}>
+        <FirebaseAuthProvider>
+          <AppConfigProvider>
+            <HelmetProvider>
+              <AuthProvider>
+                <ImpersonatedUserProvider>
+                  <BrowserRouter>
+                    <App />
+                  </BrowserRouter>
+                </ImpersonatedUserProvider>
+              </AuthProvider>
+            </HelmetProvider>
+          </AppConfigProvider>
+        </FirebaseAuthProvider>
+      </QueryClientProvider>
+    </Sentry.ErrorBoundary>
+  </>
+);
+```
+
+- `Sentry.ErrorBoundary` Permite acceder a Sentry de forma global para manejar errores.
+- `QueryClientProvider` Permite acceder a una instancia de `react-query` de forma global.
+- `FirebaseAuthProvider` Permite acceder a los datos de autenticacion de firebase.
+- `AppConfigProvider` Permite acceder a la configuración de la aplicación de forma global.
+- `HelmetProvider` Permite modificar los meta tags de la página de forma global.
+- `AuthProvider` Permite acceder a los datos de autenticación de la aplicación de forma global.
+- `ImpersonatedUserProvider` Permite conocer el usuario que esta logueado en la aplicación.
+- `BrowserRouter` Permite interactuar con la URL de forma reactiva.
 
 ## Conclusión
 
@@ -1466,9 +1593,6 @@ En este capítulo hemos reflexionado acerca del concepto de estado en una aplica
 
 También hemos visto que el estado tiene diferentes formas de persistirse cada una con sus ventajas e inconvenientes. Además hemos visto que frameworks como React, implementan una especie de "patrón observador" que le permite re-renderizar la vista cuando ciertas variables (de estado) cambian.
 
-````
+Hemos visto que React nos ofrece una API para definir estados locales `useState` y hemos visto las diferentes opciones que tenemos para persistir el estado de nuestra aplicación: Variables locales, estado de react, contexto y variables globales de navegador.
 
-```
-
-```
-````
+Por último hemos visto como gestionar el estado de React para compartirlo entre componentes de forma efectiva y hemos visto como mediante la context API y flotar el estado podemos crear una aplicación con cientos de componentes con una arquitectura predecible sin necesidad de herramientas como Redux.
