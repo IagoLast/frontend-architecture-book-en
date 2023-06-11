@@ -8,9 +8,31 @@ Uno de los primeros pasos que tendremos que dar durante nuestro camino hacia una
 
 Para intentar romper con esta tendencia, vamos a dedicar este capítulo a definir dos métricas. Por un lado, los **diagramas de dependencia**; y, por otro, la _connasence_, palabra que, por cierto, no he logrado traducir.
 
-## Acoplamiento
+## Dependencias
 
-## Cohesión
+- En última instancia la función del arquitecto de software es organizar las dependencias.
+- Las dependencias son un concepto abstracto.
+- Definición de dependencia:
+- Las dependencias se pueden dar a nivel de función, de clase...etc
+- La forma de las dependencias hace que tengamos bajo acoplamiento y alta cohesión y al revés.
+- El conacimiento permite medir las dependencias de un software formalmente.
+
+## Acoplamiento y Cohesión
+
+Cuando se analiza el sofware, de forma histórica es cmuy común centrarse en dos métricas: El acoplamiento y la cohesión.
+
+En ingeniería de software, el "acoplamiento" se refiere al grado en que un módulo, clase o función depende de otros módulos, clases o funciones. El concepto de acoplamiento está relacionado con la idea de modularidad y encapsulación en el software.
+
+Cuando se diseña software, uno de los objetivos es tratar de minimizar las dependencias entre diferentes partes del código para que cada módulo o clase pueda ser desarrollado, probado, modificado o reutilizado de forma independiente.
+
+El acoplamiento es un concepto bastante abstracto, pero de forma intuitiva podemos decir que en un software poco acoplado, un módulo o una función tiene una interdependencia mínima con otros módulos. Esto hace que sea más fácil entender y modificar el sistema, porque los cambios en un módulo no tienen un impacto extenso en otros módulos. Por otro lado, en un sistema de software altamente acoplado, los cambios en un módulo pueden tener un efecto dominó, requiriendo cambios en varios otros módulos.
+
+La cohesión, por su parte, es una métrica que indica el grado en que los elementos de un módulo o clase están relacionados entre sí.
+Un módulo tiene una cohesión alta si todos sus elementos tienen un propósito parecido y viceversa. Por ejemplo un módulo `usuarios.js` que contiene una función `crearUsuario`, `borrarUsuario` y `actualizarUsuario` tendrá en principio una cohesión más alta que un módulo `usuarios.js` que contiene una función `crearUsuario`, `borrarUsuario`, `enviarEmail` y `crearTicket`.
+
+Tradicionalmente una de las funciones de la arquitectura es mantener el acoplamiento bajo, para permitir que diferentes equipos y personas puedan trabajar en diferentes partes del sofware de forma autónoma e independiente y mantener la cohesión alta, para que los diferentes módulos o clases tengan un propósito claro y definido y los programadores no tengan que tocar cientos de archivos para hacer un cambio.
+
+Con todo, estos conceptos son bastante abstractos y no son fáciles de medir de forma objetiva. A continuación se presenta una métrica que nos ayudará a medir la calidad del sofware de una forma más objetiva.
 
 ## _Conacimiento_
 
@@ -431,11 +453,12 @@ console.log(a); // [1, 2, 3]
 
 En este libro se van a utilizar dos tipos de diagramas.
 
-- Diagramas de dependencia. 
+- Diagramas de dependencia.
   - Simplemente tienen «Piezas» o «Elementos», representados por rectángulos.
-  - Relaciones de dependencia. 
+  - Relaciones de dependencia.
     - Representadas por una flecha donde la dirección de la flecha coincide con la de la dependencia.
 - Diagramas de secuencia
+
   - Siguiendo el _estandard_ UML
 
 - https://github.com/pahen/madge
