@@ -4,7 +4,7 @@
 3_paradigmas_de_programacion.md
 4_principios.md
 5_patrones.md
-6_arquitectura_hexagonal.md
+6_tipos_de_arquitecturas.md
 7_librerias_y_frameworks.md
 8_gestion_de_estado.md
 9_arquitecturas_recursivas.md

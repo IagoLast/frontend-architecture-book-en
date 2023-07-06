@@ -307,11 +307,3 @@ function FooComponent() {
 ===TODO===
 
 Todo gira en torno a lo mismo: definir interfaces claras que nos permitan trabajar a diferentes niveles de abstracción. Evitar que las dependencias se propaguen en exceso permitiendo a los programadores razonar sobre pequeños problemas de forma aislada. Evitar añadir carga cognitiva con detalles y razonar sobre abstracciones (interfaces) siempre que sea posible.
-
-## Principios aplicados a componentes
-
-En el libro de _Clean architecture_ se habla de principios de componentes y menciona acoplamiento y cohesión.
-
-### Cohesión
-
-### Acoplamiento
