@@ -510,8 +510,15 @@ console.log(getArea(rectangulo));
 ## Conclusión
 
 En este apartado hemos repasado los diferentes paradigmas de programación que han existido a lo largo de la historia.
+
 Hemos empezado viendo cómo los primeros programadores se enfrentaron a la necesitad de esciribr programas cada vez más complejos y como los lenguajes evolucionaron para cubrir esa necesiadd dando como resultado tres paradigmas fundamentales: la programación imperativa, la programación funcional y la programación orientada a objetos.
 
 De cada uno de esos paradigmas hemos repasado sus características fundamentales y hemos hecho una valoración de sus pros y sus contras.
 
 Por último y dado que Typescript ofrece características de todos ellos, hemos dado una serie de consejos acerca de qué características del lenguaje y que enfoque usar en el desarrollo frontend.
+
+### Puntos clave
+
+- Las máquinas sólo entienden binario, lenguajes ni de paradigmas están pensados para humanos.
+- La programación funcional presenta conceptos como inmutabilidad y funciones puras que nos ayudan a escribir programas más fáciles de entender y de testear.
+- Lenguajes como typescript ofrecen diferentes opciones de múltipes paradigmas, pero es importante elegir el enfoque adecuado para cada caso.

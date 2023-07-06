@@ -1,3 +1,9 @@
+---
+Revisar este capítulo entero.
+¿Es necesario todo esto?
+Quiza sea suficiente con flux, MVC, Observador y poco más y mencionar los otros.
+---
+
 # Patrones
 
 Los patrones de diseño en _software_ son soluciones típicas a problemas comunes que se presentan en el diseño de aplicaciones y sistemas de _software_. Estos patrones proporcionan una forma estructurada y probada de abordar y resolver estos problemas de manera eficiente, son ampliamente utilizados por los desarrolladores de _software_ para mejorar la calidad y la fiabilidad de sus sistemas.

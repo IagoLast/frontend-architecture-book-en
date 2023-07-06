@@ -1,3 +1,7 @@
+---
+Esto no tiene sentido, cambia cada semana.
+---
+
 # _Frameworks_
 
 ## ¿Por qué React, Vue y Angular?
@@ -6,8 +10,8 @@
 - Qué problemas resuelve.
 - Cómo ha evolucionado el _frontend_ desde ese momento.
 
-
 ---
+
 Angular proporciona una variedad de herramientas y características que facilitan el desarrollo de aplicaciones web dinámicas y de alta calidad. Algunos ejemplos de herramientas y características que proporciona Angular son:
 
 Un enfoque en componentes que permite a los desarrolladores dividir su aplicación en piezas más pequeñas y manejables.
@@ -20,8 +24,7 @@ Una biblioteca de componentes preconstruidos que pueden ser reutilizados en dife
 
 Una herramienta de _testing_ integrada que permite a los desarrolladores probar su código de forma rápida y eficiente.
 
-Una herramienta de depuración integrada que facilita la identificación y solución de errores en el código.
----
+## Una herramienta de depuración integrada que facilita la identificación y solución de errores en el código.
 
 ## Lo mejor de cada casa:
 
