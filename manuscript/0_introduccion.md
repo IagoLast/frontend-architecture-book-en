@@ -40,7 +40,7 @@ En nuestra metáfora, las dependencias son esos pequeños hilos que conectan cad
 
 ### Abstracciones, detalles e interfaces
 
-Ahora que tenemos una idea intuitiva del concepto de dependencia, podemos afirmar que una arquitectura es necesaria para reducir al mínimo la carga cognitiva que soportan los desarrolladores. Para lograr este objetivo, las arquitecturas, entre otras cosas, organizan las dependencias mediante la generación de interfaces y abstracciones que ocultan los detalles de implementación.
+Ahora que tenemos una idea intuitiva del concepto de dependencia, podemos afirmar que **una arquitectura es necesaria para reducir al mínimo la carga cognitiva que soportan los desarrolladores.** Para lograr este objetivo, **las arquitecturas, entre otras cosas, organizan las dependencias mediante la generación de interfaces y abstracciones que ocultan los detalles de implementación.**
 
 Pero, ¿qué es una interfaz? ¿Qué son los detalles de implementación? ¿Qué es una abstracción? ¿Cómo se relacionan estos conceptos con la arquitectura de software?
 
@@ -105,117 +105,38 @@ En estos casos, la interfaz de la función `convertirAMayusculas` sigue siendo l
 
 Al mantener la interfaz constante, podemos cambiar la implementación según nuestras necesidades o preferencias, sin afectar el código que utiliza esta función. **Esto demuestra cómo una interfaz estable actúa como una barrera que permite cambios en la implementación sin afectar a otros componentes que dependen de ella.**
 
-## Objetivos de una buena arquitectura
+## Otros aspectos de una buena arquitectura
 
 La tarea de un arquitecto, según Robert C. Martin, es minimizar la cantidad de recursos (humanos) necesarios para mantener un sistema de _software_. Por lo general, la parte que consume más recursos es la organización de las dependencias, y será a la que dediquemos más tiempo en este texto. Sin embargo, existen muchos otros aspectos de una buena arquitectura que sería conveniente mencionar.
 
-Cuando empiezas a trabajar en un proyecto con una buena arquitectura, es fácil ponerse al día, entender cómo están organizadas las piezas y cómo se relacionan entre sí. Esta arquitectura también nos facilita centrarnos en una sola pieza, reduciendo el esfuerzo mental necesario y asegurándonos de que los cambios que realicemos no se propagarán por todas partes, produciendo comportamientos inesperados.
+### Una buena arquitectura facilita el desarrollo.
 
-Para lograr todo esto, las arquitecturas deben establecer la organización de las dependencias teniendo en cuenta varios aspectos, de los cuales daremos una definición intuitiva.
+Aunque sea una afirmación bastante genérica, intentaremos ilustrarla con algunos ejemplos. Una buena arquitectura prescribe una serie de herramientas y prácticas que ayudan a los desarrolladores a ser más productivos.
 
-### Organizar dependencias
+¿Qué tan difícil es arrancar el proyecto después de clonar el repositorio? ¿Cuánto tiempo se tarda en instalar las dependencias? ¿Cuánto tiempo tarda un desarrollador en poder "arrancar" el proyecto? Conectarse a una base de datos de pruebas, tener usuarios de prueba, etc. ¿Cuánto tiempo se tarda en ejecutar las pruebas? ¿Existe un estándar de código? ¿Tenemos herramientas que permitan el autoformateo? ¿Tenemos pruebas que nos ayuden a encontrar errores? ¿Tenemos una política de nombrado de ramas? ¿Quién revisa las solicitudes de extracción (PR)? ¿Están actualizadas las dependencias?
 
-#### Establecer una separación de responsabilidades
-
-En primer lugar, tenemos que hablar de la separación de responsabilidades en _software_. Por suerte es un tema que ya poca gente discute y ha permeado en cualquier desarrollador independientemente de sus años de experiencia.
-
-Como se dice en el texto previo, la arquitectura busca hacer la vida más sencilla a los programadores y una forma de conseguirlo es llamar a las cosas por su nombre y tenerlas ordenadas.
-
-```
-
-- Una buena arquitectura decide cómo estructurar y nombrar los archivos, y, por lo tanto, las carpetas.
-- Busca que cualquier persona pueda encontrar la información con facilidad.
-- El contenido de un archivo estará relacionado con una función concreta.
-
-```
-
-#### Establecer abstracciones
-
-```
-
-    - Toda la información debe estar correctamente abstraída.
-    - Las dependencias deben ser estables.
-    - Se debe ocultar la información que no es relevante para el exterior.
-
-```
-
-#### Minimizar el acoplamiento
-
-```
-
-- Una buena arquitectura hace que los componentes no dependan de demasiadas piezas.
-- Podremos reemplazarlas de forma sencilla.
-
-```
-
-#### Maximizar la cohesión
-
-```
-
-- Las piezas que dependen entre sí lo hacen por un motivo de peso.
-- Volviendo a la automoción el modelo de motor no depende del material del volante.
-
-```
-
-#### Aburrir
-
-```
-
-- Una buena arquitectura es aburrida. No da sorpresas.
-- Todo es predecible y estándar.
-- ¿Imaginamos un volante invertido?
-- Una arquitectura establece librerías y patrones conocidos.
-
-```
-
-![alt_text](resources/img/1/3.png)
-
-#### Ordenar
-
-```
-
-- En consonancia con lo anterior, una arquitectura define dónde se sitúa cada pieza.
-- Ayuda a los desarrolladores a encontrarlas.
--
-
-```
-
-### Desarrollo
-
-Una buena arquitectura se encarga de que sea fácil trabajar en el sistema.
+Todos estos aspectos deben ser considerados por el equipo y deben optimizarse para colaborar con una buena arquitectura del proyecto.
 
 ### Despliegue
 
-Una buena arquitectura se encarga de que un sistema sea fácil de desplegar.
-
-- Generalmente en un click con un botón.
-- Poca gente piensa en esto desde el principio.
+Relacionado con lo anterior, una buena arquitectura se encarga de que el despliegue de un proyecto sea sencillo. He visto proyectos en los que hacer un despliegue a producción es tan sencillo como fusionar una solicitud de extracción en la rama principal, y proyectos donde una persona tiene que ejecutar scripts manualmente durante horas conectado a un servidor por SSH.
 
 ### Operación
 
-??? Releer a Robert
+Una buena arquitectura facilita la operación de un sistema. ¿Cuánto tiempo se tarda en encontrar un error? ¿Cuánto tiempo se tarda en corregirlo? ¿Cuánto tiempo se tarda en hacer un rollback? ¿Tenemos observabilidad de lo que está pasando? ¿Tenemos métricas de usuarios?
 
 ### Mantenimiento
 
-Por lo general, mantener un sistema es siempre la parte más costosa.
-Una buena arquitectura debe mitigar el coste de mantenimiento de un sistema.
+Por lo general, mantener un sistema es siempre la parte más costosa. Una buena arquitectura debe mitigar el costo de mantenimiento de un sistema.
 
-### Mantener abiertas opciones
+### Mantener opciones abiertas
 
-Una buena arquitectura mantiene todas las posibles opciones abiertas.
+Una buena arquitectura mantiene todas las posibles opciones abiertas tanto tiempo como sea posible. Algunas decisiones, por ejemplo, el framework que se va a utilizar, son difíciles de cambiar una vez que se han tomado (migrar un proyecto de React a Vue); sin embargo, una buena arquitectura puede facilitar el cambio de ciertas decisiones en el futuro.
 
-Cada decisión que se toma sacrifica otras: ¡Typescript vs. Javascript? ¡React o Vue?
-
-### Independencia de la plataforma
-
-==Esto aplica?==
+Por ejemplo, un sistema de analíticas (podríamos usar Google Analytics o Heap.io) puede abstraerse dentro de una interfaz `analytics` que nos permita cambiar de proveedor (implementación concreta) en el futuro sin mayor dificultad.
 
 ## Resumen
 
-En este capítulo hemos visto una definición arbitraria de arquitectura de _software_ y hemos reflexionado por qué es necesario tener una buena arquitectura. También hemos introducido los conceptos de dependencia, detalle, abstracción e interfaz necesarios en cualquier conversación de arquitectura.
+En este primer capítulo hemos visto una definición de *arquitectura de software* y hemos reflexionado sobre los aspectos fundamentales de una buena arquitectura. En general, podemos decir que una arquitectura ayuda a reducir el esfuerzo cognitivo que soportan los programadores al trabajar en un proyecto, y su característica fundamental es la organización de las dependencias. Las arquitecturas organizan las dependencias de un proyecto definiendo interfaces que permiten abstraer detalles de implementación.
 
-Por último, hemos visto los objetivos fundamentales de una arquitectura, empezando por definir una separación de responsabilidades, minimizando el acoplamiento y maximizando la cohesión con el objetivo de que todo sea lo más aburrido posible reduciendo la carga cognitiva a la que estarán sometidos los desarrolladores.
-
-```
-
-```
+También hemos visto otros aspectos importantes de una buena arquitectura, como la facilidad de desarrollo, despliegue, operación y mantenimiento de un sistema de software, así como la capacidad de mantener todas las opciones abiertas tanto tiempo como sea posible.
