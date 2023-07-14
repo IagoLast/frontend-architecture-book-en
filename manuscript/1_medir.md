@@ -478,10 +478,18 @@ console.log(a); // [1, 2, 3]
 
 ## Diagramas de dependencias
 
-Ahora que hemos visto el concepto de dependencias y tenemos una métrica formal como el conacimiento para cuantificarlas es una buena idea presentar una herramienta que permita
-representarlas gráficamente.
+Ahora que hemos visto el concepto de dependencias y tenemos una métrica formal para cuantificarlas, es una buena idea presentar una herramienta que permita representarlas gráficamente, llamada "diagrama de dependencias".
 
-Los diagramas de dependencias son representaciones gráficas que muestran las relaciones y dependencias entre los diferentes componentes de un sistema de software. Estos diagramas permiten visualizar de manera clara y concisa cómo los diferentes elementos del sistema están conectados entre sí y cómo dependen unos de otros.
+Los diagramas de dependencias son representaciones que muestran gráficamente las dependencias existentes entre los diferentes componentes de un sistema de software.
+
+Gracias a estos diagramas, podemos visualizar de manera clara y concisa cómo los diferentes elementos del sistema están conectados entre sí y cómo dependen unos de otros.
+
+Los diagramas de dependencias son relativamente sencillos y estan formados por dos elementos:
+
+- **Nodos:** Los nodos representan los diferentes componentes del sistema. Pueden ser funciones, clases, módulos o incluso sistemas externos.
+- **Flechas:** Las flechas representan las dependencias entre los diferentes nodos. Si una flecha sale de A hacia B decimos que A depende de B.
+
+![Diagrama de dependencias](resources/img/1/dependencias.png)
 
 Al utilizar diagramas de dependencias, se pueden identificar de forma rápida y visual las interdependencias entre los componentes del sistema. Esto proporciona una comprensión clara de cómo los cambios en un componente pueden afectar a otros componentes relacionados. Además, los diagramas de dependencias facilitan la identificación de componentes altamente acoplados o con dependencias excesivas, lo que puede indicar oportunidades de mejora en la arquitectura del sistema.
 
