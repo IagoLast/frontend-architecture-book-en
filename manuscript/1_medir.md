@@ -489,8 +489,12 @@ Los diagramas de dependencias son relativamente sencillos y estan formados por d
 - **Nodos:** Los nodos representan los diferentes componentes del sistema. Pueden ser funciones, clases, módulos o incluso sistemas externos.
 - **Flechas:** Las flechas representan las dependencias entre los diferentes nodos. Si una flecha sale de A hacia B decimos que A depende de B.
 
-![Diagrama de dependencias](resources/img/1/dependencias.png)
-
 Al utilizar diagramas de dependencias, se pueden identificar de forma rápida y visual las interdependencias entre los componentes del sistema. Esto proporciona una comprensión clara de cómo los cambios en un componente pueden afectar a otros componentes relacionados. Además, los diagramas de dependencias facilitan la identificación de componentes altamente acoplados o con dependencias excesivas, lo que puede indicar oportunidades de mejora en la arquitectura del sistema.
 
+![Diagrama de dependencias](resources/img/1/dependencias.png)
+
 En un diagrama de dependencias, los componentes del sistema se representan como nodos o cajas, y las dependencias se muestran mediante flechas o líneas que conectan los nodos correspondientes. La dirección de la flecha indica la dirección de la dependencia. Si la flecha sale de A hacia B decimos que A necesita conocer algo de B para funcionar por lo que cambios en la pieza B resultarán en cambios potenciales en la pieza A.
+
+## Resumen
+
+En el capítulo anterior hemos visto que controlar las dependencias es una de las funciones principales de la arquitectura del software. Para controlar algo, en este caso las dependencias se hace necesario tener una forma objetiva de medición. En este capítulo hemos visto que el _conacimiento_ es una métrica formal que nos permite medir las dependencias de un sistema de forma objetiva. Hemos visto los diferentes tipos de _conacimiento_ con diferentes ejemplos y hemos visto cómo podemos utilizar los diagramas de dependencias para visualizar y analizar las dependencias de un sistema de forma gráfica.
