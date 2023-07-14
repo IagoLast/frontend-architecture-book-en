@@ -113,12 +113,12 @@ function MortageComponent(props: IMortageComponentProps) {
 }
 ```
 
-Es importante destacar que, en este punto, el componente no sabe nada de cómo se calcula el total de la hipoteca. Desde el punto de vista del componente esto es un detalle de implementación. El componente solo sabe que, si le pasamos entidad hipoteca, el servicio de hipotecas nos devolverá un número que representa el coste el total.
+Es importante destacar que, en este punto, el componente no sabe cómo se calcula el total de la hipoteca. Desde el punto de vista del componente, esto es un detalle de implementación. El componente solo sabe que, si le pasamos la entidad `Hipoteca`, el servicio de hipotecas nos devolverá un número que representa el coste total.
 
-![Diagrama de dependencias del calculador de hipotecas.](resources/img/2_arquitectura/arquitectura_2.png)
+![Diagrama de dependencias del calculador de hipotecas](resources/img/2_arquitectura/arquitectura_2.png)
 
-Decimos por tanto que existe un conacimiento estático de nombre y de tipo entre el MortageComponent y la entidad IMortage porque ambas piezas tienen que ponerse de acuerdo en los nombres y tipos de las entidades que se intercambian.
+Por lo tanto, decimos que existe un _conacimiento_ estático de nombre y tipo entre el `MortageComponent` y la entidad `IMortage`, ya que ambas partes deben ponerse de acuerdo en los nombres y tipos de las entidades que se intercambian.
 
-Si `IMortage` pasa a llamarse `Mortage` o `Hipoteca`, el programa dejará de funcionar. Si `IMortage` pasa a tener un campo `amount` de tipo `string` en lugar de `number`, el programa dejará de funcionar de la misma forma.
+Si `IMortage` pasa a llamarse `Mortage` o `Hipoteca`, el programa dejará de funcionar. Si `IMortage` pasa a tener un campo `amount` de tipo `string` en lugar de `number`, el programa también dejará de funcionar.
 
-Estos tipos de conacimiento son prácticamente inevitables y son los más débiles que podemos tener en un sistema. Al tratarse de conacimiento estático el compilador o herramientas como _eslint_ pueden detectarlos y prevenirlos antes de que el programa se ejecute.
+Estos tipos de _conacimiento_ son prácticamente inevitables y son los más débiles que podemos tener en un sistema. Debido a que se trata de un _conacimiento_ estático, el compilador o herramientas como ESLint pueden detectarlos y prevenirlos antes de que el programa se ejecute.
