@@ -1,44 +1,40 @@
 # Paradigmas de programación
 
-Los paradigmas de programación son categorías que nos permiten clasificar diferentes filosofías y teorías de programación. Cada uno de ellos tiene sus propias ventajas y desventajas, y en términos generales, pueden limitar lo que los programadores pueden hacer. En este capítulo, revisaremos los paradigmas de programación más importantes, estudiaremos su origen, ventajas e inconvenientes, comenzando por los orígenes de la programación y terminando con su aplicación en la programación frontend moderna donde gracias a lenguajes como Typescript, podemos aprovechar lo mejor de cada paradigma
+Los paradigmas de programación son categorías que nos permiten clasificar diferentes filosofías y teorías de programación. Cada uno de ellos tiene sus propias ventajas y desventajas, y en términos generales, pueden limitar lo que los programadores pueden lograr. En este capítulo, exploraremos los paradigmas de programación más relevantes, examinando su origen, ventajas e inconvenientes. Comenzaremos con los fundamentos de la programación y concluiremos con su aplicación en el desarrollo frontend moderno, donde, gracias a lenguajes como TypeScript, podemos aprovechar lo mejor de cada paradigma.
 
 ## Un poco de historia
 
-En 1936, el Reino Unido y Alemania se enfrentaron militarmente en lo que hoy conocemos como "la Segunda Guerra Mundial". Uno de los grandes desafíos para el bando Aliado era que los alemanes utilizaban una máquina llamada "Enigma" para cifrar todas sus comunicaciones.
+En 1939, el Reino Unido y Alemania se enfrentaron militarmente en lo que hoy conocemos como "la Segunda Guerra Mundial". Uno de los grandes desafíos para el bando Aliado era que los alemanes utilizaban una máquina llamada "Enigma" para cifrar todas sus comunicaciones.
 
-Simplificando bastante, podemos decir que la máquina Enigma era una máquina de escribir que cambiaba las letras en función de la configuración de una serie de rotores. Para descifrar los mensajes escritos con Enigma, es suficiente conocer la configuración original y realizar el proceso inverso, pero si esta configuración se desconoce, hay que probar todas las combinaciones posibles hasta que una de ellas resulte en un mensaje con sentido.
+Simplificando bastante, podemos decir que la máquina Enigma era una máquina de escribir que cambiaba las letras en función de la configuración de una serie de rotores. Para descifrar los mensajes escritos con Enigma, era necesario conocer la configuración original y realizar el proceso inverso. Sin embargo, si esta configuración era desconocida, había que probar todas las combinaciones posibles hasta encontrar un mensaje con sentido.
 
-Dado que probar todas estas combinaciones a mano en un tiempo razonable era una tarea casi imposible, [Alan Turing](https://es.wikipedia.org/wiki/Alan_Turing), uno de los matemáticos británico encargado de descifrar los códigos alemanes, se planteó construir una máquina que le ayudase en su misión.
+Debido a que probar todas estas combinaciones manualmente en un tiempo razonable era una tarea casi imposible, [Alan Turing](https://es.wikipedia.org/wiki/Alan_Turing), uno de los matemáticos británicos encargados de descifrar los códigos alemanes, se planteó construir una máquina que lo ayudara en su misión.
 
-Como resultado, se creó [el "Bombe"](https://es.wikipedia.org/wiki/Bombe), una máquina que ayudó a los aliados a romper el cifrado de la máquina Enigma, a ganar la guerra y, suponemos, a animar a Turing a proseguir en sus investigaciones sobre lo que él llamaba "máquinas de computar". La función del Bombe era probar diferentes configuraciones de la máquina Enigma a una velocidad sobrehumana hasta dar con la correcta.
+Como resultado, se creó [el "Bombe"](https://es.wikipedia.org/wiki/Bombe), una máquina que ayudó a los aliados a romper el cifrado de la máquina Enigma, contribuyendo así a ganar la guerra y, suponemos, animando a Turing a continuar con sus investigaciones sobre lo que él llamaba "máquinas de computación". La función del Bombe era probar diferentes configuraciones de la máquina Enigma a una velocidad sobrehumana hasta encontrar la correcta.
 
-Aunque esta máquina funcionaba correctamente, no podía realizar funciones diferentes a su propósito original de descifrar códigos. Turing quería ir más allá y crear una máquina que pudiese realizar cualquier cálculo que se le solicitase.
+Aunque esta máquina funcionaba correctamente, no podía realizar funciones distintas a su propósito original de descifrar códigos. Turing quería ir más allá y crear una máquina que pudiera realizar cualquier cálculo solicitado.
 
-En 1945, presentó su [propuesta para el desarrollo de un motor de computación automático](https://www.npl.co.uk/getattachment/about-us/History/Famous-faces/Alan-Turing/turing-proposal-Alan-LR.pdf?lang=en-GB), donde se describe detalladamente el funcionamiento y piezas e instrucciones de uno de los primeros ordenadores de la historia.
+En 1945, presentó su [propuesta para el desarrollo de un motor de computación automático](https://www.npl.co.uk/getattachment/about-us/History/Famous-faces/Alan-Turing/turing-proposal-Alan-LR.pdf?lang=en-GB), donde describió detalladamente el funcionamiento, las piezas e instrucciones de uno de los primeros ordenadores de la historia.
 
-Una de las ideas brillantes de Turing fue plantear el concepto de lo que hoy en día se conoce como "máquina de Turing universal". Una máquina que no tiene una función específica, sino que puede ejecutar cualquier programa gracias a que en su memoria tiene mezclados instrucciones y datos.
+Una de las ideas brillantes de Turing fue plantear el concepto de lo que hoy en día se conoce como "máquina de Turing universal". Una máquina que no tiene una función específica, sino que puede ejecutar cualquier programa gracias a que tiene instrucciones y datos mezclados en su memoria.
 
-Gracias a esta universalidad, el programador puede crear un programa arbitrario y hacer que la máquina lo ejecute, ya sea descifrar códigos secretos, calcular trayectorias de proyectiles o subir una foto a una red social. Este principio de [máquina Turing universal](https://es.wikipedia.org/wiki/M%C3%A1quina_de_Turing_universal) sigue vigente en los ordenadores modernos; la principal diferencia es que los programas escritos por Turing se almacenaban en forma de tarjetas perforadas, y hoy en día disponemos de lenguajes de programación que transforman palabras en "lenguaje máquina".
+Gracias a esta universalidad, el programador puede crear un programa arbitrario y hacer que la máquina lo ejecute, ya sea descifrando códigos secretos, calculando trayectorias de proyectiles o subiendo una foto a una red social. Este principio de [máquina de Turing universal](https://es.wikipedia.org/wiki/M%C3%A1quina_de_Turing_universal) sigue vigente en los ordenadores modernos. La principal diferencia es que los programas escritos por Turing se almacenaban en forma de tarjetas perforadas, mientras que hoy en día disponemos de potentes lenguajes de programación para comunicarnos con las máquinas.
 
-![Tarjetas perforadas con instrucciones](<resources/img//3/Punch_cards_in_tray_for_Pilot_ACE_computer_built_at_the_National_Physical_Laboratory_c._1950_(9672239226).jpg>).
+![Tarjetas perforadas con instrucciones](<resources/img/3/Punch_cards_in_tray_for_Pilot_ACE_computer_built_at_the_National_Physical_Laboratory_c._1950_(9672239226).jpg>).
 
-Esto implica un aspecto clave: todos los programas que escribamos tendrán una capacidad de cómputo equivalente a la de una máquina de Turing universal, y por lo tanto, la forma en que los representamos no afecta su ejecución ni su poder. Los paradigmas, los lenguajes y todas las herramientas que utilizamos como programadores son abstracciones sobre esta "Máquina de Turing", las cuales permiten a los humanos razonar sobre los programas de manera sencilla. Sin embargo, en términos prácticos, estas abstracciones no ofrecen ninguna ventaja para las computadoras, ya que, en última instancia, solo entienden unos y ceros.
+Esto implica un aspecto clave: todos los programas que escribamos tendrán una capacidad de cómputo equivalente a la de una máquina de Turing universal y, por lo tanto, la forma en que los representemos es secundaria. Los paradigmas, los lenguajes y todas las herramientas que utilizamos como programadores son abstracciones de esta "Máquina de Turing", las cuales permiten a los humanos razonar sobre los programas de manera sencilla. Sin embargo, en términos prácticos, estas abstracciones no ofrecen ninguna ventaja para las computadoras, ya que, en última instancia, solo entienden unos y ceros.
 
 ## Programación imperativa clásica
 
-**Conceptos apartados**
-
-- Explicar los orígenes de programación imperativa.
-- Era programación lineal, con saltos aleatorios, sin bucles y con variables globales.
-- Presentaba muchos problemas cuando los programas crecían.
-
 Los orígenes de la programación imperativa se remontan a la década de 1950, cuando se desarrollaron lenguajes de programación como FORTRAN y COBOL que permitían a los programadores escribir código que se ejecutaba en un orden secuencial utilizando un conjunto reducido de instrucciones.
 
-![alt_text](resources/img/3/fortran_manual.png)
+![Manual de FORTRAN](resources/img/3/fortran_manual.png)
 
-Como resultado, los programas eran prácticamente lineales y no existía el concepto de anidación ni de subrutina. Para alterar la secuencia del programa había que «saltar» a las etiquetas de las instrucciones (un número en las cinco primeras columnas de cada línea).
+Como resultado, los programas eran prácticamente lineales y no existía el concepto de anidación ni de subrutina. Para alterar la secuencia del programa, se debía "saltar" a las etiquetas de las instrucciones (un número en las cinco primeras columnas de cada línea).
 
-Obsérvese que el `IF` no se parece a los que estamos ahora acostumbrados, sino que un IF recibe un valor y 3 números indicando la instrucción a la que se transferirá el control si el valor es menor, igual o mayor a cero:
+Es interesante observar que el `IF` no se parece a los que estamos acostumbrados actualmente, sino que un `IF` recibía un valor y 3 números que indicaban la instrucción a la cual se transferiría el control si el valor era menor, igual o mayor a cero.
+
+Veamos un pequeño programa escrito en FORTRAN para entender mejor su funcionamiento:
 
 ```fortran
 C DECLARAMOS UNA VARIABLE "VALOR"
@@ -61,15 +57,17 @@ C FINAL DEL PROGRAMA
   500 STOP
 ```
 
-1. Primero, se declara una variable llamada «VALOR» y se le asigna el valor 1.
-2. Luego, se realiza un salto condicional utilizando la estructura IF (condición) sentencia1, sentencia2, sentencia3. Esto significa que si la condición se cumple (es decir, si VALOR es menor que cero), se ejecutará la sentencia1 (que en este caso es el bloque 200), si no se cumple y VALOR es igual a cero, se ejecutará la sentencia2 (que en este caso es el bloque 300), y si no se cumple ni la sentencia1 ni la sentencia2 (es decir, si VALOR es mayor que cero), se ejecutará la sentencia3 (que en este caso es el bloque 400).
-3. A continuación, se encuentran tres bloques diferentes que se ejecutan dependiendo de si la variable VALOR es menor que cero, igual a cero o mayor que cero.
-4. En el primer bloque (200), se escribe en la salida estándar (6) el mensaje «MENOR QUE CERO» utilizando un formato específico (201). Luego, se salta al final del programa utilizando la sentencia GO TO (202).
-5. En el segundo bloque (300), se escribe en la salida estándar (6) el mensaje «IGUAL QUE CERO» utilizando un formato específico (301). Luego, se salta al final del programa utilizando la sentencia GO TO (302).
-6. En el tercer bloque (400), se escribe en la salida estándar (6) el mensaje «MAYOR QUE CERO» utilizando un formato específico (401). Luego, se salta al final del programa utilizando la sentencia GO TO (403).
-7. Finalmente, el programa llega al final y se detiene utilizando la sentencia STOP (500).
+Este programa tiene el siguiente comportamiento:
 
-Como se puede ver, este tipo de programación hace que el flujo sea bastante difícil de seguir y de depurar. Esto se ve de forma clara en el programa (sacado de la Wikipedia) que [calcula el área de un triángulo dados sus lados](https://es.wikipedia.org/wiki/F%C3%B3rmula_de_Her%C3%B3n).
+1. Primero, se declara una variable llamada `VALOR` y se le asigna el valor 1.
+2. Luego, se realiza un salto condicional utilizando la estructura `IF (condición) sentencia1, sentencia2, sentencia3`. Esto significa que si la condición se cumple (es decir, si `VALOR` es menor que cero), se ejecutará la `sentencia1` (que en este caso es el bloque 200). Si no se cumple y `VALOR` es igual a cero, se ejecutará la `sentencia2` (que en este caso es el bloque 300). Y si no se cumple ni la `sentencia1` ni la `sentencia2` (es decir, si `VALOR` es mayor que cero), se ejecutará la `sentencia3` (que en este caso es el bloque 400).
+3. A continuación, se encuentran tres bloques diferentes que se ejecutan dependiendo de si la variable `VALOR` es menor que cero, igual a cero o mayor que cero.
+4. En el primer bloque (200), se escribe en la salida estándar (6) el mensaje "MENOR QUE CERO" utilizando un formato específico (201). Luego, se salta al final del programa utilizando la sentencia `GO TO (202)`.
+5. En el segundo bloque (300), se escribe en la salida estándar (6) el mensaje "IGUAL QUE CERO" utilizando un formato específico (301). Luego, se salta al final del programa utilizando la sentencia `GO TO (302)`.
+6. En el tercer bloque (400), se escribe en la salida estándar (6) el mensaje "MAYOR QUE CERO" utilizando un formato específico (401). Luego, se salta al final del programa utilizando la sentencia `GO TO (403)`.
+7. Finalmente, el programa llega al final y se detiene utilizando la sentencia `STOP (500)`.
+
+Como se puede ver, este tipo de programación hace que el flujo sea bastante difícil de seguir y depurar. Esto se evidencia claramente en el programa (sacado de la Wikipedia) que calcula el área de un triángulo dados sus lados. Puedes encontrar el programa en el siguiente enlace: [Programa para calcular el área de un triángulo](https://es.wikipedia.org/wiki/F%C3%B3rmula_de_Her%C3%B3n).
 
 ```fortran
 C AREA OF A TRIANGLE - HERON'S FORMULA
@@ -96,7 +94,7 @@ C INPUT ERROR DISPAY ERROR MESSAGE ON OUTPUT
       END
 ```
 
-En la programación imperativa temprana, uno de los principales problemas era la falta de abstracción y modularidad. Esto hacía difícil escribir programas grandes y complejos, ya que todo tenía que ser escrito de manera lineal, utilizando variables globales y con poca o ninguna capacidad para reutilizar código o dividir un programa en piezas más pequeñas y manejables. Comparémoslo con un programa moderno:
+En la programación imperativa temprana, uno de los principales problemas era la falta de abstracción y modularidad sobre los que hemos hablado en capítulos anteriores. Esto hacía difícil escribir programas grandes y complejos, ya que todo tenía que ser escrito de manera lineal, utilizando variables globales y con poca o ninguna capacidad para reutilizar código o dividir un programa en piezas más pequeñas y manejables. Veamos un ejemplo comparativo con un programa moderno:
 
 ```ts
 function main(a, b, c) {
@@ -117,41 +115,41 @@ function _computeArea(a, b, c) {
 }
 ```
 
-En este ejemplo, podemos ver que el programa se compone de una función principal `main` y dos subrutinas: `_checkIfValuesAreValid` y `_computeArea`. Esto hace que el programa sea mucho más fácil de leer y de entender, ya que cada función tiene un propósito concreto.
+En este ejemplo, podemos ver que el programa se compone de una función principal `main` y dos subrutinas: `_checkIfValuesAreValid` y `_computeArea`. Simplemente añadiendo subrutinas etiquetadas (funciones), el programa es mucho más fácil de leer y entender.
 
-Si queremos analizar el comportamiento de `_checkIfValuesAreValid`, podemos hacerlo de forma independiente, sin tener que preocuparnos por el resto del programa, lo mismo ocurre con `_computeArea` donde el valor de `área` solamente depende del valor de los tres parámetros de entrada. Además, en la función _main_ está claro que solo existen dos caminos posibles: o bien los valores son válidos y se calcula el área, o bien los valores no son válidos y se devuelve un mensaje de error.
+Si queremos analizar el comportamiento de `_checkIfValuesAreValid`, podemos hacerlo de forma independiente, sin tener que preocuparnos por el resto del programa. Lo mismo ocurre con `_computeArea`, donde el valor de `área` solamente depende de los tres parámetros de entrada. Además, en la función `main` está claro que solo existen dos caminos posibles: o los valores son válidos y se calcula el área, o los valores no son válidos y se muestra un mensaje de error.
 
-Estas estructuras (funciones y condicionales) que hoy nos parecen evidentes, no lo eran tanto en la programación imperativa temprana. De hecho, el GOTO era de las formas más habituales de controlar el flujo de un programa.
+Estas estructuras (funciones y condicionales) que hoy nos parecen evidentes, no lo eran tanto en la programación imperativa temprana cuando el uso de `GOTO` era una de las formas más habituales de controlar el flujo de un programa.
 
 ## Programación estructurada
 
-En 1986 BÖhm, Corrado y Jacopini Guiseppe publicaron lo que hoy en día se conoce como [teorema de la programación estructurada](https://en.wikipedia.org/wiki/Structured_program_theorem). En este _paper_ demuestran que cualquier función computable puede ser representada por una combinación de tres tipos de instrucciones: secuencia, selección y repetición.
+En 1986, BÖhm, Corrado y Jacopini Guiseppe publicaron lo que hoy en día se conoce como [teorema de la programación estructurada](https://en.wikipedia.org/wiki/Structured_program_theorem). En este _paper_, demuestran que cualquier función computable puede ser representada por una combinación de tres tipos de instrucciones: secuencia, selección y repetición.
 
 - La secuencia consiste básicamente en un subprograma (conjunto de instrucciones) uno tras otro.
-- La selección consiste en ejecutar un subprograma si se cumple una condición, y otra si no se cumple.
-- La repetición consiste en ejecutar una subprograma mientras se cumpla una condición.
+- La selección consiste en ejecutar un subprograma si se cumple una condición, y otro si no se cumple.
+- La repetición consiste en ejecutar un subprograma mientras se cumpla una condición.
 
-* Un subprograma no es más que un conjunto de instrucciones que se ejecutan de forma secuencial.
+Un subprograma no es más que un conjunto de instrucciones que se ejecutan de forma secuencial.
 
-Al contrario de lo que se pueda pensar, este teorema no entra a valorar si se debe o no cambiar el estilo de programación, sino que se limita a demostrar que cualquier función computable puede ser representada por una combinación de las tres instrucciones anteriores.
+A diferencia de lo que se pueda pensar, este teorema no entra a valorar si se debe o no cambiar el estilo de programación, sino que se limita a demostrar que cualquier función computable, o para que nos entendamos, algoritmo que una máquina de turing puede calcular, puede ser representada por una combinación de las tres instrucciones anteriores.
 
-No obstante, apenas dos años más tarde, [Edsger Dijkstra](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) publicó un artículo en el que afirmaba que el uso del GOTO era un problema y que debería ser eliminado de los lenguajes de programación modernos. Esto abrió un debate en la comunidad que duró varios años y que acabó dándole la razón a Dijkstra y es quizá el motivo por el que lenguajes como Typescript no contemplan el uso del GOTO.
+Apenas dos años más tarde, [Edsger Dijkstra](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) publicó un artículo en el que afirmaba que el uso del GOTO era un problema y que debería ser eliminado de los lenguajes de programación modernos. Este planteamiento generó un debate en la comunidad que se prolongó durante varios años y que finalmente respaldó la postura de Dijkstra. Es posible que esta sea una de las razones por las cuales lenguajes como TypeScript no incluyen el uso del GOTO.
 
-Quizá la lección que podemos aprender de todo esto es que el GOTO permite saltar desde una instrucción a literalmente cualquier parte del programa, para luego realizar sucesivos saltos similares. Esto produce sobre el programador una carga cognitiva muy alta, ya que para entender el flujo de un programa con GOTOs, es necesario tener en mente el estado de todas las variables y rehacer todos esos saltos mentalmente.
+El uso del GOTO permite saltar desde una instrucción a prácticamente cualquier parte del programa, lo que ocasiona una carga cognitiva muy elevada para el programador. Para comprender el flujo de un programa que utiliza GOTOs, es necesario mantener en mente el estado de todas las variables y reconstruir mentalmente todos esos saltos.
 
-Hoy en día no existe el GOTO, pero seguimos teniendo saltos en el _software_ mediante el uso de instrucciones condicionales. La complejidad de estos saltos se puede medir utilizando la llamada [complejidad ciclomática](https://es.wikipedia.org/wiki/Complejidad_ciclom%C3%A1tica), una medida de la complejidad de un programa basada en el número de caminos posibles que puede tomar un programa.
+En la actualidad, aunque el GOTO ya no existe, seguimos utilizando saltos en el software a través del uso de instrucciones condicionales. La complejidad de estos saltos puede ser medida mediante la [complejidad ciclomática](https://es.wikipedia.org/wiki/Complejidad_ciclom%C3%A1tica), la cual representa una medida de la complejidad de un programa basada en el número de caminos posibles que puede tomar.
 
 ## Programación funcional
 
-La programación funcional es un paradigma de programación que se centra en el cálculo y la resolución de problemas a través de la composición y aplicación de funciones matemáticas. Tiene su origen en un área de las matemáticas denominada [cálculo lambda](https://es.wikipedia.org/wiki/C%C3%A1lculo_lambda), desarrollado en la década de 1930 por [Alonzo Church](https://es.wikipedia.org/wiki/Alonzo_Church) y [Stephen Kleene](https://es.wikipedia.org/wiki/Stephen_Kleene). Este origen matemático facilita la creación de herramientas formales para razonar sobre el comportamiento del código e incluso demostrar que se comporta de forma correcta.
+La programación funcional es un paradigma de programación que se centra en el cálculo y la resolución de problemas mediante la composición y aplicación de funciones matemáticas. Tiene su origen en un área de las matemáticas conocida como [cálculo lambda](https://es.wikipedia.org/wiki/C%C3%A1lculo_lambda), el cual fue desarrollado en la década de 1930 por [Alonzo Church](https://es.wikipedia.org/wiki/Alonzo_Church) y [Stephen Kleene](https://es.wikipedia.org/wiki/Stephen_Kleene). Este origen matemático permite crear herramientas formales para razonar sobre el comportamiento del código e incluso demostrar su correctitud.
 
-Las ventajas de la programación funcional incluyen una mayor facilidad para probar y depurar el código, una mayor escalabilidad y una mayor facilidad para trabajar con concurrencia y paralelismo. Sin embargo, su principal inconveniente es que puede ser difícil de aprender y entender para programadores acostumbrados a paradigmas de programación más tradicionales.
+Las ventajas de la programación funcional incluyen una mayor facilidad para probar y depurar el código, así como una mayor escalabilidad y facilidad para trabajar con concurrencia y paralelismo. Sin embargo, su principal inconveniente es que puede resultar difícil de aprender y comprender para programadores acostumbrados a paradigmas de programación más tradicionales.
 
-Analizar en profundidad este paradigma de programación nos podría llevar un capítulo entero, por lo que nos vamos a centrar en los 3 conceptos que, en mi opinión, tienen una aplicación directa en el mundo del frontend y en Typescript.
+Analizar en profundidad este paradigma de programación requeriría un capítulo entero, por lo que nos centraremos en los 3 conceptos que, en mi opinión, tienen una aplicación directa en el mundo del frontend y en Typescript.
 
 ### Funciones como objetos de primer orden
 
-En Typescript las funciones son tratadas como objetos. Lo que significa que entre otras cosas podemos asignarlas a variables, pasarlas como parámetros o devolverlas como resultado de otras funciones. Esta característica que puede parecer tan básica no esta presente en otros lenguajes de programación y supone una gran ventaja para el programador en términos de arquitectura.
+En TypeScript, las funciones se tratan como objetos, lo que significa que, entre otras cosas, se pueden asignar a variables, pasar como parámetros o devolver como resultado de otras funciones. Esta característica, que puede parecer tan básica, no está presente en otros lenguajes de programación y representa una gran ventaja en términos de arquitectura para los programadores.
 
 > TODO: Ejemplo de como en Java es una liada inyectar implementaciones y como en typescript es simplemente pasar una función.
 
