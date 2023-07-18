@@ -123,15 +123,15 @@ Estas estructuras (funciones y condicionales) que hoy nos parecen evidentes, no 
 
 ## Programación estructurada
 
-En 1986, BÖhm, Corrado y Jacopini Guiseppe publicaron lo que hoy en día se conoce como [teorema de la programación estructurada](https://en.wikipedia.org/wiki/Structured_program_theorem). En este _paper_, demuestran que cualquier función computable puede ser representada por una combinación de tres tipos de instrucciones: secuencia, selección y repetición.
+En 1986, Böhm, Corrado y Jacopini Giuseppe publicaron lo que hoy en día se conoce como [teorema de la programación estructurada](https://en.wikipedia.org/wiki/Structured_program_theorem). En este _paper_, demuestran que cualquier función computable puede ser representada por una combinación de tres tipos de instrucciones: secuencia, selección y repetición.
 
-- La secuencia consiste básicamente en un subprograma (conjunto de instrucciones) uno tras otro.
+- La secuencia consiste básicamente en ejecutar subprogramas uno tras otro.
 - La selección consiste en ejecutar un subprograma si se cumple una condición, y otro si no se cumple.
 - La repetición consiste en ejecutar un subprograma mientras se cumpla una condición.
 
-Un subprograma no es más que un conjunto de instrucciones que se ejecutan de forma secuencial.
+Un subprograma, a su vez no es más que un conjunto de instrucciones que se ejecutan de forma secuencial.
 
-A diferencia de lo que se pueda pensar, este teorema no entra a valorar si se debe o no cambiar el estilo de programación, sino que se limita a demostrar que cualquier función computable, o para que nos entendamos, algoritmo que una máquina de turing puede calcular, puede ser representada por una combinación de las tres instrucciones anteriores.
+A diferencia de lo que se pueda pensar, este teorema no entra a valorar si se debe o no cambiar el estilo de programación, sino que se limita a demostrar que cualquier función computable, o para que nos entendamos, algoritmo que una máquina de Turing puede calcular, puede ser representada por una combinación de las tres instrucciones anteriores.
 
 Apenas dos años más tarde, [Edsger Dijkstra](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) publicó un artículo en el que afirmaba que el uso del GOTO era un problema y que debería ser eliminado de los lenguajes de programación modernos. Este planteamiento generó un debate en la comunidad que se prolongó durante varios años y que finalmente respaldó la postura de Dijkstra. Es posible que esta sea una de las razones por las cuales lenguajes como TypeScript no incluyen el uso del GOTO.
 
@@ -141,21 +141,143 @@ En la actualidad, aunque el GOTO ya no existe, seguimos utilizando saltos en el 
 
 ## Programación funcional
 
-La programación funcional es un paradigma de programación que se centra en el cálculo y la resolución de problemas mediante la composición y aplicación de funciones matemáticas. Tiene su origen en un área de las matemáticas conocida como [cálculo lambda](https://es.wikipedia.org/wiki/C%C3%A1lculo_lambda), el cual fue desarrollado en la década de 1930 por [Alonzo Church](https://es.wikipedia.org/wiki/Alonzo_Church) y [Stephen Kleene](https://es.wikipedia.org/wiki/Stephen_Kleene). Este origen matemático permite crear herramientas formales para razonar sobre el comportamiento del código e incluso demostrar su correctitud.
+La programación funcional es un paradigma de programación que se centra en el cálculo y la resolución de problemas mediante la composición y aplicación de funciones matemáticas. Tiene su origen en una ciencia conocida como [cálculo lambda](https://es.wikipedia.org/wiki/C%C3%A1lculo_lambda), el cual fue desarrollado en la década de 1930 por [Alonzo Church](https://es.wikipedia.org/wiki/Alonzo_Church) y [Stephen Kleene](https://es.wikipedia.org/wiki/Stephen_Kleene). Este origen matemático permite crear herramientas formales para razonar sobre el comportamiento del código e incluso demostrar su correctitud.
 
 Las ventajas de la programación funcional incluyen una mayor facilidad para probar y depurar el código, así como una mayor escalabilidad y facilidad para trabajar con concurrencia y paralelismo. Sin embargo, su principal inconveniente es que puede resultar difícil de aprender y comprender para programadores acostumbrados a paradigmas de programación más tradicionales.
 
-Analizar en profundidad este paradigma de programación requeriría un capítulo entero, por lo que nos centraremos en los 3 conceptos que, en mi opinión, tienen una aplicación directa en el mundo del frontend y en Typescript.
+Analizar en profundidad este paradigma de programación requeriría un capítulo entero, por lo que nos centraremos en los 3 conceptos que relevantes en el contexto de la programación frontend y en Typescript.
 
 ### Funciones como objetos de primer orden
 
 En TypeScript, las funciones se tratan como objetos, lo que significa que, entre otras cosas, se pueden asignar a variables, pasar como parámetros o devolver como resultado de otras funciones. Esta característica, que puede parecer tan básica, no está presente en otros lenguajes de programación y representa una gran ventaja en términos de arquitectura para los programadores.
 
-> TODO: Ejemplo de como en Java es una liada inyectar implementaciones y como en typescript es simplemente pasar una función.
+Un ejemplo ilustrativo lo podemos ver con el patrón estrategia. El patrón estrategia es un patrón de diseño que permite cambiar el comportamiento de un objeto en tiempo de ejecución. En este patrón, se define una interfaz común para todos los algoritmos y se implementa una clase por cada algoritmo. De esta forma, es posible cambiar el comportamiento de un objeto en tiempo de ejecución simplemente cambiando la implementación de la interfaz. Como la mayoría de patrones sirve para abstraer los detalles de implementación de un algoritmo destras de una interfaz común.
+
+Veamos un ejemplo:
+
+```ts
+/**
+ * En primer lugar definimos una interfaz común para todas las estrategias.
+ * En este caso tenemos una función doblar que recibe un array de números y devuelve un array de números multiplicados por dos.
+ */
+interface PrintStrategy {
+  doblar(array: Array<number>): Array<number>;
+}
+
+/**
+ * Una primera implementación de este algoritmo utiliza un bucle for.
+ */
+class ForLoopStrategy implements PrintStrategy {
+  doblar(array: Array<number>): Array<number> {
+    const result = [];
+    for (let i = 0; i < array.length; i++) {
+      result.push(array[i] * 2);
+    }
+    return result;
+  }
+}
+
+/**
+ * Una implementación alternativa usaría un bucle for of
+ */
+class ForeachLoopStrategy implements PrintStrategy {
+  doblar(array: Array<number>): Array<number> {
+    const result = [];
+    for (const item of array) {
+      result.push(item * 2);
+    }
+    return result;
+  }
+
+/**
+ * Por último tenemos un contexto. El contexto es el encargado de ejecutar la estrategia y ofrece
+ * un método setStrategy para cambiar la estrategia en tiempo de ejecución.
+ */
+class Context {
+  private strategy: PrintStrategy;
+
+  setStrategy(strategy: PrintStrategy) {
+    this.strategy = strategy;
+  }
+
+  executeStrategy(array: number[]) {
+    this.strategy.doblar(array);
+  }
+}
+
+// Ejemplo
+// En primer lugar crearmos un contexto y dos estrategias.
+const context = new Context();
+const strategyA = new ForLoopStrategy();
+const strategyB = new ForeachLoopStrategy();
+// Creamos un array de números para probar las estrategias
+const array = [1, 2, 3, 4, 5];
+
+// Establecemos y ejecutamos la estrategia A
+context.setStrategy(strategyA);
+context.executeStrategy(array);
+// Establecemos y ejecutamos la estrategia B
+context.setStrategy(strategyB);
+context.executeStrategy(array);
+```
+
+Aunque todo esto pueda parecer muy verboso, hay que recordar que en muchos lenguajes las funciones no pueden almacenarse en variables ni pasarse como parámetro. Por lo que utilizar clases
+e interfaces es la única forma de conseguir este tipo de comportamientos.
+
+Por suerte, en Typescript las funciones son objetos de primer orden, por lo que podemos simplificar el código anterior de la siguiente forma:
+
+```ts
+/**
+ * Creamos un contexto.
+ *
+ * Este contexto contiene una variable llamada strategy que es una función que recibe un array de números y devuelve un array de números multiplicados por dos.
+ */
+class Context {
+  strategy: (array: Array<number>) => Array<number>;
+
+  executeStrategy(array: number[]) {
+    this.strategy(array);
+  }
+}
+
+/**
+ * La primera estrategia es una función que utiliza un bucle for.
+ */
+function doblarForLoop(array: Array<number>): Array<number> {
+  const result = [];
+  for (let i = 0; i < array.length; i++) {
+    result.push(array[i] * 2);
+  }
+  return result;
+}
+
+/**
+ * La segunda estrategia es una función que utiliza un bucle for of.
+ */
+function doblarForOf(array: Array<number>): Array<number> {
+  const result = [];
+  for (const item of array) {
+    result.push(item * 2);
+  }
+  return result;
+}
+
+// Como se puede ver se puede asignar una variable y ejecutar libremente.
+const context = new Context();
+context.strategy = doblarForLoop;
+context.executeStrategy([1, 2, 3, 4, 5]);
+context.strategy = doblarForOf;
+context.executeStrategy([1, 2, 3, 4, 5]);
+```
+
+Aunque este ejemplo es sencillo y puede parecer que ambas aproximaciones son similares. En la práctica, la segunda aproximación es mucho más flexible y permite crear código más limpio y mantenible.
+Por desgracia esta flexibilidad permite a los programadores tomar caminos que pueden llevar a un código inmantenible que algunos de los conceptos abordados en este texto tratan de evitar.
 
 ### Funciones puras y efectos secundarios
 
-Una de las características de la programación funcional es que las funciones son puras, es decir, no tienen efectos secundarios y su comportamiento es determinístico, veámoslo con unos ejemplos.
+Una de las características principales de la programación funcional es que las funciones son puras, es decir, no tienen efectos secundarios y su comportamiento es determinístico. En otras palabras, una función pura es aquella que, dado un mismo conjunto de parámetros, siempre devuelve el mismo resultado y no modifica el estado de la aplicación.
+
+Veamos un ejemplo:
 
 ```ts
 const contador = 0;
@@ -165,15 +287,16 @@ function incrementar(incremento: number) {
 }
 ```
 
-En primer lugar tenemos que aclarar que cuando hablamos de funciones puras nos referimos a que el valor de retorno de una función depende exclusivamente de los valores de sus parámetros. En este caso tenemos una función `incrementar` que recibe un número y devuelve el resultado de sumarle 1 al contador. Esta función no puede considerarse pura, porque el resultado de la función depende de un estado externo, en este caso la variable `contador`. Si llamamos a la función varias veces, el resultado será diferente cada vez.
+Cando hablamos de funciones puras nos referimos a que el valor de retorno de una función depende exclusivamente de los valores de sus parámetros. En este caso tenemos una función `incrementar` que recibe un número y devuelve el resultado de sumarle el valor de `incremento` al contador. Esta bastante claro que esta función no puede considerarse pura, porque el resultado de la función depende de un estado externo `(contador)` de forma que si llamamos a la función varias veces con los mismos parámetros el resultado podría diferente de cada vez.
+
+Si vemos esta linea, ¿es posible saber el valor de x?
 
 ```ts
 const x = incrementar(123);
 ```
 
-Viendo esa línea es imposible conocer el valor de x.
-
-Como hemos visto, ya en la programación imperativa temprana se desaconseja el uso de variables globales. Por lo general, cualquier función impura puede transformarse en una función pura pasando como parámetros todos los datos que necesita para realizar su trabajo.
+Es imposible saber el valor de `x` sin conocer el valor de `contador`. Hay una especie de _conacimiento de valor_ implícito que hace que este código sea potencialmente difícil de mantener.
+La buena noticia es que cualquier función impura puede transformarse en una función pura pasando como parámetros todos los datos que necesita para realizar su trabajo.
 
 ```ts
 function incrementarPura(contador: number, incremento: number) {
@@ -190,6 +313,22 @@ const z = incrementar(4, 6);
 ```
 
 En este fragmento de código podemos conocer los valores esperados de `x`, `y` y `z` conociendo los valores de los argumentos.
+
+El hecho de obtener el mismo resultado con los mismos parámetros es necesario pero no suficiente para que una función sea considerada pura.
+A continuación se muestra uun ejemplo de una función que aunque siempre devuelve el mismo resultado dados los mismos parámetros contiene efectos secundarios.
+
+```ts
+const estado = 123;
+
+function incrementarConEfectosSecundarios(contador: number; incremento: number) {
+  estado++;
+  return contador + incremento;
+}
+```
+
+Vemos que la función `incrementarConEfectosSecundarios` no depende de ningún estado externo y su valor de retorno depende exclusivamente de los valores de los parámetros. Sin embargo, la función modifica el estado externo `estado`. Esto es lo que se conoce como "efecto secundario". Un "efecto secundario" se refiere a cualquier acción o cambio que ocurre fuera del ámbito de una función y que puede afectar al estado del programa. Los efectos secundarios suelen ser cambios en variables globales, modificación de archivos, llamadas a servicios externos, interacciones con la red, entre otros.
+
+Los efectos secundarios no son necesariamente malos, y muchas veces son necesarios para interactuar con el entorno externo y lograr que los programas sean útiles. Sin embargo, es recomendable minimizarlos y controlarlos adecuadamente para evitar comportamientos inesperados y facilitar el mantenimiento del código.
 
 ### Inmutabilidad
 
