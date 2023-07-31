@@ -330,166 +330,128 @@ Vemos que la función `incrementarConEfectosSecundarios` no depende de ningún e
 
 Los efectos secundarios no son necesariamente malos, y muchas veces son necesarios para interactuar con el entorno externo y lograr que los programas sean útiles. Sin embargo, es recomendable minimizarlos y controlarlos adecuadamente para evitar comportamientos inesperados y facilitar el mantenimiento del código.
 
-### Inmutabilidad
+### Inmutabilidad 
 
-Decimos que una estructura de datos es inmutable si sus propiedades no pueden ser modificadas una vez creadas.
-Es decir, una vez que se crea un objeto o una variable, su valor no puede ser alterado.
+Otra de las características fundamentales de la programación funcional es que todos los datos que se manejan son inmutables.
 
-Las ventajas de la inmutabilidad se entienden mejor con un ejemplo ilustrado:
+Esto quiere decir que no hay forma de modificar un objeto una vez que se ha creado. En lugar de modificar un objeto, se crea una copia del mismo con los valores modificados. Esto puede parecer ineficiente desde el punto de vista de la memoria, pero en la práctica, salvo en contadas ocasiones, no supone un problema. Por contra, lo que si suele ser un problema es la mutabilidad de los datos. Veamos un ejemplo:
 
-Imaginemos que tenemos que implementar dos funciones `venderConDescuentoPorcentual` y `venderConDescuentoFijo`, ambas funciones reciben un objeto `Producto` y ejecutan la función `charge` para cobrar al usuario el precio final aplicando el descuento indicado.
-
-Una versión mutable y propensa a errores del código puede ser esta:
+Pongamos en contexto un escenario de "modelos" de un producto. Por ejemplo, un fabricante tiene detalles base para todos los móviles de cierta línea, pero cada móvil individual puede tener pequeños cambios en esos detalles. Al compartir el objeto de detalles, el problema surge cuando intentamos personalizar los detalles de un móvil en particular y terminamos afectando a todos los demás.
 
 ```ts
-const product1 = {
-  nombre: 'Producto 1',
-  price: {
-    value: 10,
-    currency: 'EUR'
-    discount: 0,
-    final: 10
-  }
+const detallesBaseModelo = {
+  fabricante: "EmpresaX",
+  sistemaOperativo: "OS 10",
+  garantia: "2 años"
 };
 
-function venderConDescuentoPorcentual(userEmail, product, discount) {
-  product.price.discount = discount;
-  // Calculamos el precio final
-  const product.price.final = product.price.value * product.price.discount;
-  // Cobramos al usuario el precio final
-  charge(product, userEmail);
+const modeloA = {
+  id: "A123",
+  nombre: "Móvil Alpha",
+  detalles: detallesBaseModelo
+};
+
+const modeloB = {
+  id: "B456",
+  nombre: "Móvil Beta",
+  detalles: detallesBaseModelo
+};
+
+/**
+ * Esta función muta el objeto modeloA cambiando el valor de la propiedad sistemaOperativo
+ */
+function actualizarSO(modelo: IModelo, nuevoSO: string) {
+  modelo.detalles.sistemaOperativo = nuevoSO;
 }
 
-function venderConDescuentoFijo(userEmail, product, discount){
-  product.price.final = product.price.value - discount;
-  // Cobramos al usuario el precio final
-  charge(product, userEmail);
-}
+/* 
+ * Aunque nuestra intención es actualizar el sistema operativo del modeloA,
+ * el modeloB también se ve afectado!
+*/
+
+// Actualizamos el valor de la garantía del modeloB
+actualizarSO(modeloA, "OS 11");
+// OS 11  El valor se actualiza correctamente 
+console.log(modeloA.detalles.sistemaOperativo); 
+// OS 11  (¡Oops! El modeloB también fue afectado)
+console.log(modeloB.detalles.sistemaOperativo); 
+
+/**
+ * Lo mismo ocurre si queremos cambiar un campo directamente.  
+ */
+
+// Actualizamos el valor de la garantía del modeloA
+modeloA.detalles.garantia = "1 año";
+// 1 año  El valor se actualiza correctamente
+console.log(modeloA.detalles.garantia); 
+// 1 año  (¡Oops! El modeloB también fue afectado!)
+console.log(modeloB.detalles.garantia); 
 ```
 
-Es posible que este código se utilice de esta forma:
+Para solucionar este problema podemos hacer uso de la inmutabilidad. En lugar de modificar objetos y variables, nuestras funciones devuelven nuevos objetos con los valores modificados. De esta forma podemos asegurarnos de que los datos no se modifican accidentalmente.
 
 ```ts
-const product1 = {
-  nombre: 'Producto 1',
-  price: {
-    value: 10,
-    currency: 'EUR'
-    discount: 0,
-    final: 10
-  }
+const detallesBaseModelo = {
+  fabricante: "EmpresaX",
+  sistemaOperativo: "OS 10",
+  garantia: "2 años"
 };
 
-// Al usuario1 se le cobran 5€ y se sobreescribe el valor del producto.
-venderConDescuentoFijo('user1@example.com', product1, 5);
-// Al usuario2 se le cobran 4€ y se sobreescribe el precio final del producto a 4€
-venderConDescuentoPorcentual('user2@example.com', product1, .8);
-```
-
-O de esta:
-
-```ts
-const product1 = {
-  nombre: 'Producto 1',
-  price: {
-    value: 10,
-    currency: 'EUR'
-    discount: 0,
-    final: 10
-  }
+const modeloA = {
+  id: "A123",
+  nombre: "Móvil Alpha",
+  detalles: detallesBaseModelo
 };
 
-// Al usuario2 se le cobran 8€ y se sobrescribe el precio final
-venderConDescuentoPorcentual('user2@example.com', product1, .8);
-// Al usuario se le cobran 3€ y se vuelve a sobreescribir el precio final del producto.
-venderConDescuentoFijo('user1@example.com', product1, 5);
-```
-
-En este ejemplo vemos una versión exagerada de los problemas que puede ocasionar la mutabilidad. Es interesante ver como incluso pasando un producto como parámetro el hecho de mutarlo hace que aparezcan efectos no deseados en el resto del código que hacen que sea una locura de mantener.
-
-Vamos a ver el mismo código siguiento una aproximación funcional:
-
-```ts
-
-const product1 = {
-  nombre: 'Producto 1',
-  price: {
-    value: 10,
-    currency: 'EUR'
-    discount: 0,
-    final: 10
-  }
+const modeloB = {
+  id: "B456",
+  nombre: "Móvil Beta",
+  detalles: detallesBaseModelo
 };
 
-function venderConDescuentoPorcentual(userEmail, product, discount) {
-  const productCopy = structuredClone(product);
-
-  productCopy.price.discount = discount;
-  productCopy.price.final = product.price.value * product.price.discount;
-
-  charge(productCopy, userEmail);
+/**
+ * La nueva versión de la función no muta el objeto.
+ * En su lugar devuelve un nuevo objeto con los valores modificados.
+ */
+function actualizarSO(modelo: IModelo, nuevoSO: string): IModelo {
+  return {
+    ...modelo,
+    detalles: {
+      ...modelo.detalles,
+      sistemaOperativo: nuevoSO
+    }
+  };
 }
 
-function venderConDescuentoFijo(userEmail, product, discount){
-  const productCopy = structuredClone(product);
-  productCopy.price.final = product.price.value - discount;
+const modeloAActualizado = actualizarSO(modeloA, "OS 11");
+// OS 11
+console.log(modeloAActualizado.detalles.sistemaOperativo); 
+// OS 10 (¡Bien! El modeloB no fue afectado)
+console.log(modeloB.detalles.sistemaOperativo); 
 
-  // Cobramos al usuario el precio final
-  charge(productCopy, userEmail);
-}
+// Deberíamos crear una función para actualizar la garantía. 
+// En el caso de no hacerlo, crearíamos una copia del modelo B con los valores actualizados.
+const modeloBActualizado = { ...modeloB, detalles: { ...modeloB.detalles, garantia: "1 año"}};
+// 2 años (¡Bien! El modeloA no fue afectado)
+console.log(modeloAActualizado.detalles.garantia);
+ // 1 año 
+console.log(modeloBActualizado.detalles.garantia);
 ```
 
-En esta versión hemos cambiado el código para que cree una copia del producto antes de realizar cualquier operación. De esta forma tan sencilla el producto que se pasa por parámetro no se modifica permaneciendo inmutable.
+A grandes rasgos, para tener inmutabilidad en nuestro código simplemente necesitamos asegurarnos de que, una vez que se ha creado un objeto o variable, su estado no pueda ser modificado posteriormente. Esto implica trabajar con copias de objetos o estructuras de datos cuando queremos realizar cambios, en lugar de modificar los originales. Al adoptar este enfoque, no solo protegemos nuestros datos de alteraciones inesperadas, sino que también facilitamos el razonamiento sobre nuestro código, ya que sabemos que, una vez establecido un valor, este permanecerá constante a lo largo de su vida útil.
 
-```ts
-const p1 = {
-  nombre: 'Producto 1',
-  price: {
-    value: 10,
-    currency: 'EUR'
-    discount: 0,
-    final: 10
-  }
-};
+Esto puede conseguirse utilizando la palabra reservada `const` para evitar sobreescribir variables. Sin embargo nada impide sobreescribir propiedades de un objeto o modificar elementos de un array. Para evitar esto podríamos utilizar la función `Object.freeze` que congela un objeto y lo hace inmutable o utilizar alguna librería específica. Aunque en mi experiencia nuca he necesitado utilizar estas técnicas explícitamente porque todo el equipo era consciente de la importancia de la inmutabilidad y la aplicaba de forma natural.
 
-// Al usuario1 se le cobran 5€ siempre.
-venderConDescuentoFijo('user1@example.com', p1, 5);
-// Al usuario2 se le cobran 8€ siempre
-venderConDescuentoPorcentual('user2@example.com', p1, .8);
-```
+La inmutabilidad se presenta como una herramienta esencial en entornos paralelos, donde múltiples hilos de ejecución pueden intentar modificar simultáneamente un mismo objeto. En tales escenarios, si los datos son mutables, se corre el riesgo de que un hilo sobrescriba o altere la información que otro hilo está usando o modificando, lo que puede llevar a comportamientos inesperados y errores difíciles de rastrear. Al asegurarnos de que los datos son inmutables, eliminamos este riesgo, ya que cada hilo trabajará con su propia copia de los datos sin afectar a los demás. Esto no solo garantiza una mayor seguridad y estabilidad en la ejecución del programa, sino que también simplifica la lógica de programación y facilita el razonamiento sobre el comportamiento del sistema en contextos concurrentes.
 
-```ts
-const p1 = {
-  nombre: 'Producto 1',
-  price: {
-    value: 10,
-    currency: 'EUR'
-    discount: 0,
-    final: 10
-  }
-};
 
-// Al usuario2 se le cobran 8€ siempre
-venderConDescuentoPorcentual('user2@example.com', p1, .8);
-// Al usuario1 se le cobran 5€ siempre.
-venderConDescuentoFijo('user1@example.com', p1, 5);
-```
-
-Siendo formales, con este pequeño cambio hemos eliminado conacimiento de identidad y de ejecución. Dos formas de conacimiento dinámico muy difícil de detectar.
-
-> TODO:
->
-> - Explicar que la inmutabilidad es muy util en entornos paralelos, donde multiples hilos de ejecución pueden estar modificando el mismo objeto.
-> - Explicar que se trata de una herramienta más y que no hay que volverse locos haciendo que todo sea inmutable.
-
----
+Por último recordar que aunque ofrece beneficios notables en ciertos contextos, es simplemente una herramienta más en el amplio arsenal de un desarrollador. No es necesario, ni siempre es conveniente, que todo en un programa sea inmutable. Al igual que cualquier otra herramienta o técnica, su eficacia radica en su aplicación adecuada. Abordar cada situación con la obsesión de hacer todo inmutable puede conducir a complejidades innecesarias. Como es habitual, en lugar de aplicar ciegamente la inmutabilidad, es recomendable evaluar las necesidades específicas de cada proyecto y equilibrar los pros y contras.
 
 ## Programación orientada a objetos
 
 La programación orientada a objetos es un paradigma de programación que se basa en el concepto de "objetos", entidades que sirven para encapsular comportamientos y datos y que, al menos en teoría, ayudan al programador a realizar su tarea.
 
-Personalmente no soy muy fan de aplicar programación orientada a objetos en entornos frontend ya que, como veremos más adelante, existen otras opciones en mi opinión mucho mejores.
-Con todo, creo que la programación orientada a objetos define una serie de principios y conceptos que es conveniente conocer.
+Personalmente no soy muy fan de aplicar programación orientada a objetos en entornos frontend ya que, como veremos más adelante, existen otras opciones en mi opinión mucho mejores. Con todo, creo que la programación orientada a objetos define una serie de principios y conceptos que es conveniente conocer.
 
 ### Clases y Objetos
 
@@ -497,17 +459,106 @@ En programación orientada a objetos una clase puede ser vista como una plantill
 
 ### Herencia
 
-La herencia es una propiedad que tienen los lenguajes orientados a objetos que permite a un objeto heredar propiedades y comportamientos de otro objeto. En Typescript se puede definir una clase que herede de otra clase usando la palabra reservada `extends`.
+La herencia es uno de los conceptos fundamentales en orientación a objetos. Mi único comentario al respecto será para advertir al lector de que **no recomiendo hacer uso de la herencia** y mucho menos en typescript. Salvo por motivos específicos de rendimiento, la mayoría de veces donde es necesario aplicar herencia, se puede aplicar encapsulación de objetos.
 
-La herencia en Typescrip/Javascript se implementa mediante el uso de prototipos y estrictamente hablando no existen clases, son todo objetos que tienen una propiedad especial llamada prototipo que apunta a otro objeto.
+La herencia crea dependencias implícitas entre clases que pueden no ser evidentes haciendo que el código se vuelva muy complejo de entender. Además estas relaciones son muy difíciles de deshacer una vez establecidas.
 
-Personalmente no recomiendo hacer uso de la herencia. La herencia crea dependencias entre clases que pueden no ser evidentes haciendo que el código se vuelva muy complejo de entender y que por lo general son difíciles de deshacer.
+```ts
+class Vehiculo {
+    velocidad: number;
+
+    constructor(velocidad: number) {
+        this.velocidad = velocidad;
+    }
+
+    acelerar() {
+        this.velocidad += 10;
+    }
+
+    frenar() {
+        this.velocidad -= 10;
+    }
+}
+
+class Coche extends Vehiculo {
+    marca: string;
+
+    constructor(marca: string, velocidad: number) {
+        super(velocidad);
+        this.marca = marca;
+    }
+
+    tocarBocina() {
+        console.log('¡Beep beep!');
+    }
+}
+
+const miCoche = new Coche("Toyota", 50);
+miCoche.acelerar();
+console.log(miCoche.velocidad); // 60
+```
+
+En el ejemplo, Coche hereda de Vehiculo, lo que significa que Coche tiene acceso a métodos como acelerar y frenar.
+
+Este mismo comportamiento lo podemos conseguir _encapsulando_ un objeto Vehiculo dentro de un objeto Coche.
+
+```ts
+class Vehiculo {
+    private velocidad: number;
+
+    constructor(velocidad: number) {
+        this.velocidad = velocidad;
+    }
+
+    acelerar() {
+        this.velocidad += 10;
+    }
+
+    frenar() {
+        this.velocidad -= 10;
+    }
+
+    getVelocidad() {
+        return this.velocidad;
+    }
+}
+
+class Coche {
+    private vehiculo: Vehiculo;
+    marca: string;
+
+    constructor(marca: string, velocidad: number) {
+        this.vehiculo = new Vehiculo(velocidad);
+        this.marca = marca;
+    }
+
+    acelerar() {
+        this.vehiculo.acelerar();
+    }
+
+    frenar() {
+        this.vehiculo.frenar();
+    }
+
+    tocarBocina() {
+        console.log('¡Beep beep!');
+    }
+
+    getVelocidad() {
+        return this.vehiculo.getVelocidad();
+    }
+}
+
+const miCoche = new Coche("Toyota", 50);
+miCoche.acelerar();
+console.log(miCoche.getVelocidad()); // 60
+```
+
 
 ### Encapsulación
 
-Uno de los grandes principios de la programación orientada a objetos es el de la encapsulación. Como hemos visto en el apartado correspondiente los primeros programas definian una serie de variables "globales" y todo el estado del programa estaba mezclado y accesible desde todas partes.
+La encapsulación es uno de los pilares fundamentales de la programación orientada a objetos y se refiere a la práctica de restringir el acceso a ciertos componentes de un objeto, ocultando los detalles internos de su implementación. Al encapsular el estado de un objeto (sus atributos) y exponer solo ciertas operaciones (métodos) para interactuar con ese estado, se protege la integridad de los datos y se asegura que sólo puedan ser modificados de maneras predefinidas y controladas. Además, la encapsulación permite que un objeto pueda cambiar su implementación interna sin afectar a otros objetos o código que dependa de él. Esto facilita la modularidad, el mantenimiento y la reutilización del código, ya que los objetos pueden interactuar entre sí a través de interfaces bien definidas sin necesidad de conocer el funcionamiento interno de los demás.
 
-La encapsulación busca agrupar los datos y los comportamientos que dependen de esos datos en un mismo para que puedan ser fácilmente utilizados desde dentro pero que no puedan ser accedidos desde fuera.
 
 ```ts
 class Persona {
@@ -530,81 +581,79 @@ const edad = persona.getAge();
 persona.yearOfBirth = 1991; // This does not work.
 ```
 
-En cierta medida, la encapsulación puede ser vista como una forma de conseguir una especie de _"inmutabilidad parcial"_ dado que aunque el objeto sigue teniendo un estado mutable es posible limitar
-su modificación desde fuera.
+En cierta medida, la encapsulación puede ser vista como una forma de conseguir una especie de _"inmutabilidad parcial"_ dado que aunque el objeto sigue teniendo un estado mutable es posible limitar su modificación desde fuera obligando a utilizar métodos específicos para modificar el estado del objeto.
 
 ### Abstracción
 
-La abstracción es para mi, uno de los conceptos fundamentales de orientación a objetos y de arquiectura de software en general.
+Como ya hemos visto, la abstracción es para mi, uno de los conceptos fundamentales de orientación a objetos y de arquiectura de software en general.
 
 La abstracción en software se puede definir como una operación mental destinada a aislar conceptualmente una propiedad o función concreta de una entidad ignorando otras propiedades del objeto en cuestión. Si nos centramos en orientación a objetos, estas abstracciones son las llamadas "clases".
 
 Cada clase representa una entidad concreta de nuestra lógica de negocio y representia mediante un conjunto de atributos las propiedades de la entidad y un conjunto de métodos que representan las operaciones que podemos realizar sobre la entidad.
 
 ```ts
-class Person {
-  constructor() {}
+class CuentaBancaria {
+    private saldo: number;
+    private numeroCuenta: string;
 
-  public getFullName(): string {}
+    constructor(numeroCuenta: string, saldoInicial: number) {
+        this.numeroCuenta = numeroCuenta;
+        this.saldo = saldoInicial;
+    }
+
+    depositar(cantidad: number): void {
+        if (cantidad <= 0) {
+            console.log("La cantidad a depositar debe ser positiva.");
+            return;
+        }
+        this.saldo += cantidad;
+        console.log(`Depositado: $${cantidad}. Nuevo saldo: $${this.saldo}`);
+    }
+
+    retirar(cantidad: number): void {
+        if (cantidad <= 0) {
+            console.log("La cantidad a retirar debe ser positiva.");
+            return;
+        }
+        if (cantidad > this.saldo) {
+            console.log("Saldo insuficiente.");
+            return;
+        }
+        this.saldo -= cantidad;
+        console.log(`Retirado: $${cantidad}. Nuevo saldo: $${this.saldo}`);
+    }
+
+    consultarSaldo(): number {
+        return this.saldo;
+    }
+
+    getNumeroCuenta(): string {
+        return this.numeroCuenta;
+    }
 }
 
-class PersonFromSpain extends Person {
-  constructor(private nombre, private apellidos: Array<string>) {
-    super();
-  }
+// Uso
 
-  public getFullName() {
-    return this.nombre + " " + this.apellidos.join(" ");
-  }
-}
-
-class PersonFromUSA extends Person {
-  constructor(
-    private firstName,
-    private middleName,
-    private lastName
-  ) {
-    super();
-  }
-
-  public getFullName() {
-    return (
-      this.firstName + " " + this.middleName + " " + this.lastName
-    );
-  }
-}
+const cuentaDePedro = new CuentaBancaria("12345", 1000);
+cuentaDePedro.depositar(500);         
+// Depositado: $500. Nuevo saldo: $1500
+cuentaDePedro.retirar(200);
+// Retirado: $200. Nuevo saldo: $1300           
+console.log(cuentaDePedro.consultarSaldo()); // 1300
+console.log(cuentaDePedro.getNumeroCuenta()); // 12345
 ```
 
-En este ejemplo tenemos dos clases que representan personas, una persona de España y otra de USA. Cada una de estas clases tiene un método `getFullName` que devuelve el nombre completo de la persona. Sin embargo, la forma en la que se construye el nombre completo es diferente en cada uno de los paises.
+En este ejemplo, la clase `CuentaBancaria` encapsula el estado de una cuenta bancaria. Los atributos `saldo` y `numeroCuenta` son privados y no se pueden acceder o modificar directamente desde fuera de la clase. En su lugar, se proporcionan métodos públicos (como `depositar`, `retirar`, `consultarSaldo`, y `getNumeroCuenta`) que permiten interactuar con estos atributos de una manera controlada y segura, protegiendo la integridad del estado del objeto.
 
-Sin embargo hemos creado una abstracción `Person` que contiene un método `getFullName()` que nos devolverá un string con el nombre completo independientemente del país de la persona. Esto hace que podamos usarlo ignorando los "detalles".
-
-```ts
-function sayHi(person: Person) {
-  return `Hi ${person.getFullName()}`;
-}
-```
-
-En este ejemplo hemos creado una función `sayhi` que sencillamente devuelve un string saludando a una persona por su nombre completo.
-La función `sayHi` depende exclusivamente de la clase `Person`, pero no de la clase `PersonFromSpain` o `PersonFromUSA`. Esto nos permite cambiar la implementación de `PersonFromSpain` o `PersonFromUSA` sin que la función `sayHi` se vea afectada.
-
-Como he dicho anteriormente, no me gusta demasiado la programación orientada a objetos porque es relativamente fácil crear las abstracciones equivocadas y crear dependencias entre clases que pueden ser difíciles de deshacer. Pero si me parece útil poner ejemplos para entender el concepto de abstracción de forma sencilla.
-
-### Modularidad
-
-Otro concepto arraigado en la orientación a objetos es el de la modularidad. La modularidad se podría definir como la tendencia a dividir un sistema complejo en partes más pequeñas donde cada parte tiene una alta cohesión interna y una baja dependencia con el resto de partes.
-
-Al hablar de alta cohesión nos referimos a que las piezas de cada módulo tienen una relación estrecha entre sí. Mientras que al hablar de bajo acoplamiento nos referimos a que las piezas de cada módulo no dependen demasiado de las demás.
-
-Volviendo a nuestro ejemplo anterior, podríamos tener un módulo de recursos humanos, que conociese perfectamente todos los detalles de todos los tipos de `Persona` que podemos tener en nuestro sistema y por otra parte tener un módulo de `OnboardingDePersonas` que se encargase de dar la bienvenida a las personas que se incorporan a la empresa pero que no conoce nada de los detalles de cada tipo de persona.
-
-> TODO: Dibujo con un diagrama de dependencias?
+De nuevo, vemos que una y otra vez se repite el principio básico de ocultar los detalles de implementación y crear una abstracción donde se expone solo una interfaz pública bien definida para interactuar con el objeto.
 
 ## Typescript, el lenguaje del _frontend_
 
-En el momento de escribir estas líneas, TypeScript es mi lenguaje favorito para programación frontend. Como un superconjunto tipado de JavaScript, TypeScript ofrece características de programación imperativa, funcional y orientada a objetos, que permiten a los desarrolladores escribir código seguún sus preferencias personales.
+En el momento de escribir estas líneas, TypeScript es mi lenguaje favorito para programación frontend. Como un superconjunto* tipado de JavaScript, TypeScript ofrece características de programación imperativa, funcional y orientada a objetos, que permiten a los desarrolladores escribir código seguún sus preferencias personales.
 
-En mi experiencia, es mala idea usar "Objetos" en TypeScript para el desarrollo frontend. En lugar de eso, es preferible optar por funciones puras y [POJOs (Plain Old JavaScript Objects)](https://en.wikipedia.org/wiki/Plain_old_Java_object). Esto significa que debemos priorizar el uso de funciones que no tengan efectos secundarios ni dependan de un estado mutable, y objetos simples que se comporten como estructuras de datos.
+En mi experiencia, es mala idea usar "Objetos" en TypeScript para el desarrollo frontend. En lugar de eso, es preferible optar por funciones puras para implementar la lógica de negocio y [POJOs (Plain Old JavaScript Objects)](https://en.wikipedia.org/wiki/Plain_old_Java_object) para persistir la información.
+
+Esto significa que debemos priorizar el uso de funciones que no tengan efectos secundarios ni dependan de un estado mutable, y objetos simples que se comporten como estructuras de datos.
 
 ```ts
 class Rectangulo {
