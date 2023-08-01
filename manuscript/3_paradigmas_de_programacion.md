@@ -147,7 +147,7 @@ Las ventajas de la programación funcional incluyen una mayor facilidad para pro
 
 Analizar en profundidad este paradigma de programación requeriría un capítulo entero, por lo que nos centraremos en los 3 conceptos que relevantes en el contexto de la programación frontend y en Typescript.
 
-### Funciones como objetos de primer orden
+### Funciones como objetos de primera clase
 
 En TypeScript, las funciones se tratan como objetos, lo que significa que, entre otras cosas, se pueden asignar a variables, pasar como parámetros o devolver como resultado de otras funciones. Esta característica, que puede parecer tan básica, no está presente en otros lenguajes de programación y representa una gran ventaja en términos de arquitectura para los programadores.
 
@@ -440,7 +440,7 @@ console.log(modeloBActualizado.detalles.garantia);
 
 A grandes rasgos, para tener inmutabilidad en nuestro código simplemente necesitamos asegurarnos de que, una vez que se ha creado un objeto o variable, su estado no pueda ser modificado posteriormente. Esto implica trabajar con copias de objetos o estructuras de datos cuando queremos realizar cambios, en lugar de modificar los originales. Al adoptar este enfoque, no solo protegemos nuestros datos de alteraciones inesperadas, sino que también facilitamos el razonamiento sobre nuestro código, ya que sabemos que, una vez establecido un valor, este permanecerá constante a lo largo de su vida útil.
 
-Esto puede conseguirse utilizando la palabra reservada `const` para evitar sobreescribir variables. Sin embargo nada impide sobreescribir propiedades de un objeto o modificar elementos de un array. Para evitar esto podríamos utilizar la función `Object.freeze` que congela un objeto y lo hace inmutable o utilizar alguna librería específica. Aunque en mi experiencia nuca he necesitado utilizar estas técnicas explícitamente porque todo el equipo era consciente de la importancia de la inmutabilidad y la aplicaba de forma natural.
+Esto puede conseguirse utilizando la palabras reservadas `const` y el tipo genérico [ReadOnly](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype). También podríamos utilizar la función `Object.freeze` que congela un objeto y lo hace inmutable o utilizar alguna librería específica.
 
 La inmutabilidad se presenta como una herramienta esencial en entornos paralelos, donde múltiples hilos de ejecución pueden intentar modificar simultáneamente un mismo objeto. En tales escenarios, si los datos son mutables, se corre el riesgo de que un hilo sobrescriba o altere la información que otro hilo está usando o modificando, lo que puede llevar a comportamientos inesperados y errores difíciles de rastrear. Al asegurarnos de que los datos son inmutables, eliminamos este riesgo, ya que cada hilo trabajará con su propia copia de los datos sin afectar a los demás. Esto no solo garantiza una mayor seguridad y estabilidad en la ejecución del programa, sino que también simplifica la lógica de programación y facilita el razonamiento sobre el comportamiento del sistema en contextos concurrentes.
 
@@ -649,11 +649,58 @@ De nuevo, vemos que una y otra vez se repite el principio básico de ocultar los
 
 ## Typescript, el lenguaje del _frontend_
 
-En el momento de escribir estas líneas, TypeScript es mi lenguaje favorito para programación frontend. Como un superconjunto* tipado de JavaScript, TypeScript ofrece características de programación imperativa, funcional y orientada a objetos, que permiten a los desarrolladores escribir código seguún sus preferencias personales.
+En el momento de escribir estas líneas, mi lenguaje favorito para la programación frontend es TypeScript. TypeScript ofrece características de programación imperativa, funcional y orientada a objetos, lo que permite a los desarrolladores escribir código según sus preferencias personales.
 
-En mi experiencia, es mala idea usar "Objetos" en TypeScript para el desarrollo frontend. En lugar de eso, es preferible optar por funciones puras para implementar la lógica de negocio y [POJOs (Plain Old JavaScript Objects)](https://en.wikipedia.org/wiki/Plain_old_Java_object) para persistir la información.
+A continuación se muestran algunos consejos que, en mi opinión, pueden ayudar a los desarrolladores a escribir mejor código.
 
-Esto significa que debemos priorizar el uso de funciones que no tengan efectos secundarios ni dependan de un estado mutable, y objetos simples que se comporten como estructuras de datos.
+### Utiliza POJOS y funciones puras en lugar de clases
+
+En mi experiencia, considero que no es recomendable utilizar "Objetos" en TypeScript para el desarrollo frontend. En cambio, es preferible optar por funciones puras para implementar la lógica de negocio y [POJOs (Plain Old JavaScript Objects)](https://en.wikipedia.org/wiki/Plain_old_Java_object) para persistir la información.
+
+Un POJO, acrónimo de "Plain Old JavaScript Object" (Objeto JavaScript Simple y Común), es una estructura de datos utilizada en programación para representar información de manera sencilla y legible en el lenguaje JavaScript. Se trata de un objeto que contiene solo propiedades, sin incluir funcioanlidades. Los POJOs son una forma común de modelar datos en aplicaciones, ya que son simples, fáciles de entender y no requieren el uso de bibliotecas o frameworks adicionales. 
+
+Estos objetos pueden contener datos y sus respectivas propiedades, lo que los hace ideales para representar entidades y datos en sistemas y aplicaciones.
+
+En TypeScript, podemos modelar POJOs de manera sencilla y con un enfoque más seguro gracias a la tipificación estática que ofrece el lenguaje. Para crear un POJO, simplemente definimos una interfaz o tipo personalizado utilizando la sintaxis de TypeScript. Por ejemplo, si queremos representar un objeto de tipo "Persona" con nombre, edad y ocupación, podemos hacerlo de la siguiente manera:
+
+
+```ts
+interface IPersona {
+  nombre: string;
+  edad: number;
+  ocupacion: string;
+}
+```
+
+En este caso, hemos definido una interfaz llamada "IPersona" que especifica las propiedades que debe tener un objeto de este tipo. Luego, podemos crear instancias de este POJO de la siguiente manera:
+
+```ts
+const persona1: IPersona = {
+  nombre: 'Juan',
+  edad: 30,
+  ocupacion: 'Diseñador'
+};
+
+const persona2: IPersona = {
+  nombre: 'María',
+  edad: 25,
+  ocupacion: 'Ingeniera'
+};
+```
+
+Toda la lógica de negocio se debe implementar utilizando funciones puras. Estas funciones reciben y devuelven POJOS y no deben tener efectos secundarios ni deben modificar objetos.
+
+Por ejemplo una función para cumplir años quedaría de la siguiente forma:
+
+```ts
+function incrementarEdad(persona: IPersona): IPersona {
+  return { ...persona, edad: persona.edad + 1};
+}
+```
+
+Obsérvese que este enfoque choca con la aproximación tradicional orientada a objetos donde estos son los responsables de persistir los datos en su estado interno y de implementar la lógica de negocio en forma de métodos:
+
+En este ejemplo tenemos una clase Rectángulo que guarda su altura y su anchura en propiedades y expone un método `getArea` para calcular el área total.
 
 ```ts
 class Rectangulo {
@@ -667,6 +714,8 @@ class Rectangulo {
 const rectangulo = new Rectangulo(4, 6);
 console.log(rectangulo.getArea());
 ```
+
+En este otro ejemplo tenemos una función pura `getArea` que recibe un objeto de tipo `Rectangulo` y devuelve el área total.
 
 ```ts
 interface Rectangulo {
@@ -682,16 +731,15 @@ const rectangulo: Rectangulo = { ancho: 4, alto: 6 };
 console.log(getArea(rectangulo));
 ```
 
-**Pros:**
 
-1. **Simplicidad:** Al usar funciones puras y POJOs, el código es más fácil de leer y entender. Las funciones puras son más predecibles, ya que siempre devuelven el mismo resultado para los mismos argumentos.
-2. **Testabilidad:** Las funciones puras y los POJOs son más fáciles de probar, ya que no dependen del estado interno de un objeto. Esto facilita la escritura de pruebas unitarias y reduce la probabilidad de errores.
-3. **Reusabilidad:** Las funciones puras y los POJOs son más fáciles de reutilizar en diferentes partes de la aplicación o incluso en otros proyectos, ya que no están atados a una instancia específica de un objeto. Además el llamado duck typing permite que podamos cambiar los objetos con mucha más flexibilidad que si usaramos clases.
 
-**Contras:**
+### Funciones de primera clase
 
-1. **Mayor cantidad de código:** Al no utilizar objetos y métodos, es posible que se necesite escribir más código para manejar el estado y la lógica de la aplicación.
-2. **Menor encapsulamiento:** Al utilizar funciones puras y POJOs, la responsabilidad de mantener y gestionar el estado se traslada al desarrollador, lo que puede resultar en un menor encapsulamiento de la lógica de negocio.
+Como ya hemos visto, en TypeScript las funciones son objetos de primera clase, lo que significa que pueden ser asignadas a variables, pasadas como parámetros o devueltas como resultado de otras funciones. 
+
+Es cierto que esta flexibilidad puede llevar a los desarrolladores a escribir auténticas aberraciones, pero, si se utilizan de forma adecuada, el código resultante es mucho más elegante que en lenguajes que no soportan este tipo de comportamientos.
+
+
 
 ## Conclusión
 
