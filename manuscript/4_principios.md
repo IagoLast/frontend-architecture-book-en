@@ -8,47 +8,56 @@ Con todo, creo que vale la pena repasar estos principios poniendo el foco en las
 
 ## Coherencia y cohesión
 
-El código puede estar no-cohesionado, es decir, un mismo concepto puede estar repartido en distintos lugares o puede ser incoherente, es decir, conceptos que no tienen nada que ver están mezclados en un mismo módulo.
+En primer lugar vamos a hablar de los conceptos de coherencia y cohesión.
 
-Mi consejo es centrarse en luchar contra lo segundo en lugar de hacer una sola cosa infinitamente. Por lo general, antes de aplicar SPR conviene preguntarse si un módulo tiene conceptos mezclados en lugar de preguntarse si un módulo hace una sola cosa o si es responsabilidad de un único actor.
+La cohesión se refiere al grado en que los componentes dentro de un módulo o clase se relacionan y trabajan juntos para cumplir con una única responsabilidad o tarea específica. Un código altamente cohesionado tiene métodos y funciones que están estrechamente relacionados con la funcionalidad del módulo o clase en el que se encuentran, sin abarcar responsabilidades adicionales que no correspondan a su contexto. Cuanta mayor sea la cohesión, más claro y entendible será el propósito y la funcionalidad de ese módulo o clase.
+
+La coherencia se refiere al grado en el que múltiples conceptos diferentes pertenecen al mismo bloque de código. Un código incoherente incluye múltiples conceptos entremezclados.
+
+
+El código puede estar no-cohesionado, es decir, un mismo concepto puede estar repartido en distintos lugares o puede ser incoherente, es decir, conceptos que no tienen nada que ver están mezclados en un mismo módulo. Esta confusión, explicada en el libro SOLID IS NOT SOLID, lleva a muchos programadores a luchar contra la falta de cohesión en lugar de luchar contra la falta de coherencia. Por lo general, antes de aplicar el principio de Responsabilidad Única (SPR) conviene preguntarse si un módulo tiene conceptos mezclados en lugar de preguntarse si un módulo hace una sola cosa o si es responsabilidad de un único actor.
+
 
 ## Single responsibility
 
-Este principio es de los más conocidos y a la vez de los menos comprendidos. La mayoría de la gente, e incluso la Wikipedia, enumeran este principio como:
+Este principio es uno de los más conocidos pero también de los menos comprendidos. La mayoría de las personas, e incluso Wikipedia, lo enumeran como:
 
-> _Un módulo debería hacer una sola cosa_.
+> _"Un módulo debería hacer una sola cosa"_.
 
-Sin embargo, la definición que nos da Robert C. Martin en su libro es:
+Sin embargo, la definición que nos brinda Robert C. Martin en su libro es:
 
-> _Un módulo debería ser responsabilidad de un único actor_.
+> _"Un módulo debería ser responsabilidad de un único actor"_.
 
-Viendo esta definición, parece que el problema de este principio es que es bastante genérico y puede dar lugar a diferentes de interpretaciones. Empecemos por hacernos algunas preguntas.
+Al observar esta definición, parece que el problema de este principio es que es bastante genérico y puede dar lugar a diferentes interpretaciones. Vamos a plantearnos algunas preguntas para aclarar su aplicación.
+
 
 ### ¿Qué es un módulo?
 
-En el contexto de la programación informática, un módulo es un pedazo de código que realiza una función específica o conjunto de funciones. Esto podría ser un programa independiente, una biblioteca de funciones o un paquete que contiene una colección de módulos relacionados.
+En el contexto de la programación informática, un módulo es un fragmento de código que desempeña una función específica o un conjunto de funciones. Esto puede ser un programa independiente, una biblioteca de funciones o un paquete que contiene una colección de módulos relacionados.
 
-Cuando aplicamos esta definición al mundo del _frontend_ podemos decir que un módulo es una función, una clase o simplemente un archivo.
+Cuando aplicamos esta definición al mundo del _frontend_, podemos decir que un módulo puede ser una función, una clase o simplemente un archivo.
 
 ### ¿Qué es una responsabilidad?
 
-Una responsabilidad, también según el propio Robert, puede definirse como _un motivo para cambiar_. Los motivos más habituales para cambiar _software_ es arreglar errores, añadir nuevas funcionalidades o mejorar su calidad.
+Robert C. Martin define una responsabilidad como _un motivo para cambiar_. Los motivos más habituales para cambiar el software son arreglar errores, añadir nuevas funcionalidades o mejorar su calidad.
+
 
 ### ¿Qué es un actor?
 
-Esta es de las preguntas más complejas. Existe un consenso acerca de que un actor puede definirse como `un agente del cambio`. El _product manager_ puede ser un actor, el desarrollador encargado de esa parte del _software_ es un actor, etc.
+Esta pregunta es bastante compleja. Existe un consenso acerca de que un actor puede definirse como _"un agente del cambio"_. Por ejemplo, el _product manager_ puede ser un actor, al igual que el desarrollador encargado de esa parte del software u otros involucrados.
 
-Lo importante aquí es entender que existen diferentes niveles de abstracción que afectarán a diferentes actores. Al _product manager_ no le importan los detalles de implementación y se centrará en el comportamiento del _software_ mientras que los programadores conocerán los nombres de las funciones y cómo interactúan entre ellas.
+Es importante comprender que existen diferentes niveles de abstracción que afectarán a distintos actores. Al _product manager_, por ejemplo, no le importarán los detalles de implementación, sino que se centrará en el comportamiento general del software. En cambio, los programadores conocerán los nombres de las funciones y cómo interactúan entre ellas.
+
 
 ### Conclusión
 
-El esfuerzo mental necesario para programar es elevado, cuantas más cosas tenga que tener un programador en la cabeza más probable es que cometa un error. Esto es algo de lo que una de las primeras personas en llamarse programadoras, [Edsger Dijkstra](https://es.wikipedia.org/wiki/Edsger_Dijkstra), cayó en la cuenta en la segunda mitad del siglo XX. Edsger defendía un enfoque modular del _software_ creando pequeñas unidades que se puedan verificar y comprender de forma independiente.
+El esfuerzo mental necesario para programar es elevado; cuantas más cosas tenga que tener un programador en la cabeza, más probable es que cometa un error. Esta es una idea que Edsger Dijkstra, una de las primeras personas en llamarse programadoras, comprendió en la segunda mitad del siglo XX. Dijkstra defendía un enfoque modular del software, creando pequeñas unidades que se puedan verificar y comprender de forma independiente.
 
-Esto es lo que buscamos con el SRP, reducir la carga cognitiva del desarrollador limitando los conceptos que tenga que tener en la cabeza en un determinado momento. En realidad esto es en lo que se basa la inteligencia humana y es la forma de funcionar de nuestro cerebro, crear abstracciones que nos permitan enfocar nuestro esfuerzo mental en un aspecto concreto de la tarea realizada.
+El SRP busca reducir la carga cognitiva del desarrollador limitando los conceptos que deba mantener en la cabeza en un determinado momento. De hecho, este enfoque se basa en la inteligencia humana y es la forma en que funciona nuestro cerebro: creando abstracciones que nos permitan enfocar nuestro esfuerzo mental en un aspecto concreto de la tarea realizada.
 
-Desde mi punto de vista el principio de responsabilidad única simplemente es un recordatorio de que no se deben mezclar conceptos no relacionados.
+Desde mi punto de vista, el principio de responsabilidad única simplemente es un recordatorio de que no se deben mezclar conceptos no relacionados.
 
-Imaginemos el siguiente fragmento de código ¿Cumple SRP?
+Imaginemos el siguiente fragmento de código. ¿Cumple con el SRP?
 
 ```ts
 function createUser(data: IUserData) {
@@ -62,7 +71,8 @@ function createUser(data: IUserData) {
 }
 ```
 
-Muchos argumentarán que sí y otros discutirán que enviar SMS debería implementarse de forma separada. Los más puristas (entre los que me incluyo) harán este _refactor_:
+Muchos argumentarán que sí, mientras que otros discutirán que enviar SMS debería implementarse de forma separada. Los más puristas, entre los que me incluyo, realizarán este _refactor_:
+
 
 ```ts
 function createUserAndNotify(data: IUserData) {
@@ -96,9 +106,10 @@ function _createUser(data: IUserData, cb: (data: IUserData) => void) {
 }
 ```
 
-Lo cierto es que todas las soluciones serán igual de válidas **dependiendo del contexto**. Esa es la belleza de la informática, como no hay verdades absolutas nuestro trabajo consiste en pensar los pros y los contras de cada decisión que tomemos y rezar por estar tomando el camino correcto.
+En realidad, todas las soluciones serán igual de válidas *dependiendo del contexto*. Esta es la belleza de la informática, ya que no existen verdades absolutas. Nuestro trabajo consiste en considerar los pros y los contras de cada decisión que tomemos y esperar estar siguiendo el camino correcto.
 
-Como conclusión podría decir que el SRP no trata tanto de abstraer pequeñas piezas hasta el infinito, sino de eliminar aquellas que rompen la cohesión:
+En resumen, podríamos decir que el SRP no se trata tanto de abstraer pequeñas piezas hasta el infinito, sino de eliminar aquellas que rompen la coherencia.
+
 
 ```ts
 function createUser(data: IUserData) {
@@ -120,45 +131,43 @@ function createUser(data: IUserData) {
 }
 ```
 
-En el ejemplo de arriba vemos un caso exagerado, pero tristemente frecuente de código que no pertenece a la función rompiendo totalmente su cohesión. Si queremos cambiar la fecha con la que se envía el mensaje de caducidad de las tarjetas tendríamos que modificar la función `createUser`. Cuando alguien trabaje en la función `checkCards` tendrá que tener en cuenta (carga cognitiva) que puede romper la creación de usuarios sin querer.
+En el ejemplo anterior, lamentablemente común, podemos ver un caso en el que el código que no corresponde a la función afecta gravemente su cohesión. Si necesitamos cambiar la fecha para enviar el mensaje de caducidad de las tarjetas, nos veremos obligados a modificar la función `createUser`. Esto significa que cuando alguien trabaje en la función `checkCards`, deberá tener en cuenta (carga cognitiva) que cualquier modificación puede afectar involuntariamente la creación de usuarios.
 
 ## Open Closed
 
-Para sorpresa de muchos, este principio no ha sido enunciado por Robert C. Martin, lo enunció Bertrand Meyer y lo hizo de la siguiente forma:
+Para sorpresa de muchos, este principio no fue enunciado por Robert C. Martin, sino por Bertrand Meyer, quien lo expresó de la siguiente manera:
 
-> _SOFTWARE ENTITIES (CLASSES, MODULES, FUNCTIONS, ETC.) SHOULD BE OPEN FOR EXTENSION, BUT CLOSED FOR MODIFICATION_.
+> **SOFTWARE ENTITIES (CLASSES, MODULES, FUNCTIONS, ETC.) SHOULD BE OPEN FOR EXTENSION, BUT CLOSED FOR MODIFICATION.**
 
-Por dar un poco de contexto, esta frase fue escrita en los años 80, cuando para actualizar la última versión de una librería tenías que conseguirla físicamente e introducir _breaking changes_ era un problema incluso más grande que ahora.
+Este enunciado se remonta a los años 80, cuando para actualizar la última versión de una librería, debías obtenerla físicamente, y los "breaking changes" eran un problema aún más significativo que en la actualidad.
 
-La idea detrás de este principio es evitar que un cambio, en teoría pequeño, resulte en una cascada de cambios en diferentes módulos.
+El propósito de este principio es evitar que un cambio aparentemente pequeño resulte en una cascada de modificaciones en diferentes módulos.
 
-El OCP intenta abogar por un diseño de módulos que sean **fáciles de extender sin necesidad de ser modificados**, de forma que cuando aparecen nuevos requisitos simplemente hay que añadir nuevo código en lugar de modificar el existente evitando estos cambios en cascada. Veámoslo con un ejemplo.
+El OCP busca promover el diseño de módulos que sean **fáciles de extender sin necesidad de ser modificados**. Cuando surgen nuevos requisitos, simplemente se añade nuevo código en lugar de modificar el código existente, evitando así estos cambios en cascada. Veamos un ejemplo.
 
 **Ejemplo: Sistema de _plugins_ CARTO**
 
-==TODO: Pedir permiso a CARTO para este fragmento==
+Durante mi etapa en CARTO, formé parte del equipo encargado de desarrollar Reveal, una plataforma dedicada a generar informes geoespaciales sobre lugares físicos. Esta herramienta nos permitía estudiar diversas características tanto de los lugares en sí como de las zonas en las que se encontraban. Entre los datos analizados se incluían aspectos demográficos, puntos de interés, áreas accesibles a pie, tráfico peatonal, entre otros.
 
-Cuando trabajé en CARTO formé parte del equipo encargado de Reveal, una plataforma que generaba informes geoespaciales sobre lugares físicos. Esta plataforma permitía estudiar diferentes características de estos lugares y de la zona en la que estaban ubicados, como datos demográficos, puntos de interés, área accesible a pie, tráfico peatonal, entre otros.
-
-Diseñamos el sistema siguiendo una arquitectura limpia, donde teníamos las entidades (lugar) y un servicio que, dada una entidad, generaba un informe. Este informe no era la página web final; era un objeto intermedio llamado «report» que contenía los datos de forma independiente a su representación visual. Los datos del informe se enviaban a un «web-reporter» que generaba la página a partir del informe.
+El diseño del sistema se basó en una arquitectura limpia. Tuvimos un conjunto de entidades (lugares) y un servicio que, al recibir una entidad, generaba un informe. Este informe no era la página web final; se trataba de un objeto intermedio denominado «report», que contenía los datos de forma independiente de su representación visual. Posteriormente, los datos del informe eran enviados a un componente llamado «web-reporter», el cual se encargaba de generar la página final a partir del informe.
 
 ![Esquema de Reveal](resources/img/3/carto_reveal_scheme_0.png)
 
-Al poco tiempo, un cliente nos solicitó generar los informes en formato .pdf, y gracias a que habíamos diseñado el sistema con el principio de Open/Closed (OCP) en mente, pudimos añadir un nuevo «pdf-reporter» sin tener que modificar el código existente. Esto nos permitió agregar la nueva funcionalidad de forma rápida y sencilla.
+Poco después, un cliente nos solicitó que generáramos los informes en formato .pdf. Afortunadamente, dado que habíamos diseñado el sistema siguiendo el principio de Open/Closed (OCP), pudimos añadir un nuevo componente llamado «pdf-reporter» sin necesidad de modificar el código existente. Este enfoque nos permitió incorporar la nueva funcionalidad de manera rápida y sencilla.
+
 
 ### Conclusión
 
-- No volverse locos aplicando este principio.
-- Lo que se busca es evitar cascadas de cambios.
-- Hay que intentar anticiparse al cambio.
+En conclusión, al aplicar el principio de Open/Closed (OCP) en el desarrollo de software, es importante evitar extremos y no volverse locos intentando aplicarlo a cada detalle. En lugar de eso, el enfoque adecuado consiste en diseñar módulos y componentes que sean abiertos a la extensión pero cerrados a la modificación. Esto permitirá evitar las costosas cascadas de cambios que surgen al realizar modificaciones en el código existente. Además, es crucial intentar anticiparse al cambio y prever posibles futuras funcionalidades, de manera que el sistema esté preparado para incorporarlas sin afectar su estabilidad ni requerir una reescritura significativa. Así, con un enfoque equilibrado y una arquitectura limpia, se puede lograr una mayor flexibilidad y eficiencia en el desarrollo de software.
 
 ## LSP
 
-En 1994 [Barbara Liskov](https://es.wikipedia.org/wiki/Barbara_Liskov) y [Jeannette Wing](https://es.wikipedia.org/wiki/Jeannette_Wing) publicaron un _paper_ titulado [_A behavioral notion of subtyping_](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf) en el que redefinen la noción de subtipo haciendo hincapié en las relaciones semánticas que deben tener los tipos y los supertipos. Haciendo sobre-simplificación (probablemente incorrecta), podríamos decir que hasta este trabajo las definiciones de tipo y subtipo tenían una visión exclusivamente formal utilizando herramientas [la varianza y la contravarianza](<https://en.wikipedia.org/wiki/Covariance_and_contravariance_(computer_science)>). Sin embargo, Liskov y Wing se proponen ir más alla y dar una definición formal de la relación entre tipo y supertipo desde un punto de vista semántico y conductual.
+En 1994, [Barbara Liskov](https://es.wikipedia.org/wiki/Barbara_Liskov) y [Jeannette Wing](https://es.wikipedia.org/wiki/Jeannette_Wing) publicaron un *paper* titulado [*A Behavioral Notion of Subtyping*](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf), en el cual redefinieron la noción de subtipo, haciendo hincapié en las relaciones semánticas que deben existir entre los tipos y los supertipos. Antes de este trabajo, las definiciones de tipo y subtipo tenían una visión basada únicamente herramientas como [la varianza y la contravarianza](<https://en.wikipedia.org/wiki/Covariance_and_contravariance_(computer_science)>). Sin embargo, Liskov y Wing se propusieron ir más allá y ofrecer una definición formal de la relación entre tipo y supertipo desde un punto de vista semántico y conductual.
+
 
 ![Primera página del paper de Liskov y Wing](resources/img/3/LSP.png)
 
-Veámoslo con unos ejemplos:
+Podemos entender el principio de sustitución de Liskov con un ejemplo:
 
 **Pilas y Colas**
 
@@ -178,13 +187,16 @@ class Stack implements Datastructure { ... }
 class Queue implements Datastructure { ... }
 ```
 
-Podemos ver que estrictamente hablando estas clases son invariantes. Podemos usar una cola y una pila indistintamente y el compilador no va a protestar. Sin embargo, **su coportamiento es diferente** y es esto a lo que hacen referencia Wing y Liskov en su artículo. No solo basta con que «compile», ya que el sistema de tipos no es suficiente para capturar todos los errores posibles de un sistema, sino que hay que razonar sobre el comportamiento de los subtipos para preservar el comportamiento correcto.
+Podemos ver que estrictamente hablando estas clases son _[invariantes](https://en.wikipedia.org/wiki/Class_invariant)_. Podemos usar una cola y una pila indistintamente y el compilador no va a protestar. Sin embargo, **su coportamiento es diferente** y es esto a lo que hacen referencia Wing y Liskov en su artículo. No solo basta con que «compile», ya que en ocasiones el sistema de tipos no es suficiente para capturar todos los errores posibles de un sistema, sino que hay que razonar sobre el comportamiento de los subtipos para preservar el comportamiento correcto.
 
 Robert C. Martin leyó este artículo y decidió que era buena idea incluirlo como uno de sus principios SO**L**ID ya que el apellido de la autora le encajaba perfectamente a su acrónimo.
 
 La reflexión que hace Robert es que la definición de subtipos de Liskov y Wing debería aplicarse a cualquier interfaz: _Cualquier implementación de un interfaz debería preservar el comportamiento_. Además, extiende este concepto no solo a funciones, sino a interfaces de cualquier nivel, como por ejemplo una API REST.
 
-Para ilustrar LSP utiliza lo que llama el problema del cuadrado rectángulo. Imaginemos que tenemos una clase rectángulo:
+Para ilustrar LSP, Robert utiliza lo que llama _"el problema del cuadrado rectángulo"_.
+
+
+Imaginemos que tenemos una clase rectángulo:
 
 ```ts
 class Rectangle {
@@ -239,58 +251,38 @@ figura.height = 3;
 figura.area; // 9
 ```
 
-Como podemos ver en el código superior el comportamiento cambia y por tanto decimos que no cumple LSP.
+Según Robert esto es una violación flagrante del LSP:
+
+> "Square is not a proper subtype of Rectangle because the height and width of the Rectangle are independently mutable; in contrast, the height and width of the Square must change together. Since the User believes it is communicating with a Rectangle, it could easily get confused."
+
 
 #### Conclusión
 
-El LSP nos dice simplemente que **a la hora de implementar una interfaz tenemos que asegurarnos de que cualquier implementación de esta interfaz es totalmente intercambiable. Esto implica que los detalles de implementación no van a exponerse nunca «hacia arriba»**.
+El Principio de Sustitución de Liskov (LSP) nos indica que, al implementar una interfaz, debemos garantizar que cualquier implementación de esta interfaz sea completamente intercambiable, teniendo en cuenta tanto el sistema de tipos como el comportamiento.
 
-Esto es aplicable a cualquier nivel en el _software_. Desde una función, por ejemplo, `Array.sort()` es una interfaz que implementa un algoritmo de ordenación. Sin embargo, como programadores no sabemos el detalle de implementación, podría ser _quicksort_ o _mergesort_. A nivel de sistema, `Notifier.sendSMS(message)` podría estar montado utilizando Twillio o podría ser una implementación propia.
+Esto es aplicable a cualquier nivel en el software. Desde una función, por ejemplo, `Array.sort()` es una interfaz que implementa un algoritmo de ordenación. Sin embargo, como programadores, no sabemos el detalle de la implementación; podría ser _quicksort_ o _mergesort_. A nivel de sistema, `Notifier.sendSMS(message)` podría estar montado utilizando Twilio o podría ser una implementación propia.
+
 
 ## ISP
 
----
+El principio de segregación de interfaces (Interface Segregation Principle) establece que las interfaces deben ser lo más pequeñas y específicas posibles, evitando definir métodos que no sean utilizados por todas las clases que la implementan. En otras palabras, este principio señala que es mejor tener varias interfaces pequeñas y específicas que una sola grande y genérica.
 
-El principio de segregación de interfaces (Interface Segregation Principle) establece que las interfaces deben ser lo más pequeñas y específicas posibles, evitando definir métodos que no sean utilizados por todas las clases que la implementan. En otras palabras, este principio señala que es mejor tener varias interfaces pequeñas y específicas que una sola gran y genérica.
-
-De esta manera, se evita la creación de interfaces muy grandes y poco específicas que obliguen a las clases que las implementen a implementar métodos que no utilizan, lo que genera código innecesario y dificulta la mantenibilidad del sistema. Además, esto permite que las clases puedan implementar solo las interfaces que necesiten, lo que mejora la flexibilidad y la reutilización de código.
-
----
-
-El principio de segregación de interfaces (ISP) es quizá uno de los más sencillos de entender. En esencia, nos dice que por lo general es mala idea depender de cosas que no vamos a necesitar y que por lo tanto es buena idea dividir los conceptos con los que trabajamos tratando de maximizar la cohesión y minimizar el acoplamiento.
-
-De nuevo este principio se puede aplicar a cualquier nivel, desde funciones hasta la arquitectura del sistema completo.
-
-===TODO===
-
-Por ejemplo, mostrar también diagrama en el que procesar pago conozca demasiadas cosas.
-
-```ts
-interface IProps {}
-
-function calcularPrecioTotal(props: IProps) {
-  return (
-    <article>
-      <div> {props.nombre} </div>
-      <div>{props.precio * props.impuestos - props.descuento}</div>
-    </article>
-  );
-}
-```
+El principio de segregación de interfaces (ISP) es quizá uno de los más sencillos de entender. En esencia, nos dice que por lo general es mala idea depender de cosas que no vamos a necesitar y que, por lo tanto, es una buena idea dividir los conceptos con los que trabajamos, tratando de maximizar la cohesión y minimizar el acoplamiento. De nuevo, este principio se puede aplicar a cualquier nivel, desde funciones hasta la arquitectura del sistema completo.
 
 ## DIP
 
-El principio de inversión de dependencias es desde mi punto de vista el más importante de todos, este principio dice:
+El principio de inversión de dependencias es, desde mi punto de vista, el más importante de todos. Este principio dice:
 
 > _Un sistema es más flexible si depende de abstracciones en lugar de depender de detalles_.
 
-En lenguajes tipados estáticamente como Java o Kotlin, esto se traduce a que los _imports_ deberían hacer referencia a interfaces o clases abstractas.
+En lenguajes tipados estáticamente como Java o Kotlin, esto se traduce en que los _imports_ deberían hacer referencia a interfaces o clases abstractas.
 
-Sin embargo, en el mundo del Javascript / Typescript es más difícil de implementar este principio y donde diremos que solo deberíamos depender de «abstracciones estables».
+Sin embargo, en el mundo de Javascript / Typescript, es más difícil implementar este principio, y diremos que solo deberíamos depender de "abstracciones estables".
 
 Por ejemplo, imaginemos que nuestro _product manager_ quiere enviar analíticas a Google Analytics cada vez que un usuario haga clic en un botón.
 
-```ts
+
+```tsx
 function FooComponent() {
   return (
     <button
@@ -302,8 +294,64 @@ function FooComponent() {
 }
 ```
 
+En este caso estamos acoplando nuestro componente a Google Analytics, lo que significa que si en el futuro queremos cambiar de proveedor, o la librería se actualiza con breaking changes tendremos que modificar el componente y todos los que envien analíticas.
+
+Para evitar esto, podemos crear una interfaz que represente el comportamiento que necesitamos y utilizarla en su lugar.
+
+Esta opción utiliza inyección de dependencias para pasar la implementación de la interfaz a nuestro componente y por tanto invertir la dependencia.
+
+```tsx
+interface IAnalytics {
+  send: (event: string) => void;
+}
+
+function FooComponent({I analytics }: { analytics: IAnalytics }) {
+  return (
+    <button
+      onClick={() => analytics.send("foo-button-clicked")}
+    >
+      click me
+    </button>
+  );
+}
+```
+
+Otra opción es crear un servicio intermedio que encapsule la lógica de envío de analíticas y que los componentes dependan únicamente de este servicio.
+
+```tsx
+// analytics.service.ts
+
+export function send(event: IEvent) {
+  // Transformamos el evento a un formato que entienda Google Analytics
+  const googleEvent = mapToGoogleEvent(event);
+  googleAnalytics.send(event);
+}
+```
+
+```tsx
+// foo.component.tsx
+import {send} from '@services/analytics.service';
+
+function FooComponent() {
+  return (
+    <button
+      onClick={() => send("foo-button-clicked")}
+    >
+      click me
+    </button>
+  );
+}
+```
+
+Vemos que en ambos casos hemos invertido las dependencias. Ahora nuestro componente no depende de Google Analytics, sino de una interfaz o un servicio que encapsula la lógica de envío de analíticas. 
+
+
 ## Conclusión
 
-===TODO===
+En este capítulo hemos visto los cinco principios SOLID.
 
-Todo gira en torno a lo mismo: definir interfaces claras que nos permitan trabajar a diferentes niveles de abstracción. Evitar que las dependencias se propaguen en exceso permitiendo a los programadores razonar sobre pequeños problemas de forma aislada. Evitar añadir carga cognitiva con detalles y razonar sobre abstracciones (interfaces) siempre que sea posible.
+Aunque es cierto que existe un debate sobre la vigencia y utilidad de estos principios, creo que hay una idea fundamental subyacente a todos ellos:
+
+Definir interfaces claras que nos permitan trabajar en diferentes niveles de abstracción de forma que en cada nivel no sea necesario conocer los detalles de implementación de los niveles inferiores.
+
+De esta forma los programadores pueden trabajar y razonar en un determinado nivel de forma aislada razonando sobre abstracciones e interfaces evitando la carga cognitiva extra que supondría conocer todos los detalles de implementación.
