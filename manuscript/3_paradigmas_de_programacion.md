@@ -733,26 +733,86 @@ console.log(getArea(rectangulo));
 
 
 
-### Funciones de primera clase
+### Funciones como objetos de primera clase
 
 Como ya hemos visto, en TypeScript las funciones son objetos de primera clase, lo que significa que pueden ser asignadas a variables, pasadas como parámetros o devueltas como resultado de otras funciones. 
 
 Es cierto que esta flexibilidad puede llevar a los desarrolladores a escribir auténticas aberraciones, pero, si se utilizan de forma adecuada, el código resultante es mucho más elegante que en lenguajes que no soportan este tipo de comportamientos.
 
+El ejemplo típico que le viene a la cabeza a la gente cuando se habla de funciones como objetos de primer orden son las funciones `filter`, `map`, `reduce` o `foreach` utilizadas sobre arrays para, por ejemplo, filtrar sus elementos de acuerdo con un criterio determinado:
 
+```ts
+const numbers = [1, 2, 3, 4, 5, 6, 7, 8];
+// La funcion de filtrado se inyecta dinamicamente
+const evenNumbers = numbers.filter((num) => num % 2 === 0);
+console.log(evenNumbers); // Output: [2, 4, 6, 8]
+```
+
+Ein embargo el concepto clave que hay que entender es el de tener funciones como objetos facilita enormemente la **inyección de dependencias**.
+
+La Inyección de Dependencias es un patrón de diseño y un concepto fundamental en el desarrollo de software que promueve la desacoplación y la modularidad en un sistema. **En lugar de que un componente o clase cree directamente sus dependencias, la Inyección de Dependencias permite que estas dependencias sean proporcionadas desde el exterior**. Esto significa que un componente no necesita conocer las implementaciones concretas de sus dependencias, sino solo sus interfaces. Esto facilita la flexibilidad y el cambio de comportamiento, ya que se pueden intercambiar fácilmente diferentes implementaciones sin afectar la lógica del componente que las utiliza.
+
+Pongamos un ejemplo, supongamos que tenemos una aplicación que tiene dos dependencias, un objeto `Logger` utilizado para guardar logs y un objeto `Repository` que encapsula la capa de acceso a datos.
+
+En este ejemplo la función createApp conoce directamente `Logger` y `Repository` dado que los importa y tiene una dependencia explícita con ellos.
+
+```ts
+import { Logger } from '@/services/logger.ts'
+import { Repository } from '@/repositories'
+
+function createApp() {
+  const logger = new Logger();
+  const dataService = new Repository();
+
+  return {
+    start: () => {
+      const data = dataService.fetchData();
+      logger.log(`Aplicación iniciada. Datos: ${data.data}`);
+    },
+  };
+}
+```
+
+Sin embargo Typescript permite inyectar dependencias para romper ese acoplamiento:
+
+```ts
+interface ILogger {
+  log: (message: string) => void;
+}
+
+interface IRepository<TData> {
+  fetchData: () => TData;
+}
+
+
+function createApp(logger: ILogger, repository: IRepository) {
+  return {
+    start: () => {
+      const data = repository.fetchData();
+      logger.log(`Aplicación iniciada. Datos: ${data.data}`);
+    },
+  };
+}
+```
+
+Vemos que la función `createApp` ya no depende de ningún objeto concreto y pasa a depender de interfaces. Además recibe ambos objetos ya inicializados, por lo que no necesita conocer los parámetros que recibe el constructor ni necesita saber nada de como crear estos objetos.
 
 ## Conclusión
 
-En este apartado hemos repasado los diferentes paradigmas de programación que han existido a lo largo de la historia.
+En este apartado, hemos repasado los diferentes paradigmas de programación que han existido a lo largo de la historia.
 
-Hemos empezado viendo cómo los primeros programadores se enfrentaron a la necesitad de esciribr programas cada vez más complejos y como los lenguajes evolucionaron para cubrir esa necesiadd dando como resultado tres paradigmas fundamentales: la programación imperativa, la programación funcional y la programación orientada a objetos.
+Empezamos viendo cómo los primeros programadores se enfrentaron a la necesidad de escribir programas cada vez más complejos y cómo los lenguajes evolucionaron para cubrir esa necesidad, dando como resultado tres paradigmas fundamentales: la programación imperativa, la programación funcional y la programación orientada a objetos.
 
-De cada uno de esos paradigmas hemos repasado sus características fundamentales y hemos hecho una valoración de sus pros y sus contras.
+Para cada uno de esos paradigmas, revisamos sus características fundamentales y realizamos una valoración de sus pros y contras.
 
-Por último y dado que Typescript ofrece características de todos ellos, hemos dado una serie de consejos acerca de qué características del lenguaje y que enfoque usar en el desarrollo frontend.
+Finalmente, dado que Typescript ofrece características de todos ellos, ofrecemos una serie de consejos acerca de qué características del lenguaje y qué enfoque utilizar en el desarrollo frontend.
+
 
 ### Puntos clave
 
-- Las máquinas sólo entienden binario, lenguajes ni de paradigmas están pensados para humanos.
-- La programación funcional presenta conceptos como inmutabilidad y funciones puras que nos ayudan a escribir programas más fáciles de entender y de testear.
-- Lenguajes como typescript ofrecen diferentes opciones de múltipes paradigmas, pero es importante elegir el enfoque adecuado para cada caso.
+- Las máquinas solo entienden binario; los lenguajes y paradigmas están diseñados para ser comprendidos por los humanos.
+- La programación estructurada propone que es suficiente con disponer de secuencia, selección y repetición.
+- La programación funcional presenta conceptos como la inmutabilidad y las funciones puras, lo que nos ayuda a escribir programas más fáciles de entender y probar.
+- La programación orientada a objetos incide en conceptos como la abstracción y la modularidad.
+- Lenguajes como Typescript ofrecen diferentes opciones de múltiples paradigmas, pero es importante elegir el enfoque adecuado para cada caso.
+
