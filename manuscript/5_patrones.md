@@ -1,121 +1,400 @@
----
-Revisar este capítulo entero.
-¿Es necesario todo esto?
-Quiza sea suficiente con flux, MVC, Observador y poco más y mencionar los otros.
----
-
 # Patrones
 
-Los patrones de diseño en _software_ son soluciones típicas a problemas comunes que se presentan en el diseño de aplicaciones y sistemas de _software_. Estos patrones proporcionan una forma estructurada y probada de abordar y resolver estos problemas de manera eficiente, son ampliamente utilizados por los desarrolladores de _software_ para mejorar la calidad y la fiabilidad de sus sistemas.
-
-Hay varios tipos diferentes de patrones de diseño, como los patrones de creación, que se utilizan para controlar la forma en la que se crean y se utilizan los objetos en una aplicación; los patrones de comportamiento, que se enfocan en la interacción entre los objetos en un sistema; y los patrones de estructura, que se centran en cómo se organizan y se relacionan los diferentes elementos de un sistema.
-
-Los patrones de diseño son una herramienta valiosa para los desarrolladores de _software_, ya que les permiten aplicar soluciones probadas a problemas comunes en lugar de tener que inventar soluciones desde cero, lo que puede ahorrar tiempo y esfuerzo y ayudar a garantizar la calidad y la estabilidad del sistema resultante. Además, los patrones de diseño también pueden facilitar la comunicación y la colaboración entre desarrolladores, ya que proporcionan un lenguaje común para hablar sobre el diseño de _software_.
+Los patrones de diseño son soluciones a problemas comunes que surgen en el desarrollo de software. Se describen como un conjunto de soluciones a problemas de diseño que se han probado y se sabe que funcionan. Los patrones de diseño se pueden utilizar para mejorar la calidad del software, haciéndolo más fácil de entender, más fácil de mantener y más fácil de escalar.
 
 ## Patrones clásicos (_Gang of Four_)
 
-- Explicar en qué contexto se definieron estos patrones.
-- Estos patrones están muy orientados a programación orientada a objetos y la mayoría de la literatura es _java-oriented_.
-- Eso hace que no tenga sentido aplicar muchos de ellos a _typescript_ directamente. Sin embargo, merece la pena repasar las ideas detrás de ellos para extraer su esencia.
+En 1994 un grupo de 4 autoroes conocidos en inglés coo _gang of four_ (GoF) publicaron un libro titulado _Design Patterns: Elements of Reusable Object-Oriented Software_ en el que describían 23 patrones de diseño.
 
-### Patrones creacionales
+En un principio pense en dedicar parte de este libro a comentar todos estos patrones, sin embargo hay tanta información de calidad en internet que no creo que valga la pena repetirlo aqui.
 
-[https://refactoring.guru/es/design-patterns/creational-patterns](https://refactoring.guru/es/design-patterns/creational-patterns)
+Webs como https://refactoring.guru/design-patterns o https://sourcemaking.com/design_patterns son una fuente de información muy valiosa sobre patrones de diseño.
 
-#### Factoría
+### Patrón Observador
 
-#### Factoría asbtracta
+De todos los patrones clásicos mencionados anteriormente, el patrón observador es el único en el que creo que vale la pena detenerse. Digo esto porque casi todos los frameworks de desarrollo web modernos utilizan este patrón de una forma u otra.
 
-#### _Builder_
+Desde la [aparición de los primeros frameworks de frontend como Backbone.js](https://www.builder.io/blog/history-of-reactivity) casi todos los frameworks han seguido una aprooximación similar: Separar los datos de la interfaz gráfica y hacer que de alguna forma la UI se actualice "automátciamente" cuando los datos cambian.
 
-#### _Prototype_
+El típico ejemplo es una lista de tareas. Tenemos una variable `tareas` en javascript que contiene un array de strings que de alguna forma se muestran en la interfaz gráfica. Si añadimos un elemento al array, la interfaz gráfica se actualiza automáticamente.
 
-#### _Singleton_
+```ts
+const tareas = ["comprar leche", "comprar pan", "comprar huevos"];
+```
 
-### Patrones estructurales
+```html
+<ul>
+  <li>comprar leche</li>
+  <li>comprar pan</li>
+  <li>comprar huevos</li>
+</ul>
+```
 
-#### Adaptador
+Uno de los retos del frontend es conectar los datos con la interfaz gráfica. ¿Cómo podemos hacer para que la interfaz gráfica se actualice automáticamente cuando los datos cambian? En este caso ¿Cómo podríamos hacer para que la lista de tareas se actualice automáticamente cuando añadimos un elemento al array?
 
-#### _Bridge_
+El patrón observador es un patrón de comportamiento que da una solución elegante a este problema. El objetivo fundamental del patrón observador es defnir una dependencia entre objetos de forma que cuando un objeto cambie su estado, todos los objetos que dependen de él sean notificados y actualicen su estado automáticamente.
 
-#### _Composite_
+El patrón observador define dos entidades, los `sujetos` y los `observadores`. Los sujetos son los objetos que cambian su estado y los observadores son los objetos que dependen de los sujetos y que deben ser notificados cuando el estado de los sujetos cambia. Esta interacción se conoce en ocasiones como `publicar-suscribir` o pubsub.
 
-#### _Decorator_
+Implementar un patrón observador no es una tarea trivial y tenemos que hacernos muchas preguntas antes. Vamos a seguir con el ejemplo anterior sin utilizar ningún tipo de framework. Supongamos el siguiente HTML:
 
-#### _Facade_
+```html
+<h1>Todo list</h1>
 
-#### _Flyweight_
+<ul id="tareas">
+  <li>comprar leche</li>
+  <li>comprar pan</li>
+  <li>comprar huevos</li>
+</ul>
 
-#### _Proxy_
+<p id="contador">Hay 3 tareas</p>
+```
 
-### Patrones de comportamiento
+Una forma primitiva de sincronizar el estado de la lista de tareas (vista) con el array de tareas (vista) sería crear una función `addTask` que cada vez que se añada un elemento en el array llame explícitamente a una función `renderizarTareas` y a una función `renderizarContador` que actualice la interfaz gráfica.
 
-#### _Chain of Responsibility_
+```ts
+const tareas = ["comprar leche", "comprar pan", "comprar huevos"];
 
-#### _Command_
+function addTask(name: string) {
+  tareas.push(name);
+  renderizarTareas();
+  renderizarContador();
+}
 
-#### _Iterator_
+function renderizarTareas() {
+  const ul = document.getElementById("tareas");
+  ul.innerHTML = "";
+  tareas.forEach((tarea) => {
+    const li = document.createElement("li");
+    li.innerText = tarea;
+    ul.appendChild(li);
+  });
+}
 
-#### _Mediator_
+function renderizarContador() {
+  const contador = document.getElementById("contador");
+  contador.innerText = `Hay ${tareas.length} tareas`;
+}
+```
 
-#### _Memento_
+Sin embargo esta aproximación tiene varios problemas. Para empezar si alguien actualiza la lista de tareas directamente en el array, la interfaz gráfica no se actualizará.
 
-#### _Observer_
+Además, si queremos añadir más funcionalidad como por ejemplo un botón para borrar una tarea, tendremos que añadir más código que actualice la interfaz gráfica.
 
-#### _State_
+Para solucionar el primer problema podríamos encapsular el objeto array de alguna forma que impida que se modifique directamente el array. Por ejemplo podríamos crear una clase `Tareas` que tenga un método `add` que añada una tarea al array y que llame a las funciones `renderizarTareas` y `renderizarContador`:
 
-#### _Strategy_
+```ts
+class Tareas {
+  // Tareas es privado y solo se puede acceder a él a través de la función add
+  private tareas: string[] = [];
 
-#### _Template Method_
+  add(name: string) {
+    this.tareas.push(name);
+    renderizarTareas();
+    renderizarContador();
+  }
+}
+```
 
-#### _Visitor_
+El problema ahora es que el sujeto (la clase `Tareas`) está acoplado a los observadores (las funciones `renderizarTareas` y `renderizarContador`). Si en la interfaz gráfica queremos añadir nuevos componentes de UI que dependan de la lista de tareas, tendremos que modificar la clase `Tareas` para que llame a las nuevas funciones y esto es una mala idea.
+
+Una posible solución es que la lista de tareas tenga una lista de "observadores" que expongan una función `notify` que se llame cada vez que se añada una tarea. De esta forma la clase `Tareas` no tiene que saber nada de los observadores, se genera una abstracción a traves de una interfaz que únicamente expone la función `notify`.
+
+De esta forma lo único que tienen que hacer los observadores es implementar la función `notify` registrarse en la lista de observadores de la lista de tareas.
+
+```tsx
+interface Observador {
+  notify(tareas: Array<string>): void;
+}
+
+interface Sujeto {
+  register(observador: Observador): void;
+}
+
+class Tareas implements Sujeto {
+  private tareas: string[] = [];
+  private observadores: Observador[] = [];
+
+  add(name: string) {
+    this.tareas.push(name);
+    this.observadores.forEach((observador) => {
+      observador.notify(tareas);
+    });
+  }
+
+  register(observador: Observador) {
+    this.observadores.push(observador);
+  }
+}
+
+/**
+ * El componente de UI se puede implementar con un objeto (clase)
+ *
+ * Este componente implementa la interfaz Observador. Por lo tanto expondrá una función
+ * notify que se llamará cada vez que se añada una tarea.
+ */
+class TareasUI implements Observador {
+  /**
+   * Cuando se crea una instancia de TareasUI se registra automáticamente
+   */
+  constructor(private tareas: Tareas) {
+    this.tareas.register(this);
+  }
+
+  /**
+   * Cuando se añade una tarea se llama a esta función
+   */
+  notify(tareas: Array<string>) {
+    this.render(tareas);
+  }
+
+  /**
+   * Renderiza la lista de tareas.
+   * Es una función bastante primitiva que borra la lista y la vuelve a crear
+   * desde cero con los datos actualizados.
+   */
+  render(tareas: Array<string>) {
+    const ul = document.getElementById("tareas");
+    ul.innerHTML = "";
+    tareas.forEach((tarea) => {
+      const li = document.createElement("li");
+      li.innerText = tarea;
+      ul.appendChild(li);
+    });
+  }
+}
+```
+
+Como podemos ver, el patrón observador es una forma elegante de conectar los datos con la interfaz gráfica sin embargo la cantidad de código que hay que escribir para conseguir un comportamiento relativamente sencillo es bastante grande.
+
+Esto contrasta con la forma en la que funcionan los frameworks modernos. Por ejemplo react y sus hooks permiten hacer lo mismo con menos código:
+
+```tsx
+function ListaDeTareas() {
+  /**
+   * El hook useState conecta el componente ListaDeTareas con el
+   * estado (tareas) de forma que cada vez que se modifique el estado
+   * utilizando la función setTareas, el componente se volverá a renderizar.
+   */
+  const [tareas, setTareas] = useState([
+    "comprar leche",
+    "comprar pan",
+    "comprar huevos",
+  ]);
+
+  return (
+    <div>
+      <h1> Todo list </h1>
+      <ul>
+        {tareas.map((tarea) => (
+          <li key={tarea}>{tarea}</li>
+        ))}
+      </ul>
+      <p> Hay {tareas.length} tareas </p>
+    </div>
+  );
+}
+```
+
+### Patrón Proxy
+
+Siguiendo con el ejemplo anterior, podría ser útil modificar el objeto array de tareas para que automáticamente notificase a los "obsevadores" cada vez que se llame a la función `push` del propio array.
+
+Esta es [la aproximación que siguen otros frameworks como Vue](https://vuejs.org/guide/extras/reactivity-in-depth.html#how-reactivity-works-in-vue) que formalmente puede definirse como patrón Proxy. El patrón proxy es un patrón de diseño estructural que permite crear un objeto que actúa como sustituto de otro objeto. El objetivo del patrón proxy es controlar el acceso al objeto original, permitiendo realizar operaciones adicionales cuando se accede al objeto original por ejemplo modificar el DOM.
+
+### Conclusión
+
+Lo importante de este apartado es entender que uno de los valores que nos aportan los frameworks es la facilidad para actualizar la vista automáicamente cuando los datos cambian y que para conseguir esto los frameworks seguramente utilizarán variaciones sobre patrones que tienen más de 20 años de antiguedad.
 
 ## MVC
 
-El patrón de diseño de _software_ modelo-vista-controlador es uno de los patrones de diseño más populares y ampliamente utilizados en el desarrollo de aplicaciones de _software_. Este patrón se basa en la separación de responsabilidades en tres componentes principales: la vista, el controlador y el modelo.
+Otra circustancia que damos por supuesta cuando desarrollamos aplicaciones web es que los datos deben estar desacoplados de la interfaz gráfica. sin embargo ¿Por qué es esto así? ¿Por qué no podemos simplemente escribir código que actualice el DOM directamente y tener datos y vista centralizados en el mismo lugar?
 
-La vista es la parte de la aplicación que se encarga de presentar la interfaz de usuario al usuario final. Esta parte de la aplicación se encarga de recoger la entrada del usuario, procesarla y mostrarla en la interfaz de usuario.
+Volvamos al ejemplo de la lista de tareas.
 
-El controlador es la parte de la aplicación que se encarga de gestionar las interacciones entre la vista y el modelo. El controlador recibe la entrada del usuario desde la vista, la procesa y la envía al modelo para que realice la acción correspondiente.
+```html
+<h1>Todo list</h1>
+<ul id="tareas">
+  <li class="tarea">comprar leche</li>
+  <li class="tarea">comprar pan</li>
+  <li class="tarea">comprar huevos</li>
+</ul>
+<p id="contador">Hay 3 tareas</p>
+```
 
-El modelo es la parte de la aplicación que se encarga de almacenar y gestionar la información de la aplicación. El modelo es el encargado de llevar a cabo las operaciones necesarias sobre la información y devolver el resultado al controlador para que sea presentado al usuario a través de la vista.
+Esta vez vamos a utilizar únicamente typescript (sin frameworks) y vamos a almacenar los datos directamente en el DOM.
 
-El patrón vista-controlador permite separar las responsabilidades de cada componente de la aplicación, lo que facilita el mantenimiento y extensión del código. Además, permite reutilizar fácilmente componentes individuales en diferentes aplicaciones.
+```ts
+function addTask(task: string) {
+  const ul = document.getElementById("tareas");
+  const li = document.createElement("li");
+  li.innerText = task;
+  li.classList.add("tarea");
+  ul.appendChild(li);
+  const contador = document.getElementById("contador");
+  contador.innerText = `Hay ${ul.children.length} tareas`;
+}
+```
 
-Uno de los principales beneficios del patrón vista-controlador es que permite a los desarrolladores cambiar la interfaz de usuario de la aplicación sin tener que modificar el resto del código. Esto es especialmente útil en aplicaciones que requieren ser adaptadas a diferentes dispositivos o plataformas.
+La diferencia fundamental entre esta función `addTask` y las vistas anteriormente es que en esta ocasión no tenemos ningún objeto javascript que contenga la lista de tareas (modelo) si no que los datos están directamente en el DOM.
 
-En resumen, el patrón vista-controlador es un patrón de diseño de _software_ muy útil para desarrollar aplicaciones que requieren una interfaz de usuario y una gestión eficiente de la información. Gracias a la separación de responsabilidades en los componentes vista, controlador y modelo, el patrón vista-controlador facilita el mantenimiento y extensión del código y permite una fácil reutilización de componentes individuales.
+Quizá se vea más claro si añadimos un atributo `isCompleted` a cada tarea que indique si la tarea está completada o no.
 
-## MVVM
+Con la aproximación tradicional donde el objeto tareas está separado de la interfaz gráfica, el objeto tareas podría ser algo así:
 
-El patrón de diseño de _software_ Modelo-Vista-VistaModelo (MVVM en inglés) es una variante del patrón vista-controlador que se ha vuelto muy popular en el desarrollo de aplicaciones de interfaz de usuario.
+```ts
+const tareas = [
+  { name: "comprar leche", isCompleted: false },
+  { name: "comprar pan", isCompleted: false },
+  { name: "comprar huevos", isCompleted: true },
+];
+```
 
-Al igual que el patrón vista-controlador, MVVM separa la aplicación en tres componentes principales: la vista, el modelo y el vista modelo. La vista se encarga de presentar la interfaz de usuario al usuario final y recoger su entrada. El modelo almacena y gestiona la información de la aplicación.
+Este objeto es un array de javascript puro, que no sabe nada de la interfaz gráfica. Y por lo tanto nos hace falta una función que se encargue de transformar este objeto en HTML válido:
 
-La principal diferencia entre MVVM y vista-controlador es el componente vista modelo, que se encarga de gestionar las interacciones entre la vista y el modelo. En lugar de enviar directamente la entrada del usuario al modelo como en el patrón vista-controlador, en MVVM el vista modelo recibe la entrada de la vista y la procesa antes de enviarla al modelo.
+```ts
+// Aqui viven los datos.
+const tareas = [];
 
-Esta arquitectura permite una mayor separación de responsabilidades entre los componentes de la aplicación, lo que facilita el mantenimiento y extensión del código. Además, al tener un componente dedicado a gestionar las interacciones entre la vista y el modelo, MVVM permite una mayor flexibilidad en la interfaz de usuario y una mejor reutilización de componentes individuales.
+/**
+ * La función add task recibe una tarea y se encarga de añadirla al modelo
+ * y de volver a pintar la vista.
+ */
+function addTask(task: { name: string; isCompleted: boolean }) {
+  // Añade una tarea al array de tareas
+  tareas.push(task);
+  // Notifica a los observadores que se ha añadido una tarea
+  // En este caso llamamos directamente a la función render
+  render(tareas);
+}
 
-En resumen, el patrón MVVM es una variante del patrón vista-controlador que se ha vuelto muy popular en el desarrollo de aplicaciones de interfaz de usuario. MVVM permite una mayor separación de responsabilidades entre los componentes de la aplicación, lo que facilita el mantenimiento y extensión del código, y permite una mayor flexibilidad y reutilización de componentes individuales.
+/**
+ * La función render se encarga de pintar la vista a partir de los datos dados.
+ */
+function render(
+  tareasModel: Array<{ name: string; isCompleted: boolean }>
+) {
+  const ul = document.getElementById("tareas");
+  ul.innerHTML = "";
+  tareas.forEach((tarea) => {
+    const li = document.createElement("li");
+    li.innerText = tarea.name;
+    li.classList.add("tarea");
+    if (tarea.isCompleted) {
+      li.classList.add("tarea--completada");
+    }
+    ul.appendChild(li);
+  });
+  const contador = document.getElementById("contador");
+  contador.innerText = `Hay ${ul.children.length} tareas`;
+}
+```
 
-## MVVC
+Por ejemplo esta funcion `render` que recibe como parámetro un array de tareas (modelo) y generaría el HTML correspondiente (vista):
 
-El patrón de diseño de _software_ Modelo-Vista-Controlador-Vista (MVVC en inglés) es una variante del patrón vista-controlador que se ha vuelto popular en el desarrollo de aplicaciones web.
+```html
+<ul id="tareas">
+  <li class="tarea">comprar leche</li>
+  <li class="tarea">comprar pan</li>
+  <li class="tarea tarea--completada">comprar huevos</li>
+</ul>
+<p id="contador">Hay 3 tareas</p>
+```
 
-Al igual que en el patrón vista-controlador, en MVVC la aplicación se divide en tres componentes principales: la vista, el modelo y el controlador. La vista se encarga de presentar la interfaz de usuario al usuario final y recoger su entrada; el modelo almacena y gestiona la información de la aplicación; y el controlador gestiona las interacciones entre la vista y el modelo.
+Por otro lado, la aproximación donde los datos están directamente en el DOM sería algo así:
 
-La principal diferencia entre MVVC y vista-controlador es la inclusión de un cuarto componente llamado vista controlador. Este componente se encarga de gestionar las interacciones entre la vista y el controlador, permitiendo una mayor separación de responsabilidades y facilitando el mantenimiento y extensión del código.
+```ts
+// No tenemos ningún modelo.
 
-En resumen, el patrón MVVC es una variante del patrón vista-controlador que se ha vuelto popular en el desarrollo de aplicaciones web. MVVC incluye un cuarto componente, la vista controlador, que permite una mayor separación de responsabilidades y facilita el mantenimiento y extensión del código.
+/**
+ * La propia función addTask se encarga de añadir directamente la tarea al DOM.
+ */
+function addTask(task: { name: string; isCompleted: boolean }) {
+  const ul = document.getElementById("tareas");
+  const li = document.createElement("li");
+  li.innerText = task.name;
+  li.classList.add("tarea");
+  if (task.isCompleted) {
+    li.classList.add("tarea--completada");
+  }
+  ul.appendChild(li);
+  const contador = document.getElementById("contador");
+  contador.innerText = `Hay ${ul.children.length} tareas`;
+}
+```
 
-## Patrón observador
+Esta aproximación funciona y quiza incluso desde un punto de vista de rendimiento sea la óptima sin embargo aunque a priori puede parecer la más sencilla, la experiencia acumulada en la época de JQuery parece indicar que mezclar vista y datos a la larga se convierte en un código tremendamente difícil de mantener.
 
-El patrón observador es un patrón de diseño muy útil en el desarrollo de aplicaciones _frontend_, ya que permite que diferentes partes de una interfaz de usuario se comuniquen y actualicen de manera dinámica. Por ejemplo, si tenemos un formulario que permite al usuario ingresar una dirección de correo electrónico y un botón de envío, el patrón observador nos permitiría verificar la validez del correo electrónico en tiempo real y habilitar o deshabilitar el botón de envío en función de si el correo es válido o no.
+Por ejemplo, si queremos añadir un botón para borrar una tarea, tendremos que añadir un event listener al botón que borre la tarea del DOM y que actualice el contador. Si luego queremos añadir un botón para eliminar tareas, tendríamos que acordarnos de volver a escribir el código que se encarga de actualizar el contador y así con cada nueva funcionalidad.
 
-Otro ejemplo podría ser una aplicación que muestra una lista de elementos y una barra de búsqueda. Cuando el usuario escribe en la barra de búsqueda, el patrón observador nos permitiría actualizar la lista de elementos en tiempo real para mostrar solo aquellos que coinciden con la búsqueda.
+Llegados a un punto, se vuelve tremendamente complicado razonar sobre el código porque no existe una "fuente de la verdad" a donde podamos acudir para saber como se debería comportar la aplicación.
 
-En general diremos que el patrón observador es un patrón de diseño de _software_ que permite que un objeto reciba notificaciones de cambios en otro objeto. Esto se logra mediante la definición de una interfaz común para los objetos que deseen recibir notificaciones (observadores) y una forma para que los objetos que realizan cambios (sujetos) notifiquen a los observadores cuando ocurren cambios.
+Como solución a estos problemas, la industria del software ha adoptado y prácticamente ha estandarizado que las aplicaciones web sigan el patrón MVC o alguna de sus variaciones.
 
-La idea detrás del patrón observador es permitir que diferentes objetos en una aplicación se comuniquen entre sí **sin necesidad de conocerse directamente**. Esto facilita la adición, eliminación y actualización de objetos en una aplicación de manera dinámica, ya que los objetos solo necesitan implementar la interfaz de observador y registrarse para recibir notificaciones de cambios en el sujeto.
+MVC es un patrón de diseño de software que separa la interfaz de usuario (UI) de la lógica de negocios definiendo tres componentes principales:
 
-[https://refactoring.guru/design-patterns/observer/typescript/example](https://refactoring.guru/design-patterns/observer/typescript/example)
+- **Modelo**: representa los datos de la aplicación.
+- **Vista:** muestra los datos al usuario.
+- **Controlador:** maneja las entradas del usuario y actualiza el modelo y la vista.
+
+El modelo suele ser una variable en memoria que representa los datos de la aplicación. Los datos del modelo pueden ser de cualquier tipo y podemos hacer uso del poder de Typescript para definir tipos complejos.
+
+La vista es la parte de la aplicación que muestra los datos al usuario. En el contexto de las apliaciones web la vista es el código HTML que se muestra en el navegador web del usuario.
+
+El controlador es el pegamento que conecta el modelo con la vista. El controlador es el encargado de actualizar el modelo cuando el usuario interactúa con la vista y de actualizar la vista cuando el modelo cambia.
+
+Siendo formales, frameworks como Angular.js Vue o React utilizan [una variación del MVC conocida como MVVM (Model-View-ViewModel)](https://www.guru99.com/mvc-vs-mvvm.html) que se adapta mejor a las aplicaciones web.
+
+A diferencia del MVC, en el MVVM el modelo no sabe nada de la vista consiguiendo un esquema parecido al definido por las arquiecturas limpias.
+
+En el caso concrto de react podemos ver la vista como un componente puro
+
+```tsx
+function TodoList() {
+  const { tasks } = useTodoList();
+  return;
+  <div>
+    <h1>Todo list</h1>
+    <ul>
+      {tasks.map((task) => (
+        <li key={task.id}>{task.name}</li>
+      ))}
+    </ul>
+    <p>Hay {tasks.length} tareas</p>
+  </div>;
+}
+```
+
+El VM será el hook `useTodoList` que se encargará de exponer los datos del modelo a la vista y de notificar al modelo cuando algún evento ocurra en la vista como consecuecia de la interacción del usuario.
+
+```ts
+export function useTodoList() {
+  /**
+   * En este caso el modelo es simplemente un state de react.
+   * Podrían ser datos obtenidos del servidor.
+   */
+  const [tasks, setTasks] = useState([]);
+
+  function handleTaskAdd(task: ITask) {
+    setTasks([...tasks, task]);
+  }
+
+  /**
+   * El viewModel expone los datos del modelo a la vista
+   */
+  return {
+    tasks,
+    handleTaskAdd,
+  };
+}
+```
+
+El VM también ofrece funciones que se encargan de actualizar el modelo cuando la vista emita eventos como consecuencia de la interacción del usuario. En este caso la función `handleTaskAdd` se encarga de añadir una tarea al modelo cuando el usuario añada una tarea. _(Nota: en el ejemplo se omite toda esta parte por simpliciadad)_
+
+## Conclusiónes
+
+En este capítulo hemos visto una definición de "patrón de diseño" y hemos enlazado a varias webs que explican los patrones clásicos. De todos los patrones clásicos nos hemos interesado en dos en concreto: el patrón observador y el patrón proxy.
+
+Estos patrones son interesantes porque son la base de los frameworks modernos de desarrollo web para conectar modelo (datos) con vista (interfaz gráfica).
+
+También hemos visto el patrón MVC y su variación MVVM, utilizados en todas las apliaciones web modernas para desacoplar la vista de los datos. En capítulos posteriores dedicaremos tiempo a profundizar en cómo se debe gestionar el estado de una aplicación web moderna.
