@@ -2,55 +2,121 @@
 
 ## Introducción
 
-Para entender correctamente las implicaciones y los porqués de las decisiones que se toman en una arquitectura es importante tener un conocimiento previo de las diferentes aproximaciones al desarrollo web que han existido a lo largo de los años.
+Para comprender correctamente las implicaciones y los motivos detrás de las decisiones tomadas en una arquitectura, es importante tener un conocimiento previo de las diferentes aproximaciones al desarrollo web que han existido a lo largo de los años.
 
-La web está en contasnte evolución y aunque sus orígenes son anteriores los primeros navegadores, HTML, HTTP y CSS se crearon en la década de los 90. Desde entonces han existido diferentes aproximaciones al desarrollo web, cada una con sus ventajas y desventajas.
-
-En este capítulo vamos a ver las diferentes aproximaciones al desarrollo web que han existido a lo largo de los años y las implicaciones que tienen en el desarrollo frontend, poniendo el foco en como se gestionan:
+La web está en constante evolución y, aunque sus orígenes se remontan a antes de los primeros navegadores, HTML, HTTP y CSS fueron creados en la década de los 90. Desde entonces, han surgido diferentes enfoques en el desarrollo web, cada uno con sus propias ventajas y desventajas. En este capítulo, exploraremos las distintas aproximaciones al desarrollo web a lo largo de los años y las implicaciones que tienen en el desarrollo frontend. Pondremos el foco en cómo se gestionan aspectos como:
 
 - El enrutado y la navegación.
-- La persistencia de datos, especialemente las solicitudes de datos y las subidas de información.
-- La autenticación
+- La persistencia de datos, en especial las solicitudes de datos y las subidas de información.
+- La autenticación.
 - La vista.
+
+En sus inicios, las aplicaciones web consistían en una serie de documentos HTML estáticos a los que se podía acceder mediante enlaces. Estas aplicaciones se conocen como MPA (Multi Page Application). Las MPA tienen la ventaja de ser muy sencillas de desarrollar y presentaban una carga inicial muy rápida. Sin embargo, la única forma de interacción era recargar la página por completo. Esto resultaba ineficiente en situaciones donde solo deseábamos actualizar una parte específica del DOM, como al ver diferentes fotos de un producto en una tienda en línea.
+
+Para abordar esta limitación y dotar de interactividad a las MPA se empezaron a añadir fragmentos de javascript mejorando la experiencia (PEMPA).
+
+Con el tiempo, el código javascript fue creciendo y se empezó a utilizar para gestionar todos los aspectos de la aplicación, incluido el enrutado. En este punto, las aplicaciones web se conocen como SPA, siglas en inglés de Single Page Application o "aplicaciones de una sola página". Estas aplicaciones tienen un único archivo HTML desde el cual se carga una gran cantidad de javascript que, una vez cargado, se encarga de gestionar todos los aspectos de la aplicación, incluyendo el enrutado, la persistencia de datos y la vista.
+
+Aunque inicialmente esto parecía una idea prometedora, el tiempo necesario para descargar, procesar y ejecutar toda esa cantidad de javascript resulta bastante elevado, lo que ralentiza el inicio de la aplicación y da lugar a una experiencia de usuario deficiente en la primera renderización.
+
+Esto es un problema grave para webs donde el tiempo de carga inicial es crítico (periódicos, tiendas...etc). Por lo que se comenzaron a utilizar técnicas de pre-renderización, donde la aplicación se renderiza primero en el servidor y se envía el HTML resultante al cliente. De esta forma, el usuario puede ver la aplicación de manera instantánea mientras se descarga y ejecuta el resto del javascript.
+
+Por último, mencionaremos las nuevas aproximaciones propuestas por Vercel y Next.js, basadas en SSC (Server-Side Components).
 
 ## MPA
 
-> TODO: Añadir diagramas y ejemplos en PHP?
+MPA es la abreviatura de **M**ulti**P**age **A**pplication. Se trata de una aplicación web que se compone de varias páginas, cada una de ellas con su propio HTML, CSS y JavaScript.
 
-MPA es la abreviatura de **M**ulti**P**age **A**pplication. Es una aplicación web que se compone de varias páginas, cada una de ellas con su propio HTML, CSS y JavaScript.
+En esta arquitectura, cada vez que el usuario hace una petición al servidor, este responde con una página HTML completa, la cual incluye todos los recursos necesarios para que la página se muestre correctamente. Imaginemos una aplicación de lista de tareas (TODO LIST). Esta aplicación consta de las siguientes páginas:
 
-En esta arquitectura, cada vez que el usuario hace una petición a un servidor, el servidor responde con una página HTML completa, incluyendo todos los recursos necesarios para que la página se muestre correctamente.
+- Una página de inicio de sesión, donde el usuario puede acceder. `login.html`
+- Una página para visualizar todas sus tareas. `list-taks.html`
+- Una página para ver una tarea en concreto y realizar modificaciones o eliminarla. `view-task.html`
+- Una página para crear una nueva tarea. `create-task.html`
 
-Estrictamente hablando, una MPA no es una aplicación web, sino un conjunto de páginas web. Cada página web es una aplicación web en sí misma y el rol del desarrollador frontend es bastante difuso.
+Con el enfoque de MPA, cada una de estas páginas tendrá un archivo asociado en el backend con el código necesario para que cada página se muestre correctamente. Es importante destacar que este archivo puede ser estático o dinámico. Por ejemplo, el arhivo `login.html` podría ser un archivo estático que nunca cambia y se almacena en el servidor tal cual:
 
-En esta época, el frontend se limitaba a "maquetar", es decir, generar el HTML y CSS necesario para que la página se mostrara correctamente. El backend se encargaba de la lógica de negocio y de la persistencia de datos y todo el código estaba mezclado utilizando algún sistema de plantillas.
+```html
+<!-- login.html -->
+<html>
+  <head>
+    <title>TODO List</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <h1>TODO List</h1>
+    <form action="/login" method="POST">
+      <input type="email" name="email" />
+      <input type="password" name="password" />
+      <input type="submit" value="Login" />
+    </form>
+  </body>
+</html>
+```
 
-Imaginemos una app de lista de tareas (TODO LIST). Esta app tiene las siguientes páginas:
+Sin embargo la lista de tareas `list-tasks.html` sería un archivo que se genera dinámicamente en el servidor cada vez que un usuario hace una petición. El servidor utilizará algún dato como por ejemplo las cookies, para identificar al usuario y generar el HTML correspondiente por ejemplo, Alice recibirá esta lista de tareas:
 
-- Una página de login, donde el usuario puede iniciar sesión.
-- Una página para ver todas sus tareas.
-- Una página donde ver una tarea en concreto y modificarla o borrarla.
-- Una página para crear una nueva tarea.
+```html
+<!-- list-tasks.html -->
+<html>
+  <head>
+    <title>TODO List</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <h1>TODO List</h1>
+    <ul>
+      <li>Ir a la compra</li>
+      <li>Ir al gimnasio</li>
+      <li>Ir a la peluquería</li>
+    </ul>
+  </body>
+</html>
+```
 
-Con las MPA, cada una de estas páginas tendrá un fichero asociado en el backend con el código necesario para que cada página se muestre correctamente.
+Y Bob recibirá otra diferente:
+
+```html
+<!-- list-tasks.html -->
+<html>
+  <head>
+    <title>TODO List</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <h1>TODO List</h1>
+    <ul>
+      <li>Ir a la biblioteca</li>
+    </ul>
+  </body>
+</html>
+```
 
 ### Características
 
 #### Enrutado y navegación
 
-Es importante entender perfectamente como funciona el navegador. Cuando el usuario escribe una url en la barra de navegación, `www.ejemplo-todo-list.com`, el navegador hace una petición "GET" al servidor en esa url
+Aunque es interesante conocer todo lo anterior, desde el punto de vista del cliente, no nos importa cómo se genera este HTML ni si es estático o dinámico. En última instancia cuando el usuario escribe una url en la barra de navegación, `www.ejemplo-todo-list.com`, el navegador hace una petición "GET" al servidor en esa url
 
+```
 GET www.ejemplo-todo-list.com
+```
 
 El servidor devuelve una respuesta `200 OK` con un contenido HTML `content-type: text/html` que el navegador interpreta y muestra al usuario.
 
-Si esta página contiene enlaces y un usuario hace click en uno de ellos el navegador vuelve a hacer una petición "GET" al servidor en la url del enlace y se repite el proceso cargando la nueva página de forma íntegra.
+Este proceso es exáctamente el mismo para la navegación entre páginas. Si esta página contiene enlaces y un usuario hace click en uno de ellos el navegador vuelve a hacer una petición "GET" al servidor en la url del enlace y se repite el proceso cargando la nueva página de forma íntegra.
+
+Vemos por tanto que en las MPA la navegación y el enrutado son muy sencillos porque el navegador está diseñado para ello y no requieren de ningún tipo de configuración adicional por parte del programador.
 
 #### Persistencia de datos
 
-Si el usuario está logueado y quiere ver su lista de tareas, cuando el navegador hace una petición a `www.ejemplo-todo-list.com/tasks` el servidor responde con un HTML que contiene la lista de tareas del usuario.
+Con las MPAs, es el servidor quien se encarga de persistir y almacenar los datos dejando al cliente únicamente la responsabilidad de mostrarlos.
 
-Esta lista, son datos habitualmente estarán almacenados en una base de datos a la que el servidor tiene acceso. El servidor, al recibir la petición, se conecta a la base de datos, hace una consulta y transforma los datos en HTML válido para devolverlos al navegador.
+Para poder distinguir quién es el usuario que está haciendo la petición y devolver los datos adecuados el cliente debe añadir a las peticiones un identificador único y secreto. Si el usuario está logueado y quiere ver su lista de tareas, cuando el navegador hace una petición a `www.ejemplo-todo-list.com/tasks` añadirá un token, por ejemplo una cookie, que el servidor podrá utilizar para identificar al usuario y generar un HTML con la lista de tareas de ese usuario.
+
+Esta lista, son datos habitualmente estarán almacenados en una base de datos a la que el servidor tiene acceso. El servidor, al recibir la petición, identifica al usuario, se conecta a la base de datos, hace una consulta y transforma los datos en HTML válido para devolverlos al navegador.
+
+##### Formularios
 
 Cuando la persistencia se realiza en el sentido opuesto y el usuario en lugar de solicitar datos al servidor, quiere enviar información al servidor, el proceso se realiza utilizando el método "POST" de HTTP y un formulario:
 
@@ -66,38 +132,52 @@ Aunque hoy en día poca gente lo recuerda, el comportamiento por defecto de un f
 
 En este caso, el servidor recibe la petición, procesa los datos del formulario, los almacena en la base de datos y redirige al usuario a la página de la lista de tareas utilizando el código de respuesta HTTP correspondiente.
 
+El servidor puede aceptar la solicitud y responder redirigiendo al usuario a la página de la lista de tareas utilizando el código de respuesta HTTP correspondiente. O puede redirigit a una página de error si los datos no son válidos.
+
+Si bien es cierto que esta aproximación es relativamente sencilla para el programador tiene algunas limitaciones claras, como por ejemplo que es necesario recargar la página por completo para realizar cualquier acción como por ejemplo dar feedback al usuario de que la contraseña es incorrecta.
+
 #### Autenticación
 
-Como hemos visto, toda la comunicacón entre el cliente y el servidor se realiza mediante peticiones HTTP aisladas.
-¿Cómo realizamos la autenticación de usuarios en una MPA?, es decir ¿Cómo podemos hacer para que el servidor le devuelva a Alice las tareas de Alice y a Bob las tareas de Bob y que a su vez no puedan ver las tareas de los demás usuarios?
+Como hemos visto, toda la comunicación entre el cliente y el servidor se realiza mediante peticiones HTTP aisladas.
 
-La solución habitual consiste en añadir en cada petición un texto único que permita identificar al usuario. Este texto se conoce como "token" y se almacena en el navegador del usuario para poder adjuntarlo a cada petición.
+¿Cómo realizamos la autenticación de usuarios en una MPA? Es decir, ¿cómo podemos hacer para que el servidor le devuelva a `Alice` las tareas de `Alice` y a `Bob` las tareas de `Bob`, y que a su vez no puedan ver las tareas de otros usuarios?
 
-Una opción podría ser que en cada petición el navegador adjuntase el nombre del usuario y su contraseña de forma que el servidor pueda comprobar de forma sencilla si estos datos son correctos para devolver la información correspondiente.
+La solución habitual consiste en añadir en cada petición un texto único que permita identificar al usuario. Este identificador se conoce como _token_ y es responsabilidad del navegador almacenarlo de forma segura y adjuntarlo en cada petición que requiera autenticación.
 
-El problema de esta solución es que si alguien intercepta la petición podrá ver el nombre de usuario y la contraseña del usuario y podrá por tanto acceder a la cuenta del usuario.
+Una forma de _token_ primitivo podría ser que en cada petición el navegador adjuntara el nombre del usuario y su contraseña, de forma que el servidor pueda comprobar de manera sencilla si estos datos son correctos para devolver la información correspondiente.
 
-Para mitigar este problema, en lugar de adjuntar la contraseña en cada petición, se adjuntan unas "contraseñas temporales" conocidas como _"cookies"_.
+```
+GET /task-list?user=alice&password=1234
+```
 
-Las cookies no son más que pequeños fragmentos de texto que se almacenan en el navegador del usuario y que se envían automáticamente en cada petición al servidor en una cabecera HTTP llamada "Cookie". A diferencia de las contraseñas, las cookies tienen una caducidad relativamente corta, de forma que si alguien la roba no podrá utilizarla indefinidamente.
+El problema de esta solución es que si alguien intercepta la petición, podrá ver el nombre de usuario y la contraseña del usuario, y por tanto, acceder a la cuenta del usuario.
 
-Las cookies se generan en el servidor cada vez que el usuario se loguea, es decir, cada vez que hace un petición POST a `/login` con un email y una contraseña válidos.
+Para mitigar este problema, en lugar de adjuntar la contraseña en cada petición, se adjuntan unas "contraseñas temporales" tradicionalmente en forma de _"cookies"_.
 
-Cuando el usuario se loguea, el servidor genera un token y lo almacena en la base de datos. El servidor también envía una cookie al navegador con el token y cada vez que el usuario hace una petición al servidor, el servidor comprueba que el token de la cookie es el mismo que el que tiene almacenado en la base de datos.
+Las cookies no son más que pequeños fragmentos de texto que se almacenan en el navegador del usuario y que se envían automáticamente en cada petición al servidor en una cabecera HTTP llamada "Cookie". A diferencia de las contraseñas, las cookies tienen una caducidad relativamente corta, de forma que si alguien las roba, no podrá utilizarlas indefinidamente.
+
+```
+GET /task-list
+Cookie: some-random-secret-text
+```
+
+Las cookies se generan en el servidor cada vez que el usuario se loguea, es decir, cada vez que hace una petición POST a `/login` con un correo electrónico y una contraseña válidos.
+
+Cuando el usuario inicia sesión, el servidor genera un token y lo almacena en la base de datos. El servidor también envía una cookie al navegador con el token, y cada vez que el usuario realiza una petición al servidor, este comprueba que el token de la cookie es el mismo que el que tiene almacenado en la base de datos.
 
 #### Vista
 
-La vista es la parte de la aplicación que se encarga de mostrar la información al usuario. En una MPA, la vista se encarga de generar el HTML necesario para que la página se muestre correctamente.
+En una MPA, es el servidor quien se encarga de generar los HTML necesarios para que la aplicación web funcione correctamente.
 
-En su forma más primitiva la vista es `estática` y para cambiar algo de la página es necesario recargarla por completo. Esto simplifica bastante la labor del desarrollador frontend, cuya función es simplemente generar el HTML necesario para que la página se muestre correctamente.
+### Conclusión
 
-> TODO: Explicar que aquí la tarea del frontend es sencillamente maquetar, que PHP tiene similaridades con React.
+Las MPA son la forma más básica de aplicaciones web. Se basan en el modelo cliente-servidor, donde el cliente solicita datos al servidor y el servidor se encarga de generar el HTML necesario para que el cliente pueda visualizarlos. Apenas requieren javascript dado que el navegador está diseñado para soportar este modelo de forma nativa.
+
+Sin embargo las MPA tienen una serie de limitaciones que pueden hacer que la experiencia de usuario no sea la mejor. Por ejemplo, funcionalidades tan sencillas como mostrar un popup con un mensaje de error si la contraseña es incorrecta o mostrar un mensaje de "cargando" mientras se obtienen los datos del servidor, no son posibles.
 
 ## PEMPA
 
-Las Multipage Applications (MPA) tienen una serie de limitaciones que llevaron a la industria a ingeniar nuevas soluciones para dotar de mayor dinamismo a las páginas web.
-
-Una de las grandes críticas a las MPA era que por cada pequeña acción que realizaba el usuario se cargaba una página entera, dando como resultado, una UX bastante pobre y poco interactiva. Para solucionar este problema, se empezó a utilizar JavaScript para modificar el DOM de la página y así poder realizar pequeños cambios en la interfaz sin necesidad de recargar la página íntegramente.
+Para solucionar este problema los problemas y las limitaciones de las MPAs, se empezaron a usar pequeños fragmentos de JavaScript. Estos fragmentos permitían añadir interactividad a las páginas web, modificando el DOM cuando el usuario realiza ciertas acciones sin necesidad de recargar la página íntegramente.
 
 Por ejemplo, en la aplicación de TODO list, podríamos utilizar javascript para dotar de interactividad a dos botones uno para "Mostrar todas las tareas" y otro para "Mostrar solo las tareas pendientes".
 
@@ -160,43 +240,53 @@ Por ejemplo, en la aplicación de TODO list, podríamos utilizar javascript para
 
 En este caso cuando el usuario introduce la url de la aplicación en el navegador, el navegador hace una petición GET a la url `/` y recibe el HTML de la página. El navegador interpreta el HTML y muestra la página al usuario.
 
-A continuación cuando el usuario hace click en el botón "Mostrar solo las tareas pendientes", el navegador ejecuta el código JavaScript que se encuentra en la etiqueta `<script>` y modifica el DOM de la página para ocultar las tareas completadas. Es importante destacar que en este ejemplo, aunque se modifica el dom para ocultar o mostrar elementos, en ningún caso se eliminan estos elementos.
+A continuación cuando el usuario hace click en el botón "Mostrar solo las tareas pendientes", el navegador ejecuta el código JavaScript correspondiente y modifica el DOM de la página para ocultar las tareas completadas. Es importante destacar que en este ejemplo, aunque se modifica el dom para ocultar o mostrar elementos, en ningún caso se eliminan estos elementos de la base de datos. Es simplemente una modificación visual.
 
-Me gustaría destacar que en este ejemplo concreto el modelo y la vista estan unidas en el mismo HTML, esto es un problema que se discutirá en profunidad más adelante.
+Este tipo de modificaciones demostraron su utilidad y poco a poco se "pusieron de moda" dado que suponian una mejora sustancial de la UX.
 
-El siguiente paso que dieron los programadores tuvo que ver con la navegación. Si ya estabamos usando javascript para alterar pequeños trozos del DOM. ¿Por qué no utilizarlo para cambiar grandes trozos de la página simulando una navegación? De esa forma, el header y el menu lateral de una página web podrían ser reutilizados en todas las páginas y solo tendríamos que cambiar el contenido principal de la página utilizando javascript y haciendo una petición de un fragmento de HTML al servidor.
+Si ya estabamos usando javascript para alterar pequeños trozos del DOM. ¿Por qué no utilizarlo para cambiar grandes trozos de la página simulando una navegación? De esa forma elementos comunes como el header o el menu lateral de una página web podrían ser reutilizados en todas las páginas y solo tendríamos que cambiar el contenido principal (`main`) de la página utilizando javascript y haciendo una petición de un fragmento de HTML al servidor.
+
+```html
+<html>
+  <body>
+    <header></header>
+    <nav></nav>
+    <main></main>
+  </body>
+</html>
+```
+
+Podríamos tener un código javascript como el siguiente para modificar el máin de la página:
+
+```js
+const main = document.querySelector("main");
+
+/**
+ * Esta función simula una navegación a la página de login.
+ *
+ */
+function simularNavegacionAlLogin() {
+  fetch("/login-fragment.html")
+    .then((response) => response.text())
+    .then((html) => (main.innerHTML = html));
+}
+```
 
 Aparece entonces una tecnología que se conoce como “AJAX” por las siglas en inglés de JavaScript asíncrono y XML.
 
-Gracias al Ajax, se podían programar páginas que cargasen y actualizasen pequeños fragmentos de forma asíncrona mejorando sustancialmente la experiencia de usuario.
-
-(Añadir gráficos)
+Ajax consiste en una serie de técnicas que permiten realizar peticiones HTTP desde el navegador de para cargar fragmentos de HTML y reemplazar partes del contenido de la página sin necesidad de recargarla por completo. En el ejemplo anterior, vemos como la función `simularNavegacionAlLogin` hace una petición al servidor para obtener el fragmento de HTML correspondiente a la página de login y lo inserta en el DOM en el elemento `main`.
 
 Imaginemos de nuevo nuestra todo-list implementada mediante Ajax. Suponiendo un usuario autenticado, el navegador pedirá la página inicial con la lista de tareas y el servidor responderá cómo hasta ahora. La diferencia es que incluirá un script con código para que cada vez que el usuario haga click en una tarea:
 
 - Se marca la app colmo “cargando”
 - Se lanza una petición al servidor para obtener los detalles de la tarea
-- Cuando el servidor conteste, si la petición es exitosa se reemplazará el contenido de la app por la respuesta HTML del servidor.
+- Cuando el servidor conteste, si la petición es exitosa se reemplazará el contenido del main por la respuesta HTML del servidor.
 
-A priori esta solución funciona bien, sin embargo tiene algunos problemas:
+Esta solución tiene la ventaja de que no es necesario volver a cargar las partes reutilizables de la aplicación (header, menu...etc) y de que ofrece un feedback inmediato al usuario cuando la aplicación está cargando. Sin embargo tiene algunos problemas: Se pierden todas las funcionalidades nativas del navegador, como el botón de “atras”, se pierde la capacidad de recuperar el estado de la aplicación dada una URL y aparecen algunos [problemas de seguridad](https://stackoverflow.com/questions/21854516/understanding-ajax-cors-and-security-considerations).
 
-En primer lugar, se pierden todas las funcionalidades del navegador, como el botón de “atras” o la capacidad de recuperar el estado de la aplicación dada una URL.
+Con todo, Ajax fue la forma hegemónica de desarrollo web hasta el auge de los teléfonos y las aplicaciones móviles. Simplificándo, podemos decir que con Ajax, el cliente le pide al servidor fragmentos de xml (HTML) con los que ir rellenando elementos del DOM. El problema es que en la década de 2010 este mismo servidor ahora tiene que dar soporte a una aplicación iOS y otra aplicación Android por lo que enviar fragmentos de HTML no es una opción. ¿Cómo podemos hacer que el servidor se pueda reutilizar de forma sencilla para las diferentes aplicaciones?
 
-Aparecen algunos problemas de seguridad debido al CORS.
-
-(Explicación de CORS)
-
-Con todo, Ajax fue la forma hegemónica Fe desarrollo web hasta el auge de los teléfonos y las aplicaciones móviles.
-
-Simplificándolo, podemos decir que con Ajax, el cliente le pide al servidor fragmentos de xml (HTML) con los que ir rellenando la web. El problema es que este mismo servidor ahora tiene que dar soporte a una aplicación iOS y otra aplicación Android y enviar fragmentos de HTML no es una opción.
-
-¿Cómo podemos hacer que el servidor se pueda reutilizar de forma sencilla para las diferentes aplicaciones?
-
-La solución fue que el servidor se redujese hasta el punto de que se limitase a exponer una API donde se sirven exclusivamente los datos, delegando todas las tareas de visualización en los clientes.
-
-El servidor web perdió poco a poco fuerza y se convirtió en un poco más que un CDN, un lugar donde almacenar archivos estáticos, entre ellos uno llamado index.html donde el equipo de frontend hace su magia.
-
-De pronto, pasamos de un modelo donde el cliente pide al servidor una página por cada URL, a un modelo donde solamente tenemos una página, que carga un montón de JavaScript y que dependiendo de las interacciones de los usuarios pedirá más datos al servidor para poder pintarlos. Habían nacido las SPAs
+La solución fue que el servidor se limitase a exponer una API donde se sirven exclusivamente los datos en un formato como `JSON` delegando todas las tareas de visualización en los clientes. De pronto, pasamos de un modelo donde el cliente pide al servidor una página por cada URL, a un modelo donde solamente tenemos una página, que carga un montón de JavaScript y que dependiendo de las interacciones de los usuarios pedirá más datos al servidor para poder pintarlos. Habían nacido las SPAs
 
 ## SPA
 
@@ -217,9 +307,11 @@ El search es un fragmento de una url que va precedido del una almohadilla ( # )
 Todas las urls de las aplicaciones escritas en angular tenían esta forma:
 
 ```
+
 todolist.com/#/
 todolist.com/#/create
 todolist.com/#/details/:id
+
 ```
 
 Angular simplemente tenia que observar cambios en la url, concretamente en el fragmento search y cargar la página (componente) asociada a ella.
@@ -438,7 +530,7 @@ Uno de los principales problemas que presentan las SPA es que antes de renderiza
 
 Esto es un problema que se ha ido agravando con el tiempo a medida que los desarrollores añaden cada vez más lineas de código a sus aplicaciones.
 
-Como respuesta a este problema, se han desarrollado una serie de técnicas conocidas como "hidratación inicial".
+Como respuesta a este problema, se han desarrollado una serie de técnicas conocidas como "hidratación inicial" _(HSPA)_.
 
 La hidratación inicial consiste en pre-renderizar la aplicación en el servidor y enviar el HTML resultante al cliente. De esta manera, el cliente no tiene que esperar a que se descargue y ejecute el javascript para ver la aplicación.
 
@@ -446,7 +538,7 @@ Una vez cargado este HTML inicial, el cliente puede descargar el javascript y co
 
 Además de todo esto, algunos frameworks proponen hacer con las SPAs lo mismo que se ha hecho con las multi-page-apps y _"mejorarlas de forma progresiva"_ para obtener un mejor rendimiento.
 
-El framework de referencia en esta linea se llama Remix (https://remix.run/). 
+El framework de referencia en esta linea se llama Remix (https://remix.run/).
 
 ## SSCA
 
