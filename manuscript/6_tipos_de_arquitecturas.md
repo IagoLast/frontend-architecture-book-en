@@ -118,7 +118,7 @@ Esta lista, son datos habitualmente estarán almacenados en una base de datos a 
 
 ##### Formularios
 
-Cuando la persistencia se realiza en el sentido opuesto y el usuario en lugar de solicitar datos al servidor, quiere enviar información al servidor, el proceso se realiza utilizando el método "POST" de HTTP y un formulario:
+Cuando en lugar de solicitar datos al servidor, el usuario quiere enviar información al servidor podemos utilizar formularios. Por ejemplo, si el usuario quiere crear una nueva tarea, se podría usar el método "POST" de HTTP y un formulario como en siguiente:
 
 ```html
 <form action="www.ejemplo-todo-list.com/tasks" method="POST">
@@ -128,58 +128,60 @@ Cuando la persistencia se realiza en el sentido opuesto y el usuario en lugar de
 </form>
 ```
 
-Aunque hoy en día poca gente lo recuerda, el comportamiento por defecto de un formulario (form), es precisamente ese. Cuando un usuario rellena los datos y hace click en el botón de enviar, el navegador automáticamente hace una petición "POST" al servidor en la url indicada en el atributo `action` del formulario. añadiendo los campos a petición como parámetros de la url, por ejemplo: `POST www.ejemplo-todo-list.com/tasks?title=Mi%20tarea&description=Descripción%20de%20la%20tarea`
+Recordemos que el comportamiento por defecto de un formulario `form` es hacer una petición HTTP a la url indicada en el atributo `action` del formulario. En este caso, el navegador haría una petición "POST" a `www.ejemplo-todo-list.com/tasks` con los datos del formulario como parámetros de la url.
 
-En este caso, el servidor recibe la petición, procesa los datos del formulario, los almacena en la base de datos y redirige al usuario a la página de la lista de tareas utilizando el código de respuesta HTTP correspondiente.
+Por lo tanto, cuando un usuario rellena los datos y hace click en el botón de enviar, el navegador automáticamente hace una petición "POST" al servidor en la url indicada en el atributo `action` del formulario. añadiendo los campos a petición como parámetros de la url, por ejemplo: `POST www.ejemplo-todo-list.com/tasks?title=Mi%20tarea&description=Descripción%20de%20la%20tarea`
 
-El servidor puede aceptar la solicitud y responder redirigiendo al usuario a la página de la lista de tareas utilizando el código de respuesta HTTP correspondiente. O puede redirigit a una página de error si los datos no son válidos.
+En este caso, el servidor recibe la petición, procesa los datos del formulario, los almacena en la base de datos y redirige al usuario a la página de la lista de tareas actualizada utilizando el código de respuesta HTTP apropiado.
 
-Si bien es cierto que esta aproximación es relativamente sencilla para el programador tiene algunas limitaciones claras, como por ejemplo que es necesario recargar la página por completo para realizar cualquier acción como por ejemplo dar feedback al usuario de que la contraseña es incorrecta.
+El servidor puede aceptar la solicitud y responder redirigiendo al usuario a la página de la lista de tareas, utilizando [el código de respuesta HTTP correspondiente](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/303). También puede redirigir al usuario a una página de error si los datos no son válidos.
+
+Aunque esta aproximación es relativamente sencilla, el programador se enfrenta a algunas limitaciones claras, como por ejemplo la necesidad de recargar la página por completo para realizar acciones como dar feedback al usuario sobre una contraseña incorrecta.
 
 #### Autenticación
 
 Como hemos visto, toda la comunicación entre el cliente y el servidor se realiza mediante peticiones HTTP aisladas.
 
-¿Cómo realizamos la autenticación de usuarios en una MPA? Es decir, ¿cómo podemos hacer para que el servidor le devuelva a `Alice` las tareas de `Alice` y a `Bob` las tareas de `Bob`, y que a su vez no puedan ver las tareas de otros usuarios?
+¿Cómo llevamos a cabo la autenticación de usuarios en una MPA? Es decir, ¿cómo podemos asegurarnos de que el servidor le devuelva a `Alice` únicamente las tareas de `Alice`, y a `Bob` las tareas de `Bob`, sin permitirles ver las tareas de otros usuarios?
 
-La solución habitual consiste en añadir en cada petición un texto único que permita identificar al usuario. Este identificador se conoce como _token_ y es responsabilidad del navegador almacenarlo de forma segura y adjuntarlo en cada petición que requiera autenticación.
+La solución habitual consiste en agregar un texto único a cada petición, el cual permita identificar al usuario. Este identificador se conoce como _token_, y es responsabilidad del navegador almacenarlo de manera segura y adjuntarlo en cada petición que requiera autenticación.
 
-Una forma de _token_ primitivo podría ser que en cada petición el navegador adjuntara el nombre del usuario y su contraseña, de forma que el servidor pueda comprobar de manera sencilla si estos datos son correctos para devolver la información correspondiente.
+Un enfoque primitivo para el _token_ podría ser que en cada petición, el navegador adjunte el nombre de usuario y su contraseña, de manera que el servidor pueda comprobar de manera sencilla si estos datos son correctos para devolver la información correspondiente.
 
 ```
 GET /task-list?user=alice&password=1234
 ```
 
-El problema de esta solución es que si alguien intercepta la petición, podrá ver el nombre de usuario y la contraseña del usuario, y por tanto, acceder a la cuenta del usuario.
+El problema de esta solución radica en que si alguien intercepta la petición, podría visualizar el nombre de usuario y la contraseña, lo que le permitiría acceder a la cuenta del usuario.
 
-Para mitigar este problema, en lugar de adjuntar la contraseña en cada petición, se adjuntan unas "contraseñas temporales" tradicionalmente en forma de _"cookies"_.
+Para abordar este problema, en lugar de adjuntar la contraseña en cada petición, se utilizan contraseñas temporales, comúnmente en forma de _"cookies"_.
 
-Las cookies no son más que pequeños fragmentos de texto que se almacenan en el navegador del usuario y que se envían automáticamente en cada petición al servidor en una cabecera HTTP llamada "Cookie". A diferencia de las contraseñas, las cookies tienen una caducidad relativamente corta, de forma que si alguien las roba, no podrá utilizarlas indefinidamente.
+Las cookies son simplemente pequeños fragmentos de texto que se almacenan en el navegador del usuario y se envían automáticamente en cada solicitud al servidor mediante una cabecera HTTP llamada "Cookie". A diferencia de las contraseñas, las cookies tienen una caducidad relativamente corta. Esto significa que si alguien llegara a robarlas, no podría utilizarlas indefinidamente.
 
 ```
 GET /task-list
 Cookie: some-random-secret-text
 ```
 
-Las cookies se generan en el servidor cada vez que el usuario se loguea, es decir, cada vez que hace una petición POST a `/login` con un correo electrónico y una contraseña válidos.
+Las cookies se generan en el servidor cada vez que el usuario inicia sesión, es decir, cuando realiza una petición POST a `/login` con un correo electrónico y una contraseña válidos.
 
-Cuando el usuario inicia sesión, el servidor genera un token y lo almacena en la base de datos. El servidor también envía una cookie al navegador con el token, y cada vez que el usuario realiza una petición al servidor, este comprueba que el token de la cookie es el mismo que el que tiene almacenado en la base de datos.
+Una vez que el usuario ha iniciado sesión, el servidor genera un token y lo almacena en la base de datos. Además, el servidor envía una cookie al navegador que contiene este token. Luego, cada vez que el usuario efectúa una petición al servidor, este verifica que el token presente en la cookie coincide con el almacenado en la base de datos.
 
 #### Vista
 
-En una MPA, es el servidor quien se encarga de generar los HTML necesarios para que la aplicación web funcione correctamente.
+En una MPA, es el servidor quien se encarga de generar los HTML necesarios para que la aplicación web funcione correctamente. Por lo que desde el punto de vista del cliente, la vista es simplemente el HTML que recibe del servidor. Por cada URL, el servidor enviará un HTML diferente y la tarea del frontend se reduce a renderizarlo.
 
 ### Conclusión
 
-Las MPA son la forma más básica de aplicaciones web. Se basan en el modelo cliente-servidor, donde el cliente solicita datos al servidor y el servidor se encarga de generar el HTML necesario para que el cliente pueda visualizarlos. Apenas requieren javascript dado que el navegador está diseñado para soportar este modelo de forma nativa.
+Las MPAs representan la forma más básica de las aplicaciones web. Estas se fundamentan en el modelo cliente-servidor, en el que el cliente solicita datos al servidor y este se encarga de generar el HTML necesario para que el cliente los pueda visualizar. Dado que el navegador está diseñado para soportar este modelo de manera nativa, el uso de JavaScript es apenas necesario.
 
-Sin embargo las MPA tienen una serie de limitaciones que pueden hacer que la experiencia de usuario no sea la mejor. Por ejemplo, funcionalidades tan sencillas como mostrar un popup con un mensaje de error si la contraseña es incorrecta o mostrar un mensaje de "cargando" mientras se obtienen los datos del servidor, no son posibles.
+A pesar de esto, las MPA presentan ciertas limitaciones que pueden afectar negativamente la experiencia del usuario. Por ejemplo, funcionalidades tan simples como mostrar un cuadro emergente con un mensaje de error en caso de contraseña incorrecta o desplegar un mensaje de "cargando" mientras se obtienen los datos del servidor no resultan posibles en este enfoque.
 
-## PEMPA
+## AJAX
 
-Para solucionar este problema los problemas y las limitaciones de las MPAs, se empezaron a usar pequeños fragmentos de JavaScript. Estos fragmentos permitían añadir interactividad a las páginas web, modificando el DOM cuando el usuario realiza ciertas acciones sin necesidad de recargar la página íntegramente.
+Para solucionar los problemas y limitaciones de las MPAs, se comenzaron a usar pequeños fragmentos de JavaScript. Estos fragmentos permitían añadir interactividad a las páginas web, modificando el DOM cuando el usuario realiza ciertas acciones, sin necesidad de recargar la página íntegramente.
 
-Por ejemplo, en la aplicación de TODO list, podríamos utilizar javascript para dotar de interactividad a dos botones uno para "Mostrar todas las tareas" y otro para "Mostrar solo las tareas pendientes".
+Por ejemplo, en una aplicación de lista de tareas (TODO list), podríamos utilizar JavaScript para dotar de interactividad a dos botones: uno para "Mostrar todas las tareas" y otro para "Mostrar solo las tareas pendientes".
 
 ```html
 <!-- 
@@ -238,13 +240,17 @@ Por ejemplo, en la aplicación de TODO list, podríamos utilizar javascript para
 </html>
 ```
 
-En este caso cuando el usuario introduce la url de la aplicación en el navegador, el navegador hace una petición GET a la url `/` y recibe el HTML de la página. El navegador interpreta el HTML y muestra la página al usuario.
+Cuando el usuario introduce la URL de la aplicación en el navegador, este realiza una petición GET a la URL `/` y recibe el HTML de la página. Luego, el navegador interpreta el HTML y muestra la página al usuario.
 
-A continuación cuando el usuario hace click en el botón "Mostrar solo las tareas pendientes", el navegador ejecuta el código JavaScript correspondiente y modifica el DOM de la página para ocultar las tareas completadas. Es importante destacar que en este ejemplo, aunque se modifica el dom para ocultar o mostrar elementos, en ningún caso se eliminan estos elementos de la base de datos. Es simplemente una modificación visual.
+Como parte de este HTML se incluye un pequeño fragmento de JavaScript que se encarga de añadir interactividad a la página. Es importante recordar que este fragmento de javascript debe descargarse, procesarse y ejecutarse antes de que el usuario pueda interactuar con la página. Por lo tanto, el "tamaño" de este fragmento afectará directamente al tiempo de carga de la página.
 
-Este tipo de modificaciones demostraron su utilidad y poco a poco se "pusieron de moda" dado que suponian una mejora sustancial de la UX.
+Al hacer clic en el botón "Mostrar solo las tareas pendientes", el navegador ejecuta el código JavaScript correspondiente y modifica el DOM para ocultar las tareas ya completadas. Es crucial entender que, en este ejemplo, aunque se ajusta el DOM para ocultar o mostrar elementos, estos no se eliminan de la base de datos. Se trata de una modificación puramente visual cuyo objetivo es mejorar la experiencia del usuario.
 
-Si ya estabamos usando javascript para alterar pequeños trozos del DOM. ¿Por qué no utilizarlo para cambiar grandes trozos de la página simulando una navegación? De esa forma elementos comunes como el header o el menu lateral de una página web podrían ser reutilizados en todas las páginas y solo tendríamos que cambiar el contenido principal (`main`) de la página utilizando javascript y haciendo una petición de un fragmento de HTML al servidor.
+Estas adaptaciones demostraron ser beneficiosas y, gradualmente, se popularizaron hasta el punto de que los desarrolladores compenzaron a utilizar javascript para casi todo, incluyendo la navegación y el enrutado alejandose del modelo seguido por las MPAs.
+
+Si ya estábamos usando JavaScript para modificar pequeñas partes del DOM, ¿por qué no emplearlo para alterar secciones más extensas de la página, simulando así una navegación? De este modo, elementos comunes como el encabezado (header) o el menú lateral de un sitio web podrían reutilizarse en todas las páginas. Así, solo tendríamos que cambiar el contenido principal (`main`) de la página usando JavaScript, y hacer una petición al servidor para obtener un fragmento de HTML.
+
+Supongamos que el código de la web sigue la siguiente estructura:
 
 ```html
 <html>
@@ -256,9 +262,9 @@ Si ya estabamos usando javascript para alterar pequeños trozos del DOM. ¿Por q
 </html>
 ```
 
-Podríamos tener un código javascript como el siguiente para modificar el máin de la página:
+Podríamos tener un código javascript como el siguiente para modificar únicamente el elemento `máin` de la página y por ejemplo, mostrar una página de login:
 
-```js
+```ts
 const main = document.querySelector("main");
 
 /**
@@ -272,63 +278,75 @@ function simularNavegacionAlLogin() {
 }
 ```
 
-Aparece entonces una tecnología que se conoce como “AJAX” por las siglas en inglés de JavaScript asíncrono y XML.
+Esta metodología se conoce como “AJAX” por las siglas en inglés de "JavaScript asíncrono y XML".
 
-Ajax consiste en una serie de técnicas que permiten realizar peticiones HTTP desde el navegador de para cargar fragmentos de HTML y reemplazar partes del contenido de la página sin necesidad de recargarla por completo. En el ejemplo anterior, vemos como la función `simularNavegacionAlLogin` hace una petición al servidor para obtener el fragmento de HTML correspondiente a la página de login y lo inserta en el DOM en el elemento `main`.
+Ajax consiste en una serie de técnicas que permiten realizar peticiones HTTP desde el navegador con el fin de cargar fragmentos de HTML. Esto posibilita reemplazar partes del contenido de la página sin tener que recargarla íntegramente. En el ejemplo mencionado, observamos cómo la función `simularNavegacionAlLogin` realiza una petición al servidor para obtener el fragmento de HTML pertinente a la página de inicio de sesión (login) y, posteriormente, lo inserta en el DOM dentro del elemento `main`.
 
-Imaginemos de nuevo nuestra todo-list implementada mediante Ajax. Suponiendo un usuario autenticado, el navegador pedirá la página inicial con la lista de tareas y el servidor responderá cómo hasta ahora. La diferencia es que incluirá un script con código para que cada vez que el usuario haga click en una tarea:
+Ahora, imaginemos nuestra todo-list implementada a través de Ajax. De forma que para pasar entre la lista de tareas y la vista de detalles de una tarea no es necesario recargar la página.
 
-- Se marca la app colmo “cargando”
-- Se lanza una petición al servidor para obtener los detalles de la tarea
-- Cuando el servidor conteste, si la petición es exitosa se reemplazará el contenido del main por la respuesta HTML del servidor.
+Suponiendo un usuario autenticado, el navegador solicitará la página inicial con la lista de tareas y el servidor responderá de manera usual. Sin embargo, la diferencia radica en que se incluirá un script con código para que, cada vez que el usuario haga clic en una tarea:
 
-Esta solución tiene la ventaja de que no es necesario volver a cargar las partes reutilizables de la aplicación (header, menu...etc) y de que ofrece un feedback inmediato al usuario cuando la aplicación está cargando. Sin embargo tiene algunos problemas: Se pierden todas las funcionalidades nativas del navegador, como el botón de “atras”, se pierde la capacidad de recuperar el estado de la aplicación dada una URL y aparecen algunos [problemas de seguridad](https://stackoverflow.com/questions/21854516/understanding-ajax-cors-and-security-considerations).
+- La aplicación se marcará como "cargando".
+- Se enviará una petición al servidor para obtener los detalles de la tarea seleccionada.
+- Una vez que el servidor responda, si la petición es exitosa, el contenido del `main` será sustituido por la respuesta HTML proporcionada por el servidor. En este caso un fragmento de HTML con los detalles de la tarea seleccionada.
 
-Con todo, Ajax fue la forma hegemónica de desarrollo web hasta el auge de los teléfonos y las aplicaciones móviles. Simplificándo, podemos decir que con Ajax, el cliente le pide al servidor fragmentos de xml (HTML) con los que ir rellenando elementos del DOM. El problema es que en la década de 2010 este mismo servidor ahora tiene que dar soporte a una aplicación iOS y otra aplicación Android por lo que enviar fragmentos de HTML no es una opción. ¿Cómo podemos hacer que el servidor se pueda reutilizar de forma sencilla para las diferentes aplicaciones?
+Nuevamente, esta solución presenta ventajas significativas: evita la recarga de las partes reutilizables de la aplicación (como el encabezado, menú, entre otros) y proporciona feedback inmediato al usuario durante la carga de la aplicación. No obstante, también surgen desafíos. Algunos de estos son:
 
-La solución fue que el servidor se limitase a exponer una API donde se sirven exclusivamente los datos en un formato como `JSON` delegando todas las tareas de visualización en los clientes. De pronto, pasamos de un modelo donde el cliente pide al servidor una página por cada URL, a un modelo donde solamente tenemos una página, que carga un montón de JavaScript y que dependiendo de las interacciones de los usuarios pedirá más datos al servidor para poder pintarlos. Habían nacido las SPAs
+- Se pierden funcionalidades nativas del navegador, como el botón de "atrás".
+- Se elimina la capacidad de recuperar el estado de la aplicación a partir de una URL específica. El botón de "recargar" tampoco funciona correctamente.
+- Surgen [problemas de seguridad relacionados con Ajax y CORS](https://stackoverflow.com/questions/21854516/understanding-ajax-cors-and-security-considerations).
+
+A pesar de los desafíos, Ajax dominó el desarrollo web hasta el surgimiento y la popularización de los teléfonos móviles y sus aplicaciones. Simplificando, se puede decir que, con Ajax, el cliente solicita al servidor fragmentos de XML (principalmente HTML) para completar o actualizar elementos del DOM. Sin embargo, al entrar en la década de 2010, ese mismo servidor tuvo que comenzar a brindar soporte tanto para aplicaciones iOS como para Android. Estas aplicaciones utilizan diferentes sistemas para renderizar la vista, lo que plantea un nuevo escenario en el que enviar fragmentos de HTML ya no es viable. De aquí surge la pregunta: _¿Cómo adaptar el servidor para que sea reutilizable de manera eficiente en distintas aplicaciones?_
+
+La solución fue que el servidor se limitara a exponer una API donde se sirvan exclusivamente los datos en un formato como `JSON`, delegando todas las tareas de visualización en los clientes. De repente, pasamos de un modelo en el que el cliente solicitaba al servidor una página por cada URL, a un modelo en el que solo tenemos una página que carga una gran cantidad de JavaScript. Dependiendo de las interacciones de los usuarios, esta página solicitará más datos al servidor para poder representarlos visualmente. Así nacieron las SPAs (Single Page Applications).
 
 ## SPA
 
-Esta es también la época dorada de Angular.js Por primera vez los frontenders tienen a su disposición una herramienta que prescribe de forma precisa cómo desarrollar una SPA de principio a fin. Angular da respuesta a cómo solicitar datos al servidor, a cómo asociar páginas a fragmentos de urls, y a cómo separar el modelo de datos de la vista de una forma más que elegante.
+Las single page applications (SPA) son aplicaciones web que se ejecutan en un único documento HTML y que, mediante el uso de JavaScript, se encargan de gestionar todos los aspectos de la aplicación, incluyendo el enrutado, la persistencia de datos y la vista.
+
+A diferencia de las MPA, o las aplicaciones AJAX, las SPAs se ejecutan asociadas a un única página HTML. Este documento contiene todo el código necesario para que la aplicación funcione correctamente, incluyendo el código JavaScript, la vista y los estilos. Por lo tanto, cuando el usuario accede a la aplicación, el navegador tiene que descargar, procesar y ejecutar todo el código JavaScript antes de que la aplicación pueda funcionar correctamente.
+
+Las SPAs recibieron un impulso importante con la aparición de Angular.js. Por primera vez los frontenders tienen a su disposición una herramienta que prescribe de forma precisa cómo desarrollar una SPA de principio a fin. Angular da respuesta a cómo solicitar datos al servidor, a cómo asociar páginas a fragmentos de urls, y a cómo separar el modelo de datos de la vista de una forma más que elegante.
 
 ### Angular.JS
 
 #### Enrutado y navegación
 
-Recordemos que uno de los problema fundamental de las aplicaciones AJAX era la imposibilidad de coordinar correctamente la URL y el estado de la aplicación, haciendo que funcionalidades tan básicas como el botón de “atras” del navegador quedasen inutilizadas.
+Es importante recordar que uno de los problemas fundamentales de las aplicaciones AJAX era la incapacidad para coordinar adecuadamente la URL y el estado de la aplicación, lo que resultaba en que funciones básicas como el botón de "atrás" o el de "recargar" del navegador quedaran inutilizadas.
 
-Angular (y otros sistemas) de la época se aprovechan de una peculiaridad de los navegadores para conseguir una navegación utilizable.
+En la época de Angular (y otros frameworks similares), se aprovechó una peculiaridad de los navegadores para lograr una navegación funcional: "Los [fragmentos de las URLs](https://en.wikipedia.org/wiki/URI_fragment)"
 
-Las urls se componen de varias partes, el protocolo, el dominio, el path y el “search”.
+Recordemos que las URIs se componen de diferentes partes: el protocolo, el dominio, la ruta (path) y el "fragmento".
 
-El search es un fragmento de una url que va precedido del una almohadilla ( # )
+Oficialmente, el fragmento de una URI es un conjunto de caracteres que identifica un recurso secundario de un recurso primario, el fragmento va precedido del símbolo de almohadilla (#) y, en teoría, debería ser el último elemento de la URI.
 
-Todas las urls de las aplicaciones escritas en angular tenían esta forma:
+Por ejemplo, en la URI `https://www.ejemplo.com/index.html#ejemplo-1`, `ejemplo-1` representa un recurso secundario llamado "ejemplo 1" dentro del recurso primario "index.html".
 
-```
+Gracias a los fragmentos, las aplicaciones de la época podían disponer de un sistema de enrutado totalmente funcional, en el que el recurso primaro siempre era la página index.html y el recurso secundario era cada una de las _"páginas virtuales"_ de la aplicación.
 
+Las rutas tenian esta forma:
+
+```md
 todolist.com/#/
 todolist.com/#/create
 todolist.com/#/details/:id
-
 ```
 
-Angular simplemente tenia que observar cambios en la url, concretamente en el fragmento search y cargar la página (componente) asociada a ella.
+y el framework sobreescribia el comportamiento por defecto de los enlaces y los formularios para controlar totalmente la navegación.
 
-Además tenía que sobre escribir el comportamiento por defecto de los enlaces (.preventDefault) y de los formularios para evitar que la página se recargase innecesariamente.
+Esta sobreescritura era relativamente sencilla, y el router del framework "simplemente" tenía que tener en cuenta el fragmento de la url para cargar el componente correspondiente.
 
-#### Modelo de datos
+#### Modelo de Datos
 
-Angular también propuso una arquitectura MVC para el frontend, donde todos los datos vivían en “modelos”, de representan en la vista y existe una capa intermedia que los comunica.
+Angular también consolidó una arquitectura MVVC para el frontend, en la que todos los datos residían en "modelos", se representaban en la vista y existía una capa intermedia que los comunicaba.
 
-Entre otras cosas esta distinción permitió definir el concepto de “servicios”. Pequeños fragmentos de funcionalidad cuya responsabilidad es manipular modelos (objetos de dominio).
+Entre otras cosas, esta distinción permitió establecer el concepto de [servicios](https://docs.angularjs.org/guide/services), que son pequeños fragmentos de funcionalidad cuya responsabilidad radica en manipular modelos (objetos de dominio).
 
-El lector observador habrá notado que todos estos conceptos son otro refrito de las arquitecturas limpias mencionadas previamente en este texto.
+Un observador atento habrá notado que todos estos conceptos son reinterpretaciones de las arquitecturas limpias mencionadas previamente en este texto.
 
-Esta observación es, en mi opinión fundamental, porque constata que por mucho que avance la tecnología y por muy rompedores y revolucionarias que parezcan las nuevas aproximaciones estos conceptos esenciales sobre arquitectura sms están presentes de una forma u otra en todas ellas. Es por eso que considero que este libro debería tener una fuerte componente teórica. Para ahondar en conceptos que puedan resultar útiles cuando React o Vue sean recuerdos de una época anterior.
+Esta observación resulta esencial, ya que confirma que, a pesar del progreso tecnológico y de las nuevas aproximaciones aparentemente innovadoras, estos conceptos fundamentales sobre arquitectura siguen presentes en todas ellas de alguna manera. Por este motivo, considero que este libro debería tener una base teórica sólida. Esto permitiría profundizar en conceptos que podrían resultar valiosos incluso cuando React o Vue queden como recuerdos de una época pasada.
 
-De nuevo, uno de los conceptos fundamentales en los que se basan las arquitecturas limpias es el de separar el modelo de datos de la vista. Veamos esto con un ejemplo.
+Una de estas premisas que se mantiene constante, independientemente del framework elegido, es la segregación entre el modelo de datos y la vista. Veamos esto con un ejemplo.
 
 El siguiente HTML muestra una lista con 2 tareas pendientes y una tarea completada:
 
@@ -367,11 +385,9 @@ function addTodo(id: number, title: string, completed: boolean) {
 }
 ```
 
-En este fragmento, el modelo y la vista están mezclados entre sí. Esto tiene una serie de implicaciones. Para empezar, si queremos cambiar el estilo y mostrar una tabla en lugar de una lista desordenada `<ul>` tendriamos que cambiar absulotamente todo el código, incluyendo la lógica para añadir una nueva tarea.
+En estos fragmentos de código, el modelo y la vista están mezclados entre sí. Esto tiene una serie de implicaciones. Por ejemplo, si queremos cambiar el estilo y mostrar una tabla `table` en lugar de una lista desordenada `<ul>` tendriamos que cambiar todo el código, incluyendo la lógica para añadir una nueva tarea.
 
-Ahora veamos que pasa con el mismo código si separamos el modelo de datos de la vista.
-
-El modelo de datos no es más que un array de tareas:
+Ahora veamos que pasaría si separamos el modelo de datos de la vista. El modelo de datos no sería más que un array de tareas:
 
 ```ts
 const todos = [
@@ -389,7 +405,7 @@ function addTodo(id: number, title: string, completed: boolean) {
 }
 ```
 
-¿Y la vista? Pues gracias a aplicar una arquitectura limpia el modelo no conoce nada de la vista, por lo que conociendo el modelo podemos crear tantas vistas como queramos o realizar cambios en ella sin tener que tocar el modelo.
+¿Y la vista? Pues gracias a aplicar una arquitectura limpia, el modelo no conoce nada de la vista, por lo que conociendo el modelo podemos crear tantas vistas como queramos o realizar cambios en ella sin tener que tocar el modelo.
 
 Por ejemplo, dado un array de tareas generar una tabla con los TODOs
 
@@ -441,11 +457,17 @@ function renderTodosAsList(todos: Todo[]) {
 }
 ```
 
-Este proceso, de dado un modelo generar una vista, se conoce como “renderizado” y es una de las principales responsabilidades de los frameworks de frontend. En el caso de Angular, podemos crear pequeñas piezas reutilizables llamadas "Componentes".
+Este proceso, de dado un modelo generar una vista, se conoce como “renderizado” y es una de las principales responsabilidades de los frameworks de frontend modernos.
+
+Aunque esta aproximación tiene muchas ventajas desde el punto de vista del desarrollador. también presenta algunos inconvenientes claros, principalmente relacionados con el rendimiento.
+
+¿Cuando se cambia el modelo? ¿Cómo se actualiza la vista? ¿Cómo se detectan los cambios en el modelo? ¿Que parte de la vista se debería actualizar?
+
+Por suerte, es un detalle de implementación del framework, donde entiendo que casi todos todos implementarán variantes sobre los patrones un patrón observador o un proxy vistos anteriormente.
 
 #### Componentes y reactividad
 
-Aunque ya existian los componentes de vista, fue en mi opinión Angular quien los popularizó. Angular permitia crear elementos HTML personalizados que recibian datos como attributos (propiedades) y renderizaban la vista correspondiente.
+Esta separación entre vista y datos unida a que angular apostaba fuertemente por ellos popularizó el uso de los llamados "componentes". Angular permitia crear elementos HTML personalizados que recibian datos como atributos y renderizaban la vista correspondiente.
 
 En angular podríamos crear un componente <todo-list/> de la siguiente forma:
 
@@ -464,6 +486,8 @@ En angular podríamos crear un componente <todo-list/> de la siguiente forma:
   </li>
 </ul>
 ```
+
+Con su controlador correspondiente
 
 ```ts
 // todo-list.controller.ts
@@ -493,9 +517,23 @@ Para que la vista sepa que tiene que re-renderizarse, AngularJS utiliza un proce
 
 Durante el ciclo de digestión, AngularJS compara los valores actuales del $scope con los valores anteriores y determina si se han producido cambios. Si se detecta algún cambio, AngularJS actualiza automáticamente la vista para reflejar los nuevos datos. De esta manera, AngularJS mantiene la vista y el modelo sincronizados en todo momento.
 
-La clave aquí es que todo este proceso es transparente para el desarrollador. El desarrollador simplemente tiene que definir el modelo de datos y su funcionamiento, y cómo se debe mostrar la vista dados unos datos.
+La clave aquí es que todo este proceso es transparente para el desarrollador. El desarrollador simplemente tiene que definir el modelo de datos y su funcionamiento, y cómo se debe mostrar la vista dados unos datos. Esta "Reactividad" es una de las ideas fundamentales de los frameworks de frontend modernos, incluyendo, obviamente, React.
 
-Esta "Reactividad" es una de las ideas fundamentales de los frameworks de frontend modernos, incluyendo, obviamente, React.
+En su variante más sencilla, los componentes no tienen ningún tipo de estado interno y su vista depende exclusivamente de los datos que reciben como atributos. Por ejemplo un componente `<hello-world>` que recibe como atributo un nombre quedaría de la siguiente forma:
+
+```html
+<!-- hello-world.html -->
+<h1>Hello {{name}}</h1>
+```
+
+El controlador obtiene el nombre de los atributos y lo expone en el $scope para que la vista lo pueda utilizar:F
+
+```ts
+// hello-world.controller.ts
+app.controller("HelloWorldController", function ($scope, $attrs) {
+  $scope.name = $attrs.name;
+});
+```
 
 #### Persistencia de datos
 
@@ -503,13 +541,37 @@ Una vez tenemos un modelo de datos, una vista y una conexión automática entre 
 
 Como hemos dicho, tradicionalmente estos datos estarán almacenados en una base de datos y para acceder a esa base de datos se utilizará una API expuesta en un servidor.
 
-En el caso de AngularJS, hemos desacoplado el modelo de datos de la vista por lo tanto para acceder al servidor bastaría con [crear un archivo](https://docs.angularjs.org/guide/concepts#service) con una serie de funciones que hagan peticiones HTTP al servidor para manejar los datos.
+AngularJS también preescribia una solución a este problema. Angular permitia generar servicios que [encapsulaban la lógica de acceso a la API](https://docs.angularjs.org/api/ng/service/$http) y que podían ser inyectados en los controladores para que estos pudiesen acceder a los datos de forma transparente.
+
+Por ejemplo podríamos tener un `todo-service` que se encargase de gestionar las tareas y que expusiese operaciones CRUD (create, read, update, delete) para que los controladores pudiesen utilizarlas.
+
+```ts
+// todo-service.ts
+app.service("todoService", function ($http) {
+  this.getTodos = function () {
+    return $http.get("/api/todos");
+  };
+
+  this.createTodo = function (todo) {
+    return $http.post("/api/todos", todo);
+  };
+
+  this.updateTodo = function (todo) {
+    return $http.put("/api/todos/" + todo.id, todo);
+  };
+
+  this.deleteTodo = function (todo) {
+    return $http.delete("/api/todos/" + todo.id);
+  };
+});
+```
+
+Estas ideas evolucionaron hasta el actual patrón repositorio que veremos en capítulos posteriores.
 
 #### Conclusión
 
-AngularJS sentó las bases del desarrollo web con SPAs y definió una arquitectura y patrones que, en mi opinión siguen vigentes hoy en día.
-
-Con todo, AngularJS tenía problemas de rendimiento bastante serios. Estos problemas unidos a la aparición de nuevos frameworks hicieron que poco a poco AngularJS perdiese popularidad en favor de alternativas como React.
+AngularJS sentó las bases del desarrollo web con SPAs y definió arquitecturas y patrones que se mantienen vigentes en la actualidad.
+Con todo, AngularJS tenía problemas de rendimiento bastante serios que unidos a la aparición de nuevos frameworks hicieron que poco a poco AngularJS perdiese popularidad en favor de alternativas como React.
 
 ### React
 
@@ -547,3 +609,7 @@ El framework de referencia en esta linea se llama Remix (https://remix.run/).
 ## Fuentes
 
 - https://www.epicweb.dev/the-webs-next-transition
+
+```
+
+```
