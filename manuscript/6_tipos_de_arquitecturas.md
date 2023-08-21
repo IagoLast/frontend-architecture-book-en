@@ -575,41 +575,43 @@ Con todo, AngularJS tenía problemas de rendimiento bastante serios que unidos a
 
 ### React
 
-React nace como `una librería de componentes` para el desarrollo de interfaces de usuario. Su objetivo es facilitar la creación de interfaces de usuario complejas y reutilizables.
+React nació como "una librería de componentes" destinada al desarrollo de interfaces de usuario. Su objetivo principal es simplificar la creación de interfaces de usuario complejas mediante la composición de componentes reutilizables.
 
-El problema es que React no es un framework y a diferencia de Vue o Angular, no especifica cómo hacer el enrutado, cómo gestionar la persistencia y por supuesto, no especifica cómo estructurar el código de la aplicación.
+Sin embargo, surge un problema importante:** React no es un framework**. A diferencia de Vue o Angular, no define cómo manejar el enrutado, cómo gestionar la persistencia ni, por supuesto, cómo estructurar el código de la aplicación.
 
-Esto ha generado tal Kaos, que en la nueva versión de la documentación de React se recomienda explícitamente utilizar algún framework como Next.js o Gatsby para crear aplicaciones web. Aunque esos frameworks son mas preescriptivos a la hora de estrucutrar el código, su documentación sigue siendo bastante flexible en cuanto a temas fundamentales de arquitectura de software y es precisamente en ese punto donde este texto pretende aportar algo de luz.
+Esta situación ha generado cierto caos. En la versión más reciente de la documentación de React, [se recomienda expresamente utilizar algún framework](https://react.dev/learn/start-a-new-react-project#production-grade-react-frameworks). Aunque estos frameworks son más prescriptivos en cuanto a cómo estructurar el código, su documentación sigue siendo bastante flexible en temas fundamentales de la arquitectura de software. Y es precisamente en este punto donde este texto busca arrojar un poco de luz.
 
 ## HSPA / PESPA
 
-Uno de los principales problemas que presentan las SPA es que antes de renderizar nada hay que:
+Uno de los desafíos principales que presentan las Single Page Applications (SPA) radica en los pasos necesarios antes de que se pueda realizar el proceso de renderización inicial:
 
-- Descargar el javascript de la spa
-- Interpretar este javscript
-- Descargar los recursos necesarios, por ejemplo la lista de TODOS
-- Renderizar la vista
+- Descargar el JavaScript de la SPA.
+- Interpretar este JavaScript.
+- Descargar los recursos requeridos, como por ejemplo, la lista de tareas (TODOS).
+- Finalmente, Realizar el renderizado de la vista.
 
-Esto es un problema que se ha ido agravando con el tiempo a medida que los desarrollores añaden cada vez más lineas de código a sus aplicaciones.
+Este problema ha ido empeorando con el tiempo, porque a medida que los desarrolladores añaden cada vez más líneas de código a sus aplicaciones el tamaño de los archivos JavaScript aumenta, lo que se traduce en un mayor tiempo de descarga y procesamiento.
 
-Como respuesta a este problema, se han desarrollado una serie de técnicas conocidas como "hidratación inicial" _(HSPA)_.
+En respuesta a esta problemática, se han desarrollado una serie de técnicas conocidas como "hidratación". La hidratación consiste en pre-renderizar la aplicación en el servidor y luego enviar el HTML resultante al cliente. De esta manera, el cliente no necesita esperar a que el JavaScript se descargue y ejecute para visualizar la aplicación sino que puede hacerlo de manera inmediata.
 
-La hidratación inicial consiste en pre-renderizar la aplicación en el servidor y enviar el HTML resultante al cliente. De esta manera, el cliente no tiene que esperar a que se descargue y ejecute el javascript para ver la aplicación.
+Con una SPA hidratada en el servidor (HSPA), el cliente recibe un HTML inicial que contiene el resultado del renderizado de la aplicación en el servidor de forma que el usuario puede visualizarlo de manera inmediata mientras el JavaScript se descarga y se ejecuta en segundo plano. Una vez la SPA se ha cargado se conecta con el HTML inicial y continúa con la ejecución de la aplicación de manera normal como si se tratase de una SPA.
 
-Una vez cargado este HTML inicial, el cliente puede descargar el javascript y continuar con la ejecución de la aplicación como si se tratase de una SPA.
+Aunque esta solución parece sencilla presenta algunos inconvenientes bastante importantes. Para empezar, como equipo pasamos de tener una aplicación puramente frontend a tener una aplicación híbrida en la que parte de la lógica reside en el servidor. Necesitar un servidor significa, por un lado adaptar el propio código de la aplicación para que pueda ejecutarse en el servidor y, por otro, tener que mantener un servidor en producción.
 
-Además de todo esto, algunos frameworks proponen hacer con las SPAs lo mismo que se ha hecho con las multi-page-apps y _"mejorarlas de forma progresiva"_ para obtener un mejor rendimiento.
+Mantener un servidor en producción no es una tarea sencilla y es precisamente por esto por lo que frameworks como remix.run o next.js han ganado popularidad dado que las empresas que los promueven ofrecen soluciones de hosting relativamente sencillas de utilizar que incluyen el servidor.
 
-El framework de referencia en esta linea se llama Remix (https://remix.run/).
+Personalmente soy un poco reticente a este tipo de soluciones. Por un lado porque creo que como desarrolladores tenemos que ser cautelosos con el [vendor lock-in](https://es.wikipedia.org/wiki/Dependencia_del_proveedor) que supone utilizar una solución de hosting de un tercero. Y por otro porque la complejidad que añaden estas soluciones no compensa las ventajas que ofrecen. Recordemos que muchas aplicaciones pueden funcionar perfectamente con un renderezado inicial algo más lento y este requisito de carga casi instantánea únicamente es necesario en aplicaciones concretas cómo tiendas online.
 
-## SSCA
+## SCA
 
-- Next.js 13
+Durante los años 2022 y 2023, la comunidad del desarrollo frontend ha experimentado el último gran cambio de paradigma con la llegada de los llamados [server side components](https://vercel.com/blog/understanding-react-server-components) (componentes del lado del servidor).
 
-## Fuentes
+Los server side components (SSC) están siendo impulsados por Vercel, la empresa detrás de Next.js, y son objeto de controversia debido a que requieren de una infraestructura específica para operar, la cual hasta la fecha solo ofrece Vercel.
 
-- https://www.epicweb.dev/the-webs-next-transition
+No estoy seguro de si los SSC representan el futuro o si finalmente prevalecerán en la industria, ya que no soy un experto en el tema y no me considero capacitado para tratarlos con profundidad. Quizás en una próxima edición de este texto, deba modificar el contenido para centrarme exclusivamente en los SSC o tal vez pasen a la historia como una tecnología más que no llegó a consolidarse.
 
-```
+## Conclusión
 
-```
+A lo largo de la historia de la web han existido diferentes paradigmas de desarrollo. En su origen las webs eran documentos estáticos que se servían desde un servidor y el cliente únicamente se encargaba de mostrarlos. Con el tiempo, los desarrolladores comenzaron a utilizar JavaScript para añadir interactividad a las páginas web lo que acabó desembocando en lo que ahora se conoce como AJAX. Este javascript asumió cada vez más resonsabilidades hasta que el modelo se invirtió por completo y el servidor pasó a ser un mero proveedor de datos en las llamadas Single Page Applications (SPA).
+
+Las SPAs tienen ciertos problemas de rendimiento que se han intentado solucionar con diferentes técnicas de hidratación y más recientemente con los Server Side Components (SSC) que representan el último cambio de paradigma en el desarrollo frontend.
