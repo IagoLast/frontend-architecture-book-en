@@ -209,15 +209,15 @@ function App() {
 
 En problema es que el estado de esta aplicación no es explícito y razonar sobre el comportamiento de la app ante todas las combinaciones posibles del estado es un problema totalmente inabarcable si no disponemos de la ayuda de una buena arquitectura.
 
-## ¿Dónde se almacena el estado de una aplicación?
+## Ejemplos de Gestión de Estado
 
-Ademas de clasificar las variables de estado en estáticas y dinámicas es buena idea considerar si se trata de variables de _“solo lectura”_ o si se trata de variables de de lectura y escritura.
-
-En el caso de las variables de solo lectura, no necesitamos notificar al framework de que se ha producido un cambio en su valor pero en el caso de las variables de lectura y escritura sí que necesitamos notificar al framework de que se ha producido un cambio en su valor para que pueda re-renderizar los componentes afectados.
-
-Sabiendo todo esto, vamos a ver ejemplos de como tratar con el estado en cada uno de los casos.
+Ahora que hemos definido el concepto de estado y hemos explorado su relación con el frontend, vamos a observar algunos ejemplos básicos de gestión de estado en aplicaciones web.
 
 ### Ejemplo 0: Variables de solo lectura
+
+Además de clasificar las variables de estado en estáticas y dinámicas, es una buena idea considerar si se trata de variables de _"solo lectura"_ o si se trata de variables de _lectura y escritura_.
+
+En el caso de las variables de solo lectura, no necesitamos notificar al framework de que se ha producido un cambio en su valor. Sin embargo, en el caso de las variables de lectura y escritura, sí necesitamos informar al framework de que se ha producido un cambio en su valor para que pueda volver a renderizar los componentes afectados.
 
 Vamos a imaginar una aplicación tan simple que su único objetivo es mostrar al usuario la hora en la que la propia aplicación se ha renderizado.
 
@@ -261,14 +261,13 @@ export default function App() {
 }
 ```
 
-Analizando en profundidad esta aplicación podemos ver que el estado está formado por dos variables dinámicas de sistema, `date` y `locale` que son de sólo lectura.
-
-Al ser variables de sólo lectura no necesitamos notificar al framework de que se han producido cambios en su valor, por lo que para almacenarlas es suficiente con utilizar dos constantes.
+Podemos ver que el estado de esta aplicación está formado por dos variables dinámicas de sistema, `date` y `locale`. Podría ser tentador de almacenar estas variables en un estado de React usando la función `useState`, sin embargo estas variables son de sólo lectura y por tanto no necesitaremos notificar al framework de que se han producido cambios en su valor, por lo que para almacenarlas es suficiente con utilizar dos constantes.
 
 ### Ejemplo 1: Variables de lectura y escritura
 
-Ahora vamos a modificar la aplicación añadiendo un formulario que permita al usuario elegir el idioma en el que se muestra la fecha.
-Por defecto se utilizará el idioma del navegador pero el usuario podrá cambiarlo y la aplicación debe reaccionar (re-renderizarse) cuando estos cambios se produzcan.
+Ahora vamos a modificar la aplicación añadiendo un formulario que permita al usuario elegir el idioma en el que se muestra la fecha. Por defecto se utilizará el idioma del navegador pero el usuario podrá cambiarlo y la aplicación debe reaccionar (re-renderizarse) cuando estos cambios se produzcan.
+
+Este cambio nos permitirá estudiar varios temas. En primer lugar podemos ver cómo funciona la reactividad en React, y como las llamadas a `setState` provocan que el framework vuelva a renderizar los componentes afectados. También veremos la diferencia entre componentes controlados y no controlados.
 
 ```tsx
 import { useState } from "react";
@@ -332,21 +331,19 @@ export default function App() {
 }
 ```
 
-Aunque este cambio parece pequeño, podemos estudiar en profundidad varios temas muy interesantes. En primer lugar podemos ver cómo funciona la reactividad en React, y como las llamadas a `setState` provocan que el framework vuelva a renderizar los componentes afectados.
+En este caso, se ejecuta la función `setState` cuando el usuario envía el formulario. Esto activa la función `handleSubmit`, que a su vez llama a `setState` con un nuevo valor para la variable `locale`.
 
-En este caso se ejecuta la función `setState` cuando el usuario envía el formulario. Lo que dispara la funcion `handleSubmit` que a su vez llama a `setState` con un nuevo valor para la variable `locale`.
+No obstante, en este ejemplo, algo muy interesante está ocurriendo. El valor del input con el id `locale` **no se está guardando en el estado**. En cambio, el valor de este input se está guardando implícitamente en el DOM.
 
-Sin embargo en este ejemplo esta sucediendo algo muy interesante. El valor del input `locale` **no se está guardando en el estado**. En cambio el valor del input `locale` se está guardando implicitamente en el DOM.
+A pesar de no tener el valor asociado a ningún estado, todavía podemos acceder a él cuando el usuario envía el formulario mediante `e.target.elements.locale.value`. Sin embargo, no tenemos una variable de estado que esté sincronizada con su valor, como sucede en el caso de la fecha. Esto es lo que comúnmente se conoce como ["componentes no controlados"](https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components).
 
-Podemos recuperarlo cuando el usuario envía el formulario mediante `e.target.elements.locale.value` pero no tenemos una variable de estado que esté sincronizada con su valor, como si sucedería en el caso de la fecha. Esto es lo que comunmente se conoce como ["componentes no controlados"](https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components).
+Aunque no existe una definición formal, podemos decir que **los componentes controlados son aquellos cuyo estado está representado mediante atributos o propiedades, mientras que los componentes no controlados mantienen un estado interno que no es visible desde fuera** y, por lo tanto, no se puede modificar.
 
-Aunque no existe una definición formal, podemos decir que los componentes controlados son aquellos cuyo estado esta representado mediante atributos o propiedades, mientras que los componentes no controlados mantienen un estado interno que no esta visible desde fuera y que por lo tanto no se puede modificar.
+En nuestro ejemplo, el input para seleccionar un idioma es un componente no controlado, ya que su valor no se almacena en el estado de React, sino que se guarda en el DOM y solo se recupera cuando el usuario envía el formulario.
 
-En nuestro ejemplo, el input para seleccionar un idioma es un componente no controlado, porque su valor no se guarda en el estado de react, sino que se guarda en el DOM y sólo se recupera cuando el usuario envía el formulario.
+Más de uno sentirá la tentación de convertir el input en un componente controlado y guardar su valor en el estado de la aplicación en la variable `locale`. Sin embargo, en este caso, esto no es una buena idea, ya que al guardar el locale en el estado, daríamos lugar a que la aplicación intente re-renderizarse cada vez que el usuario escriba un carácter en el input.
 
-Más de uno sentirá la tentación de convertir el input en un componente controlado y guardar su valor en el estado de la aplicación en la variable `locale`. Sin embargo en este caso esto no es una buena porque al guardar el locale en el estado damos lugar a que la aplicación se intente re-renderizar cada vez que el usuario escribe un caracter en el input.
-
-Ya de por si esto podría provocar problemas de rendimiento pero un problema mucho más grave es que si por ejemplo el usuario escribe `ger` la aplicación intentará formatear la fecha en el locale `g` en el locale `ge` que no son locales válidos y provocarán un error.
+Ya de por sí, esto podría provocar problemas de rendimiento, pero un problema mucho más grave es que, por ejemplo, si el usuario escribe `ger`, la aplicación intentará formatear la fecha en el locale `g` y luego en el locale `ge`, los cuales no son locales válidos y podrían causar errores.
 
 ```tsx
 import { useState } from "react";
@@ -471,6 +468,8 @@ export default function App() {
 }
 ```
 
+En esta versión el input es un componente controlado y el locale únicamente se actualiza cuando el usuario envía el formulario.
+
 ### Ejemplo 2: Flotando el estado
 
 Ahora vamos a intentar dividir el código en varios _componentes_. Un componente padre _App_ y dos componentes hijos llamados _Sidebar_ y _MainContent_ respectivamente.
@@ -482,6 +481,17 @@ f(locale, fecha) = UI_fecha_con_locale
 ```
 
 ```tsx
+/**
+ * El componente recibirá un locale y una fecha
+ */
+interface IProps {
+  locale: string;
+  date: Date;
+}
+
+/**
+ * El componente simplemente formateará la fecha en el locale indicado
+ */
 function MainContent(props: IProps) {
   const formatter = new Intl.DateTimeFormat(props.locale, {
     weekday: "long",
@@ -504,25 +514,41 @@ function MainContent(props: IProps) {
 }
 ```
 
-Por otra parte tenemos el componente `Aside`. ¿Cuál es su función? Podríamos decir que la función de este componente es recibir el input del usuario y emitir un evento cuando este elija un locale válido.
+Por otra parte tenemos el componente `Aside`. Cuyá función será la recibir el input del usuario y emitir un evento cuando este elija un locale válido.
 
-Por tanto este asíde desde fuera puede ser visto como un componente no controlado. Cómo una caja negra que nos va a enviar un evento cada vez que el usuario cambie el valor del locale.
+Este asíde puede ser visto desde fuera como un componente no controlado. Una caja negra que emitirá un evento cada vez que el usuario cambie el valor del locale.
 
 ```tsx
+/**
+ * El componente recibirá un callback que se ejecutará
+ * cada vez que el usuario cambie el locale
+ */
 interface ISidebarProps {
   onLocaleChange: (locale: string) => void;
 }
 
 function Sidebar(props: ISidebarProps) {
+  /**
+   * El componente tendrá un estado interno
+   * en el que guardará el valor del input
+   */
   const [state, setState] = useState({
     input: "",
   });
 
+  /**
+   * Como el input es un componente controlado es
+   * necesario sincronizar su valor con el del estado.
+   */
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const input = e.target.value;
     setState({ ...state, input });
   }
 
+  /**
+   * Cada vez que el usuario envíe el formulario
+   * se emitiá un evento con el valor del input
+   */
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     props.onLocaleChange(state.input);
@@ -567,7 +593,7 @@ export default function App() {
 }
 ```
 
-Antes de continuar vamos a analizar algunos aspectos de la aplicación en este punto.
+Vamos a analizar algunos aspectos de la aplicación en este punto.
 
 En primer lugar podemos ver que razonar y entender los componentes de forma independiente es trivial. Todos exponen una interfaz clara hacia el _exterior_ e indican a través de sus propiedades que parámetros esperan recibir.
 
@@ -575,11 +601,13 @@ En primer lugar podemos ver que razonar y entender los componentes de forma inde
 - SideBar recibe un callback cada vez que el usuario cambie el locale.
 - La app actua como "orquestador" y su responsabilidad es manejar los eventos que emite el sidebar enviando las propiedades adecuadas a los hijos correspondientes.
 
-Podríamos eliminar el estado del Sidebar y moverlo a la app o podríamos añadir estado a MainContent para representar la fecha y el locale pero ¿tendría esto sentido?
+¿Por que tiene el componente App un estado donde se almacenan la fecha y el locale?
 
-En mi experiencia lo mejor es que los componentes hoja (componentes sin hijos) sean componentes de vista, sin estado ni hooks de ningún tipo, es decir cuyo contenido dependa exclusivamente de los valores de sus atributos.
+Debido a las normas básicas de gestión de estado. A grandes rasgos decimos que **el estado debe estar lo más abajo posible en el árbol de nodos**. Es decir, el estado debe estar lo más cerca posible de los componentes que lo utilizan. Y en caso de que varios componentes necesiten el mismo estado, este debe estar lo más cerca posible de su ancestro común.
 
-En el caso de necesitar estado, por ejemplo en el sidebar para representar el texto contenido en el input, este debe de vivir lo más abajo posible del árbol de nodos. De esta forma conseguimos que el componente una abstracción y evitamos que los demás componentes tengan que conocer los detalles de implementación y se limiten a interactuar con una interfaz formada por los atributos/propiedades de ese componente.
+En nuestro caso, el sidebar necesita un estado para almacenar el valor del input y el maincontent necesita un estado para almacenar el locale y la fecha. Sin embargo como queremos que el locale varíe en función del input del usuario, necesitamos que ambos componentes compartan el mismo estado por lo que locale y date "flotan" hacia el primer ancestro común que es el componente App.
+
+De esta forma conseguimos que el componente una abstracción y evitamos que los demás componentes tengan que conocer los detalles de implementación y se limiten a interactuar con una interfaz formada por los atributos/propiedades de ese componente.
 
 De hecho, el lector observador se habrá percatado de que no es necesario que Sidebar tenga un estdo y que es suficiente con que ejecute el callback que se le inyecta como propiedad con el valor del input introducido por el usuario cada vez que el formulario se _envía_.
 
@@ -609,35 +637,40 @@ Mágicamente hemos conseguido uno de los objetivos de la arquitectura: Desacopla
 
 En el caso de Sidebar su interfaz es algo asi como _"tú pasame una función y la voy a ejecutar cada vez que el usuario cambie el locale, del resto me encargo yo"_
 
-Cómo usuario lo único que tienes que saber es que existe un componente <SideBar /> que recibe una propiedad `onLocaleChange` que contiene una función que se va a ejecutar con el `locale` nuevo.
+Cómo usuario lo único que tienes que saber es que existe un componente `<SideBar />` que recibe una propiedad `onLocaleChange` que contiene una función que se va a ejecutar con el `locale` nuevo.
 
-En el caso de MainContent la interfaz dice:
-
-_"Tu pasame una fecha y un locale y yo te lo renderizo"_
-
-Y en el caso de la _App_ no existe interfaz propiamente dicha. Sería algo asi como _"tu ejecútame y yo funciono_.
+En el caso de MainContent la interfaz dice algo así como: _"Tu pasame una fecha y un locale y yo te lo renderizo"_
 
 Lo realmente importante es que mientras mantengamos estas intefaces estables, podremos realizar cambios en las diferentes piezas sin miedo a romper nada y sin necesidad de los temidos "cambios en cascada" por el cual para realizar un pequeño cambio en un componente tenemos que hacer cambios que se propagan inesperadamente por toda nuestra aplicación.
 
 ### Ejemplo 3: Añadiendo persistencia en el navegador (localstorage)
 
-Saltemos ahora a otro de esos temas que de forma histórica han supuesto un reto para los desarrolladores frontend, la gestión de la persistencia.
+Ahora pasemos a otro de esos temas que históricamente han planteado desafíos para los desarrolladores frontend: la gestión de la persistencia.
 
-La persistencia, como su nombre indica, consiste en dotar a una aplicación de la capacidad persistir, es decir, guardar y recuperar un estado previo. Como veremos a continuación hay muchas formas de conseguir esta funcionalidad y cada una de ellas tiene sus ventajas e inconvenientes.
+La persistencia, como su nombre indica, implica otorgar a una aplicación la capacidad de ser persistente, es decir, guardar y recuperar un estado previo. Como veremos a continuación, hay muchas formas de lograr esta funcionalidad, y cada una de ellas tiene sus ventajas e inconvenientes.
 
-Una de las más sencillas es la api de [localstorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Esta API nos permite guardar datos en el navegador de forma persistente. Es decir, si guardamos un dato en localstorage y cerramos el navegador, al volver a abrirlo el dato seguirá estando ahí.
+Una de las soluciones más sencillas es la API de [LocalStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Esta API nos permite guardar datos en el navegador de manera persistente. En otras palabras, si guardamos un dato en LocalStorage y cerramos el navegador, al volver a abrirlo, el dato seguirá estando disponible.
 
-En nuestro caso puede ser útil para guardar el locale que el usuario ha seleccionado para que la próxima vez que abra la aplicación no tenga que volver a seleccionarlo. Veamos como quedaría el código:
+En nuestro caso, puede ser útil para guardar el locale que el usuario ha seleccionado, de modo que la próxima vez que abra la aplicación no tenga que volver a seleccionarlo. Veamos cómo quedaría el código:
 
 ```tsx
 export default function App() {
-  const date = new Date();
-
+  /**
+   * Tenemos una variable state donde
+   * guardamos el estado de la aplicación.
+   */
   const [state, setState] = useState({
-    // Obtenemos el valor del navegaor o utilizamos el valor por defecto
+    /**
+     * El valor inicial de state.locale se obtiene de localstorage
+     * o se establece a "en-US" si no existe.
+     */
     locale: localStorage.getItem("locale") || "en-US",
+    date: new Date(),
   });
 
+  /**
+   * Esta función se ejecuta cada vez que el locale cambia.
+   */
   function handleLocaleChange(locale: string) {
     // Guardamos el valor en el navegador cada vez que se cambia
     localStorage.setItem("locale", locale);
@@ -647,13 +680,15 @@ export default function App() {
   return (
     <>
       <Sidebar onLocaleChange={handleLocaleChange} />
-      <MainContent date={date} locale={state.locale} />
+      <MainContent date={state.date} locale={state.locale} />
     </>
   );
 }
 ```
 
-Es importante destacar que aunque el origen de los datos es localstorage, seguimos utilizando `useState`. Eso es porque de otra forma React sabe que el valor de `locale` ha cambiado en localstorage y por tanto no va a volver a renderizar el componente.
+Es importante destacar que aunque el origen de los datos es localstorage, seguimos necesitando utilizar `useState`. Eso es porque de otra forma React no sabe que el valor de `locale` ha cambiado en localstorage y por tanto no va a volver a renderizar el componente. Por tanto si queremos mantener la reactividad, tenemos que sicronizar el localstorage con un estado de React, de forma que cada vez que se modifica el localstorage, se modifica también el estado de React forzando a que se vuelva a renderizar el componente.
+
+En el ejemplo siguiente cada vez que hacemos un `localStorage.setItem('locale', x)` React no es consciente de que el valor del locale ha cambiado y no re-rendizara el componente. Esta es precisamente la función principal de `useState`, dar al programador un getter y un setter reactivos asociados al componente donde se declaran de forma que cada vez que se modifica el valor de una variable de estado, React vuelve a renderizar el componente.
 
 ```tsx
 export default function App() {
@@ -673,17 +708,15 @@ export default function App() {
 }
 ```
 
-En el ejemplo anterior cada vez que hacemos un `localStorage.setItem('locale', x)` React no es consciente de que el valor del locale ha cambiado y no re-rendizara el componente. Esta es precisamente la función principal de `useState`, dar al programador un getter y un setter reactivos asociados al componente donde se declaran.
+### Ejemplo 4: Persistiendo el estado en la URL.
 
-### Ejemplo: Persistiendo el estado en la URL.
+En el ejemplo anterior, el estado de la aplicación se guarda en el navegador utilizando la API de LocalStorage. Sin embargo, como veremos a continuación, este método tiene algunas características que, según el caso, pueden resultar ventajas o inconvenientes. Veamos un ejemplo donde usar LocalStorage es limitante.
 
-En el ejemplo anterior el estado de la aplicación se guarda en el navegador utilizando la api de localstorage. Sin embargo, como veremos a continuación este método tiene algunas características que, según el caso, pueden resultar ventajas o inconvenientes. Veámos un ejemplo donde usar localstorage es limitante.
+Imaginemos que queremos modificar la aplicación anterior para que los usuarios puedan compartir el enlace a la aplicación con un estado determinado. Es decir, que yo pueda compartir un enlace a mi aplicación mostrando el texto `martes, 2 de mayo, 9:35:08`.
 
-Imaginemos que queremos modificar la aplicación anterior de forma que los usuarios puedan compartir el enlace a la aplicación con un estado determinado. Es decir que yo pueda compartir un enlace a mi aplicación mostrando el texto `martes, 2 de mayo, 9:35:08`.
+En este momento, si copio la URL y otra persona la abre, verá un texto completamente diferente según la hora en que lo abra y el idioma predeterminado de su navegador. Aunque este ejemplo puede parecer absurdo, pensemos en una aplicación como Google Maps, donde la capacidad de compartir enlaces representando un estado concreto de la aplicación como unas coordenadas o una ubicación específica es una característica fundamental. ¿Cómo podemos lograr esto?
 
-Si ahora mismo copio la url y otra persona la abre verá un texto totalmente diferente, en función de la hora a la que lo abra y el idioma predeterminado de su navegador. Este ejemplo puede parecer absurdo pero pensemos en una aplicación como Google maps, donde la capacidad de compartir unas coordenadas o una ubicación concreta es una característica fundamental. ¿Cómo podemos lograr esto?
-
-Quizá la mejor opción sea modificar la URL de forma que sea posible recosntruir un estado a partir de ella.
+Quizá la mejor opción sea **modificar la URL de manera que sea posible reconstruir un estado a partir de ella.**
 
 ```tsx
 export default function App() {
@@ -695,7 +728,7 @@ export default function App() {
   const locale = search.get("locale") ?? "en-US";
 
   function handleLocaleChange(locale: string) {
-    // Duplicamos la URL actual
+    // Creamos una copia de la url actual
     const newUrl = new URL(window.location.href);
     // Actualizamos el parámetro locale con el nuevo valor
     newUrl.searchParams.set("locale", locale);
@@ -712,7 +745,8 @@ export default function App() {
 }
 
 /**
- *
+ * Obtiene el valor de la fecha de la URL.
+ * Si el valor no existe lo crea y lo persiste en la URL.
  */
 function getDateAndPersistValueInURL() {
   // Inicializamos una variable con la fecha actual
@@ -736,18 +770,18 @@ function getDateAndPersistValueInURL() {
 }
 ```
 
-En el ejemplo anterior estamos utilizando la url para persistir el idioma y la fecha en los search parameters `locale` y `date` respectívamente. Esta técnica que nos permite reconstruir fácilmente el estado de la aplicación dada una URL concreta se conoce como [deep linking](https://es.wikipedia.org/wiki/Enlace_profundo).
+En el ejemplo anterior, estamos utilizando la URL para persistir el idioma y la fecha en los search parameters `locale` y `date`, respectivamente. Esta técnica que nos permite reconstruir fácilmente el estado de la aplicación a partir de una URL concreta se conoce como [deep linking](https://es.wikipedia.org/wiki/Enlace_profundo).
 
-Parece evidente que poder compartir enlaces a secciones concretas de una webapp supone una gran ventaja desde el punto de vista de usabilidad. Lo que no es tan evidente es la ventaja que esta técnica supone desde el punto de vista del desarrollo. El deep linking nos permite reproducir un estado, y por tanto, nos permite depurar aplicaciones de forma relativamente sencilla.
+Parece evidente que poder compartir enlaces a secciones concretas de una webapp supone una gran ventaja desde el punto de vista de la usabilidad. Lo que no es tan evidente es la ventaja que esta técnica ofrece desde el punto de vista del desarrollo. El deep linking nos permite reproducir un estado y, por tanto, nos facilita la depuración de aplicaciones de forma relativamente sencilla.
+
+Si recibiesemos un informe de error del tipo:
 
 > "El usuario se queja de que la aplicación no le funciona, esta es la URL:
 > `http://127.0.0.1:5173/?date=2023-05-02T07%3A55%3A39.927Z&locale=jap`
 
-Simplemente viendo la URL podemos ver que el valor de `locale` es `jap`. Esto no es un valor válido (los únicos valores permitidos para el japones son `jp` y `ja_JP`).
+Simplemente viendo la URL podemos ver que el valor de `locale` es `jap`. Y investigando un poco veríamos que `jap` no es un valor válido (los únicos valores permitidos para el japones son `jp` y `ja_JP`).
 
-Tradicionalmente en la URL simplemente indicamos la _pagina_ en la que se encuentra el usuario, `dashboard`, `ticket-details`, `confirm-booking` pero rara vez la utilizamos para reflejar si un menú está desplegado, si un modal está abierto o incluso el texto introducido en un campo concreto. Un ejemplo de deep linking donde absolutamente todo se refleja en la URL es google maps.
-
-Google maps almacena muchísima información en la URL, la latitud, la longitud, el zoom,
+Tradicionalmente en la URL simplemente indicamos la _pagina_ en la que se encuentra el usuario, `dashboard`, `ticket-details`, `confirm-booking` pero rara vez la utilizamos para reflejar si un menú está desplegado, si un modal está abierto o incluso el texto introducido en un campo concreto. Un ejemplo de deep linking donde gran parte del estado de la aplicación se refleja en la URL es Google Maps. Google maps almacena muchísima información en la URL, la latitud, la longitud, el zoom, o incluso un identificador de un restaurante concreto.
 
 Por ejemplo si buscamos restaurantes cerca de `pontevedra` la URL cambia a:
 
@@ -757,46 +791,44 @@ Si hago click en uno de ellos, hago click en la primera reseña y expando la pri
 
 `https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm`
 
-Si alguien abre esa URl verá exáctamente la misma foto de una pizza que yo.
+Si alguien abre esa URl debería ver exáctamente la misma foto de una pizza que yo estoy viendo.
 
-#### Entonces ¿Debemos persistir todo el estado en la URL?
+#### Entonces, ¿debemos persistir todo el estado en la URL?
 
-¡Absolutamente no! Como todo en ingeniería, el deep linking es una herramienta que conviene conocer y dominar porque además de ventajas de UI/UX supone una serie de ventajas para el desarrollador a la hora de razonar y depurar las aplicaciones.
+¡Absolutamente no! El deep linking es una herramienta que conviene conocer y dominar. Además de sus ventajas en la interfaz de usuario y experiencia del usuario, también ofrece beneficios para el desarrollo al facilitar el razonamiento y la depuración de aplicaciones.
 
-Sin embargo hay una serie de problemas y limitaciones que debemos tener en cuenta y es que **los datos de la URL son públicos y quedan almacenados en el historial.**
+Sin embargo, hay una serie de problemas y limitaciones que debemos tener en cuenta, especialmente el hecho de que **los datos de la URL son públicos y quedan almacenados en el historial del navegador.**
 
-Imaginemos un formulario de "login" en el que los desarrolladores han decidido persistir absolutamente todo en la URL de forma que a medida que el usuario escriba su usuario y su contraseña esta se persiste en la URL. Puede que en un determinado momento la url tenga esta forma:
+Imaginemos un formulario de "inicio de sesión" en el que los desarrolladores han decidido persistir absolutamente todo en la URL, de modo que a medida que el usuario escribe su nombre de usuario y contraseña, estos datos se almacenan en la URL. En un momento dado, la URL podría tener esta forma:
 
 `wwww.example.com/login?username=iagolast&password=123456`
 
-Ni que decir tiene que esto supone un riesgo para la seguridad más que evidente y que, para colmo, no supone una ventaja en cuanto a UI/UX.
+Es evidente que esto plantea un riesgo significativo para la seguridad y, además, no aporta ninguna ventaja en términos de interfaz de usuario ni experiencia del usuario.
 
 ### Ejemplo 4: Añadiendo persistencia en el servidor (fetch)
 
-Las técncias que hemos visto anteriormente sirven para representar el estado en el cliente. Sin embargo en ciertas aplicaciones es necesario guardar los datos en un servidor central desde donde puedan ser recuperados por el cliente en cualquier momento.
+Las técnicas que hemos visto anteriormente sirven para representar el estado en el cliente. Sin embargo, en ciertas aplicaciones, es necesario almacenar los datos en un servidor central desde donde puedan ser recuperados por el cliente en cualquier momento.
 
-Pensemos de nuevo en google maps, google maps cartografía y almacena datos actualizados de la superficie terrestre en su servidor. Cada vez que un usuario abre la aplicación esta detecta su latitud y su longitud y solicita al servidor el "mapa" actualizado para esta ubicación.
+Pensemos de nuevo en Google Maps. Google Maps no almacena fotos en alta resolución de la tierra en el dispositivo del usuario. En cambio, cartografía y guarda datos actualizados de la superficie terrestre en su servidor. Cada vez que un usuario abre la aplicación, esta detecta su latitud y longitud, y solicita al servidor la porción de "mapa" actualizada para esa ubicación.
 
-Otro ejemplo puede ser la aplicación de un banco. Donde cada vez que el usuario abra la aplicación, esta solicitará al servidor del banco la lista actualizada de transacciones del usuario. O una aplicación de previsión meteorológica que solicita al servidor la previsión para la ubicación del usuario.
+Otro ejemplo podría ser la aplicación de un banco, donde cada vez que el usuario abra la aplicación, esta solicite al servidor del banco la lista actualizada de transacciones del usuario. Las transacciones se almacenan en el servidor del banco y la aplicación se las descarga y las muestra cuando el usuario las solicita.
 
-La comunicación con el servidor es un tema suficientemente interesante como para dedicarle un capítulo entero. Por el momento vamos a limitarnos a estudiar unos aspectos generales.
+La comunicación con el servidor es un tema lo suficientemente interesante como para dedicarle un capítulo entero. Sin embargo, por ahora, vamos a limitarnos a estudiar algunos aspectos generales. Comencemos explorando la relación entre el estado y la comunicación asíncrona, utilizando como ejemplo una aplicación de pronóstico del tiempo. Para simplificar, crearemos una aplicación que simplemente muestre la previsión diaria para Pontevedra, utilizando la API de Open-Meteo.
 
-Vamos a empezar por la relación entre el estado y la comunicación asíncrona utilizando como ejemplo una aplicación de previsión meteorológica.
-
-Por simplicidad vamos a hacer una aplicación que simplemente muestra la previsión diaria para Pontevedra, utilizando la API de open-meteo.
+Open meteo nos ofrece un endpoint `forecast` que nos devuelve la previsión para una localización concreta. Por ejemplo, la previsión para Pontevedra se puede obtener en la siguiente URL:
 
 https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true
 
-La aplicación funciona de la siguiente forma:
+La aplicación funcionará de la siguiente forma:
 
 - El usuario abre la web-app.
 - La aplicación solicita al servidor la previsión para Pontevedra.
 - El servidor contesta con un JSON con la previsión para Pontevedra.
-- La aplicación muestra la previsión para Pontevedra.
+- La aplicación muestra la previsión obtenida de forma adecuada.
 
-El estado de nuestra aplicación es la previsión para Pontevedra en ese momento que se representa mediante un código de dos dígitos cuyo significado viene dado por la WMO https://www.nodc.noaa.gov/archive/arc0021/0002199/1.1/data/0-data/HTML/WMO-CODE/WMO4677.HTM. `00` significa "día despejado" y `21` significa "lluvisoso".
+La previsión meteorológica se representa mediante un código de dos dígitos cuyo significado viene dado por la WMO https://www.nodc.noaa.gov/archive/arc0021/0002199/1.1/data/0-data/HTML/WMO-CODE/WMO4677.HTM. `00` significa "día despejado" y `21` significa "lluvisoso".
 
-Para implementar esta aplicación es suficiente con almacenar el estado en una variable:
+Para implementar esta aplicación es suficiente con almacenar la previsión meteorológica en un estado:
 
 ```tsx
 const [state, setState] = useState("00");
@@ -804,17 +836,25 @@ const [state, setState] = useState("00");
 
 Y añadir un efecto que se ejecute al montar el componente y que solicite la previsión al servidor:
 
+> Nota: Es recomendable entender [como funciona useEffect](https://react.dev/reference/react/useEffect) para entender esta sección. También es importante saber [cuando no utilizarlos](https://react.dev/learn/you-might-not-need-an-effect). Personalmente rara vez utilizo efectos y en su lugar utilizo librerías como react-query.
+
 ```tsx
+/**
+ * Este efecto se ejecutará cada vez que se monte el componente.
+ */
 useEffect(() => {
+  // Realiza una petición al servidor de previsión meteorológica
   fetch(
     "https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true"
   )
+    // Obtiene la respuesta en formato JSON
     .then((response) => response.json())
+    // Guarda la predicción en el estado
     .then((data) => setState(data.current_weather.weathercode));
 }, []);
 ```
 
-Aunque este código está "bien" y funciona, tiene un par de problemas que hacen que la experiencia de usuario no sea buena. Para ver este problema de forma clara vamos a asumir que la API tarda 5 segundos en contestar y repasar el flujo de ejecución:
+Este código tiene un par de problemas que hacen que la experiencia de usuario no sea buena. Para ver este problema de forma clara vamos a asumir que la API tarda 5 segundos en contestar y repasar el flujo de ejecución:
 
 - El usuario abre la web app.
   - La aplicación realiza la petición al servidor
@@ -827,8 +867,10 @@ establecer el estado a `undefined` y mostrar un spinner mientras se obtienen los
 
 ```tsx
 function AppDelTiempo() {
+  // El estado inicial es undefined
   const [state, setState] = useState(undefined);
 
+  // Se obtienen los datos al montar el componente
   useEffect(() => {
     fetch(
       "https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true"
@@ -837,6 +879,7 @@ function AppDelTiempo() {
       .then((data) => setState(data.current_weather.weathercode));
   }, []);
 
+  // Se muestra un spinner si no hay prediccion
   if (state === undefined) {
     return <Spinner />;
   }
@@ -845,15 +888,15 @@ function AppDelTiempo() {
 }
 ```
 
-Esta solución es mucho mejor. Sin embargo ¿Qué pasa si el la petición al servidor falla? ¿Qué pasa si el servidor está caido? ¿Qué pasa si el usuario no tiene conexión a internet? En todos estos casos el valor de state no se actualizará y el usuario verá una pantalla de carga de forma indefinida creando una situación muy frustrante (que creo que todos hemos vivido) en la que no es posible adivinar si la aplicación está rota o si realmente está cargando.
+Esta solución es mucho mejor. Sin embargo, ¿qué pasa si la petición al servidor falla? ¿Y si el servidor está caído? ¿O si el usuario no tiene conexión a internet? En todos estos casos, el valor del estado no se actualizará y el usuario verá una pantalla de carga indefinida, creando una situación muy frustrante (que, creo, todos hemos experimentado) en la que no es posible determinar si la aplicación está rota o simplemente está cargando.
 
-Tenemos por tanto 3 posibles situaciones en las que se puede encontrar la aplicación:
+Por lo tanto, existen tres posibles situaciones en las que la aplicación puede encontrarse:
 
 - La petición al servidor se está realizando.
 - La petición al servidor ha fallado.
 - La petición al servidor ha tenido éxito.
 
-Estas 3 situaciones se deben representar en el estado de nuestra aplicación para poder ofrecer una experiencia de usuario adecuada. Veamos el código resultante:
+Estas tres situaciones deben representarse en el estado de nuestra aplicación para proporcionar una experiencia de usuario adecuada. Veamos el código resultante:
 
 ```tsx
 function AppDelTiempo() {
@@ -971,7 +1014,7 @@ export default function AppDelTiempo() {
 }
 ```
 
-El problema es que al recargar la página perdemos los datos de latitud y longitud, de nuevo podríamos guardar los datos persistiéndolos en localstorage o en la URL. Por motivos didáctivos vamos a volver a persistirlos en la URL:
+El problema surge cuando recargamos la página y perdemos los datos de latitud y longitud. Una solución sería guardar los datos persistiéndolos en localstorage o en la URL. Por motivos didácticos, vamos a optar por persistirlos en la URL:
 
 ```tsx
 import { useEffect, useState } from "react";
@@ -983,7 +1026,7 @@ interface IState {
 
 export default function AppDelTiempo() {
   /**
-   * Latitud y longitud se extraen de la query string
+   * Latitud y longitud se extraen de la query string de la URL
    */
   const searchParams = new URLSearchParams(window.location.search);
   const lat = searchParams.get("lat") ?? "42.4310000";
@@ -1040,51 +1083,81 @@ export default function AppDelTiempo() {
 }
 ```
 
-En este ejemplo hemos hecho algunos cambios:
+En este ejemplo hemos realizado algunos cambios:
 
-- La información meteorológica se almacena en el servidor y el cliente se limitará a hacer peticiones de datos cuando sea necesario.
-- El estado del cliente consiste en: Coordenadas, estado de la petición que incluye el estado de la red y los datos de la previsión meteorológica.
-  - El estado de la petición se maneja mediante la API `useState` de React. Es un estado local que no se persiste y se pierde al recargar la página.
-  - Las coordenadas se extraen de la URL. Esto permite recargar la página sin perder los datos y compartir una predicción de forma sencilla.
+- La información meteorológica se almacena en el servidor y el cliente solo hace peticiones de datos cuando es necesario.
+- El estado del cliente consiste en: coordenadas, estado de la petición (que incluye el estado de la red) y datos de la previsión meteorológica.
+  - El estado de la petición se gestiona mediante la API `useState` de React. Es un estado local que no se persiste y se pierde al recargar la página.
+  - Las coordenadas se extraen de la URL. Esto permite recargar la página sin perder los datos y compartir una predicción de manera sencilla.
 
-Para las coordenadas utilizamos componentes no controlados y un formulario. El formulario nos permite aprovechar el comportamiento por defecto del navegador y cada vez que se envíe, la página se actualizará con las nuevas coordenadas.
+Para las coordenadas, hemos utilizado componentes no controlados y un formulario. El formulario aprovecha el comportamiento predeterminado del navegador, de modo que cada vez que se envía, la página se actualiza con las nuevas coordenadas.
 
 ### Ejemplo 5: Añadiendo autenticación y autorización
 
-En el ejemplo anterior hemos visto de forma superficial cómo funciona una aplicación moderna. El servidor almacena datos y el cliente los solicita y los muestra.
-También hemos visto diferentes formas de persistir el estado en el cliente, todas ellas orientadas a mejorar la experiencia de usuario, ya que nos permiten indicar si la aplicación está cargando, permiten al usuario compartir la previsión o recargar la página sin perder los datos y tener que volver a empezar.
+En el ejemplo anterior, hemos explorado de manera superficial cómo funciona una aplicación moderna en la que el servidor almacena y comunica datos, mientras que el cliente los solicita y muestra. También hemos visto diversas formas de persistir el estado en el cliente, todas diseñadas para mejorar la experiencia del usuario al permitir indicar si la aplicación está cargando, compartir la previsión o recargar la página sin perder datos y tener que comenzar de nuevo.
 
-¿Qué pasaría si en lugar de una aplicación del tiempo donde los datos son públicos, tuviéramos una aplicación donde los datos son privados? ¿Cómo podemos asegurar que el servidor solo devuelve los datos a usuarios autorizados?
+Sin embargo, ¿qué sucedería si tuviéramos una aplicación en la que los datos son privados en lugar de públicos? ¿Cómo podemos asegurar que el servidor solo envíe datos a usuarios autorizados?
 
-Para ilustrar esta situación vamos a utilizar otro ejemplo: Una aplicación ficticia donde se muestran las transacciones bancarias de un usuario.
+Para ilustrar esta situación, consideremos un nuevo ejemplo: una aplicación ficticia que muestra las transacciones bancarias de un usuario.
 
-Imaginemos que el servidor nos expone una API con un endpoint `/transactions` que devuelven las transacciones de un cierto usuario. ¿Cómo sabe el servidor de que usuario se trata? ¿Cómo sabe el servidor que la petición es legítima?
+Imaginemos que el servidor proporciona una API con un punto final `/transactions` que devuelve las transacciones de un usuario específico. La pregunta es: ¿cómo podemos informar al servidor sobre qué usuario se trata? Además, ¿cómo puede el servidor estar seguro de que la solicitud es legítima, es decir, que el usuario que hace la solicitud es realmente el dueño de las transacciones?
 
-La primera solución que se nos ocurre sería añadir en cada petición dos parámetros nuevos `username` y `password`. El servidor comprobaría que el usuario y la contraseña son correctos y devolvería los datos.
+Una primera solución a este problema sería agregar dos nuevos parámetros, `username` y `password`, en cada solicitud. Esto permitiría que el servidor identifique a qué usuario nos referimos utilizando el primer parámetro, y utilice el segundo para verificar que tenemos los permisos necesarios y no se filtren las transacciones a usuarios malintencionados:
 
 ```
 GET /transactions?username=alice&password=1234
 ```
 
-Aunque esta solución es polémica y discutiremos autenticación y autorización en capítulos posteriores, vamos a utilizarla en nuestro ejemplo:
+> Nota: Es importante mencionar que la solución presentada anteriormente es incorrecta y no segura para el manejo de autenticación en aplicaciones web. Almacenar contraseñas en el cliente y enviarlas en cada solicitud es una práctica insegura, ya que expone las contraseñas y facilita su robo por parte de atacantes.
 
-¿Dónde guardamos este estado?
+Asumiendo que esta solución es incorrecta pero la estamos utilizando con fines ilustrativos, surge la pregunta de dónde guardar este estado de usuario y contraseña.
 
-De nuevo: Tenemos las siguientes opciones:
+Una de las opciones sería guardar el usuario y la contraseña en el estado de React utilizando el hook `useState`. En esta opción, al abrir la aplicación, solicitaríamos al usuario que ingrese sus credenciales a través de un formulario y luego las almacenaríamos en una variable de estado.
 
-- En el estado de React
-- En la URL
-- En el navegador
+Luego, en cada solicitud que se haga al servidor, se adjuntarían los parámetros `username` y `password` para que el servidor pueda verificar la legitimidad de la solicitud. Sin embargo, es fundamental recalcar que almacenar contraseñas de esta manera es peligroso y poco seguro, ya que expone las contraseñas y facilita su robo por parte de posibles atacantes. Esta solución es inadecuada y no se debe utilizar en aplicaciones reales.
 
-La primera opción sería guardar usuario y contraseña en el usuario de React. Nada más abrir la aplicación solicitamos al usuario que los introduzca y los guardamos en una variable `state`. Después en cada petición que se realice al servidor, se adjuntarán los parámetros username y password para que el servidor pueda comprobar que la petición es legítima.
+```tsx
+function App() {
+  const [state, setState] = useState({
+    username: "",
+    password: "",
+  });
 
-El problema de esta opción es que el estado de react vive en "memoria", esto quiere decir que en cuanto se recargue la página haremos un "logout" sin querer y el usuario tendrá que volver a introducir sus datos.
+  function handleLogin() { ... }
 
-Para ello podríamos utilizar la segunda opción y guardar los datos en la URL pero no parece una buena idea que el usuario y la contraseña estén visibles para todo el mundo en la barra del navegador.
+  if (!state.username || !state.password) {
+    return <LoginForm onLogin={handleLogin} />;
+  }
 
-Queda claro que la única opción seria para guardar este tipo de datos sensibles es utilizar la persistencia del navegador que nos ofrece dos formas de almacenar este tipo de datos: cookies y storage.
+  return <TransactionList username={state.username} password={state.password}  />
+}
 
-Veamos un ejemplo usando sessionStorage:
+interface ITransactionListProps {
+  username: string;
+  password: string;
+}
+
+function TransactionList(props: ITransactionListProps) {
+  const [state, setState] = useState({
+    transactions: [],
+  });
+
+  useEffect(() => {
+    fetch(`www.example.com/transactions?username=${props.username}&password=${props.password}`)
+    .then(res => res.json())
+    .then(transactions => {
+      setState({...state, transactions})
+    });
+
+  }, [])
+}
+```
+
+El problema de esta opción es que el estado de React reside en la "memoria". Esto significa que en cuanto se recargue la página, se realizará un "logout" involuntario y el usuario tendrá que volver a introducir sus datos. Para evitar esto, podríamos optar por la segunda alternativa: guardar los datos en la URL. Sin embargo, no parece una buena idea que el nombre de usuario y la contraseña sean visibles para todo el mundo en la barra del navegador.
+
+Queda claro que la única opción segura para almacenar este tipo de datos _sensibles_ es utilizar alguna de las formas de persistencia que nos ofrecen los navegadores: cookies y almacenamiento local (storage).
+
+Veamos un ejemplo utilizando sessionStorage:
 
 ```tsx
 import { useEffect, useState } from "react";
@@ -1196,15 +1269,17 @@ export default function AppDelBanco() {
 }
 ```
 
-Lo primero que tenemos que entender es que React re-renderiza componentes cuando se producen cambios en las props o en el estado de React (el que se define usando la función `useState`). Como hemos visto anteriormente no podemos guardar el usuario y la contraseña directamente en un estado de React porque este no se persiste así que la opción es guardarlo en `sessionStorage` y sincronizarlo con el estado de React.
+Lo primero que debemos entender es que React vuelve a renderizar los componentes cuando se producen cambios el estado de React (definido usando la función `useState`).
 
-Para conseguir esta sincronización tenemos que tener bien claro los puntos en los que se modifica la autenticación:
+Como mencionamos anteriormente, no podemos guardar directamente el nombre de usuario y la contraseña en el estado de React, ya que este no se mantiene persistente. Por lo tanto, la opción es almacenarlos en `sessionStorage` y sincronizarlos con el estado de React.
+
+Para lograr esta sincronización, debemos tener en claro los puntos en los que se modifica la autenticación:
 
 - Valor inicial
-- Login
-- Logout
+- Inicio de sesión (login)
+- Cierre de sesión (logout)
 
-El valor inicial se define en la llamada a `useState` y se puede obtener del `sessionStorage`:
+El valor inicial se establece en la llamada a `useState` y se puede obtener del `sessionStorage`:
 
 ```tsx
 const [state, setState] = useState<IState>({
@@ -1251,40 +1326,46 @@ function handleLogoutClick() {
 }
 ```
 
-Por último tenemos que mencionar que tenemos un efecto de react, que se ejecutará cuando `username` o `password` cambien. Este efecto se encarga de llamar a la función `fetchData` que se encarga de hacer la llamada a la API y actualizar el estado de React con los datos que devuelve la API:
+Por último, debemos mencionar que contamos con un efecto de React que se ejecutará cuando cambien `username` o `password`. Este efecto tiene la responsabilidad de invocar la función `fetchData`, que a su vez se encarga de realizar la llamada a la API y actualizar el estado de React con los datos proporcionados por la API:
+
+```tsx
+useEffect(() => {
+  fetchData({ username: state.username, password: state.password });
+}, [state.password, state.username]);
+```
 
 ## ¿Cómo se comunica el estado entre los componentes de una aplicación?
 
-Hasta ahora hemos visto las diferentes formas de persistir el estado.
+Hasta este punto, hemos explorado diversas formas de persistir el estado:
 
 - Variables locales
 - Estado local de React (`useState`)
 - La URL
-- El navegador (sessionStorage, localStorage, IndexedDB, etc)
+- Almacenamiento en el navegador (cookies, sessionStorage, localStorage, IndexedDB, etc.)
 
-De todas estas alternativas, la URL y las variables de navegador son una especie de variables globales accesibles por todos los componentes.
+Entre todas estas alternativas, la URL y las variables de navegador actúan como variables globales accesibles para todos los componentes.
 
-Es importante recordar que React no reacciona a cambios en estas variables globales y que sólamente el estado local de React (creado mediante `useState`) producirá un re-render de los componentes cuando cambie. En los ejemplos anteriores apenas tenemos componentes por lo que es bastante sencillo razonar sobre como se comunica el estado entre ellos. En una aplicación real tendremos muchos más componentes y la gestión y comunicación del estado se vuelve algo muy complejo.
+Es importante recordar que React no reacciona a cambios en estas variables globales y que solamente el estado local de React (creado mediante `useState`) provocará un nuevo renderizado de los componentes al cambiar. En los ejemplos anteriores, solo hemos utilizado unos pocos componentes, lo que hace que sea relativamente sencillo entender cómo se comunica el estado entre ellos. No obstante, en una aplicación real, habrá numerosos componentes, lo que complicará la gestión y la comunicación del estado, convirtiéndola en una tarea compleja.
 
-Como consecuencia de esto se han propuesto diferentes soluciones como Redux, que en mi opinión complican más las cosas de lo que las simplifican. En este apartado vamos a ver como podemos realizar una correcta gestión del estado utilizando los contextos de React y una técnica conocida como **flotar el estado**
+A lo largo del tiempo se han propuesto diversas soluciones, siendo Redux la más conocida aunque, en mi opinión, en lugar de simplificar, tiende a complicar las cosas.
+
+En esta sección, exploraremos cómo llevar a cabo una gestión adecuada del estado utilizando únicamente los contextos de React y una técnica conocida como **flotación del estado**.
 
 ### One way data flow
 
-Un concepto que combiene tener claro cuando hablamos de aplicaciones frontend es el llamado _flujo de datos unidireccional_, también conocido como _"One-way data flow"_. Es una técnica comúnmente utilizada en programación reactiva funcional que implica que los datos tienen un solo camino para ser transferidos a otras partes de la aplicación. En esencia, esto significa que los **componentes hijos no pueden actualizar los datos que provienen del componente padre. Los componentes hijos únicamente pueden notificar al componente padre que se ha producido un evento y que el componente padre debe actualizar el estado.**. Como consecuencia de esta actualización se producirá un renderizado de los componentes hijos con el nuevo estado.
+Antes de adentrarnos en detalles, es importante comprender un concepto fundamental cuando hablamos de aplicaciones frontend, conocido como el _flujo de datos unidireccional_, también referido como _"One-way data flow"_. Esta técnica, ampliamente utilizada en la programación reactiva funcional, implica que los datos tienen un único camino para ser transferidos a otras partes de la aplicación. En esencia, esto significa que los **componentes hijos no pueden actualizar directamente los datos provenientes de su componente padre. Los componentes hijos solamente tienen la capacidad de notificar al componente padre que ha ocurrido un evento, y es el componente padre quien debe actualizar el estado en respuesta a esta notificación.** Como resultado de esta actualización, se desencadenará un nuevo proceso de renderizado en los componentes hijos, reflejando así el nuevo estado.
 
-El flujo de datos unidireccional es un principio fundamental que se encuentra en muchos de los grandes frameworks modernos, como React y Angular o VueJS.
+El flujo de datos unidireccional es un principio fundamental presente en varios de los principales frameworks modernos, como React, Angular y Vue.js y como programadores debemos tenerlo presente en todo momento.
 
-En React, los datos que provienen de un componente padre se llaman "props" y por diseño no soporta el enlace de datos bidireccional, es decir, los hijos no pueden actualizar el estado del padre. Esto asegura una arquitectura predecible en cuanto al flujo de datos.
+En React, los datos que fluyen desde un componente padre a sus componentes hijos se denominan "props" (propiedades), y debido a su diseño, React no admite el enlace de datos bidireccional. En otras palabras, los componentes hijos no pueden actualizar directamente el estado de su componente padre. Esta limitación asegura una arquitectura predecible en cuanto al flujo de datos.En React, el flujo de datos se desarrolla de la siguiente manera:
 
-En cambio, en React, el flujo de datos se da de la siguiente manera:
-
-- El componente padre mantiene un estado y lo comparte entre sus diferentes hijos.
-- El componente padre inyecta a los hijos _"callbacks"_ entre las propiedades.
-- Estos callbacks son funciones que los hijos pueden ejecutar cuando ocurren determinados eventos.
-- Los componentes hijos pueden ejecutar las funciones que les inyectó el padre.
-- Cuando se ejecuta una función, el componente padre actualiza su estado.
-- React detecta que el estado ha cambiado y actualiza los componentes hijos con el nuevo estado.
-- Los componentes hijos reciben el nuevo estado y se actualizan.
+1. El componente padre mantiene un estado y lo comparte entre sus diversos hijos.
+2. El componente padre proporciona _"callbacks"_ a los hijos a través de las propiedades.
+3. Estos callbacks son funciones que los hijos pueden ejecutar cuando ocurren eventos específicos.
+4. Los componentes hijos pueden ejecutar las funciones suministradas por el padre.
+5. Al ejecutarse una función, el componente padre actualiza su estado.
+6. React detecta los cambios en el estado y actualiza los componentes con el nuevo estado.
+7. Los componentes hijos reciben el nuevo estado y se actualizan en consecuencia.
 
 ```tsx
 function Parent() {
@@ -1309,13 +1390,13 @@ function Parent() {
 }
 ```
 
-#### ¿Por qué es importante el flujo de datos unidireccional?
-
-A grandes rasgos podemos decir que la gran ventaja de este enfoque es su predictibilidad. Dado un fragmento de estado que ha sido modificado es trivial identificar el componente que lo ha modificado y los componentes que se verán afectados por ese cambio.
-
 ### Flotando el estado
 
-Como norma general **debemos mover el estado lo más abajo del árbol de componentes que podamos**. Esto significa que el estado debe estar tan abajo y cercano al componente que lo utiliza como se pueda. Vamos a verlo con un ejemplo, un validator de contraseñas:
+Ahora que comprendemos los tipos de estados disponibles y cómo funciona el flujo de datos unidireccional, podemos establecer una pauta para compartir el estado entre los diversos componentes de una aplicación de gran envergadura.
+
+Como regla general, **debemos ubicar el estado lo más cerca posible del componente que lo utiliza dentro del árbol de componentes**. Esto significa que el estado debe residir tan abajo y cercano al componente que lo requiere como sea posible. Solo en casos donde necesitemos compartir ese estado entre dos o más componentes, debemos "flotar" dicho estado hacia el componente padre de todos ellos.
+
+Vamos a ilustrar esto con un ejemplo: un validador de contraseñas.
 
 ```tsx
 import { useState } from "react";
@@ -1367,15 +1448,15 @@ function PasswordInput() {
 }
 ```
 
-En este ejemplo tenemos un componente padre `ValidadorDeContraseñas` que contiene un componente hijo `PasswordInput`.
+En este ejemplo, tenemos un componente padre llamado `ValidadorDeContraseñas`, que contiene un componente hijo llamado `PasswordInput`.
 
-El componente `PasswordInput` es un componente no controlado que tiene su propio estado. Este estado tiene dos propiedades, una para representar la propia contraseña y otra para controlar si esta es visible para el usuario o no.
+El componente `PasswordInput` es un componente no controlado que posee su propio estado. Dicho estado incluye dos propiedades: una para representar la contraseña en sí misma y otra para controlar si esta debe ser visible para el usuario o no.
 
-Cada vez que el usuario modifica la contraseña se ejecuta el callback `onChange` del `input` y se produce un renderizado del componente con la nueva contraseña. De la misma forma, cada vez que el usuario hace click en el botón de mostrar/ocultar contraseña se ejecuta el callback `onClick` del `button` y se produce un renderizado del componente con la contraseña visible/oculta.
+Cada vez que el usuario modifica la contraseña, se activa el callback `onChange` del elemento `input`, lo cual provoca un proceso de renderizado del componente con la nueva contraseña. Del mismo modo, cuando el usuario hace clic en el botón para mostrar/ocultar la contraseña, se ejecuta el callback `onClick` del botón, lo que desencadena otro proceso de renderizado del componente con la contraseña visible u oculta.
 
-Ahora imaginemos que queremos mostrar un mensaje al usuario con los requisitos que debe cumplir la contraseña para ser considerada segura.
+Ahora, imaginemos que deseamos presentar un mensaje al usuario que indique los requisitos necesarios para que la contraseña sea considerada segura.
 
-Esta funcionalidad se va a implementar en un componente separado llamado `PasswordErrors` que se va a encargar de mostrar los errores que tiene la contraseña. Este componente va a recibir la contraseña como una propiedad y va a devolver un mensaje de error si la contraseña no cumple los requisitos. Por simplicidad el único requisito será que la contraseña tenga al menos 8 caracteres.
+Esta funcionalidad se implementará en un componente independiente llamado `PasswordErrors`, el cual se encargará de mostrar los errores asociados con la contraseña. Dicho componente recibirá la contraseña como una propiedad y proporcionará un mensaje de error si la contraseña no cumple con los requisitos establecidos. Por simplicidad, el único requisito que se considerará es que la contraseña debe contener al menos 8 caracteres.
 
 ```tsx
 interface IPasswordErrorProps {
@@ -1404,11 +1485,11 @@ export default function ValidadorDeContraseñas() {
 }
 ```
 
-Vemos que por primera vez tenemos que compartir un fragmento de estado. Tenemos que comunicar la contraseña escrita en PasswordInput al componente passwordErrors para que este pueda mostrar el mensaje de error.
+En esta situación, nos encontramos por primera vez con la necesidad de compartir un fragmento de estado. Debemos comunicar la contraseña ingresada en `PasswordInput` al componente `PasswordErrors`, de modo que este pueda mostrar el mensaje de error correspondiente.
 
-Para hacer esto la técnica más sencilla se conoce como **flotar el estado**. Flotar el estado consiste en mover el fragmento de estado que queremos compartir al primer ancestro común de los componentes que lo necesitan. En este caso el primer ancestro común de `PasswordInput` y `PasswordErrors` es `ValidadorDeContraseñas`.
+La técnica más sencilla para lograr esto se conoce como **flotar el estado**. Flotar el estado implica trasladar el fragmento de estado que deseamos compartir al ancestro común más cercano de los componentes que lo necesitan. En este caso, el ancestro común más cercano de `PasswordInput` y `PasswordErrors` es `ValidadorDeContraseñas`.
 
-Por tanto, el estado que queremos compartir es la contraseña. La contraseña se encuentra en el componente `PasswordInput` por lo que debemos mover el estado al componente `ValidadorDeContraseñas`.
+En consecuencia, el estado que deseamos compartir es la contraseña en sí. Dado que la contraseña se encuentra en el componente `PasswordInput`, debemos trasladar este estado al componente `ValidadorDeContraseñas`.
 
 ```tsx
 export default function ValidadorDeContraseñas() {
@@ -1491,17 +1572,17 @@ function PasswordErrors(props: IPasswordErrorProps) {
 }
 ```
 
-### Context API
+#### Context API
 
-En ocasiones especiales puede ser necesario compartir un estado entre muchos componentes del árbol de componentes. En estos casos flotar el estado puede ser muy engorroso ya que el estado se tiene que pasar por muchas capas del árbol de componentes compartiendo la misma variable entre absolutamente todos ellos.
+En ocasiones especiales, puede ser necesario compartir un estado entre múltiples componentes dentro del árbol de componentes. En tales casos, la técnica de "flotar el estado" podría volverse tediosa, ya que el estado debería atravesar múltiples capas del árbol de componentes, compartiendo la misma variable entre todos ellos.
 
-El ejemplo típico es el tema de la aplicación (dark/light). Imaginemos que la aplicación tiene miles de componentes en el árbol, y cada uno de ellos tiene que conocer si el usuario esta en modo oscuro o en modo claro para poder renderizarse correctamente. ¿Tiene sentido que cada uno de ellos reciba una propiedad llamada `theme` de forma obligatoria?
+Un ejemplo típico es el tema de la aplicación (oscuro/claro). Imaginemos que la aplicación cuenta con miles de componentes en su árbol y cada uno de ellos debe conocer si el usuario está en el modo oscuro o claro para renderizarse correctamente. ¿Tiene sentido que todos ellos reciban obligatoriamente una propiedad llamada `theme`?
 
-En principio si, pero esto crea un problema de mantenimiento haciendo que el código se vuelva engorroso y redundante. Por ello React nos ofrece una API especial llamada Context API que nos permite crear un estado global que puede ser consumido por cualquier componente del árbol de componentes. Sin necesidad de pasar el estado por todas las capas del árbol.
+En principio, sí, pero esto puede resultar problemático en cuanto a mantenimiento, ya que el código podría volverse redundante y engorroso. Por esta razón, React nos brinda una API especial llamada Context API, que permite la creación de un estado global que puede ser consumido por cualquier componente dentro del árbol, sin necesidad de pasar el estado a través de todas las capas del mismo.
 
-Internet está lleno de ejemplos de cómo usar esta API, por lo que no vamos a entrar en detalle. Simplemente vamos a mencionarla y explicar algunos casos donde tiene sentido utilizarla y para qué.
+La web está repleta de ejemplos sobre cómo utilizar esta API, por lo que no entraremos en detalles. En lugar de eso, la mencionaremos y explicaremos algunos casos en los que su uso es apropiado y cuál es su propósito.
 
-El primer caso donde he visto usar la context API es para evitar el llamado `prop drilling`. El `prop drilling` es el nombre que se le da al proceso de pasar las mismas propiedades a través de los diferentes elementos del árbol de componentes de una aplicación.
+El primer caso en el que he visto el uso de la Context API es para evitar lo que se conoce como `prop drilling` (el proceso de pasar las mismas propiedades a través de los distintos elementos del árbol de componentes de una aplicación).
 
 Imaginemos la siguiente estructura de componentes
 
@@ -1552,51 +1633,18 @@ function Avatar(props: { initials: string }) {
 }
 ```
 
-Puede ser tentador crear un contexto en la App que permita a cualquiera de sus hijos acceder a estas iniciales para evitar el `prop drilling`.
+Puede resultar tentador crear un contexto en el componente `App` que permita a cualquiera de sus descendientes acceder a estas propiedades iniciales y, de este modo, evitar el `prop drilling`.
 
-Sin embargo en mi experiencia no pasa nada por pasar las diferentes propiedades a los componentes por el árbol de forma explícita, de hecho, me parece positivo porque permite al programador conocer de forma rápida que propiedades recibe cada componente y de donde vienen.
+No obstante, en casos en los que necesitemos valores globales que vayan a ser utilizados por numerosos componentes de la aplicación, y que generarían complicaciones si intentáramos pasarlos manualmente a través de propiedades, puede ser una alternativa trasladarlos a contextos.
 
-Entonces ¿Qué movemos a contextos? En el momento de escribir estas lineas colaboro con TimeTime.in y el código de su aplicación (app.timetime.in) tiene los siguientes contextos/providers:
-
-```tsx
-root.render(
-  <>
-    <Sentry.ErrorBoundary showDialog>
-      <QueryClientProvider client={queryClient}>
-        <FirebaseAuthProvider>
-          <AppConfigProvider>
-            <HelmetProvider>
-              <AuthProvider>
-                <ImpersonatedUserProvider>
-                  <BrowserRouter>
-                    <App />
-                  </BrowserRouter>
-                </ImpersonatedUserProvider>
-              </AuthProvider>
-            </HelmetProvider>
-          </AppConfigProvider>
-        </FirebaseAuthProvider>
-      </QueryClientProvider>
-    </Sentry.ErrorBoundary>
-  </>
-);
-```
-
-- `Sentry.ErrorBoundary` Permite acceder a Sentry de forma global para manejar errores.
-- `QueryClientProvider` Permite acceder a una instancia de `react-query` de forma global.
-- `FirebaseAuthProvider` Permite acceder a los datos de autenticacion de firebase.
-- `AppConfigProvider` Permite acceder a la configuración de la aplicación de forma global.
-- `HelmetProvider` Permite modificar los meta tags de la página de forma global.
-- `AuthProvider` Permite acceder a los datos de autenticación de la aplicación de forma global.
-- `ImpersonatedUserProvider` Permite conocer el usuario que esta logueado en la aplicación.
-- `BrowserRouter` Permite interactuar con la URL de forma reactiva.
+Sin embargo, en mi experiencia personal, no representa un problema pasar diversas propiedades a los componentes a lo largo del árbol de manera explícita. De hecho, en ocasiones incluso considero esto beneficioso, ya que permite al programador identificar rápidamente qué propiedades recibe cada componente y de dónde provienen.
 
 ## Conclusión
 
-En este capítulo hemos reflexionado acerca del concepto de estado en una aplicación web. Hemos visto cómo se define el estado y hemos visto que el forntend puede ser visto como una función que transforma este estado en una interfaz gráfica de forma determinista.
+En este capítulo, hemos reflexionado acerca del concepto de estado en una aplicación web. Hemos examinado cómo se define el estado y hemos notado que el frontend puede ser considerado como una función que transforma este estado en una interfaz gráfica de forma determinista.
 
-También hemos visto que el estado tiene diferentes formas de persistirse cada una con sus ventajas e inconvenientes. Además hemos visto que frameworks como React, implementan una especie de "patrón observador" que le permite re-renderizar la vista cuando ciertas variables (de estado) cambian.
+Además, hemos observado que el estado puede ser persistido de diversas formas, cada una con sus propias ventajas e inconvenientes. También hemos notado que frameworks como React implementan algún sistema que les permite volver a renderizar la vista cuando ciertas variables cambian.
 
-Hemos visto que React nos ofrece una API para definir estados locales `useState` y hemos visto las diferentes opciones que tenemos para persistir el estado de nuestra aplicación: Variables locales, estado de react, contexto y variables globales de navegador.
+Hemos explorado cómo React nos brinda una API para establecer estados locales mediante `useState`, y hemos examinado las distintas opciones disponibles para persistir el estado de nuestra aplicación: variables locales, estado de React, contexto y variables globales del navegador.
 
-Por último hemos visto como gestionar el estado de React para compartirlo entre componentes de forma efectiva y hemos visto como mediante la context API y flotar el estado podemos crear una aplicación con cientos de componentes con una arquitectura predecible sin necesidad de herramientas como Redux.
+Finalmente, hemos aprendido cómo gestionar el estado en React de manera efectiva para compartirlo entre componentes. Hemos visto cómo, a través de la Context API y flotando el estado, es posible crear una aplicación con numerosos componentes y una arquitectura predecible, sin la necesidad de herramientas como Redux.
