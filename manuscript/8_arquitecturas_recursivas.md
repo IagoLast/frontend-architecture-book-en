@@ -1,54 +1,310 @@
-# Arquitecturas recursivas.
+# Arquitecturas recursivas
 
-Las buenas prácticas de programación siempre me han fascinado. Desde la universidad y en mis primeros trabajos he visto como diferentes programadores utilizan la falta de tiempo y la presión como excusa para escribir un software de muy dudosa calidad mientras que la mala calidad del software va a su vez ralentizando a los programadores creando un círculo vicioso del que es difícil escapar.
+Siempre me han interesado las buenas prácticas de programación. Desde mi época universitaria hasta mis últimos trabajos, he observado cómo algunos programadores utilizan la falta de tiempo y la presión como justificación para desarrollar software de calidad cuestionable. Lamentablemente, esta baja calidad del software a menudo ralentiza a los programadores, provocando aún más retrasos y presión. Esto da lugar a un círculo vicioso del que es difícil salir.
 
-Con todo, creo que hoy en día ningún buen programador va a discutir la importancia de tener tests automáticos y con más o menos acierto la mayoría de ellos escriben tests unitarios.
+De todas las buenas prácticas, me he centrado durante los últimos años en los tests automáticos y las arquitecturas de software . Creo que, hoy en día, ningún buen programador cuestiona la importancia de tener pruebas automáticas, y la mayoría, con mayor o menor éxito, escriben tests unitarios. Sin embargo, tras trabajar en distintas empresas y proyectos, he percibido que, a menudo, la arquitectura de software queda relegada a un segundo plano, y raramente se ofrecen directrices claras sobre cómo estructurar las carpetas, gestionar las dependencias o administrar el estado. La mayoría de intentos al respecto son, en el mejor de los casos, tímidos esfuerzos provinientes de "seniors" que repiten ciegamente _buzzwords_ como Redux, Sagas, RXJS, o cualquier tecnología de moda, lo que termina generando problemas más complejos de los que se pretendían solucionar.
 
-Sin embargo, después de trabajar en diferentes empresas y proyectos me he fijado que de por lo general nadie da unas directivas buenas de donde tiene que ir cada cosa, cómo se organizan las carpetas, cómo debe fluir la dependencia, cómo debe fluir el estado.
+Por si fuera poco, la realidad es que las documentaciones de los frameworks más populares hoy en día no profundizan en estos aspectos. Por ende, si quieres profundizar en conceptos de arquitecturas frontend o incluso de testing, es imprescindible hacer un esfuerzo adicional y explorar una variedad de blogs y libros por cuenta propia.
 
-La mayoría de intentos eran bastante tímidos, y por desgracia muchos de ellos eran "seniors" repitiendo como loros chorradas sobre Redux y Sagas o sobre usar RXJS que acaban creando problemas más grandes de los que intentaban solucionar.
+A lo largo de los últimos años, he investigado exhaustivamente sobre arquitecturas de frontend, buscando responder a distintas preguntas y encontrar soluciones óptimas a los problemas que surgían. Como fruto de este esfuerzo, he desarrollado lo que denomino "arquitecturas de frontend recursivas". Estas arquitecturas no son meramente teóricas; han demostrado su eficacia en todos los proyectos reales en los que se han implementado, recibiendo además un feedback positivo por parte de quienes estuvieron involucrados.
 
-La realidad es que ninguna de las documentaciones de los framworks más utilizados a día de hoy se meten en este tema en profundidad, por lo que si quieres ir más alla en arquitecturas de frontend tienes que hacer un trabajo bastante consciente y bucear entre diferentes blogs y libros.
+Gracias a este feedback, comencé a redactar un documento que detalla las características generales de estas arquitecturas, facilitando así que cualquier desarrollador que se una al equipo pueda comprenderlas y aplicarlas rápidamente. Con el paso del tiempo, este documento ha evolucionado y se ha convertido en el texto que estás leyendo ahora mismo.
 
-En los últimos cinco años he hecho bastante investigación intentando contestar a diferentes preguntas y buscando la mejor alternativa para cada cosa y como resultado he llegado a lo que denomino `arquitecturas de frontend recursivas`.
-
-Estas arquitecturas no son algo teórico y funcionan en producción en varios proyectos donde el feedback de mi equipo al respecto ha sido por lo general bastante bueno.
-
-A raíz de este feedback, me decidí a intentar escribir un documento donde se especifiquen sus características generales que acabó por convertirse en el texto que estas leyendo ahora mismo.
+Todo lo que has leído en este libro hasta el momento es una suerte de "prólogo" cuyo objetivo es realizar una introducción las bases y principios que condujeron a las _arquitecturas recursivas_ que se detallan en este capítulo.
 
 ## Introducción y principios
 
-Las arquitecturas recursivas están basadas en un principio muy simple, la sencillez.
+Las arquitecturas recursivas están basadas en un principio muy simple, **la sencillez**.
 
-Las arquitecturas recursivas tienen este nombre porque organizan los proyectos de una forma que se repite una y otra vez de forma recursiva en cada una de las carpetas correspondientes a las páginas de la aplicación. De esta forma los programadores sólo tienen que recordar una serie de sencillas normas.
+Las arquitecturas recursivas tienen este nombre porque organizan los proyectos de una forma que se repite una y otra vez de forma recursiva en cada una de las carpetas correspondientes a las páginas de la aplicación. De esta forma los programadores sólo tienen que recordar una serie de sencillas normas. Estas normas permiten un bajo acoplamiento, una alta cohesión, una mayor testabilidad y facilitan notablemente el onboarding de los desarrolladores.
 
-Estas normas permiten un bajo acoplamiento, una alta cohesión, una mayor testabilidad y facilitan notablemente el onboarding de los desarrolladores.
+Las arquitecturas recursivas estan basadas en las arquitecturas limpias y como estas, las dependencias estan organizadas de forma que siempre fluyen desde las capas más externas a las más internas.
+
+![Flujo de la dependencia](resources/img/8/dependencia_ar.png)
+
+En el núcleo de la arquitectura tenemos las entidades u objetos de dominio. Estos objetos representan los conceptos de negocio de nuestra aplicación y no deben tener ningún tipo de dependencia externa. Por ejemplo, si estamos desarrollando una aplicación de gestión de reservas de hoteles, podríamos tener una entidad `Booking` que represente una reserva o una entidad `Hotel` y `Customer` que representen un hotel y un cliente respectivamente.
+
+```ts
+interface Booking {
+  customerId: string;
+  end: Date;
+  hotelId: string;
+  id: string;
+  start: Date;
+  status: "pending" | "confirmed" | "cancelled";
+}
+```
+
+Inmediatamente después, tenemos los casos de uso representados mediante servicios. Los servicios serán funciones puras, fáciles de probar y que únicamente dependen de los objetos de dominio y de las constantes de negocio. Por ejemplo, podríamos tener un servicio `cancelBooking` que reciba una reserva y la cancele.
+
+```ts
+function cancelBooking(booking: Booking): Booking {
+  return { ...booking, status: "cancelled" };
+}
+```
+
+A continuación tenemos la capa mas externa, que podemos denominar "frameworks & drivers" donde se encuentran los "detalles". La web es un detalle, la persistencia es un detalle, el framework que se utilice en el frontend es un detalle.
+
+Estos detalles a su vez, se organizan en sub-capas internas donde la dependencia fluye también desde las capas más externas hacia las internas.
+
+En primer lugar tenemos las `vistas`. Las vistas son componentes escritos en el framework que elijamos que únicamente se encargan de renderizar la UI. Las vistas no tienen ningún tipo de lógica de negocio y obtienen todos los datos que necesitan a través de controladres.
+
+```tsx
+// booking.view.tsx
+function BookingView() {
+  const { query, handleCancelClick } = useBookingController();
+
+  // ...
+
+  return (
+    <div>
+      <h1>Booking {query.booking.id} </h1>
+      <span>{query.booking.start}</span>
+      <span>{query.booking.end}</span>
+      <span>{query.booking.status}</span>
+      <button onClick={handleCancelClick}>Cancel</button>
+    </div>
+  );
+}
+```
+
+Los controladores son la capa que se encarga de proveer a la vista de los datos y funciones necesarias para que esta pueda funcionar. Para gestionar la asincronía, los controladores se apoyan en las queries y mutaciones.
+
+```tsx
+// booking.controller.ts
+export function useBookingController() {
+  const { id } = useParams();
+  const query = useGetBookingQuery({ id });
+  const { cancelBooking } = useCancelBookingMutation();
+
+  function handleCancelClick() {
+    return cancelBooking({ id: booking.id });
+  }
+
+  return {
+    query,
+    handleCancelClick,
+  };
+}
+```
+
+Las queries y las mutaciones son funciones que se encargan de realizar tareas asíncronas, generalmente para interactuar con el servidor. Estan basadas en el [patrón command-query separation](https://es.wikipedia.org/wiki/Command%E2%80%93query_separation) según el cual una función puede ser de dos tipos:
+
+- Una función de consulta (query) que devuelve un valor y no tiene efectos secundarios.
+- Una función de comando (command) que no devuelve un valor y tiene efectos secundarios.
+
+```tsx
+// booking.queries.ts
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { read, edit } from "repositories/booking.repository";
+
+export function useGetBookingQuery({ id }: { id: string }) {
+  return useQuery({
+    queryKey: ["booking", id],
+    queryFn: () => read(id),
+  });
+}
+
+export function useCancelBookingMutation() {
+  return useMutation({
+    mutationFn: (id: string) => edit(id, { status: "cancelled" }),
+  });
+}
+```
+
+A continuación tenemos los llamados `repositorios`. Los repositorios son funciones que nos permiten realizar operaciones CRUD sobre una fuente de datos. Por ejemplo, podríamos tener un repositorio `bookingsRepository` que nos permita crear, leer, actualizar y eliminar reservas.
+
+```ts
+// booking.repository.ts
+import { client } from "client";
+
+export function read(id: string): Promise<Booking> {
+  return client.get(`/bookings/${id}`).then((res) => res.data);
+}
+
+export function edit(
+  id: string,
+  data: Partial<Booking>
+): Promise<Booking> {
+  return client
+    .patch(`/bookings/${id}`, data)
+    .then((res) => res.data);
+}
+```
+
+## Estructura recursiva de componentes
+
+En ocasiones, una vista estará formada por otros componentes. Por ejemplo, podríamos tener un componente `BookingList` que renderice una lista de reservas.
+
+```tsx
+// booking_list.view.tsx
+function BookingListView() {
+  const { query } = useBookingListController();
+
+  return (
+    <div>
+      {query.bookings.map((booking) => (
+        <BookingItem key={booking.id} booking={booking} />
+      ))}
+    </div>
+  );
+}
+```
+
+A su vez el componente `BookingItem` podría estar formado de los componentes `BookerData` `BookingDates` y `BookingActions` cada uno formado a su vez por mas componentes.
+
+Además, es común que un componente tenga un controlador y unos tests unitarios, por lo que la carpeta `BookingList` tendría la siguiente estructura de archivos:
+
+```
+├── booking_list.controller.ts
+├── booking_list.spec.tsx
+├── booking_list.view.tsx
+```
+
+La segunda regla de las arquitecturas recursivas es que los componentes únicamente pueden conocer a componentes que estén dentro de su carpeta `components` o de los componentes globales de la aplicación. En este caso, como `BookingListView` tiene un componente BookinItem, este componente debe estar dentro de la carpeta `components` de `BookingListView`.
+
+```
+├── booking_list.controller.ts
+├── booking_list.view.spec.tsx
+├── booking_list.view.tsx
+├── components
+├──── booking_item
+├────── booking_item.controller.ts
+├────── booking_item.spec.tsx
+├────── booking_item.view.tsx
+```
+
+A su vez `BookingItem` tiene 3 componentes hijos `BookerData` `BookingDates` y `BookingActions` por lo que estos componentes deben estar dentro de la carpeta `components` de `BookingItem`.
+
+```
+├── booking_list.controller.ts
+├── booking_list.view.spec.tsx
+├── booking_list.view.tsx
+├── components
+├──── booking_item
+├────── booking_item.controller.ts
+├────── booking_item.spec.tsx
+├────── booking_item.view.tsx
+├────── components
+├──────── booker_data (...)
+├──────── booking_dates (...)
+├──────── booking_actions (...)
+```
+
+Esta regla se repite de forma recursiva en cada uno de los componentes de la aplicación. Aunque pueda parecer restrictiva tiene una serie de ventajas importantes:
+
+En primer lugar indicamos de forma sencilla cómo estructurar los componentes de la aplicación. En segundo lugar, al tener una estructura de carpetas tan clara, es muy fácil encontrar el componente que estamos buscando. Por último y lo más importante la dependencia fluye siempre de padres a hijos pero nunca entre componentes "hermanos".
+
+En el ejemplo anterior parece evidente que cambios en bookingItem pueden afectar a bookingListView. De la misma forma, cambios dentro de `booker_data` podrían afectar a `booking_item` o a `booking_list` pero en ningún caso `booking_item` podría afectar a `booking_dates` o `booking_actions`.
+
+### Componentes globales
+
+Una pregunta que puede surgir en este punto es ¿Qué pasa si un componente, por ejemplo un botón, se utiliza en varias partes de la aplicación? ¿Debería estar duplicado en cada una de las carpetas de los componentes que lo utilizan?
+
+La respuesta es que no. En estos casos, los componentes globales se colocarán en una carpeta `components` en la raíz de la aplicación donde se almacenan todos los componentes globales de la aplicación.
 
 ## Organización de carpetas
 
-Uno de los primeros pasos a la hora de empezar un nuevo proyecto debería ser definir una estructura de carpetas y acordar qué clase de contenido irá en cada una de ellas.
-
-Las aplicaciones recursivas tienen las siguientes carpetas y archivos
+Además de la carpeta `components` existen una serie de carpetas de primer nivel donde se almacenan los distintos tipos de archivos que se utilizan en la aplicación que generalmente serán los siguientes:
 
 ```
-├── app.component.tsx
 ├── client
 ├── components
 ├── constants
-├── context
-├── dummies
-├── global.d.ts
-├── hooks
-├── index.tsx
 ├── pages
-├── polyfills
-├── providers
 ├── queries
 ├── repositories
 ├── services
 ├── types
-├── utils
 ```
+
+- `client`: En esta carpeta se almacena el cliente que se utiliza para comunicarse con el servidor. En el caso de que se utilice una API REST, se utilizará `axios` o `fetch` y en el caso de que se utilice graphQL se utilizará `apollo-client` o `relay`.
+- `components`: En esta carpeta se almacenan todos los componentes globales de la aplicación como un `Button` o un `Text`
+- `constants`: En esta carpeta se almacenan todas las constantes de negocio de la aplicación. Por ejemplo, si estamos desarrollando una aplicación de gestión de reservas de hoteles, podríamos tener una constante `MIN_REQUIRED_PASSWORD_LENGTH` que indique la longitud mínima de una contraseña.
+- `queries`: En esta carpeta se almacenan todas las queries y mutaciones que se utilizan en la aplicación.
+- `repositories`: En esta carpeta se almacenan todos los repositorios que se utilizan en la aplicación.
+- `services`: En esta carpeta se almacenan todos los servicios que se utilizan en la aplicación.
+- `types`: En esta carpeta se almacenan todos los tipos que se utilizan en la aplicación.
+- `pages`: En esta carpeta se almacenan todas las páginas de la aplicación.
+
+### Páginas
+
+Existen un tipo especial de componentes llamados `páginas`. La peculiaridad de estos componentes es que estan asociados a una ruta de nuestra aplicación. Por ejemplo si entramos en example.com/bookings se debería renderizar el componente `BookingsPage`.
+
+Recordemos que React nace como una librería de UI para generar componentes de forma declarativa. React no es un frámework y como tal no tiene una forma estándard de definir rutas. En la mayoría de los proyectos SPA se utiliza [React router](https://reactrouter.com/) y creo que el futuro [Tanstack router](https://tanstack.com/router) va a dar bastante que hablar. En última instancia, la función de ambas librerías es mapear una ruta (URL) del navegador a un componente especial que denominaremos "página".
+
+```tsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+import {
+  createBrowserRouter,
+  RouterProvider,
+} from "react-router-dom";
+
+/**
+ * El router se encarga de asociar una ruta (path) a un componente react (element).
+ */
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <div>Hello world!</div>,
+  },
+  {
+    path: "/foo",
+    element: <div>FOO</div>,
+  },
+]);
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <RouterProvider router={router} />
+  </React.StrictMode>
+);
+```
+
+En mi caso, me gusta denominar a estos componentes asociados a una ruta como páginas. Estas páginas pueden tener a su vez componentes hijos asociados a una url que también denominaremos `páginas`
+
+```tsx
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <RootPage />,
+    children: [
+      {
+        path: "events/:id",
+        element: <EventPage />,
+      },
+      {
+        path: "profile",
+        element: <ProfilePage />,
+      },
+    ],
+  },
+]);
+```
+
+Esta regla, también recursiva, nos permite tener separados los diferentes dominios de nuestra aplicación. La carpeta `bookings` estará totalmente desacoplada de la carpeta `profile` y será trivial para cualquier desarrollador encontrar el componente que está buscando dada una URL.
+
+Este sistema se está imponiendo en el desarrollo de aplicaciones web y los dos grandes frameworks de aplicaciones como Next.js y Remix ya basan en esta estructura.
+
+De hecho [Remix.run](remix.run) promueve esta característica en su landing page y aunque se centra en las ventajas que ofrece desde un punto de vista de performance y SEO, también es muy interesante desde un punto de vista de desarrollo de software.
+
+![](/img/8/remix_0.png)
+![](/img/8/remix_1.png)
+![](/img/8/remix_2.png)
+![](/img/8/remix_3.png)
+
+Next.js por su parte, en su versión 13, sugiere usar lo que llaman _el directorio app_ donde cada carpeta se corresponde a un fragmento de la url y estas carpetas pueden contener a su vez otras carpetas que representan otros fragmentos. Se establece por tanto un sistema análogo, con la diferencia de que en el caso de Next.js la relación entre las rutas y los componentes es es implícita y se deduce a partir de una convención de nombres y estructuras de carpetas y en el caso de react router esta relación se define de forma explícita en el código.
+
+Sabiendo esto, y aunque no sea necesario, creo que es muy recomendable que las SPA escritas con diferentes tecnologías sigan una estructura similar a la establecida por Next.js que se puede resumir de la siguiente manera:
+
+1. Tener una carpeta `pages` en el directorio `src` del proyecto.
+2. Dentro de esta carpeta crear una carpeta por cada ruta de la aplicación.
+3. En el caso de tener rutas anidadas, crear una carpeta pages por cada ruta anidada y repetir recursivamente.
+
+---
+
+## Tipos de archivos en detalle
 
 ### Modelo de dominio: Interfaces y tipos
 
@@ -114,24 +370,6 @@ async function cancelBooking(id: string): Promise<IBooking> {
 ```
 
 En este ejemplo vemos una función `cancelarReserva` dentro del repositorio de reservas. Para cancelar una reserva únicamente hace falta el identificador de la misma `string`. Vemos además que se devuelve una promesa que se resuelve con un objeto reserva _(`IBooking`)_.
-
-## Tipos de archivos (TODO: colocar esto bien)
-
-- dummy
-  - name.response.tsx
-  - dummy_name.ts
-- name.element.tsx
-- name.pure.tsx
-- name.component.tsx
-- name.view.tsx
-- name.page.tsx
-- name.service.tsx
-- name.repository.tsx
-- name.hook.tsx
-- name.router.tsx
-- name.d.ts
-
-Me resulta curioso y gratificante ver que otros proyectos de nombre como Next.js y Remix han llegado a conclusiones parecidas en cuanto a la organización de carpetas.
 
 ## Constantes
 
@@ -416,139 +654,3 @@ test('Counter should render "123" when count is 123', async () => {
 ```
 
 De nuevo y como en casi todo cuando hablamos de ingeniería, no se debe aplicar ciegamente y transformar absolutamente todos nuestros componentes en compontentes puros con un container. Incluso [Dan Avramov reniega parcialmente](https://medium.com/@dan_abramov/smart-and-dumb-components-7ca2f9a7c7d0 de esta práctica] por considerar que la gente la aplica de forma dogmática y sin sentido.
-
-## Páginas
-
-React nace como una librería de UI para generar componentes de forma declarativa. React no es un frámework y como tal no tiene una forma estándard de definir rutas.
-
-En la mayoría de los proyectos SPA se utiliza [React router](https://reactrouter.com/) y creo que el futuro está en [Tanstack router](https://tanstack.com/router).
-
-A grandes rasgos, la función de ambas librerías es mapear una ruta (URL) del navegador a un componente.
-
-```tsx
-import React from "react";
-import ReactDOM from "react-dom/client";
-import {
-  createBrowserRouter,
-  RouterProvider,
-} from "react-router-dom";
-
-/**
- * El router se encarga de asociar una ruta (path) a un componente react (element).
- */
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <div>Hello world!</div>,
-  },
-  {
-    path: "/foo",
-    element: <div>FOO</div>,
-  },
-]);
-
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <RouterProvider router={router} />
-  </React.StrictMode>
-);
-```
-
-En mi caso, me gusta denominar a estos componentes asociados a una ruta como páginas. Estas páginas pueden tener a su vez componentes hijos asociados a una url que también denominaremos `páginas`
-
-```tsx
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <RootPage />,
-    children: [
-      {
-        path: "events/:id",
-        element: <EventPage />,
-      },
-      {
-        path: "profile",
-        element: <ProfilePage />,
-      },
-    ],
-  },
-]);
-```
-
-Gracias a esta estructura nuestra aplicación renderizará una serie de componentes en función de la ruta actual. Este patrón se está imponiendo en el desarrollo de aplicaciones web y los dos grandes frameworks de aplicaciones React Next.js y Remix se basan en esta estructura.
-
-![](/img/8/remix_0.png)
-![](/img/8/remix_1.png)
-![](/img/8/remix_2.png)
-![](/img/8/remix_3.png)
-
-Next.js por su parte, en su versión 13, sugiere usar lo que llaman _el directorio app_ donde cada carpeta se corresponde a un fragmento de la url y estas carpetas pueden contener a su vez otras carpetas que representan otros fragmentos. Se establece por tanto un sistema análogo, con la diferencia de que en el caso de Next.js la relación entre las rutas y los componentes es es implícita y se deduce a partir de una convención de nombres y estructuras de carpetas y en el caso de react router esta relación se define de forma explícita en el código.
-
-Sabiendo esto, y aunque no sea necesario, creo que es muy recomendable que las aplicaciones sigan una estructura similar a la recomendada por Next.js que se puede resumir de la siguiente manera:
-
-1. Tener una carpeta `pages` en el directorio `src` del proyecto.
-2. Dentro de esta carpeta crear una carpeta por cada ruta de la aplicación.
-3. En el caso de tener rutas anidadas, crear una carpeta pages por cada ruta anidada y repetir.
-
-> TODO: Imagen de ejemplo ? Link a repo de github?
-
-### Arquitectura recursiva
-
-Dentro de cada una de estas páginas podemos tener una carpeta `components` con todos los componentes que se utilizan **exclusivamente en esa página**. Esto nos permite tener una estructura de carpetas muy limpia y fácil de entender donde las dependencias entre componentes siempre están claras y las normas son muy sencillas de seguir.
-
-```
-├── pages
-├──── invoice_list
-├────── invoice_list.controller.ts
-├────── invoice_list.page.spec.tsx
-├────── invoice_list.page.tsx
-├────── invoice_list.service.ts
-├────── components
-├──────── invoice_list_item
-├────────── invoice_list_item.component.spec.tsx
-├────────── invoice_list_item.component.stories.tsx
-├────────── invoice_list_item.component.tsx
-├────── pages
-├──────── invoice_details.controller.tsx
-├──────── invoice_details.page.tsx
-├──────── invoice_details.service.tsx
-├──────── invoice_details.spec.tsx
-├──────── components
-```
-
-Seguir esta convención tiene una serie de implicaciones que me gustaría destacar. En primer lugar cualquier persona puede leer y entender esta convención en menos de un minuto y esto aporta mucho valor y acelera el onboarding de nuevas personas. En segundo lugar podemos intuir donde puede estar el origen de un problema sin demasiado esfuero. Si un cliente nos reporta que tiene un error cuando navega a `example.com/invoices/123` podemos intuir que el problema está en la página `invoice_details.page.tsx` y no en la página `invoice_list.page.tsx` o en el componente `invoice_list_item.component.tsx`. Por último y en mi opinión lo más importante es que sabemos que los cambios que hagamos en `invoice_list_item`, siempre que se sigan las normas de gestión de dependencias, jamás van a afectar a componentes hermanos en la jerarquía de carpetas.
-
-¿Y donde van los componentes que se comparten en diferentes lugares? Por ejemplo en la lista de facturas y en el detalle de facturas? Sencillo, en la carpeta `components` de primer nivel.
-
-```
-├── /components
-├──── invoice_amount
-├────── invoice_amount.component.tsx
-├────── invoice_amount.spec.tsx
-├── /pages
-├──── /invoice_list
-├────── invoice_list.page.tsx
-├────── invoice_list.controller.ts
-├────── invoice_list.page.spec.tsx
-├────── /components
-├────── /pages
-```
-
-Algo similar ocurre con los servicios, si un servicio se utiliza en una página o componente debe estar co-localizado en la carpeta de esa página o componente. Si un servicio se utiliza en varias páginas o componentes debe estar en la carpeta `services` de primer nivel.
-
-Por ejemplo si nuestra aplicación tiene una página de facturas y una página de clientes, y en ambas necesitamos un servicio para, por ejemplo calcular el precio total incluyendo impuestos de las facturas, este servicio debe estar en la carpeta `services` de primer nivel.
-
-```
-├── /components
-├──── invoice_amount
-├────── invoice_amount.component.tsx
-├────── invoice_amount.spec.tsx
-├── /pages
-├── /services
-├──── invoices.service.tsx
-├──── invoices.service.spec.tsx
-```
-
-Es cierto que esta forma de estructurar las aplicaciones es muy _verbosa_ pero en mi experiencia este tipo de monotonía es buena dado que reduces al mínimo la complejidad de tu aplicación y por tanto la complejidad de tu código. Es trivial saber donde va cada cosa y por tanto se simplifican las revisiones de código y se reduce a cero el esfuerzo mental que tienen que hacer los programadores para nombrar y ubicar los archivos.
-
-
