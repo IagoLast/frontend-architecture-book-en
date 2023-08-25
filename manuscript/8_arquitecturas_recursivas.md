@@ -306,74 +306,46 @@ Sabiendo esto, y aunque no sea necesario, creo que es muy recomendable que las S
 
 ## Tipos de archivos en detalle
 
-### Modelo de dominio: Interfaces y tipos
+A continuación se detallan los tipos de archivos que se utilizan en las arquitecturas recursivas y las diferentes normas y recomendaciones que se aplican a cada uno de ellos.
 
-Los tipos son los elementos básicos de nuestra aplicación. Como se ha comentado personalmente no me gusta trabajar con clases y prefiero utilizar objetos tipados para representar las entidades de dominio.
+### Core
 
-Por lo general tengo todos los tipos dentro de esta carpeta de forma plana, o en algunas ocasiones agrupados en subcarpetas.
+Estos archivos se corresponden al núcleo interno de las arquitecturas limpias. Donde se encuentran las entidades, los casos de uso y las constantes de negocio.
+
+#### Entidades: Interfaces y tipos
+
+Como se ha comentado a lo largo de este texto, javascript, y por lo tanto typescript, son lenguajes que soportan tanto orientación a objetos como programación funcional. Para muchos programadores, especialmente aquellos con experiencia en lenguajes como Java, los objetos son la forma natural de representar las entidades de dominio. Yo mismo seguía esta aproximación cuando programava en javascript, pero gracias a los tipos, creo que tiene más sentido utilizar POJOs fuertemente tipados para representar las entidades de dominio.
+
+Esto tiene bastantes ventajas. Para empezar separamos los datos (entidades) de las operaciones que se pueden realizar sobre ellos. Además podemos beneficiarnos de características funcionales como la inmutabilidad o la facilidad para escribir pruebas automáticas. Por último y no menos importante, esta aproximación elimina mucha de la verbosidad que se genera al utilizar clases.
 
 ```ts
+// Aproximación orientada a objetos
+class User {
+  constructor(public name: string, public birthYear: number) {}
+
+  getAge() {
+    return new Date().getFullYear() - this.birthYear;
+  }
+}
+
+const user1 = new User("alice", 1990);
+const user2 = new User("bob", 1995);
+```
+
+```ts
+// Aproximación "funcional"
 export interface IUser {
   name: string;
   birthYear: number;
 }
+
+const user1 = { name: "alice", birthYear: 1990 };
+const user2 = { name: "bob", birthYear: 1995 };
 ```
 
-### Client
+#### Constantes
 
-En mi caso, cuando el servidor expone una API REST me gusta utilziar `axios` para tener un único objeto p _client_ que se encarga de la comunicación con el servidor.
-El cliente es una de las pocas excepciones en las que tendremos un objeto con estado, pero se realiza esta concesión para evitar escribir código de autenticación o cabeceras en todas las peticiones que realicemos.
-
-Al tener estado es importante que podamos sincronizarlo con el resto de la aplicación. El caso de uso más común será añadir algún tipo de token de autenticación cuando el usuario está logueado y eliminarlo cuando cierra sesión.
-
-```ts
-import axios from "axios";
-import { BASE_URL } from "constants/api";
-
-// Exportamos el cliente para que pueda ser utilizado desde el resto de la aplicación.
-
-export const client = axios.create({ baseURL: BASE_URL });
-
-// Exportamos dos funciones para que se pueda gestionar el estado del cliente
-
-export function login(token: string) {
-  client.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-}
-
-export function logout(token: string) {
-  client.defaults.headers.common["Authorization"] = undefined;
-}
-```
-
-Otra opción viable para generar el cliente podría ser graphQL o incluso gRPC, ambas autogeneran este código en gran parte.
-
-> TODO: Ejemplos con graphQL y gRPC
-
-### Repositorios
-
-En esta carpeta encontramos toda la parte de comunicación con el servidor encapsulada en funciones puras que conocen únicamente objetos de negocio.
-
-```ts
-// bookings.repository.ts
-import client from "client";
-import { EP_BOOKINGS } from "constants/endpoints";
-import IBooking from "types/IBooking";
-
-/**
- *
- */
-async function cancelBooking(id: string): Promise<IBooking> {
-  return client
-    .post(`${EP_BOOKINGS}/${id}/cancellation`)
-    .then((res) => res.data);
-}
-```
-
-En este ejemplo vemos una función `cancelarReserva` dentro del repositorio de reservas. Para cancelar una reserva únicamente hace falta el identificador de la misma `string`. Vemos además que se devuelve una promesa que se resuelve con un objeto reserva _(`IBooking`)_.
-
-## Constantes
-
-En esta carpeta se encontrarán agrupadas todas las constantes de negocio que se utilizan en la aplicación. Es importante no confundir estas constantes de negocio variables constantes definidas utilizando la palabra reservada `const`.
+En esta carpeta se encontrarán agrupadas todas las constantes de negocio que se utilizan en la aplicación. Es importante no confundir estas constantes de negocio con variables constantes definidas utilizando la palabra reservada `const`.
 
 Las constantes de negocio son valores concretos que tienen algún tipo de significado en nuestra app y se suelen identificar porque están escritas con mayúsculas y separadas por guiones bajos.
 
@@ -386,11 +358,13 @@ function checkPasswordLength(value: string): boolean {
 }
 ```
 
-## Servicios
+#### Casos de uso: Servicios
 
-En la carpeta `servicios` se encuentra toda la lógica de negocio de la aplicación. Los servicios son funciones puras, fáciles de probar que sólamente dependen de los objetos de negocio y las constantes. Pero e ningún caso del framework o de la vista.
+En los servicios se encuentra toda la lógica de negocio de la aplicación. Los servicios son archivos que exportan funciones puras que sólamente dependen de los objetos de negocio. Pero en ningún caso del framework o de la vista (regla de la dependencia).
 
-Personalmente me gusta que los servicios exporten un objeto por defecto con el nombre del servicio y que este objeto tenga dentro una serie de funciones.
+En caso de que una función crezca demasiado, se puede descomponer en funciones privadas más pequeñas dentro del mismo archivo o moverlas a un nuevo servicio que agrupe funcionalidades relacionadas. Además, al tratarse de funciones puras será muy fácil probarlas mediante tests unitarios.
+
+Los servicios deben tener un nombre significativo que representa su dominio, tratando siempre de seguir los principios de bajo acoplamiento y alta cohesión. Por ejemplo, podríamos tener un servicio `passwordService` que se encargue de todo lo relacionado con las contraseñas.
 
 ```ts
 // password.service.ts
@@ -411,7 +385,7 @@ export default {
 };
 ```
 
-Este export por defecto tiene dos ventajas importantes: Por un lado para usar las funciones hay que especificar a qué servicio pertenecen, imaginemos que tuviesemos dos funciones `checkLength` en dos servicios diferentes, si no especificamos a qué servicio pertenece cada una, no sabremos cuál es la que se está utilizando.
+> Nota: Personalmente me gusta que los servicios exporten un objeto por defecto con el nombre del servicio y que este objeto tenga dentro una serie de funciones. Aunque esto puede suponer algunas desventajas (tree shaking) considero que el cógido mejora su legibilidad si se agrupan las funciones dentro de un espacio de nombres.Este export por defecto tiene dos ventajas importantes: Por un lado para usar las funciones hay que especificar a qué servicio pertenecen, imaginemos que tuviesemos dos funciones `checkLength` en dos servicios diferentes, si no especificamos a qué servicio pertenece cada una, no sabremos cuál es la que se está utilizando.
 
 ```ts
 // En primer lugar tendríamos una colisión de nombres que habría que solucionar
@@ -420,11 +394,11 @@ import { checkLength } from "user.service";
 
 // ... imaginemos un archivo relativamente grande
 
-// Al llegar a esta linea es más complicado saber cuñal se esta utilizando.
+// Al llegar a esta linea es más complicado saber cual se esta utilizando.
 checkLength("123456");
 ```
 
-Ahora comparémoslo con:
+Este problema se agrava cuanto más crece la aplicación y se ve más claro con nombres de funciones comúnes como `get` `check` ...etc. Ahora comparémoslo con el mismo archivo, donde los servicios se importan con un espacio de nombres:
 
 ```ts
 import passwordService from "password.service";
@@ -432,11 +406,11 @@ import userService from "user.service";
 
 // ... imaginemos un archivo relativamente grande
 
-// Al llegar a esta linea es más fácil saber cuál se esta utilizando.
+// Al llegar a esta linea se sabe perfectamente que se está utilizando la función checkLength del servicio passwordService
 passwordService.checkLength("123456");
 ```
 
-Por otro lado, al tratarse de funciones puras son fáciles de probar unitariamente:
+La otra gran ventaja que tienen los servicios es que son funciones puras, fáciles de probar, de entender y de descomponer en funciones más pequeñas.
 
 ```ts
 describe("passwordService", () => {
@@ -459,7 +433,7 @@ describe("passwordService", () => {
 });
 ```
 
-Y al al tener un default export son fácilmente reemplazables por mocks en los tests.
+Otra ventaja de tener un export por defecto es que los servicios son muy fáciles de reemplazar por dobles de pruebas. Por ejemplo, si queremos probar una función que utiliza el servicio de contraseñas, podemos hacer que este devuelva siempre `true` y así poder probar la función sin tener que preocuparnos por la lógica del servicio:
 
 ```ts
 import passwordService from "password.service";
@@ -476,20 +450,127 @@ test("some test that uses passwordService", () => {
 
 Este es un ejemplo relativamente sencillo, pero hay casos en los que los servicios son más complicados y puede ser muy útil poder reemplazarlo por un doble de pruebas. En todo caso, tal y como se explica en el libro de `frontend-testing`, no conviene abusar de dobles de pruebas.
 
-## Queries y mutaciones
+### Aplicación
 
-Una de mis librerias favoritas en el mundo del frontend es [tanstack-query](https://tanstack.com/query/latest/). Esta librería nos permite definir queries y mutaciones, cachear los resultados de las queries y refrescarlos de forma automática cuando cambian los datos.
+En estos archivos encontramos todos los _detalles de implementación_ necesarios para el correcto funcionamiento de la aplicación como la persistencia, la comunicación con el servidor y la interfaz de usuario.
 
-- Una query es: _una dependencia declarativa de un origen de datos asíncrono que está vinculada a una clave única_
-- Una mutación es: Lo mismo pero con la diferencia de que las mutaciones pueden contener efectos secundarios.
+La regla de la dependencia también se aplica en esta sección, de forma que las vistas y el framework se encuentran en la capa más externa y las capas de acceso a datos, como los repositorios, se encuentran en la capa más interna totalmente agnósticas del framework y de los detalles de implementación de la vista gracias a que los controladores actúan como una capa intermedia.
 
-El objetivo de este libro no es explicar en profundidad el funcionamiento de tanstack-query, pero por lo que recomiendo al lector que lea la documentación oficial de la librería y entienda sus ventajas y casos de uso.
+#### Client
 
-## Controladores
+El cliente es el objeto que se encarga de comunicarse con el servidor. Dado que frecuentemente tendremos que realizar algún tipo de autenticación, como por ejemplo añadir cabeceras a las peticiones, el cliente será uno de los pocos objetos que tendrá estado en nuestra aplicación.
 
-Un controlador es la pieza que une la vista con el resto del código, concretamente las queries, mutaciones y servicios.
+Herramientas como `axios` permiten crear una única instancia de un objeto cliente y permiten añadir interceptores que se ejecutan antes de cada petición para por ejemplo añadir cabeceras de autenticación.
 
-En React y en Vue, los controladores pueden implementarse mediante los conocidos como `hooks`. Personalmente por cada vista me gusta tener asociado un hook que expondrá todas las variables y funciones que esta necesite.
+```ts
+import axios from "axios";
+import { BASE_URL } from "constants/api";
+
+// Exportamos el singleton "client" para que pueda ser utilizado desde el resto de la aplicación.
+
+export const client = axios.create({ baseURL: BASE_URL });
+
+// Exportamos dos funciones para que se pueda gestionar el estado del cliente
+
+export function login(token: string) {
+  client.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+}
+
+export function logout(token: string) {
+  client.defaults.headers.common["Authorization"] = undefined;
+}
+```
+
+En ocasiones podemos tener un cliente que utiliza tecnologías como `graphQL`.
+
+```ts
+import { ApolloClient, InMemoryCache } from "@apollo/client";
+
+// Exportamos un único objeto cliente que se puede utilizar desde el resto de la aplicación
+export const client = new ApolloClient({
+  // Exaple url
+  uri: "www.example.com/graphql",
+  cache: new InMemoryCache(),
+});
+```
+
+#### Repositorios
+
+Los repositorios son una serie de servicios que se encargan de realizar operaciones CRUD sobre una fuente de datos. Por ejemplo, podríamos tener un repositorio `bookingsRepository` que nos permita crear, leer, actualizar y eliminar reservas.
+
+Los repositorios únicamente conocen al cliente dentro de la capa de aplicación y a los objetos de negocio y servicios dentro del core. Los repositorios son abstracciones que nos permiten desacoplar el resto de la aplicación de los detalles de implementación de la persistencia. Además pueden actuar como adaptadores transformando los objetos externos a la app devueltos por el servidor, en objetos de negocio conocidos por la aplicación.
+
+```ts
+// bookings.repository.ts
+import client from "client";
+import { EP_BOOKINGS } from "constants/endpoints";
+import IBooking from "types/IBooking";
+
+/**
+ * Función que permite obtener un listado de reservas.
+ * Devuelve una promesa que se resuelve con un array de reservas.
+ * Además, transforma el objeto devuelto por el servidor (raw) en un objeto de negocio (IBooking)
+ * Observese que init pasa a ser start y finish_date pasa a ser end.
+ */
+async function list(): Promise<Array<IBooking>> {
+  return client.get(EP_BOOKINGS)
+    .then(res => res.data)
+    .then(raw => raw.bookings.map(booking => ({...boking, start: new Date(booking.init), end: new Date(booking.finish_date)});
+}
+
+/**
+ * El repositorio también permite realizar operaciones como cancelar una reserva.
+ */
+async function cancelBooking(id: string): Promise<IBooking> {
+  return client
+    .post(`${EP_BOOKINGS}/${id}/cancellation`)
+    .then((res) => res.data);
+}
+```
+
+#### Queries y mutaciones
+
+Como hemos visto anteriormente, muchas de las funcionalidades expuestas en los repositorios son asíncronas. Por ejemplo, cuando queremos obtener un listado de reservas, tenemos que realizar una petición al servidor y esperar a que este nos devuelva los datos. Muchos programadores ignoran esta asincronía y sus aplicaciones no funcionan correctamente cuando la conexión a internet es lenta o cuando el servidor tarda en responder.
+
+Estas operaciones asíncronas pueden clasificarse en dos grandes grupos: Operaciones que solicitan datos al servidor y operaciones que causan modificaciones en los datos del servidor. Además estas operaciones pueden estar en tres estados diferentes:
+
+- **Loading**: La operación está en curso y todavía no se ha resuelto.
+- **Success**: La operación se ha resuelto correctamente.
+- **Error**: La operación ha fallado.
+
+Manejar correctamente todos estos estados puede suponer un gran esfuerzo y es muy fácil cometer errores. Por suerte, existen librerías como [tanstack-query](https://tanstack.com/query/latest/) que nos permiten gestionar de forma sencilla la asincronía y los diferentes estados de las operaciones. El objetivo de este libro no es explicar en profundidad el funcionamiento de tanstack-query, pero por lo que recomiendo al lector que lea la documentación oficial de la librería y entienda sus ventajas y casos de uso.
+
+Para el caso que nos ocupa, basta con decir que las queries y las mutaciones son funciones que permiten realizar tareas asíncronas de forma sencilla, manejando automáticamente los diferentes estados de la operación. Además tansctack-query nos permite definir un sistema de caché que nos permite recargar o invalidar datos según sea necesario.
+
+Por ejemplo, si tenemos una query para listar reservas `useListBookings` y una mutación para crear una reserva `useCreateBooking` puede ser interesante que cada vez que se genere una nueva reserva se vuelva a ejecutar la query para actualizar la lista de reservas.
+
+```tsx
+// booking.queries.ts
+import { useQuery, useMutation } from "@tanstack/react-query";
+import bookingsRepository from "@/repositories/bookings.repository";
+
+export function useListBookings() {
+  return useQuery({
+    queryKey: ["bookings", 'list']
+    queryFn: bookingsRepository.list,
+  });
+}
+
+export function useCreateBookingMutation() {
+  return useMutation({
+    mutationFn: bookingsRepository.create,
+    onSuccess: () => {
+      queryClient.invalidateQueries(["bookings", 'list']);
+    },
+  });
+}
+```
+
+#### Controladores
+
+Un controlador es la pieza que une la vista con el resto del código, concretamente las queries, mutaciones y servicios. En React y en Vue, los controladores pueden implementarse mediante los conocidos como `hooks` y personalmente me gusta tener asociado a cada vista un hook que expondrá todas las variables y funciones que esta necesite.
+
+Los controladores tendrán funciones privadas auxiliares para realizar tareas como la validación de datos o la gestión de errores. También se apoyarán en las querys y en las mutaciones para realizar las tareas asíncronas mencionadas anteriormente.
 
 ```ts
 function ChangePasswordComponent() {
@@ -533,6 +614,8 @@ function useChangePasswordComponent() {
 
 Por su parte el hook (controlador), no sabe nada de lo que sucede en la vista y se limita a guardar una variable `password` y ofrecer una función `handleChange` que puede ser utilizada por una vista para actualizar el valor de la variable `password`.
 Destacar también que passwordError no se guarda en un estado, si no que se calcula a partir del estado `password` utilizando el servicio de contraseñas. De cómo gestionar correctamente el estado se hablará en otra sección del este libro.
+
+#### Vistas y componentes
 
 ## Componentes con estado y componentes puros.
 
