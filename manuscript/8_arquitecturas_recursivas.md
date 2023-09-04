@@ -568,11 +568,12 @@ export function useCreateBookingMutation() {
 
 #### Controladores
 
-Un controlador es la pieza que une la vista con el resto del código, concretamente las queries, mutaciones y servicios. En React y en Vue, los controladores pueden implementarse mediante los conocidos como `hooks` y personalmente me gusta tener asociado a cada vista un hook que expondrá todas las variables y funciones que esta necesite.
+Un controlador es la pieza que une la vista con el resto del código, concretamente las consultas, mutaciones y servicios. Tanto en React como en Vue, los controladores pueden implementarse mediante lo que se conocen como `hooks`. Personalmente, me gusta asociar a cada vista un `hook` que exponga todas las variables y funciones que esta requiera.
 
-Los controladores tendrán funciones privadas auxiliares para realizar tareas como la validación de datos o la gestión de errores. También se apoyarán en las querys y en las mutaciones para realizar las tareas asíncronas mencionadas anteriormente.
+Los controladores contarán con funciones privadas auxiliares destinadas a realizar tareas como la validación de datos o la gestión de errores. Además, se apoyarán en las queries y las mutaciones para llevar a cabo las tareas asíncronas mencionadas anteriormente.
 
 ```ts
+// change_password.page.ts
 function ChangePasswordComponent() {
   const { password, handleChange, passwordError } =
     useChangePasswordComponent();
@@ -590,12 +591,16 @@ function ChangePasswordComponent() {
 }
 ```
 
-En este ejemplo vemos un componente de react que tiene un input para introducir la contraseña y un mensaje de error que se muestra cuando la contraseña es demasiado corta. En el componente vemos que la mayoría del código se centra en el la vista (HTML) y que el comportamiento `handleChange` y las variables `password` y `passwordError` nos vienen dadas por el hook `useChangePasswordComponent`.
+En este ejemplo, observamos un componente de React que presenta un `input` para ingresar la contraseña y un mensaje de error que se muestra cuando la contraseña es demasiado corta. En el componente, notamos que gran parte del código se centra en la vista (HTML). El comportamiento definido por `handleChange`, así como las variables `password` y `passwordError`, son proporcionadas por el hook `useChangePasswordComponent`.
+
+Esta forma de estructurar el código permite desacoplar la vista de cualquier tipo de lógica, logrando una arquitectura limpia que tiene la vista en la capa más externa y se conecta con el resto de la aplicación a través de los controladores. Por su parte el controlador tendría este aspecto:
 
 ```ts
+// change_password.controller.ts
+
 import passwordService from "services/password.service";
 
-function useChangePasswordComponent() {
+export function useChangePasswordComponent() {
   const [password, setPassword] = useState("");
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -612,12 +617,39 @@ function useChangePasswordComponent() {
 }
 ```
 
-Por su parte el hook (controlador), no sabe nada de lo que sucede en la vista y se limita a guardar una variable `password` y ofrecer una función `handleChange` que puede ser utilizada por una vista para actualizar el valor de la variable `password`.
-Destacar también que passwordError no se guarda en un estado, si no que se calcula a partir del estado `password` utilizando el servicio de contraseñas. De cómo gestionar correctamente el estado se hablará en otra sección del este libro.
+Vemos que el controlador no tiene conocimiento de lo que sucede en la vista y simplemente mantiene una variable reactiva `password` y proporciona una función `handleChange` que la vista puede utilizar para actualizar el valor de `password`. Es importante mencionar que `passwordError` no se almacena en un estado, sino que se calcula dinámicamente a partir del estado de `password` utilizando el servicio de contraseñas.
 
 #### Vistas y componentes
 
-## Componentes con estado y componentes puros.
+Por último, en la capa más externa de la arquitectura se encuentran las vistas. Las vistas son componentes cuya función principal es renderizar la UI. En el caso de React, las vistas son componentes funcionales que reciben los datos y las funciones que necesitan a través de sus propiedades.
+
+Idealmente la vista no debería tener ningún tipo de lógica y esta debería estar encapsulada en los controladores, sin embargo en la práctica las vistas tendrán lo que se conoce como `lógica de vista` para mostrar u ocultar elementos en función a ciertos datos o iterar sobre una lista de elementos para renderizarlos.
+
+```tsx
+// calendar_events.page.tsx
+
+export default function CalendarEvents() {
+  const { events, isLoading } = useCalendarEvents();
+
+  if (isLoading) {
+    return <AppLoader />;
+  }
+
+  return (
+    <div>
+      {events.map((event) => (
+        <EventItem key={event.id} event={event} />
+      ))}
+    </div>
+  );
+}
+```
+
+En este ejemplo vemos un componente `CalendarEvents` que utiliza el controlador para obtener una lista de eventos `events` y una variable `isLoading` que determina si se están cargando datos.
+
+En este caso la vista tiene una lógica muy sencilla que consiste en mostrar un loader mientras se cargan los datos y una lista de eventos cuando los datos se han cargado. Cuando estamos ante lógicas más complejas, es recomendable extraer la lógica de vista para mantenerla lo más sencilla posible.
+
+##### Componentes con estado
 
 Uno de los objetivos fundamentales de la arquitectura del software es definir cómo se organiza la gestión de estado. Este tema se explicará de forma detallada en su sección correspondiente. Por ahora, basta con decir que podemos distinguir dos tipos de componentes: Componentes con estado y componentes "puros". A grandes rasgos podemos decir que los componentes puros son aquellos cuya UI resultante depende exclusivamente de sus propiedades.
 
@@ -630,16 +662,17 @@ function Saludar(props: PropsWithChildren<{ name: string }>) {
 Este componente tiene un comportamiento determinista que depende exclusivamente del valor de `nombre`:
 
 ```tsx
-<Saludar nombre="iago" /> // => <div>Hola iago</div>
-<Saludar nombre="juan" /> // => <div>Hola juan</div>
+<Saludar nombre="alice" /> // => <div>Hola alice</div>
+<Saludar nombre="bob" /> // => <div>Hola bob</div>
 ```
 
-Por el contrario podríamos crear un componente `Counter` que tiene un estado interno que se incrementa cada vez que se hace click en un botón.
+Por el contrario podríamos crear un componente `Counter` que tiene un estado interno que se incrementa cada vez que se hace click en un botón:
 
 ```tsx
 function Counter() {
   // Para complicarlo mas, se inicializa con un valor aleatorio entre 0 y 100
   const [count, setCount] = useState(Math.floor(Math.random() * 100));
+
   return (
     <div>
       <button onClick={() => setCount(count + 1)}>Increment</button>
@@ -649,20 +682,21 @@ function Counter() {
 }
 ```
 
+Al renderizar el Counter es imposible saber el valor que tendrá el contador:
+
 ```tsx
-// Al renderizar el Counter es imposible saber el valor que tendrá el contador
 <Counter /> // => <div><button>Increment</button><span>???</span></div>
 ```
 
-Este ejemplo puede parecer trivial, pero el problema aquí es que estamos creando una relación oculta entre el estado y la UI resultante. Imaginemos el kaos que esto puede suponer encontrar un error causado por un estado incorrecto en una aplicación con un árbol de más de 1000 componentes todos interactuando entre ellos.
+Este ejemplo puede parecer trivial, pero el problema radica en que estamos estableciendo una relación oculta entre el estado y la UI resultante. Imaginemos el caos que podría representar encontrar un error originado por un estado incorrecto en una aplicación con un árbol de más de 1000 componentes, todos interactuando entre sí.
 
-Que los componentes tengan estado no es malo de por sí, pero es importante aplicar una serie de normas para hacer que las dependencias sean tan explícitas y claras como sea posible. La norma general dice:
+No es intrínsecamente malo que los componentes tengan estado, pero es esencial seguir ciertas normas para que las dependencias sean lo más explícitas y claras posible. La norma general sugiere:
 
-**Manten el estado lo más cerca posible de la UI que lo utiliza. En caso de que dos componentes compartan el mismo estado, muévelo al primer componente padre e inyéctalo mediante atributos**
+**Mantén el estado lo más cerca posible de la UI que lo utiliza. Si dos componentes comparten el mismo estado, trasládalo al primer componente padre e inyéctalo mediante atributos.**
 
-### Componentes puros
+##### Componentes puros
 
-Cualquier componente con estado puede transformarse en un componente funcional de forma sencilla siguiendo los siguientes pasos:
+Cualquier componente con estado puede transformarse en un componente funcional (puro) de forma sencilla siguiendo los siguientes pasos:
 
 1. Identificar el estado que se utiliza en el componente.
 2. Identificar los métodos que modifican el estado.
@@ -683,6 +717,7 @@ function CounterContainer() {
 /**
  * Componente puro que recibe el estado y los métodos como atributos.
  * No tiene estado interno y su resultado depende exclusivamente de sus propiedades.
+ * Emite eventos que el componente contendedor puede utilizar para modificar el estado.
  */
 function Counter(
   props: PropsWithChildren<{ count: number; increment: () => void }>
@@ -696,7 +731,7 @@ function Counter(
 }
 ```
 
-Trabajar con componentes puros tiene una serie de ventajas. Para empezar un componente puro es muy fácil de probar unitariamente. Basta con renderizarlo con un conjunto de propiedades conocidas y comprobar que el resultado cumple con lo esperado. Para probar los callbacks bastaría con comprobar que se ejecutan cuando el usuario interactua con el componente de una forma determinada.
+Trabajar con componentes puros ofrece varias ventajas. Para comenzar, un componente puro es muy sencillo de probar unitariamente. Simplemente hay que renderizarlo con un conjunto de propiedades conocidas y verificar que el resultado sea el esperado. Para probar los _callbacks_, basta con asegurarse de que se ejecuten cuando el usuario interactúa con el componente de una manera específica.
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -715,9 +750,9 @@ test("Counter call the increment spy when the increment button is clicked", asyn
 });
 ```
 
-Es importante recordar que en muchas ocasiones no es complicado realizar los tests desde el componente contenedor y si se da el caso, es preferible hacerlo desde ahí porque los tests deben de parecerse tanto como sea posible al código de producción y esto implica evitar en la medida de lo posible el uso de test doubles.
+Es importante recordar que, en muchas ocasiones, no resulta complicado realizar las pruebas desde el componente contenedor. Si ese es el caso, es preferible hacerlo desde ese punto. Esto se debe a que los tests deben parecerse, en la medida de lo posible, al código de producción, lo que implica minimizar el uso de "test doubles" o dobles de prueba.
 
-En este caso particular el único reto es conocer el estado inicial, pero podemos inyectar un stub en el método `Math.random` para que siempre devuelva el mismo valor y así poder predecir el valor inicial del contador en el entorno del test. Sabiendo esto, podemos probar el componente contenedor de la siguiente forma:
+En este escenario específico, el principal desafío radica en conocer el estado inicial. Sin embargo, podemos inyectar un _stub_ en el método `Math.random` para que siempre retorne el mismo valor. De esta manera, podremos predecir el valor inicial del contador dentro del entorno de prueba. Conociendo esto, es posible probar el componente contenedor de la siguiente manera:
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -736,4 +771,4 @@ test('Counter should render "123" when count is 123', async () => {
 });
 ```
 
-De nuevo y como en casi todo cuando hablamos de ingeniería, no se debe aplicar ciegamente y transformar absolutamente todos nuestros componentes en compontentes puros con un container. Incluso [Dan Avramov reniega parcialmente](https://medium.com/@dan_abramov/smart-and-dumb-components-7ca2f9a7c7d0 de esta práctica] por considerar que la gente la aplica de forma dogmática y sin sentido.
+De nuevo, y como ocurre en muchos aspectos de la ingeniería, no se debe aplicar una regla de manera ciega y convertir todos nuestros componentes en componentes puros con un contenedor. Incluso [Dan Abramov reniega parcialmente de esta práctica](https://medium.com/@dan_abramov/smart-and-dumb-components-7ca2f9a7c7d0) porque considera que la gente la aplica de forma dogmática y sin sentido.
