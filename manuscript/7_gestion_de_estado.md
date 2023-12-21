@@ -1,6 +1,6 @@
 # Gestión de Estado
 
-La gestión del estado es uno de los desafíos más significativos a los que se enfrentan los desarrolladores frontend. La falta de directrices claras en este aspecto puede llevar a un proyecto al fracaso y generar frustración y desmotivación entre quienes trabajan en él, ya que cada tarea pequeña puede convertirse en un problema de gran magnitud.
+La gestión del estado es uno de los desafíos más significativos a los que se enfrentan los desarrolladores frontend. La falta de directrices claras en este aspecto pueden hacer que un proyecto fracase y generar frustración y desmotivación entre quienes trabajan en él, ya que cada tarea pequeña puede convertirse en un problema de gran magnitud.
 
 Entre las consecuencias más habituales de una mala gestión del estado se incluyen una experiencia de usuario deficiente, problemas para mantener el código y un rendimiento deficiente de la aplicación.
 
@@ -19,7 +19,7 @@ Podemos entonces concluir que una de las funciones del frontend es actuar como i
 ```$
 f(S) = UI
 f(v_{1},v_{2}...v_{n}) = UI
-```$
+```
 
 O expresado en lenguaje formal:
 
