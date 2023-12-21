@@ -14,7 +14,7 @@ En última instancia, podríamos considerar que todas estas variables no son má
 
 Por ejemplo, el dinero en nuestra cuenta bancaria es el valor concreto de una variable almacenada en formato binario en el sistema del banco. Cuando una persona desea conocer su saldo, puede hacerlo a través de diversas interfaces. Puede llamar por teléfono al banco, utilizar un asistente de voz conectado a su cuenta, solicitar que le envíen un fax o consultar el saldo en la página web del banco. En todos estos casos, las interfaces cumplen una función similar: transformar ese valor binario que representa el saldo en información interpretable por el usuario.
 
-Podemos entonces concluir que una de las funciones del frontend es actuar como intermediario y traductor. El frontend desempeña la función mágica de transformar un conjunto de valores de variables `v_{1}, v_{2}...v_{n}`$ o estado, `S`$ en una interfaz web con la que el usuario puede interactuar de manera sencilla `UI`$
+Podemos entonces concluir que una de las funciones del frontend es actuar como intermediario y traductor. El frontend desempeña la función mágica de transformar un conjunto de valores de variables `v_{1}, v_{2}...v_{n}`{format: latex} o estado, `S`{format: latex} en una interfaz web con la que el usuario puede interactuar de manera sencilla `UI`{format: latex}
 
 ```$
 f(S) = UI
