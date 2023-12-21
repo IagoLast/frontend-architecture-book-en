@@ -12,9 +12,9 @@ En el contexto de una aplicación web, el estado puede definirse como _los valor
 
 En última instancia, podríamos considerar que todas estas variables no son más que valores binarios almacenados en computadoras. Dado que estos valores binarios son difíciles de interpretar y generar por las personas, surgen las llamadas _interfaces humano-máquina_ para facilitar esta interacción.
 
-Por ejemplo, el dinero en nuestra cuenta bancaria es el valor concreto de una variable almacenada en formato binario en el sistema del banco. Cuando una persona desea conocer su saldo, puede hacerlo a través de diversas interfaces. Puede llamar por teléfono al banco, utilizar un asistente de voz conectado a su cuenta, solicitar que le envíen un fax o consultar el saldo en la página web del banco. En todos estos casos, las interfaces cumplen una función similar: transformar ese valor binario que representa el saldo en información interpretable por el usuario.
+Por ejemplo, el dinero en una cuenta bancaria es el valor concreto de una variable almacenada en formato binario en el sistema del banco. Cuando una persona desea conocer su saldo, puede hacerlo a través de diversas interfaces. Puede llamar por teléfono al banco, utilizar un asistente de voz conectado a su cuenta, solicitar que le envíen un fax o consultar el saldo en la página web del banco. En todos estos casos, estas interfaces cumplen una función similar: transformar ese valor binario que representa el saldo en información interpretable por el usuario.
 
-Podemos entonces concluir que una de las funciones del frontend es actuar como intermediario y traductor. El frontend desempeña la función mágica de transformar un conjunto de valores de variables `v_{1}, v_{2}...v_{n}`{format: latex} o estado, `S`{format: latex} en una interfaz web con la que el usuario puede interactuar de manera sencilla `UI`{format: latex}
+Podemos en base a todo lo anterior decir que una de las funciones del frontend es actuar como intermediario y traductor. El frontend desempeña la función mágica de transformar un conjunto de valores de variables `v_{1}, v_{2}...v_{n}`$ o estado, `S`$ en una web con la que el usuario puede interactuar de manera sencilla `UI`$
 
 ```$
 f(S) = UI
@@ -23,15 +23,23 @@ f(v_{1},v_{2}...v_{n}) = UI
 
 O expresado en lenguaje formal:
 
-> El frontend tiene una función $$f$$ que toma como argumento un estado $$S$$, compuesto por un conjunto de valores $$v_{1},v_{2}...v_{n}$$ y devuelve una interfaz $$UI$$ con la que el usuario puede interactuar.
+> El frontend tiene una función `f`$ que toma como argumento un estado `S`$, compuesto por un conjunto de valores `v_{1},v_{2}...v_{n}`$ y devuelve una interfaz `UI`$ con la que el usuario puede interactuar.
 
 Un siguiente paso en esta reflexión es preguntarse ¿Qué son y de dónde vienen los valores de esas valores? ¿Cómo se generan? ¿Cómo se modifican? ¿Cómo se almacenan y cómo se recuperan?
 
-En su conjunto, estos valores estarán almacenados en variables. Las variables son uno de los primeros conceptos que se abordan en cualquier curso de programación. Las variables no son mas que nombres que damos a los datos y que podemos clasificar de diferentes formas. En nuestro caso vamos a clasificarlas según su origen en valores estáticos o hard-coded y valores dinámicos.
+Poniendo un ejemplo concreto. En una aplicación bancaria, el saldo disponible será un número que se obtiene asíncronamente desde el backend, el lenguaje del navegador será otro valor que nos inyecta automáticamente, la posición del ratón, el elemento con el foco, si un menu es visible o está oculto, la url en la que se encuenra el usuario... Todos estos valores forman parte del estado de la aplicación y todos ellos pueden cambiar en cualquier momento y provocar que la interfaz de usuario cambie.
 
-### Valores "hard-coded"
+Una de las tareas de la arquitectura del software es entender cómo representar correctamente el estado de una aplicación y cómo guardarlo de forma que el software resultante sea sencillo de mantener.
 
-En primer lugar, tenemos los valores "hard-coded". Estos valores no son variables en el sentido tradicional de la palabra, ya que no cambian durante la ejecución del programa. No obstante han de ser tenidos en cuenta como parte del estado según la definición anterior. Dentro de los valores "hard-coded" o estáticos, distinguimos a su vez dos categorías: Las `constantes de dominio` y el propio código.
+## Tipos de variables de estado
+
+En el apartado anterior hemos definido el estado de una aplicación como el conjunto de valores de un conjunto de variables en un instante determinado. Ahora vamos a profundizar en este concepto y vamos a clasificar las variables de estado en dos grandes grupos: valores estáticos y valores dinámicos.
+
+Los valores estáticos se llaman así porque no cambian durante la ejecución del programa y es necesario publicar una nueva versión del software para modificarlos. Por otra parte, los valores dinámicos son aquellos que cambian durante la ejecución del programa y que pueden ser modificados por el usuario o por el propio programa en cualquier momento.
+
+### Valores estáticos
+
+En primer lugar, tenemos los valores estáticos o valores _"hard-coded"_. Estos valores no son variables en el sentido tradicional de la palabra, ya que no cambian durante la ejecución del programa. No obstante han de ser tenidos en cuenta como parte del estado según la definición anterior. Dentro de los valores "hard-coded" o estáticos, distinguimos a su vez dos categorías: Las `constantes de dominio` y el propio código.
 
 ```tsx
 const BASE_URL = process.env.BASE_URL || "https://api.example.com";
@@ -55,9 +63,9 @@ Un ejemplo podría ser la URL de una API REST o el número máximo de elementos 
 
 #### Código fuente
 
-Aunque pueda resultar contraintuitivo, el propio código de una aplicación es una variable importante a tener en cuenta dentro del estado S y es además la variable que se modifica con más frecuencia para para corregir errores.
+Aunque pueda resultar contraintuitivo, el propio código de una aplicación es una _variable_ importante a tener en cuenta dentro del estado _S_ y es además la variable que se modifica con más frecuencia para para corregir errores.
 
-Supongamos un ejemplo, tenemos un programa cuya única funcionalidad es saludar al usuario. Para ello se escribe un componente Hello que recibe un nombre y devuelve un saludo:
+Supongamos un ejemplo, tenemos un programa cuya única funcionalidad es saludar al usuario. Para ello se escribe un componente `Hello` que recibe un nombre y devuelve un saludo:
 
 ```tsx
 const Hello1 = ({ name }: { name: string }) => (
@@ -71,15 +79,15 @@ const Hello2 = ({ name }: { name: string }) => (
 
 Como podemos ver en ambos componentes el saludo es diferente. En el primer caso se utiliza la palabra "Hola" y en el segundo caso se utiliza la palabra "Bienvenido". Si el programador desea cambiar el saludo, tendrá que modificar el código fuente de la aplicación.
 
-Vemos por tanto que de forma implícita, el código fuente es una variable que forma parte del estado S de la aplicación y que cambios en el mismo pueden provocar cambios en la interfaz de usuario.
+Vemos por tanto que de forma implícita, el código fuente es una variable que forma parte del estado _S_ de la aplicación y que cambios en el mismo pueden provocar cambios en la interfaz de usuario.
 
 ### Valores Dinámicos
 
-Además de los valores estáticos o `hard-coded`, identificamos las variables dinámicas, cuyo valor se conoce exclusivamente en tiempo de ejecución y no depende directamente del programador. Dentro de este grupo, podemos distinguir:
+Además de los valores estáticos o `hard-coded`, identificamos las variables dinámicas, cuyo valor se conoce exclusivamente en tiempo de ejecución y no depende directamente del programador. Dentro de este grupo, podemos distinguir: Variables de sistema, variables de servidor y variables de usuario.
 
 #### Variables de sistema
 
-Incluyen todas aquellos valores que dependen del sistema en el que se ejecute el programa. Por ejemplo el idioma, la fecha y hora, la versión del navegador y del sistema operativo, o el tamaño de pantalla. Dentro de este grupo incluimos tambien a todas aquellas variables presentes en el navegador como `cookies` o `localStorage`
+Incluyen todas aquellos _valores que dependen del sistema en el que se ejecute el programa_. Por ejemplo el idioma, la fecha y hora, la versión del navegador y del sistema operativo, o el tamaño de pantalla. Dentro de este grupo incluimos tambien a todas aquellas variables presentes en el navegador como `cookies` o `localStorage`
 
 #### Variables de servidor
 
@@ -89,38 +97,40 @@ Se refiere a todos los valores que generalmente se almacenan en una base de dato
 
 Son los valores que el usuario introduce en la aplicación, como texto en formularios, opciones de selección, interacciones con elementos de la interfaz de usuario o incluso la posición del puntero del ratón.
 
-### ¿ Por qué analizar el estado ?
+### ¿Por qué analizar el estado?
 
 LLegados a este punto es probable que el lector se este preguntando a donde nos lleva este ejercicio tan teórico.
 
-Como se ha mencionado, la tarea del frontend es transformar un estado en una interfaz de usuario _(UI)_. Por lo tanto, verificar el comportamiento de un frontend es tan "simple" como comprobar que, dado un estado _S_ formado por un conjunto de variables _{v1,v2,v3...vn}_ el resultado _(UI)_ es el esperado.
+Como se ha mencionado, la tarea del frontend es transformar un estado en una interfaz de usuario `UI`$. Por lo tanto, verificar el comportamiento de un frontend es tan "simple" como comprobar que, dado un estado `S`$ formado por un conjunto de variables `{v1,v2,v3...vn}`$ el resultado `UI`$ es el esperado.
 
-```md
+```$
 frontend(app, estado) = interfaz
 ```
 
 La tarea del programador es modificar una pequeña parte de este estado para que el resultado final sea el esperado. Si lo pensamos, cada programa, cada estado dinámico y cada interfaz gráfica pueden representarse como números enteros. Todos ellos estarán almacenados en la memoria del ordenador en algún momento, y por lo tanto, todos ellos pueden representarse con un conjunto arbitrario de unos y ceros, y por lo tanto, con un número.
 
-Sabiendo esto, podríamos decir que una de las tareas del programador es encontrar la función App que dado cualquier conjunto de valores concreto $S$ genere la interfaz de usuario $UI$ adecuada:
+Sabiendo esto, podríamos decir que una de las tareas del programador es encontrar la función App que dado cualquier conjunto de valores concreto `S`$ genere la interfaz de usuario `UI`$ adecuada:
 
-```
+```$
 App(S) = UI
 ```
 
 Para demostrar que el software es correcto y que funciona perfectamente en todos los casos podríamos aplicar la fuerza bruta y comprobar que para cada posible estado S, la interfaz obtenida es la esperada. El problema es que el número de valores posibles de S es infinito por lo que tenemos que aplicar toda nuestra inteligencia para tomar atajos y reducirlo. Es aquí donde entran en juego las principales ideas de este texto.
 
-Tenemos que encontrar el subconjunto de valores relevantes del estado que afectan a la UI y comprobar que para todos los casos el programase comporta de la forma esperada.
+Una de las funciones principales de la arquitectura de software es facilitar a los programadores la tarea de encontrar el subconjunto de valores relevantes del estado que afectan a la UI y comprobar que para todos los casos el programase comporta de la forma esperada.
 
-Veámoslo con un ejemplo sencillo: Imaginemos que tenemos que escribir un programa que muestre por pantalla un encabezado `h1` con el texto "SEGURO" si el navegador usa HTTPS y "INSEGURO" en cualquier otro caso.
+Veámoslo con un ejemplo sencillo: Imaginemos que tenemos que escribir un programa que muestre por pantalla un encabezado `h1` con el texto `"SEGURO"` si el navegador usa HTTPS y `"INSEGURO"` en cualquier otro caso.
 
 Cómo podemos ver, en la propia definición del problema ya tenemos una pista de que variables de estado son relevantes para este programa. En este caso, la única variable de estado que afecta al resultado es el protocolo de la url del navegador.
 
 ```tsx
 function App1() {
   const protocol = window.location.protocol;
+
   if (protocol === "https") {
     return <h1>SEGURO</h1>;
   }
+
   return <h1>INSEGURO</h1>;
 }
 ```
@@ -131,7 +141,7 @@ Podemos abstraernos de ellas y asumir que la única variable que nos importa en 
 
 Siguiendo este razonamiento podríamos preguntarnos. ¿Qué posibles valores puede tener una url? ¿Cómo se va a comportar el programa en cada uno de esos casos? ¿Tiene sentido que probemos todas las infinitas urls que se pueden construir o es suficiente con que probemos dos casos representativos?
 
-En este caso nos basta probar únicamente dos casos: Una url cuyo protocolo es `https` y otra cuyo protocolo es `http`. Si el programa funciona correctamente en estos dos casos, podemos asumir que funciona correctamente en todos los casos.
+En este caso nos basta probar únicamente dos casos: Una url cuyo protocolo es `https` y otra cuyo protocolo es `http`. Si el programa funciona correctamente en estos dos casos, es razonable asumir que funciona correctamente en todos los casos.
 
 ```md
 v1 (url) | UI
@@ -139,23 +149,22 @@ https://www.google.com | <h1>SEGURO</h1>
 http://www.google.com | <h1>INSEGUROv</h1>
 ```
 
-Siendo formales, para demostrar que el sistema funciona, es suficiente con elegir un elemento representativo de cada [clase de equivalencia](https://es.wikipedia.org/wiki/Clase_de_equivalencia) y comprobar que el programa se comporta de la forma esperada.
+Siendo formales, para demostrar que el sistema funciona, estaremos eligiendo un elemento representativo de cada [clase de equivalencia](https://es.wikipedia.org/wiki/Clase_de_equivalencia) y comprobando que el programa se comporta de la forma esperada en cada caso.
 
 Podríamos realizar más pruebas modificando todas las variables de estado que se nos ocurran. Podríamos cambiar el idioma, usar diferentes navegadores, cambiar el tamaño de pantalla o incluso probar diferentes URLs pero como desde el punto de vista de la funcionalidad pertenecen a la misma clase de equivalencia, no aportarían nada nuevo.
 
 Decimos por tanto que **una de las tareas fundamentales de la arquitectura de software es hacer explícito que variables de estado afectan a un determinado comportamiento**.
 
-El programador debe poder abstraerse de cuantas más variables mejor para poder razonar sobre cada funcionalidad de forma aislada. Ese es uno de los motivos fundamentales detrás de todos los principios y patrones estudiados en diseño de software.
+El programador debe poder abstraerse de cuantas más variables mejor para poder razonar sobre cada funcionalidad de forma aislada. Ese es uno de los motivos fundamentales detrás de todos los principios y patrones estudiados en diseño de software. A nadie le gusta tener muchas cosas en la cabeza y cuanto más reduzcamos el _esfuerzo cognitivo_ necesario para entender un programa, más fácil será mantenerlo.
 
-Cuando hablamos de abstracción o encapsulación hablamos de reducir el número de variables que tenemos que tener en cuenta a la hora de realizar una tarea, cuando hablamos de cohesión hablamos de "poner encima de la mesa" todas esas variables y cuando hablamos de acoplamiento hablamos de la necesidad de conocer variables de otras partes de la aplicación.
+Cuando hablamos de abstracción o encapsulación hablamos de reducir el número de variables que tenemos que tener en cuenta a la hora de realizar una tarea, cuando hablamos de cohesión hablamos de "poner encima de la mesa" todas esas variables y cuando hablamos de acoplamiento hablamos de la necesidad de conocer variables de otras partes de la aplicación cuando realizamos una tarea.
 
-Imaginemos una app que depende de 3 variables: a, b y c y que por simplicidad esas 3 variables pueden expresarse en forma binaria.
+Imaginemos una app que depende de 3 variables: a, b y c y que por simplicidad esas 3 variables son booleanas. Podemos representar todas las combinaciones posibles de esas variables en una tabla y ver que el resultado de la aplicación es siempre el mismo. En este caso, podemos decir que la variable "a" no influye en el resultado y que podemos abstraernos de ella.
 
+```md
 App(a,b,c) = UI
 
-```
 a | b | c | UI
-
 0 | 0 | 0 | 0
 0 | 0 | 1 | 1
 0 | 1 | 0 | 1
@@ -173,25 +182,26 @@ En este ejemplo, la variable "a" no influye en el resultado, por lo que podemos 
 
 Podríamos definir el estado de una aplicación web como la información que se mantiene y actualiza durante la interacción del usuario con la aplicación. Esto abarca datos como la configuración de la aplicación, las preferencias del usuario, el progreso de una tarea o los resultados de una búsqueda. En definitiva, _el estado representa el conjunto de variables y datos que determinan cómo la aplicación se comporta y se muestra al usuario en un momento dado._
 
-La URL en la que nos encontramos forma parte del estado, el texto introducido en un campo es parte del estado, el idioma y el propio usuario que está navegando también son parte del estado. En resumen, todo lo que se muestra en la pantalla forma parte del estado.
+La URL en la que nos encontramos forma parte del estado, el texto introducido en un campo es parte del estado, el idioma y el propio usuario que está navegando también son parte del estado. Podemos afirmar de nuevo, que una de las misiónes del frontend es transformar ese estado en HTML y CSS para representar la aplicación de manera que el usuario pueda interactuar con ella de manera intuitiva y agradable. Volviendo a la teoría, podemos imaginar toda nuestra aplicación como una función que recibe el estado y devuelve la interfaz de usuario (UI) que se mostrará en la pantalla.
 
-Podemos afirmar, por tanto, que una de las misiónes del frontend es transformar ese estado en HTML y CSS para representar la aplicación de manera que el usuario pueda interactuar con ella de manera intuitiva y agradable.
-
-Aunque podemos realizar un ejercicio teórico y representar la aplicación como una función que recibe el estado y devuelve la interfaz de usuario (UI) que se muestra en la pantalla.
-
-```md
+```$
 f(S) = UI
 ```
 
-Si le damos una vuelta nos damos cuenta de que esto es en cierta forma [lo que hace React](https://react.dev/reference/react-dom/client/createRoot#createroot), es precisamente transformar un estado en una UI. Recordemos que en última instancia las aplicaciones escritas con React una forma parecida a esta:
+Pero... si le damos una vuelta ¿No es exactamente esto [lo que hace React](https://react.dev/reference/react-dom/client/createRoot#createroot)?
+
+Recordemos que las aplicaciones escritas en frameworks como React tienen una forma parecida a esta:
 
 ```ts
-// index.tsx
+// Importamos la función createRoot de react
 import { createRoot } from "react-dom/client";
+// Importamos nuestro componente principal "App"
 import App from "./App";
-
+// Obtenemos el nodo del DOM donde queremos renderizar nuestra aplicación
 const domNode = document.getElementById("root");
+// Creamos un "root" en el que renderizar nuestra aplicación
 const root = createRoot(domNode);
+// Renderizamos nuestra aplicación en el root
 root.render(<App />);
 ```
 
@@ -203,11 +213,15 @@ function App() {
   const context = useContext();
   const params = useParams();
 
-  return <UI />;
+  return <UI {...} />;
 }
 ```
 
 En problema es que el estado de esta aplicación no es explícito y razonar sobre el comportamiento de la app ante todas las combinaciones posibles del estado es un problema totalmente inabarcable si no disponemos de la ayuda de una buena arquitectura.
+
+En React (o Vue o Angular), el estado está repartido en diferentes lugares. En parámentros, en la URL, en hooks, en variables globales, en providers, en elementos del dom, en el código fuente, en peticiones al servidor...
+
+Ordenar y clasificar todas estas variables de estado es una tarea compleja y es precisamente una de las tareas fundamentales de la arquitectura de software.
 
 ## Ejemplos de Gestión de Estado
 
