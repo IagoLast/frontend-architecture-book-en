@@ -23,7 +23,7 @@ f(v_{1},v_{2}...v_{n}) = UI
 
 O expresado en lenguaje formal:
 
-> El frontend tiene una función `f`$ que toma como argumento un estado `S`$, compuesto por un conjunto de valores `v_{1},v_{2}...v_{n}`$ y devuelve una interfaz `UI`$ con la que el usuario puede interactuar.
+> El frontend tiene una función `f`$ que toma como argumento un estado `S`$ , compuesto por un conjunto de valores `v_{1},v_{2}...v_{n}`$ y devuelve una interfaz `UI`$ con la que el usuario puede interactuar.
 
 Un siguiente paso en esta reflexión es preguntarse ¿Qué son y de dónde vienen los valores de esas valores? ¿Cómo se generan? ¿Cómo se modifican? ¿Cómo se almacenan y cómo se recuperan?
 
