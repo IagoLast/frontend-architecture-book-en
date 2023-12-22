@@ -2,13 +2,13 @@
 
 Existe una ley no escrita que establece que todo libro de programación que hable de arquitectura debe ofrecer su propia definición de dicho concepto. Como no quiero ser una excepción, mi definición será etimológica.
 
-La palabra "arquitectura" proviene de añadir el sufijo "-ura", que indica "una actividad", a la palabra griega "ἀρχιτέκτων" compuesta a su vez por dos partes: "ἀρχι" ("quien guía", "quien manda") y "τέκτων" ("quien construye" o, en este caso, "quien programa").
+La palabra arquitectura proviene de añadir el sufijo *"-ura"*, que indica una actividad, a la palabra griega ἀρχιτέκτων compuesta a su vez por dos partes: ἀρχι que significa algo así como el que guía, el que manda y τέκτων que significa el que construye" o, en este caso, el que programa.
 
 Por ello, me gustaría proponer la siguiente definición de arquitectura de software:
 
-> _"La arquitectura de software es la actividad que se encarga de guiar la construcción del software."_
+> *"La arquitectura de software es la actividad que se encarga de guiar la construcción del software."*
 
-Esta definición es intencionadamente ambigua, pero tal y como dice Richard Feynman: _"Los nombres de las cosas no importan demasiado siempre que entendamos sus propiedades y cualidades"_. En el caso de la arquitectura de software, creo que lo fundamental es que entendamos su utilidad y su propósito en lugar de pelearnos por encontrar una definición perfecta. Quizá una mejor introducción para este libro sea: *"¿Para qué es necesaria una arquitectura?".*
+Esta definición es intencionadamente ambigua, pero tal y como dice Richard Feynman: *"Los nombres de las cosas no importan demasiado siempre que entendamos sus propiedades y cualidades"*. En el caso de la arquitectura de software, creo que lo fundamental es que entendamos su utilidad y su propósito en lugar de pelearnos por encontrar una definición perfecta. Quizá una mejor introducción para este libro sea: *"¿Para qué es necesaria una arquitectura?".*
 
 ## ¿Para qué es necesaria una arquitectura?
 
@@ -22,7 +22,7 @@ Uno de los mejores ejemplos que ayuda a visualizar la importancia de la arquitec
 
 Y lo compara con esta otra imagen, que simboliza una arquitectura «limpia»:
 
-> *"Ahora, ¿cómo reemplazamos las tijeras? Solo tenemos que sacar el hilo de las tijeras de debajo de los _post-it_ y añadir un nuevo hilo que se ata a un cuchillo. Mucho más fácil. A las notas _post-it_ no les importa porque la cuerda ni siquiera estaba atada."
+> *"Ahora, ¿cómo reemplazamos las tijeras? Solo tenemos que sacar el hilo de las tijeras de debajo de los post-it y añadir un nuevo hilo que se ata a un cuchillo. Mucho más fácil. A las notas post-it no les importa porque la cuerda ni siquiera estaba atada."*
 
 ![Metáfora de una buena arquitectura](resources/img/1/1.png)
 
@@ -48,7 +48,7 @@ Sin embargo, un mecánico que se encarga del mantenimiento y reparación de los 
 
 Vemos en todos estos ejemplos tres conceptos bien diferenciados: abstracciones, detalles e interfaces, que definimos a continuación:
 
-- **Abstracción** (del latín _abstrahere_, 'alejar, sustraer, separar') es una operación mental destinada a aislar conceptualmente una propiedad o función concreta de un objeto, y pensar en qué consiste, ignorando otras propiedades del objeto en cuestión.
+- **Abstracción** (del latín *abstrahere*, 'alejar, sustraer, separar') es una operación mental destinada a aislar conceptualmente una propiedad o función concreta de un objeto, y pensar en qué consiste, ignorando otras propiedades del objeto en cuestión.
 - **Detalle** es una parte, hecho o circunstancia que contribuye a formar o completar una cosa, pero no es indispensable en ella.
 - **Interfaz** es la conexión funcional entre dos sistemas, programas, dispositivos o componentes de cualquier tipo, que proporciona una comunicación de distintos niveles de abstracción, permitiendo el intercambio de información.
 
@@ -60,7 +60,7 @@ Ahora volvamos al *software*.
 
 Como programadores, estaremos saltando continuamente entre diferentes niveles de abstracción. No es lo mismo la interfaz gráfica que la capa que envía datos al servidor. Cuando hacemos un `console.log()`, estamos dando un salto de fe. Las funciones en sí mismas son una abstracción de la cual simplemente tenemos que conocer su interfaz (nombre y parámetros) para realizar una tarea. El cómo se realiza esa tarea es un detalle de implementación.
 
-Por eso, uno de los objetivos de una buena arquitectura es organizar y definir correctamente las interfaces y los detalles que existirán en cada nivel de abstracción para gestionar las dependencias. Volviendo a nuestro ejemplo, ahora que conocemos la diferencia entre detalle e interfaz, podemos matizar y decir que **la dependencia entre dos piezas de _software_ solo depende de la interfaz que la piezas exponen y el resto se considerarán detalles de implementación.**
+Por eso, uno de los objetivos de una buena arquitectura es organizar y definir correctamente las interfaces y los detalles que existirán en cada nivel de abstracción para gestionar las dependencias. Volviendo a nuestro ejemplo, ahora que conocemos la diferencia entre detalle e interfaz, podemos matizar y decir que **la dependencia entre dos piezas de *software* solo depende de la interfaz que la piezas exponen y el resto se considerarán detalles de implementación.**
 
 Si logramos que la interfaz de una pieza se mantenga estable, actuará como una barrera que evita que los cambios se propaguen por el código cada vez que modifiquemos la implementación. Pongamos un ejemplo sencillo: Si consideramos una función que recibe un array de strings y devuelve el mismo array pero con todos los elementos en mayúsculas, podemos observar la distinción entre interfaz y implementación.
 
@@ -91,7 +91,7 @@ Al mantener la interfaz constante, podemos cambiar la implementación según nue
 
 ## Otros aspectos de una buena arquitectura
 
-La tarea de un arquitecto, según Robert C. Martin, es minimizar la cantidad de recursos (humanos) necesarios para mantener un sistema de _software_. Por lo general, la parte que consume más recursos es la organización de las dependencias, y será a la que dediquemos más tiempo en este texto. Sin embargo, existen muchos otros aspectos de una buena arquitectura que sería conveniente mencionar.
+La tarea de un arquitecto, según Robert C. Martin, es minimizar la cantidad de recursos (humanos) necesarios para mantener un sistema de *software*. Por lo general, la parte que consume más recursos es la organización de las dependencias, y será a la que dediquemos más tiempo en este texto. Sin embargo, existen muchos otros aspectos de una buena arquitectura que sería conveniente mencionar.
 
 ### Desarrollo.
 
@@ -109,10 +109,6 @@ Relacionado con lo anterior, una buena arquitectura se encarga de que el desplie
 
 Una buena arquitectura facilita la operación de un sistema. ¿Cuánto tiempo se tarda en encontrar un error? ¿Sabemos cuanta memoria se consume? ¿Cuantos clientes estan teniendo fallos? ¿Cuánto tiempo se tarda en corregirlo? ¿Cuánto tiempo se tarda en hacer un rollback? ¿Tenemos observabilidad de lo que está pasando? ¿Tenemos métricas de usuarios?
 
-### Mantenimiento
-
-Por lo general, mantener un sistema es siempre la parte más costosa. Una buena arquitectura debe mitigar el costo de mantenimiento de un sistema.
-
 ### Mantener opciones abiertas
 
 Por último, una buena arquitectura mantiene todas las posibles opciones abiertas tanto tiempo como sea posible. Algunas decisiones, por ejemplo, el framework que se va a utilizar, son difíciles de cambiar una vez que se han tomado (migrar un proyecto de React a Vue); sin embargo, una buena arquitectura puede facilitar el cambio de ciertas decisiones en el futuro.
@@ -121,6 +117,6 @@ Por ejemplo, un sistema de analíticas (podríamos usar Google Analytics o Heap.
 
 ## Resumen
 
-En este primer capítulo hemos visto una definición de _arquitectura de software_ y hemos reflexionado sobre los aspectos fundamentales de una buena arquitectura. En general, podemos decir que una arquitectura ayuda a reducir el esfuerzo cognitivo que soportan los programadores al trabajar en un proyecto, y su característica fundamental es la organización de las dependencias. Las arquitecturas organizan las dependencias de un proyecto definiendo interfaces que permiten abstraer detalles de implementación.
+En este primer capítulo hemos visto una definición de *arquitectura de software* y hemos reflexionado sobre los aspectos fundamentales de una buena arquitectura. En general, podemos decir que una arquitectura ayuda a reducir el esfuerzo cognitivo que soportan los programadores al trabajar en un proyecto, y su característica fundamental es la organización de las dependencias. Las arquitecturas organizan las dependencias de un proyecto definiendo interfaces que permiten abstraer detalles de implementación.
 
 También hemos visto otros aspectos importantes de una buena arquitectura, como la facilidad de desarrollo, despliegue, operación y mantenimiento de un sistema de software, así como la capacidad de mantener todas las opciones abiertas tanto tiempo como sea posible.
