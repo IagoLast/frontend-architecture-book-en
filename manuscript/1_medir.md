@@ -1,78 +1,163 @@
 # Medir para mejorar
 
-> "Lo que no se define no se puede medir. Lo que no se mide, no se puede mejorar. Lo que no se mejora, se degrada siempre."
+> _"Lo que no se define no se puede medir. Lo que no se mide, no se puede mejorar. Lo que no se mejora, se degrada siempre."_
 >
 > \- Lord Kelvin
 
 Uno de los primeros pasos que tendremos que dar durante nuestro camino hacia una buena arquitectura es establecer una serie de métricas formales que nos ayuden a valorar de forma objetiva su calidad. Generalmente, los programadores hacen referencia a términos como acoplamiento, código espagueti, dependencias o cohesión de una forma vaga y poco precisa.
 
-Para intentar romper con esta tendencia, vamos a dedicar este capítulo a dos técnicas. Por un lado, los **diagramas de dependencia**; y, por otro, la _connasence_, palabra que, por cierto, no he logrado traducir.
+Para intentar romper con esta tendencia, vamos a dedicar este capítulo a analizar conceptos como dependencia, acomplamiento, cohesión, y *conacimiento*, palabra que, por cierto, no he logrado traducir de forma satisfactoria.
 
 ## Dependencias
 
-Como hemos visto, una de las principales responsabilidades de la arquitectura consiste en organizar y gestionar las dependencias que existen entre los distintos componentes del software. Las dependencias, en este contexto, son conexiones y relaciones entre los diferentes elementos del sistema, sean funciones, clases, módulos o incluso sistemas externos.
+Como hemos visto, una de las principales responsabilidades de la arquitectura de software consiste en organizar y gestionar las dependencias que existen entre los distintos componentes del software. Las dependencias, en este contexto, son conexiones y relaciones entre los diferentes elementos del sistema, sean funciones, clases, módulos o incluso sistemas externos.
 
-Si bien las dependencias son un concepto abstracto, su correcta gestión y estructuración son fundamentales para lograr un sistema robusto y de calidad. Una dependencia puede entenderse como una relación en la que un componente requiere conocer algo sobre otro para poder funcionar correctamente. Por ejemplo, una función puede depender de los resultados generados por otra función, una clase puede depender de otra clase para acceder a sus propiedades o métodos.
+Si bien las dependencias son un concepto abstracto, su correcta gestión y estructuración son fundamentales para lograr un sistema robusto y de calidad. Una dependencia puede entenderse como **una relación en la que un componente requiere conocer algo sobre otro para poder funcionar correctamente**. Por ejemplo, una función puede depender de los resultados generados por otra función, una clase puede depender de otra clase para acceder a sus propiedades o métodos.
 
 La forma en que se establecen las dependencias tiene un impacto directo en la arquitectura del sistema. Un diseño adecuado busca minimizar el acoplamiento entre los componentes, es decir, reducir la cantidad de dependencias directas entre ellos. Por otro lado, se busca fomentar la cohesión, que implica agrupar elementos relacionados para garantizar que cada componente tenga una responsabilidad clara.
 
 Para evaluar y comprender las dependencias de un software de manera precisa, es necesario contar con un enfoque formal y herramientas adecuadas. El conocimiento profundo del sistema y su estructura permite identificar y analizar las dependencias existentes, lo que facilita la toma de decisiones informadas durante el diseño y desarrollo del software. Además, medir las dependencias de forma cuantitativa brinda una visión más objetiva de la complejidad del sistema y permite identificar posibles mejoras en términos de acoplamiento y cohesión.
 
-Actualmente, una de las mejores métricas para medir las dependencias de un sistema es el _conacimiento_, que aporta un grado de formalidad a las métricas clásicas de _acoplamiento_ y _cohesión_. Además, veremos cómo podemos utilizar los diagramas de dependencia para visualizar y analizar las dependencias de un sistema de forma gráfica.
+Actualmente, una de las mejores métricas para medir las dependencias de un sistema es el *conacimiento*, que aporta un toque de formalidad a las métricas clásicas de _acoplamiento_ y _cohesión_. Además, veremos cómo podemos utilizar los diagramas de dependencia para visualizar y analizar las dependencias de un sistema de forma gráfica.
 
 ## Acoplamiento y Cohesión
 
 Cuando se analiza el sofware, de forma histórica es muy común centrarse en dos métricas: El acoplamiento y la cohesión.
 
-En ingeniería de software, el "acoplamiento" se refiere al grado en que un módulo, clase o función depende de otros módulos, clases o funciones. El concepto de acoplamiento está relacionado con la idea de modularidad y encapsulación en el software.
+Estos términos fueron originalmente introducidos en la década de los 70 por [Wayne Stevens](<https://en.wikipedia.org/wiki/Wayne_Stevens_(software_engineer)>), [Glenford Myers
+](https://en.wikipedia.org/wiki/Glenford_Myers) y [Larry Constantine](https://en.wikipedia.org/wiki/Larry_Constantine) en su artículo [Structured design](https://ieeexplore.ieee.org/document/5388187) y explicados en detalle en el libro homónimo [Structured Design: Fundamentals of a Discipline of Computer Program and Systems Design](https://www.amazon.com/Structured-Design-Fundamentals-Discipline-Computer/dp/0138544719). Concretamente en los capítulos 6 y 7 se explica en detalle el concepto de acoplamiento y cohesión.
 
-Cuando se diseña software, uno de los objetivos es tratar de minimizar las dependencias entre diferentes partes del código para que cada módulo o clase pueda ser desarrollado, probado, modificado o reutilizado de forma independiente.
+### Acoplamiento
 
-El acoplamiento es un concepto bastante abstracto, pero de forma intuitiva podemos decir que en un software poco acoplado, un módulo o una función tiene una interdependencia mínima con otros módulos. Esto hace que sea más fácil entender y modificar el sistema, porque los cambios en un módulo no tienen un impacto extenso en otros módulos. Por otro lado, en un sistema de software altamente acoplado, los cambios en un módulo pueden tener un efecto dominó, requiriendo cambios en varios otros módulos.
+El acoplamiento, se define originalmente como _"la medida de la fuerza de la asociación establecida por una conexión de un módulo a otro."_, en otras palabras, dado un módulo A y un módulo B, el acoplamiento mide cuanto necesita el modulo A conocer sobre el modulo B para funcionar correctamente.
 
-La cohesión, por su parte, es una métrica que indica el grado en que los elementos de un módulo o clase están relacionados entre sí.
-Un módulo tiene una cohesión alta si todos sus elementos tienen un propósito parecido y viceversa. Por ejemplo un módulo `usuarios.js` que contiene una función `crearUsuario`, `borrarUsuario` y `actualizarUsuario` tendrá en principio una cohesión más alta que un módulo `usuarios.js` que contiene una función `crearUsuario`, `borrarUsuario`, `enviarEmail` y `crearTicket`.
+En el grado más bajo de acomplamiento encontramos módulos totalmente independientes, es decir, módulos que no necesitan conocer nada sobre otros módulos para funcionar correctamente. Por ejemplo un módulo que se encarga de sumar dos números no necesita conocer nada sobre el módulo que se encarga de multiplicar dos números.
 
-Tradicionalmente una de las funciones de la arquitectura es mantener el acoplamiento bajo, para permitir que diferentes equipos y personas puedan trabajar en diferentes partes del sofware de forma autónoma e independiente y mantener la cohesión alta, para que los diferentes módulos o clases tengan un propósito claro y definido y los programadores no tengan que tocar cientos de archivos para hacer un cambio.
+```ts
+// sumar.ts
+function sum(a: number, b: number): number {
+  return a + b;
+}
+```
 
-Con todo, estos conceptos son bastante abstractos y no son fáciles de medir de forma objetiva. A continuación se presenta una métrica que nos ayudará a medir la calidad del sofware de una forma más objetiva.
+```ts
+// multiplicar.ts
+function multiply(a: number, b: number): number {
+  return a * b;
+}
+```
 
-## _Conacimiento_
+Un ejemplo de acoplamiento ligeramente superior sería un archivo `Calculadora.ts` que depende de los módulos `sumar.ts` y `multiplicar.ts` para funcionar correctamente.
 
-El _conacimiento_ es un concepto introducido por Mellir Page Jones en su artículo [Comparing Techniques by Means of Encapsulation and Connasence](https://dl.acm.org/doi/pdf/10.1145/130994.131004) y desarrollado en el capítulo 8 de su libro [What Every Programmer Should Know About Object-Oriented Design](https://www.amazon.com/Every-Programmer-Should-Object-Oriented-Design/dp/0932633315).
+```ts
+// calculadora.ts
+import { sum } from "./sumar";
+import { multiply } from "./multiplicar";
 
-**Nota sobre el término _conacimiento_**
+// ...
+```
 
-En el propio _paper_ Mellir hace una mención a la elección del término. Basándome en sus palabras he decidido traducirlo como _conacimiento_ ya que me parece una traducción más adecuada que otras alternativas como "conocimiento" o "conciencia".
+Cambios en los módulos `sumar.ts` y `multiplicar.ts` pueden afectar al módulo `calculadora.ts` por lo que decimos que existe un acoplamiento entre ellos.
+
+### Cohesión
+
+La cohesión es una métrica que mide la fuerza de la relación entre las piezas de dentro de un módulo. Es decir, un móduli tiene alta cohesión si todas sus piezas están relacionadas entre sí y baja cohesión en caso contrario.
+
+Por ejemplo, un archivo `calculadora.js` tendrá alta cohesión si todas sus funciones están relacionadas con el cálculo de operaciones matemáticas.
+
+```ts
+// calculadora.ts
+function sum(a: number, b: number): number {
+  return a + b;
+}
+
+function multiply(a: number, b: number): number {
+  return a * b;
+}
+
+function divide(a: number, b: number): number {
+  return a / b;
+}
+```
+
+Sin embargo, si añadimos una función que se encarga de imprimir el resultado de una operación, el módulo `calculadora.ts` tendrá baja cohesión.
+
+```ts
+// calculadora.ts
+function sum(a: number, b: number): number {
+  return a + b;
+}
+
+function multiply(a: number, b: number): number {
+  return a * b;
+}
+
+function divide(a: number, b: number): number {
+  return a / b;
+}
+
+function login(username: string, password: string): void {
+  return fetch("https://api.example.com/login", {
+    method: "POST",
+    body: JSON.stringify({ username, password }),
+  });
+}
+```
+
+Por desgracia en el propio libro reconocen que la única forma de balancear correctamente acoplamiento y cohesión es mediante la experiencia y el sentido común. En mi caso y tras haber trabajado con diferentes equipos y en diferentes proyectos, he desarrollado una serie de intuiciones que me ayudan a tomar decicisiones pero por mucho que lo intente no soy capaz de escribir una heurística objetiva.
+
+En general nos interesa que nuestros módulos tengan un acoplamiento bajo y una cohesión alta. Para lo primero buscamos "módulos predecibles", es decir, módulos con un comportamiento fácil de adivinar y con unas interfaces intuitivas que no requieran demasiado esfuerzo por parte del programador. Para lo segundo buscamos "sentido común". Si un código se encarga de acceder a los datos de los usuarios en el servidor probablemente tenga sentido situarlo en `users-repository.ts`.
+
+Acoplamiento y cohesión son conceptos relativamente abstractos y compliados de medir, por ello, en el siguiente apartado veremos una métrica más formal que nos permitirá medir las dependencias de un sistema de forma un poco más objetiva.
+
+## *Conacimiento*
+
+El *conacimiento* es un concepto introducido por Mellir Page Jones en su artículo [Comparing Techniques by Means of Encapsulation and Connasence](https://dl.acm.org/doi/pdf/10.1145/130994.131004) y desarrollado en el capítulo 8 de su libro [What Every Programmer Should Know About Object-Oriented Design](https://www.amazon.com/Every-Programmer-Should-Object-Oriented-Design/dp/0932633315).
+
+**Nota sobre el término *conacimiento***
+
+En el propio _paper_ Mellir hace una mención a la elección del término. Basándome en sus palabras he decidido traducirlo como *conacimiento* ya que me parece una traducción más adecuada que otras alternativas como "conocimiento" o "conciencia".
 
 {width: "70%"}
 ![alt_text](resources/img/2/conacimiento.png)
 
-Terminología aparte, el _conacimiento_ es una métrica formal para evaluar las dependencias de un proyecto de _software_. En el artículo se define _conacimiento_ de la siguiente forma:
+Terminología aparte, el *conacimiento* es una métrica formal para evaluar las dependencias de un proyecto de *software*. En el artículo se define *conacimiento* de la siguiente forma:
 
-_Dos elementos de software A y B son connacientes si existe algún cambio en A que haga necesario un cambio en B para preservar el comportamiento del sistema._
+*Dos elementos de software A y B son connacientes si existe algún cambio en A que haga necesario un cambio en B para preservar el comportamiento del sistema.*
 
-Aunque esta definición es bastante ambigua y no dista mucho de la definición de dependencia que hemos dado en este texto, Mellir se aventura a definir diferentes tipos de _conacimiento_ y establece las siguientes características:
+Aunque esta definición es bastante ambigua y no dista mucho de la definición de dependencia que hemos dado en este texto, Mellir se aventura a definir diferentes tipos de *conacimiento* y establece las siguientes características:
 
 - **Fuerza:** Cuanto más fuerte sea el conacimiento más difícil es de eliminar y más complicado será de refactorizar. Nos interesa tener un conacimiento débil cuando sea posible.
 - **Localidad:** La localidad mide la distancia a la que dos elementos son _connacientes_. Dos líneas dentro de un mismo método tendrán una localidad más cercana que una clase que se utiliza dentro de otro módulo.
-- **Grado:** El grado mide el número de entidades que son _conacientes_ entre sí. Si una función solo se usa en un lugar tendrá un _connacimiento_ de un grado menor que una función que se utilice en miles de líneas en la base de código.
+- **Grado:** El grado mide el número de entidades que son *conacientes* entre sí. Si una función solo se usa en un lugar tendrá un *conacimiento* de un grado menor que una función que se utilice en miles de líneas en la base de código.
 
-Con estas características podemos establecer una jerarquía en base a la fuerza que nos permite ordenar los diferentes tipos de _conacimiento_.
+Con estas características podemos establecer una jerarquía en base a la fuerza que nos permite ordenar los diferentes tipos de *conacimiento*.
 
-### _Conacimiento_ estático
+- Conacimiento estático
+  - Conacimiento de nombre
+  - Conacimiento de tipo
+  - Conacimiento de significado
+  - Conacimiento de posición
+  - Conacimiento de algoritmo
+- Conacimiento dinámico
+  - Conacimiento de ejecución
+  - Conacimiento de tiempo
+  - Conacimiento de valor
+  - Conacimiento de referencia
 
-El _conacimiento_ estático es aquel que se puede detectar sin ejecutar el código, simplemente leyendo la fuente. A su vez, se distinguen diferentes formas de fuerza creciente.
+### *Conacimiento* estático
 
-#### _Conacimiento_ de nombre
+El *conacimiento* estático es aquel que se puede detectar sin ejecutar el código, simplemente leyendo la fuente. A su vez, se distinguen diferentes formas de fuerza creciente.
 
-El _conacimiento_ de nombre se produce cuando múltiples piezas deben estar de acuerdo en un nombre. Los nombres de los métodos, parámetros o las propias variables son ejemplos de esta forma de _conacimiento_.
+#### *Conacimiento* de nombre
+
+El *conacimiento* de nombre se produce cuando múltiples piezas deben estar de acuerdo en un nombre. Los nombres de los métodos, parámetros o las propias variables son ejemplos de esta forma de *conacimiento*.
 
 Si el nombre de un método cambia, las piezas que llaman a ese método deben cambiarse para usar el nuevo nombre.
 
-El _conacimiento_ de nombre es el más débil y, por lo general, no se puede eliminar, pero se puede controlar su localidad y su grado.
+El *conacimiento* de nombre es el más débil y, por lo general, no se puede eliminar, pero se puede controlar su localidad y su grado.
 
-**Ejemplo: _Conacimiento_ de nombre\_**
+**Ejemplo: *Conacimiento* de nombre\_**
 
 En el siguiente fragmento de código vemos la definición de una clase `BookLibrary`. Si queremos crear y usar un nuevo objeto BookLibrary es necesario conocer el nombre de la clase y
 sus métodos.
@@ -93,11 +178,11 @@ const library1 = new BookLibrary(); // correcto
 
 Este conacimiento es tan evidente que puede ser detectado por cualquier analizador de código o por el sistema de tipos y las implicaciones son evidentes. Si cambiamos el nombre de `BookLibrary` o `addBook` tendremos que cambiar los lugares en los que se utiliza.
 
-**Ejemplo: _Conacimiento_ de nombre global potencialmente peligroso**
+**Ejemplo: *Conacimiento* de nombre global potencialmente peligroso**
 
-Las variables globales presentan _conacimiento_ de nombre. Por definición, su localidad es «global» y cambios de nombre en una variable global puede requerir cambios en N módulos diferentes. Además, su grado puede crecer indefinidamente y por ello su uso se desaconseja.
+Las variables globales presentan *conacimiento* de nombre. Por definición, su localidad es «global» y cambios de nombre en una variable global puede requerir cambios en N módulos diferentes. Además, su grado puede crecer indefinidamente y por ello su uso se desaconseja.
 
-**Ejemplo: _Conacimiento_ de nombre local inocuo**
+**Ejemplo: *Conacimiento* de nombre local inocuo**
 
 ```ts
 const libros = [];
@@ -105,11 +190,11 @@ libros.push("Frontend Architecture");
 ```
 
 En este ejemplo creamos una variable libros y en la siguiente linea (localidad alta) añadimos un título a la lista.
-La primera linea y la segunda tienen _conacimiento_ de nombre porque cambios en el nombre de la variable _libros_ obligarán a realizar cambios en ambas lineas si queremos preservar el comportamiento correcto del sistema.
+La primera linea y la segunda tienen *conacimiento* de nombre porque cambios en el nombre de la variable _libros_ obligarán a realizar cambios en ambas lineas si queremos preservar el comportamiento correcto del sistema.
 
-#### _Conacimiento_ de tipo
+#### *Conacimiento* de tipo
 
-El _conacmiento_ de tipo se produce cuando múltiples piezas deben estar de acuerdo en el tipo de una entidad. Los argumentos de las funciones son un ejemplo de esta forma de _conacimiento_.
+El _conacmiento_ de tipo se produce cuando múltiples piezas deben estar de acuerdo en el tipo de una entidad. Los argumentos de las funciones son un ejemplo de esta forma de *conacimiento*.
 
 Si una función espera un _array_ y lo cambiamos a un _set_. Las llamadas a la función deben modificarse para preservar el comportamiento del sistema.
 
@@ -147,7 +232,7 @@ export function createLibrary(books: Set<Book>) {
 }
 ```
 
-...se deben realizar cambios en `file1.ts` para mantener el comportamiento del _software_.
+...se deben realizar cambios en `file1.ts` para mantener el comportamiento del *software*.
 
 ```ts
 // file1.ts
@@ -161,9 +246,9 @@ const books = new Set([book1, book2]);
 const library = createLibrary(books);
 ```
 
-#### _Conacimiento_ de significado
+#### *Conacimiento* de significado
 
-El _conacimiento_ de significado se produce cuando múltiples piezas deben ponerse de acuerdo en el significado de un valor concreto.
+El *conacimiento* de significado se produce cuando múltiples piezas deben ponerse de acuerdo en el significado de un valor concreto.
 
 **Ejemplo: Asignando números a roles**
 
@@ -188,9 +273,9 @@ function addBookToLibrary(
 ```
 
 En este ejemplo los valores primitivos _1_ y _2_ se están utilizando para representar roles de usuarios.
-Decimos por tanto que hay un _conacimiento_ de significado en estos valores, dado que las diferentes piezas de nuestro software deben conocer el significado de estos valores para funcionar correctamente.
+Decimos por tanto que hay un *conacimiento* de significado en estos valores, dado que las diferentes piezas de nuestro software deben conocer el significado de estos valores para funcionar correctamente.
 
-Este tipo de _conacimiento_ es más peligroso porque los analizadores estáticos no pueden detectarlo. La buena noticia, es que podemos transformarlo en _conacimiento_ de tipo o de nombre transformándolo en una constante:
+Este tipo de *conacimiento* es más peligroso porque los analizadores estáticos no pueden detectarlo. La buena noticia, es que podemos transformarlo en *conacimiento* de tipo o de nombre transformándolo en una constante:
 
 ```ts
 import { GUEST, READER } from "constants/roles";
@@ -212,17 +297,17 @@ function addBookToLibrary(
 }
 ```
 
-En el código refactorizado podemos ver cómo hemos reducido la fuerza del _conacimiento_. El código de la función `addbookToLibrary` tendrá que cambiar si cambiamos el nombre o el tipo de las constantes utilizadas para representar los roles, pero no tendrá que hacerlo si cambiamos el valor concreto.
+En el código refactorizado podemos ver cómo hemos reducido la fuerza del *conacimiento*. El código de la función `addbookToLibrary` tendrá que cambiar si cambiamos el nombre o el tipo de las constantes utilizadas para representar los roles, pero no tendrá que hacerlo si cambiamos el valor concreto.
 
 **Ejemplo: Unidades monetarias**
 
-Otro ejemplo frecuente de _conacimiento_ de significado aparece de forma recurrente cuando hablamos de dinero. Observemos el siguiente código:
+Otro ejemplo frecuente de *conacimiento* de significado aparece de forma recurrente cuando hablamos de dinero. Observemos el siguiente código:
 
 ```ts
 const price = 10.5;
 ```
 
-¿En qué moneda se expresa el precio? De forma implícita nuestro código está asumiendo que el significado del número `price` está expresado en euros, dólares o cualquier otra divisa. Si el jefe de producto decide expandirse a Estados Unidos y que los precios estén expresados en dólares por defecto, tendremos que hacer cambios en el _software_ por todas partes debido a este _conacimiento_ de significado.
+¿En qué moneda se expresa el precio? De forma implícita nuestro código está asumiendo que el significado del número `price` está expresado en euros, dólares o cualquier otra divisa. Si el jefe de producto decide expandirse a Estados Unidos y que los precios estén expresados en dólares por defecto, tendremos que hacer cambios en *l _software* por todas partes debido a este *conacimiento* de significado.
 
 Una solución sencilla es hacer este significado explícito en el código, por ejemplo creando una función `Price` que incluya de forma explícita la divisa y la cantidad.
 
@@ -232,13 +317,13 @@ import { Price, USD } from "money";
 const price = Price(10.5, USD);
 ```
 
-#### _Conacimiento_ de posición
+#### *Conacimiento* de posición
 
-El _conacimiento_ de posición se produce cuando múltiples piezas tienen que ponerse de acuerdo en el órden de valores.
+El *conacimiento* de posición se produce cuando múltiples piezas tienen que ponerse de acuerdo en el órden de valores.
 
 **Ejemplo: _useState_**
 
-Un ejemplo claro de _conacimiento_ de posición lo tenemos en la función `useState` de React. Esta función devuelve un _array_ con dos posiciones. La primera posición contiene una referencia al estado y la segunda una función que permite actualizarlo de forma reactiva.
+Un ejemplo claro de *conacimiento* de posición lo tenemos en la función `useState` de React. Esta función devuelve un _array_ con dos posiciones. La primera posición contiene una referencia al estado y la segunda una función que permite actualizarlo de forma reactiva.
 
 ```ts
 const [state, setState] = useState("dummy_state");
@@ -246,7 +331,7 @@ const [state, setState] = useState("dummy_state");
 
 Cualquier persona que utilice la función `useState` tiene que saber que el primér parámetro contiene el estado y el segúndo contiene un setter. Es necesario por tanto, conocer el órden de los valores para poder utilizarlos de forma correcta.
 
-Una forma que tendríamos de eliminar este _conacimiento_ sería devolver un objeto. Donde el orden de los valores no importa, transformando el _conacimiento_ de posición en _conacimiento_ de nombre y tipo:
+Una forma que tendríamos de eliminar este *conacimiento* sería devolver un objeto. Donde el orden de los valores no importa, transformando el *conacimiento* de posición en *conacimiento* de nombre y tipo:
 
 ```ts
 const { state, setState } = useStateConasence("dummy_state");
@@ -298,9 +383,9 @@ sendEmail({
 });
 ```
 
-#### _Conacimiento_ de algoritmo
+#### *Conacimiento* de algoritmo
 
-El _conacimiento_ de algoritmo se produce cuando múltiples piezas deben ponerse de acuerdo en un determinado algoritmo para funcionar. Aunque este _conacimiento_ puede parecer obvio, puede causar errores, ya que es bastante difícil de detectar.
+El *conacimiento* de algoritmo se produce cuando múltiples piezas deben ponerse de acuerdo en un determinado algoritmo para funcionar. Aunque este *conacimiento* puede parecer obvio, puede causar errores, ya que es bastante difícil de detectar.
 
 **Ejemplo Comprobar número DNI**
 
@@ -328,27 +413,27 @@ Si se decide cambiar el algoritmo tendrán que cambiarse ambas funciones a la ve
 
 **Ejemplo: _Encoding_**
 
-Otro ejemplo clásico de _conacimiento_ de algoritmo es la codificación y decodificación. Por ejemplo, a la hora de abrir un archivo en _node_ hay que especificar la coficicación utilizando el parámetro `encoding`.
+Otro ejemplo clásico de *conacimiento* de algoritmo es la codificación y decodificación. Por ejemplo, a la hora de abrir un archivo en _node_ hay que especificar la coficicación utilizando el parámetro `encoding`.
 
-Si un archivo se guarda en formato `ascii` y se decodifica utilizando otra codificación es probable que nos encontremos con errores, por lo que tendremos _conacimiento_ de algoritmo entre `readFile` y `writeFile`.
+Si un archivo se guarda en formato `ascii` y se decodifica utilizando otra codificación es probable que nos encontremos con errores, por lo que tendremos *conacimiento* de algoritmo entre `readFile` y `writeFile`.
 
 ```js
 const contents = await readFile(filePath, { encoding: "utf8" });
 ```
 
-### _Conacimiento_ dimámico
+### *Conacimiento* dimámico
 
-El _conacimiento_ dinámico solo puede ser detectado en tiempo de ejecución, por lo que es más fuerte que el estático. Aunque personalmente considero que el _conacimiento_ de algoritmo entraría dentro de esta categoría, la mayoría de la literatura solamente incluye el _conacimiento_ de ejecución, de tiempo, de valor y de referencia.
+El *conacimiento* dinámico solo puede ser detectado en tiempo de ejecución, por lo que es más fuerte que el estático. Aunque personalmente considero que el *conacimiento* de algoritmo entraría dentro de esta categoría, la mayoría de la literatura solamente incluye el *conacimiento* de ejecución, de tiempo, de valor y de referencia.
 
-#### _Conacimiento_ de ejecución
+#### *Conacimiento* de ejecución
 
-El _conacimiento_ de ejecución se produce cuando dos piezas deben ponerse de acuerdo en el orden de ejecución de un determinado conjunto de instrucciones. Este tipo de _conacimiento_ es, por definición, muy común en programación imperativa y casi inexistente en programación funcional.
+El *conacimiento* de ejecución se produce cuando dos piezas deben ponerse de acuerdo en el orden de ejecución de un determinado conjunto de instrucciones. Este tipo de *conacimiento* es, por definición, muy común en programación imperativa y casi inexistente en programación funcional.
 
 Es importante recordar que en muchas ocasiones es imposible de eliminar y es perfectamente válido tenerlo a nivel local.
 
 **Ejemplo: Bucle**
 
-En el siguiente bucle tenemos un _conacimiento_ de ejecución entre la línea 3 y la línea 4 dado que al intercambiar estas instrucciones variaríamos el comportamiento del sistema.
+En el siguiente bucle tenemos un *conacimiento* de ejecución entre la línea 3 y la línea 4 dado que al intercambiar estas instrucciones variaríamos el comportamiento del sistema.
 
 ```ts
 while (i < numbers.length) {
@@ -396,9 +481,9 @@ Sin embargo, este código presenta una pequeña condición de carrera. Nadie nos
 6. A continuación se resuelve la petición con id:1.
 7. El componente se queda en un estado inconsistene debido a el orden de las respuestas.
 
-#### _Conacimiento_ de tiempo
+#### *Conacimiento* de tiempo
 
-El _conacimiento_ de tiempo se produce cuando múltiples elementos deben ponerse de acuerdo en el tiempo en el que se ejecutarán ciertas órdenes. A diferencia del _conacimiento_ de la sección previa donde solamente importa el orden de ejecución, en el _conacimiento_ de tiempo se tiene en cuenta el momento exacto o la duración de algún acontecimiento concreto.
+El *conacimiento* de tiempo se produce cuando múltiples elementos deben ponerse de acuerdo en el tiempo en el que se ejecutarán ciertas órdenes. A diferencia del *conacimiento* de la sección previa donde solamente importa el orden de ejecución, en el *conacimiento* de tiempo se tiene en cuenta el momento exacto o la duración de algún acontecimiento concreto.
 
 **Ejemplo: _Refresh token de oauth_**
 
@@ -415,7 +500,7 @@ Cuando nos autenticamos contra un sistema utilizando Oauth es frecuente que obte
 
 El hecho de que obtengamos un campo llamado `refresh_token` y otro llamado `expires` nos indica que el _token_ de acceso caducará después de 3600 segundos (1h). Si estamos utilizando un _token_ de acceso para hacer peticiones a una API existe un conacimiento temporal desde el momento en el que obtenemos el _token_.
 
-Este tipo de _conacimiento_ es muy difícil de detectar y está escondido en el código.
+Este tipo de *conacimiento* es muy difícil de detectar y está escondido en el código.
 
 ```ts
 // The client will obtain an access token internally
@@ -426,7 +511,7 @@ client.doSomething();
 
 **Ejemplo: Mostrar y esconder un _toast_**
 
-Otro ejemplo de _conacimiento_ temporal más sencillo de entender puede darse en los modales o los _toasts_. Donde tenemos que esperar un tiempo concreto antes de esconderlo para que el usuario tenga tiempo a leer su contenido.
+Otro ejemplo de *conacimiento* temporal más sencillo de entender puede darse en los modales o los _toasts_. Donde tenemos que esperar un tiempo concreto antes de esconderlo para que el usuario tenga tiempo a leer su contenido.
 
 ```ts
 async function showSavedChangesToast() {
@@ -438,15 +523,15 @@ async function showSavedChangesToast() {
 }
 ```
 
-#### _Conacimiento_ de valor
+#### *Conacimiento* de valor
 
-El _conacimiento_ de valor se produce cuando múltiples piezas tienen que ponerse de acuerdo en cómo debe cambiar un cierto valor. No debemos confundir este tipo de _conacimiento_ con el de significado. Mientras el _conacimiento_ de significado establece una convención por la cual un valor cualquiera representa un concepto de nuestra lógica de negocio, el _conacimiento_ de valor hace referencia a un valor concreto.
+El *conacimiento* de valor se produce cuando múltiples piezas tienen que ponerse de acuerdo en cómo debe cambiar un cierto valor. No debemos confundir este tipo de *conacimiento* con el de significado. Mientras el *conacimiento* de significado establece una convención por la cual un valor cualquiera representa un concepto de nuestra lógica de negocio, el *conacimiento* de valor hace referencia a un valor concreto.
 
-Con el _conacimiento_ de significado te puedo decir que 1 significa «abierto» y 0 significa «cerrado» e inmediatamente después cambiar la convención y decir que `true` significa «abierto» y `false` significa «cerrado». Con el «conacimiento» de valor diríamos que «la función devolvera un `1` o que la función devolverá un `0`», haciendo referencia a valores concretos.
+Con el *conacimiento* de significado te puedo decir que 1 significa «abierto» y 0 significa «cerrado» e inmediatamente después cambiar la convención y decir que `true` significa «abierto» y `false` significa «cerrado». Con el «conacimiento» de valor diríamos que «la función devolvera un `1` o que la función devolverá un `0`», haciendo referencia a valores concretos.
 
 **Ejemplo: Valores _hard-coded_:**
 
-Un ejemplo clásico para ilustrar el _conacimiento_ de valor es el de los test, donde es habitual jugar con ciertos valores predefinidos para comprobar si el resultado de un test es el adecuado.
+Un ejemplo clásico para ilustrar el *conacimiento* de valor es el de los test, donde es habitual jugar con ciertos valores predefinidos para comprobar si el resultado de un test es el adecuado.
 
 Imaginemos que estamos probando una función que suma un _array_ de números de la siguiente forma:
 
@@ -457,11 +542,11 @@ test("should sum two numbers when the numbers are positive integers", () => {
 });
 ```
 
-Obsérvese que no hay ningún significado asociado a los números y son los valores concretos los que dan coherencia al programa. Decimos, por tanto, que existe un _conacimiento_ local entre la el valor 5 de la línea 3 y los valores 1 y 4 de la línea 2. Es, por tanto, el valor exacto de cada número el que genera el _conacimiento_ entre las diferentes instrucciones.
+Obsérvese que no hay ningún significado asociado a los números y son los valores concretos los que dan coherencia al programa. Decimos, por tanto, que existe un *conacimiento* local entre la el valor 5 de la línea 3 y los valores 1 y 4 de la línea 2. Es, por tanto, el valor exacto de cada número el que genera el *conacimiento* entre las diferentes instrucciones.
 
-#### _Conacimiento_ de identidad
+#### *Conacimiento* de identidad
 
-El _conacimiento_ de identidad se produce cuando múltiples piezas tienen que ponerse de acuerdo en las referencias a un objeto. Es históricamente una de las causas más frecuentes de _bugs_ en javascript, hasta el punto de que muchas personas adoptan un estilo de programación inmutables.
+El *conacimiento* de identidad se produce cuando múltiples piezas tienen que ponerse de acuerdo en las referencias a un objeto. Es históricamente una de las causas más frecuentes de _bugs_ en javascript, hasta el punto de que muchas personas adoptan un estilo de programación inmutables.
 
 **Ejemplo: Referencias a objetos**
 
@@ -497,4 +582,4 @@ En un diagrama de dependencias, los componentes del sistema se representan como 
 
 ## Resumen
 
-En el capítulo anterior hemos visto que controlar las dependencias es una de las funciones principales de la arquitectura del software. Para controlar algo, en este caso las dependencias se hace necesario tener una forma objetiva de medición. En este capítulo hemos visto que el _conacimiento_ es una métrica formal que nos permite medir las dependencias de un sistema de forma objetiva. Hemos visto los diferentes tipos de _conacimiento_ con diferentes ejemplos y hemos visto cómo podemos utilizar los diagramas de dependencias para visualizar y analizar las dependencias de un sistema de forma gráfica.
+En el capítulo anterior hemos visto que controlar las dependencias es una de las funciones principales de la arquitectura del software. Para controlar algo, en este caso las dependencias se hace necesario tener una forma objetiva de medición. En este capítulo hemos visto que el \_conacimiento\__ es una métrica formal que nos permite medir las dependencias de un sistema de forma objetiva. Hemos visto los diferentes tipos de \*conacimiento* con diferentes ejemplos y hemos visto cómo podemos utilizar los diagramas de dependencias para visualizar y analizar las dependencias de un sistema de forma gráfica.
