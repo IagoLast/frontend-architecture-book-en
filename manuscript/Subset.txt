@@ -1,11 +1,1 @@
 0_introduccion.md
-1_medir.md
-2_arquitecturas_limpias.md
-3_paradigmas_de_programacion.md
-4_principios.md
-5_patrones.md
-6_tipos_de_arquitecturas.md
-7_gestion_de_estado.md
-8_arquitecturas_recursivas.md
-9_otros.md
-references.md
