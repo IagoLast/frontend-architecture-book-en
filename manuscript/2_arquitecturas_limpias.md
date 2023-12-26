@@ -24,16 +24,28 @@ Uno de los grandes éxitos de las arquitecturas limpias es que separan clarament
 
 ## La regla de la dependencia
 
-Uno de los conceptos fundamentales de las arquitecturas limpias es que la dependencia fluye desde fuera hacia dentro. Las entidades no saben nada de las reglas de negocio y las reglas de negocio no saben nada de los detalles de implementación. Bajo este enfoque, la forma en la que se guarda la información es un detalle, la interfaz de usuario es un detalle y las comunicaciones con otros sistemas son considerados detalles.
+Uno de los conceptos fundamentales de las arquitecturas limpias es **que la dependencia fluye desde fuera hacia dentro.** En la parte inferior se encuentran las entidades. Las entidades no saben nada de las reglas de negocio pero las reglas de negocio si que conocen las entidades. A su vez las reglas de negocio no saben nada de los detalles de implementación. Bajo este enfoque, la forma en la que se guarda la información es un detalle, la interfaz de usuario es un detalle y las comunicaciones con otros sistemas son considerados detalles. A continuación veremos con más detalle cada una de estas capas.
 
 {width: "40%"}
 ![El flujo de las dependencias en las arquitecturas limpias.](resources/img//2_arquitectura/arquitectura_limpia.png)
 
 ## Entidades
 
-Las entidades son el núcleo de nuestra arquitectura. Son los cimientos sobre los que se construirá el resto de la aplicación y todo el código dependerá de ellas de una forma u otra. Siguiendo con el ejemplo de los préstamos, ¿cómo modelaríamos las entidades en el mundo del _frontend_?
+En el marco de las Arquitecturas Limpias las entidades son los objetos de software que representan los elementos esenciales del negocio. Un `Préstamo`, un `Cliente`, o un `Tipo de interés` serían ejemplos de entidades.
 
-Idealmente, la única dependencia que tendrán las entidades es el lenguaje de programación que elijamos. En el caso de _TypeScript_, me gusta modelar las entidades utilizando tipos e interfaces definidos en [archivos de declaraciones de tipos](https://www.typescriptlang.org/docs/handbook/2/type-declarations.html#dts-files).
+Por lo general las entidades presentan las siguientes características:
+
+
+1. **Entidad intrínseca:** Como su propio nombre indica, las entidades son conceptos que pueden existir por sí mismos y no dependen de la informática para existir. El concepto *Cuenta bancaria* y *Historial de movimientos* existen aunque no existiesen los ordenadores. Decimos por tanto que tienen entidad por si mismos. Por otra parte un archivo que transforma datos a XML para que lo entienda otro sistema no se considera una entidad de negocio.
+2. **Independencia de detalles:** Las entidades son independientes de cualquier detalle de implementación.
+   1. El framework: El framework elegido para desarrollar una aplicación se considera un un detalle de implementación por lo que las entidades no deben depender de él ni conocerlo de ninguna manera.
+   2. La UI: De forma similar, la interfaz de usuario elegida para mostrar las entidades es un detalle de implementación. Las entidades no deben saber si se muestran en una página con texto verde en mayúsculas o en un canvas con gráficos 3D.
+   3. La persistencia: Las entidades no deben saber cómo se almacenan y recuperan. Nuestra aplicación puede utilizar una API REST, GraphQL o RPC. En cualquier caso, las entidades no deben conocer los detalles de implementación de la persistencia.
+3. **Resistencia al Cambio:** Las entidades son menos susceptibles a cambios en comparación con otras capas de la aplicación. Una librería de validación de formularios o de analíticas puede cambiar cada cierto tiempo pero el concepto `Usuario` se mantendrá estable.
+
+Las entidades son los cimientos sobre los que se construirá el resto de la aplicación y todo el código dependerá de ellas de una forma u otra. Por esto tienen que ser bastante estables y la única dependencia que tendrán en el caso ideal es el propio lenguaje de programación que elijamos. En el caso de *TypeScript*, me gusta modelar las entidades utilizando tipos e interfaces definidos en [archivos de declaraciones de tipos](https://www.typescriptlang.org/docs/handbook/2/type-declarations.html#dts-files).
+
+Por ejemplo, para modelar el concepto de hipoteca, podríamos crear un archivo `IMortage.d.ts` con el siguiente contenido:
 
 ```ts
 // IMortage.d.ts
@@ -45,15 +57,19 @@ export interface IMortage {
 }
 ```
 
-Hay personas que recomiendan utilizar clases; sin embargo, a lo largo de este texto se verá que soy partidario de seguir un estilo de programación ampliamente influenciado por la programación funcional. Por lo tanto, prefiero utilizar [POJOs](https://es.wikipedia.org/wiki/Plain_Old_Java_Object) fuertemente tipados en su lugar.
+
+>D Hay personas que recomiendan utilizar clases; sin embargo, a lo largo de este texto se verá que soy partidario de seguir un estilo de programación ampliamente influenciado por la programación funcional. Por lo tanto, prefiero utilizar [POJOs](https://es.wikipedia.org/wiki/Plain_Old_Java_Object) fuertemente tipados en su lugar.
+
 
 ## Casos de uso
 
-Los casos de uso engloban toda la lógica y las reglas que podemos aplicar a nuestras entidades para que "el negocio funcione". Por esta razón, también se les conoce como "lógica de negocio".
+Los casos de uso engloban toda la lógica y las reglas que podemos aplicar a nuestras entidades para que "el negocio funcione". Por esta razón, también se les conoce como "lógica de negocio". De forma similar a las entidades, los casos de uso suelen representar reglas de negocio que existen independientemente de la informática.
 
-Los casos de uso deben estar limitados a conocer únicamente las entidades y nunca, bajo ninguna circunstancia, deben tener conocimiento de detalles como el framework, la interfaz de usuario o el origen de los datos.
+Calcular el total de una hipoteca, o mover dinero de una cuenta a otra son ejemplos de casos de uso. Estas reglas de negocio existen independientemente de la informática y, por lo tanto, se consideran casos de uso.
 
-Personalmente, me gusta agrupar funciones puras en archivos cohesionados a los que llamo `servicios`, por ejemplo, un `mortage.service.ts`.
+De acuerdo con la regla de la dependencia los casos de uso deben estar limitados a conocer únicamente las entidades y nunca, bajo ninguna circunstancia, deben tener conocimiento de detalles como el framework, la interfaz de usuario o el origen de los datos.
+
+Personalmente, me gusta agrupar los casos de uso en funciones puras dentro de archivos cohesionados a los que llamo `servicios`, por ejemplo, un archivo llamado `mortage.service.ts` contendrá los casos de uso relacionados con las hipotecas.
 
 ```ts
 // Importamos las entidades necesarias
@@ -65,9 +81,47 @@ import { IMortage } from "types/IMortage";
 export function computeTotal(mortage: IMortage): number {
   return mortage.amount * mortage.interest * mortage.years;
 }
+
+/**
+ * Caso de uso: Conceder una hipoteca a un cliente
+ */
+export function grant(mortage: IMortage, userId: string): IMortage {
+  // ...
+}
+
+/**
+ * Caso de uso: Cancelar una hipoteca
+ */
+export function cancel(mortage: IMortage): IMortage {
+  // ...
+}
 ```
 
-La ventaja de esta aproximación es que, al tratarse de funciones puras, la lógica de negocio es muy fácil de probar.
+La ventaja de esta aproximación es que, al tratarse de funciones puras, la lógica de negocio es muy fácil de probar. Por ejemplo la función `computeTotal` es una función pura que recibe una hipoteca y devuelve un número. Por lo tanto, podemos probarla de la siguiente forma:
+
+```ts
+import { computeTotal } from "services/mortage.service";
+
+describe("mortage.service", () => {
+  describe("computeTotal", () => {
+    it("should compute the total of a mortage", () => {
+      const mortage = {
+        amount: 100000,
+        interest: 0.05,
+        years: 30,
+      };
+
+      const total = computeTotal(mortage);
+
+      expect(total).toBe(150000);
+    });
+  });
+});
+```
+
+Una vez tenemos las entidades y los casos de uso definidos y probados, podemos empezar a hablar de los detalles de implementación. Entre estos detalles se encuentran la interfaz de usuario, la persistencia de datos, la comunicación con otros sistemas, etc.
+
+La parte interesante de las arquitecturas limpias es que desacoplan la lógica de negocio de los detalles de implementación. Por lo tanto, podemos cambiar los detalles de implementación sin que la lógica de negocio se vea afectada reduciendo la carga cognitiva que soportan los programadores.
 
 ### ¿Existe lógica de negocio en el frontend?
 
@@ -79,17 +133,19 @@ Es evidente que, por diversas razones (seguridad, coherencia entre múltiples cl
 
 Algunas personas argumentan que, dado que esta lógica no es estrictamente necesaria para el funcionamiento del negocio, por ejemplo, en el caso de hipotecas, el requisito "Deshabilitar el botón de calcular hipoteca mientras no se han introducido todos los datos" no debe considerarse como tal. Muchos autores lo denominan "lógica de presentación" o "lógica de vista".
 
-Independientemente de la denominación, lo que sí parece claro es que el frontend tiene una serie de reglas que deben cumplirse para que la aplicación funcione correctamente, y estas reglas no son triviales. Por lo tanto, en mi opinión, es necesario separarlas del resto de la aplicación y tratarlas como lógica de negocio desde un punto de vista arquitectónico.
+En el otro extremo, tenemos aplicaciones como Google Maps, cuya lógica de vista es tan compleja y aporta tanto valor que puede considerarse como lógica de negocio.
+
+Independientemente de la denominación, lo que sí parece claro es que el frontend tiene una serie lógica que debe programarse de forma correcta para que que la aplicación ofrezca una buena experiencia de usuario. En mi experiencia si la tratamos como lógica de negocio desde un punto de vista arquitectónico y la separamos de los detalles de implementación, el código resultante es más fácil de mantener y evolucionar.
 
 ## Detalles
 
-Una vez modelado el concepto de _Hipoteca_ como entidad, y un servicio que nos permite calcular el dinero total y los intereses pagados como lógica de negocio. ¿Cómo queremos mostrar estos al usuario?
+Una vez modelado el concepto de `Hipoteca` como entidad, y un servicio que nos permite calcular el dinero total y los intereses pagados como lógica de negocio. ¿Cómo queremos mostrar estos al usuario?
 
-La maravilla de las arquitecturas limpias es que, en este punto, tenemos todas las opciones disponibles. El código que hemos escrito hasta ahora podría utilizarse en un servidor de _node_ y ofrecer una API REST para calcular hipotecas. Podríamos implementarlo en un asistente de voz y pedirle que calcule los costes de las hipotecas, e incluso podríamos utilizarlo dentro de nuestra aplicación web desarrollada en React.
+La maravilla de las arquitecturas limpias es que, en este punto, tenemos todas las opciones disponibles. El código que hemos escrito hasta ahora podría utilizarse en un servidor de *Node.js* y ofrecer una API REST para calcular hipotecas. Podríamos implementarlo en un asistente de voz y pedirle que calcule los costes de las hipotecas, e incluso podríamos utilizarlo dentro de nuestra aplicación web desarrollada en React, Angular o Vue.
 
 Precisamente, uno de los aspectos clave de una buena arquitectura, presentado en el primer capítulo, es este. Una buena arquitectura permite, entre otras cosas, retrasar decisiones y brindar tiempo al equipo para pensar en la mejor solución posible.
 
-En términos formales, podemos decir que la lógica de negocio y las entidades son totalmente independientes de los detalles de implementación. Ambos se limitan a ofrecer una interfaz conocida de forma que pueden ser utilizados por cualquier otra pieza de código.
+De nuevo, en términos formales, podemos decir que la lógica de negocio y las entidades son totalmente independientes de los detalles de implementación. Ambos se limitan a ofrecer una interfaz conocida de forma que pueden ser utilizados por cualquier otra pieza de código.
 
 Por ejemplo, un componente escrito en React podría utilizar el servicio de hipotecas para calcular el total de una hipoteca y mostrarlo en pantalla.
 
@@ -118,9 +174,8 @@ Es importante destacar que, en este punto, el componente no sabe cómo se calcul
 
 ![Diagrama de dependencias del calculador de hipotecas](resources/img/2_arquitectura/arquitectura_2.png)
 
-Por lo tanto, decimos que existe un _conacimiento_ estático de nombre y tipo entre el `MortageComponent` y la entidad `IMortage`, ya que ambas partes deben ponerse de acuerdo en los nombres y tipos de las entidades que se intercambian.
+Por lo tanto, decimos que existe un *conacimiento* estático de nombre y tipo entre el `MortageComponent` y la entidad `IMortage`, ya que ambas partes deben ponerse de acuerdo en los nombres y tipos de las entidades que se intercambian.
 
 Si `IMortage` pasa a llamarse `Mortage` o `Hipoteca`, el programa dejará de funcionar. Si `IMortage` pasa a tener un campo `amount` de tipo `string` en lugar de `number`, el programa también dejará de funcionar.
 
-Estos tipos de _conacimiento_ son prácticamente inevitables y son los más débiles que podemos tener en un sistema. Debido a que se trata de un _conacimiento_ estático, el compilador o herramientas como ESLint pueden detectarlos y prevenirlos antes de que el programa se ejecute.
-**
+Estos tipos de *conacimiento* son prácticamente inevitables y son los más débiles que podemos tener en un sistema. Debido a que se trata de un *conacimiento* estático, el compilador o herramientas como [ESLint](https://eslint.org/) pueden detectarlos y prevenirlos antes de que el programa se ejecute.
