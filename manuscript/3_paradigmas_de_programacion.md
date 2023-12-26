@@ -22,7 +22,7 @@ Una de las ideas brillantes de Turing fue plantear el concepto de lo que hoy en 
 
 Gracias a esta universalidad, un programador puede crear un programa arbitrario y hacer que la máquina lo ejecute, ya sea descifrar códigos alemanes, calcular trayectorias de proyectiles o subir fotos a una red social. Este principio de [máquina de Turing universal](https://es.wikipedia.org/wiki/M%C3%A1quina_de_Turing_universal) sigue vigente en los ordenadores modernos. La principal diferencia es que los programas escritos por Turing se almacenaban en forma de tarjetas perforadas, mientras que hoy en día disponemos de potentes lenguajes de programación para comunicarnos con las máquinas.
 
-![Tarjetas perforadas con instrucciones](resources/img/3/punched_cards.jpg)
+![Tarjetas perforadas con instrucciones](resources/img/3/punched_cards.png)
 
 Uno de los puntos claves de toda esta historia es que al menos de momento **todos los programas que escribamos tendrán una capacidad de cómputo equivalente a la de una máquina de Turing universal** y, por lo tanto, la forma en que los representemos es secundaria. Los paradigmas, los lenguajes y todas las herramientas que utilizamos como programadores son abstracciones de esta Máquina de Turing diseñadas para facilitar las tareas de programación a los humanos. Sin embargo, en términos prácticos, estas abstracciones no ofrecen ninguna ventaja para las computadoras, ya que, en última instancia, solo entienden unos y ceros.
 
