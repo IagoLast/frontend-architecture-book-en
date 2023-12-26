@@ -1,1 +1,1 @@
-2_arquitecturas_limpias.md
+3_paradigmas_de_programacion.md
