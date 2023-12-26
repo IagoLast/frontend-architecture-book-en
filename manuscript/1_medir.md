@@ -18,7 +18,7 @@ La forma en que se establecen las dependencias tiene un impacto directo en la ar
 
 Para evaluar y comprender las dependencias de un software de manera precisa, es necesario contar con un enfoque formal y herramientas adecuadas. El conocimiento profundo del sistema y su estructura permite identificar y analizar las dependencias existentes, lo que facilita la toma de decisiones informadas durante el diseño y desarrollo del software. Además, medir las dependencias de forma cuantitativa brinda una visión más objetiva de la complejidad del sistema y permite identificar posibles mejoras en términos de acoplamiento y cohesión.
 
-Actualmente, una de las mejores métricas para medir las dependencias de un sistema es el *conacimiento*, que aporta un toque de formalidad a las métricas clásicas de acoplamiento y cohesión. Además, veremos cómo podemos utilizar los diagramas de dependencia para visualizar y analizar las dependencias de un sistema de forma gráfica.
+Actualmente, una de las mejores métricas para cuantificar las dependencias de un sistema es el *conacimiento*, que aporta un extra de detalle a las métricas clásicas de acoplamiento y cohesión. Además, veremos cómo podemos utilizar los diagramas de dependencia para visualizar y analizar las dependencias de un sistema de forma gráfica.
 
 ## Acoplamiento y Cohesión
 
@@ -63,7 +63,7 @@ Cambios en los módulos `sumar.ts` y `multiplicar.ts` pueden afectar al módulo 
 
 ### Cohesión
 
-La cohesión es una métrica que mide la fuerza de la relación entre las piezas de dentro de un módulo. Es decir, un móduli tiene alta cohesión si todas sus piezas están relacionadas entre sí y baja cohesión en caso contrario.
+La cohesión es una métrica que mide la fuerza de la relación entre las piezas de dentro de un mismo módulo. Es decir, un módulo tiene alta cohesión si todas sus piezas están *relacionadas* entre sí y baja cohesión en caso contrario.
 
 Por ejemplo, un archivo `calculadora.js` tendrá alta cohesión si todas sus funciones están relacionadas con el cálculo de operaciones matemáticas.
 
@@ -82,7 +82,7 @@ function divide(a: number, b: number): number {
 }
 ```
 
-Sin embargo, si añadimos una función que se encarga de imprimir el resultado de una operación, el módulo `calculadora.ts` tendrá baja cohesión.
+Sin embargo, si añadimos una función `login`que se encarga de obtener un token de inicio de sesión, el módulo `calculadora.ts` perderá cohesión porque empezaremos a tener conceptos mezclados.
 
 ```ts
 // calculadora.ts
@@ -108,9 +108,12 @@ function login(username: string, password: string): void {
 
 Por desgracia en el propio libro reconocen que la única forma de balancear correctamente acoplamiento y cohesión es mediante la experiencia y el sentido común. En mi caso y tras haber trabajado con diferentes equipos y en diferentes proyectos, he desarrollado una serie de intuiciones que me ayudan a tomar decicisiones pero por mucho que lo intente no soy capaz de escribir una heurística objetiva.
 
-En general nos interesa que nuestros módulos tengan un acoplamiento bajo y una cohesión alta. Para lo primero buscamos "módulos predecibles", es decir, módulos con un comportamiento fácil de adivinar y con unas interfaces intuitivas que no requieran demasiado esfuerzo por parte del programador. Para lo segundo buscamos "sentido común". Si un código se encarga de acceder a los datos de los usuarios en el servidor probablemente tenga sentido situarlo en `users-repository.ts`.
+En general nos interesa que nuestros módulos tengan un acoplamiento bajo y una cohesión alta. Para lo primero buscamos "módulos predecibles", es decir, módulos con un comportamiento fácil de adivinar y con unas interfaces intuitivas que no requieran demasiado esfuerzo por parte del programador. Para lo segundo buscamos "sentido común". Si un código se encarga de acceder a los datos de los usuarios en el servidor probablemente tenga sentido situarlo en `users-repository.ts` y no en `calculadora.ts`.
 
-Acoplamiento y cohesión son conceptos relativamente abstractos y compliados de medir, por ello, en el siguiente apartado veremos una métrica más formal que nos permitirá medir las dependencias de un sistema de forma un poco más objetiva.
+Tambiéne es interesante separar el sistema por *capas* y no mezclar interfaz de usuario con acceso a datos.
+
+
+Acoplamiento y cohesión son conceptos relativamente abstractos y rara vez se miden de forma objetiva. Por ello, en el siguiente apartado veremos una métrica que en mi opinión, ofrece una forma efectiva para razonar sobre las dependencias existentes en un sistema.
 
 ## *Conacimiento*
 
@@ -125,9 +128,9 @@ En el propio *paper* Mellir hace una mención a la elección del término. Basá
 
 Terminología aparte, el *conacimiento* es una métrica formal para evaluar las dependencias de un proyecto de *software*. En el artículo se define *conacimiento* de la siguiente forma:
 
-*Dos elementos de software A y B son connacientes si existe algún cambio en A que haga necesario un cambio en B para preservar el comportamiento del sistema.*
+> *Dos elementos de software A y B son connacientes si existe algún cambio en A que haga necesario un cambio en B para preservar el comportamiento del sistema.*
 
-Aunque esta definición es bastante ambigua y no dista mucho de la definición de dependencia que hemos dado en este texto, Mellir se aventura a definir diferentes tipos de *conacimiento* y establece las siguientes características:
+Aunque esta definición sigue siendo bastante ambigua y no dista mucho de la definición de dependencia que hemos dado en este texto, Mellir la completa definiendo diferentes tipos de *conacimiento* en función de las siguientes características:
 
 - **Fuerza:** Cuanto más fuerte sea el conacimiento más difícil es de eliminar y más complicado será de refactorizar. Nos interesa tener un conacimiento débil cuando sea posible.
 - **Localidad:** La localidad mide la distancia a la que dos elementos son *conacientes*. Dos líneas dentro de un mismo método tendrán una localidad más cercana que una clase que se utiliza dentro de otro módulo.
@@ -149,7 +152,7 @@ Con estas características podemos establecer una jerarquía en base a la fuerza
 
 ### *Conacimiento* estático
 
-El *conacimiento* estático es aquel que se puede detectar sin ejecutar el código, simplemente leyendo la fuente. A su vez, se distinguen diferentes formas de *conacimiento* estático que listaremos por orden de fuerza creciente.
+El *conacimiento* estático es aquel que **se puede detectar sin ejecutar el código**, simplemente leyendo la fuente. A su vez, se distinguen diferentes formas de *conacimiento* estático que listaremos por orden de fuerza creciente.
 
 #### *Conacimiento* de nombre
 
@@ -164,15 +167,13 @@ libros.push("Frontend Architecture");
 
 En este ejemplo creamos una variable libros y en la siguiente linea añadimos un libro a la lista.
 
-La primera linea y la segunda tienen *conacimiento* de nombre porque la segunda línea debe conocer el identificador de la variable declarada en la primera linea para funcionar correctamente. O lo que es lo mismo, cambios en el nombre de la variable _libros_ obligarán a realizar cambios en la siguiente si queremos preservar el comportamiento correcto del sistema.
+La primera linea y la segunda tienen *conacimiento* de nombre porque la segunda línea debe conocer el identificador de la variable declarada en la primera linea para funcionar correctamente. O lo que es lo mismo, cambios en el nombre de la variable `libros` obligarán a realizar cambios en la siguiente línea si queremos preservar el comportamiento correcto del sistema.
 
-En este caso el *conacimiento* tiene una localidad muy cercana (se produce en dos líneas consecutivas) y un grado muy bajo (solo hay dos entidades involucradas) por lo que es un *conacimiento* muy débil prácticamente imposible de eliminar.
+En este caso el *conacimiento* tiene una localidad muy cercana (se produce en dos líneas consecutivas) y un grado muy bajo (únicamente hay dos lineas involucradas) por lo que es un *conacimiento* muy débil prácticamente imposible de eliminar.
 
 **Ejemplo 2: *Conacimiento* de nombre**
 
-En el siguiente fragmento de código vemos la definición de una clase `BookLibrary`. 
-
-Esta clase tiene un método `addBook` que recibe un parámetro `book` de tipo `Book` que, suponemos, añadirá un libro a la librería.
+En el siguiente fragmento de código vemos la definición de una clase `BookLibrary`. Esta clase tiene un método `addBook` que recibe un parámetro `book` de tipo `Book` que, suponemos, añadirá un libro a la librería.
 
 ```ts
 export class BookLibrary {
@@ -188,6 +189,9 @@ import { BookLibrary } from "./BookLibrary";
 
 const library1 = new booklibrary(); // Error
 const library1 = new BookLibrary(); // correcto
+
+library1.pushBook(book1); // Error
+library1.addBook(book1); // correcto
 ```
 
 Decimos que existe un *conacimiento* de nombre entre ambos módulos porque si cambiamos los nombres de `BookLibrary` o `addBook` tendremos que cambiar el código del módulo B para que siga funcionando correctamente.
@@ -196,9 +200,9 @@ De nuevo estamos ante un *conacimiento* de una fuerza débil, pero en este caso 
 
 Por suerte, herramientas como *Typescript* nos permiten detectar errores relacionados en tiempo de compilación, por lo que el *conacimiento* de nombre es relativamente fácil de controlar.
 
-**Ejemplo 3**
+**Ejemplo 3: Variables globales**
 
-Uno de los ejemplos clásicos para ilustrar un *conacimiento* de nombre potencialmente peligroso son las variables globales. Las variables globales presentan *conacimiento* de nombre. Por definición, su localidad es «global» y cambios de nombre en una variable global puede requerir cambios en N módulos diferentes. Además, su grado puede crecer indefinidamente.
+Uno de los ejemplos clásicos para ilustrar un *conacimiento* de nombre potencialmente peligroso son las variables globales. Las variables globales presentan *conacimiento* de nombre (dado que para utilizarlas es necesario conocer su identificador) y, por definición, su localidad es «global». Además su grado es potencialmente infinito porque pueden ser utilizadas desde cualquier parte del código. Por todo esto, en una variable global puede requerir cambios en N módulos diferentes.
 
 Imaginemos que la `bookLibrary` es una variable global y que la utilizamos en diferentes módulos. El archivo `library.ts` la inicializa 
 
@@ -220,7 +224,7 @@ En este caso, si tenemos typescript utilizado de forma correcta podriamos llegar
 
 #### *Conacimiento* de tipo
 
-*El *conacmiento* de tipo se produce cuando múltiples piezas deben estar de acuerdo en el tipo de datos de una entidad.* Los argumentos de las funciones son un ejemplo sencillo de esta forma de *conacimiento*. Por ejemplo, si una función originalmente acepta un *array* de elementos y se modifica para recibir un conjunto (*set*) en su lugar, todas las llamadas a esa función deben ser ajustadas acorde para asegurar que el sistema siga funcionando correctamente.
+El *conacmiento* de tipo se produce cuando **múltiples piezas deben estar de acuerdo en el tipo de datos de una entidad.** Los argumentos de las funciones son un ejemplo sencillo de esta forma de *conacimiento*. Por ejemplo, si una función originalmente acepta un *array* de elementos y se modifica para recibir un conjunto (*set*) en su lugar, todas las llamadas a esa función deben ser ajustadas acorde para asegurar que el sistema siga funcionando correctamente.
 
 **Ejemplo**
 
