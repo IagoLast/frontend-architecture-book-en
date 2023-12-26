@@ -2,25 +2,25 @@
 
 A lo largo de la historia de la informática, se han propuesto innumerables principios y patrones para ayudarnos a ordenar las dependencias y, en definitiva, mejorar la arquitectura de un sistema. Por diferentes motivos, la mayoría de esta literatura ha estado casi siempre orientada exclusivamente al *backend*; sin embargo, muchos de esos conceptos pueden considerarse "universales" y pueden utilizarse como punto de partida para proponer diferentes soluciones adaptadas al mundo del *frontend*.
 
-«Arquitectura limpia» es el término utilizado para describir una forma de estructurar el _software_ descrita en su [libro homónimo](https://www.amazon.com/Clean-Architecture-Craftsmans-Software-Structure/dp/0134494164). Este tipo de arquitecturas ha sentado las bases para muchas otras, pero sus principios básicos se conservan en todas ellas.
+«Arquitectura limpia» es el término utilizado para describir una forma de estructurar el *software* descrita en el [libro homónimo escrito por Robert C Martin](https://www.amazon.com/Clean-Architecture-Craftsmans-Software-Structure/dp/0134494164). Este tipo de arquitecturas ha sentado las bases para muchas otras, pero sus principios básicos se conservan en todas ellas.
 
-A mi entender, la idea fundamental detrás de las arquitecturas limpias consiste en separar claramente *"el código de nuestras aplicaciones que da dinero"* tambien llamado *lógica de negocio* del resto código necesario para que las aplicaciones funcionen.
+A mi entender, la idea fundamental detrás de las arquitecturas limpias consiste en separar claramente *"el código de nuestras aplicaciones que da dinero"* tambien llamado **lógica de negocio** del resto código necesario para que las aplicaciones funcionen.
 
 Veámoslo con un ejemplo que creo que todo el mundo entenderá: "las hipotecas bancarias". A grandes rasgos, podemos decir que los bancos ofrecen préstamos a un determinado tipo de interés durante un número de años y obtienen un beneficio de esto. Dentro del argot bancario, se definen una serie de *"entidades"* como *Préstamo*, *Tipo de interés* o *Cliente* que todo banquero conoce y maneja a diario.
 
 A partir de estas entidades, los banqueros aplicarán diferentes reglas que darán sentido a su negocio y les permitirán ganar dinero. Este conjunto de reglas es lo que se conoce como **lógica de negocio**.
 
-Obsérvese que las hipotecas y los bancos existían mucho antes de que existiese el primer ordenador. Todo lo anteriormente mencionado puede existir sin la necesidad de que existan ordenadores. Es perfectamente posible anotar los datos de un cliente en un folio, calcular con papel y bolígrafo las condiciones de su hipoteca y firmarla.
+Obsérvese que las hipotecas y los bancos existían mucho antes de que existiese el primer ordenador. Todo lo anteriormente mencionado puede existir sin la necesidad de que existan ordenadores y es perfectamente posible anotar los datos de un cliente en un folio, calcular con papel y bolígrafo las condiciones de su hipoteca, firmarla y generar dinero con ello. Por ello, llamamos a este tipo de reglas **lógica de negocio**.
 
-Decimos, por tanto, que el medio por el cual se recolectan los datos del cliente, el medio para calcular las condiciones de la hipoteca y cómo se firma son **detalles** que la lógica de negocio no necesita conocer. La lógica de negocio se limita a establecer reglas que podrán ser implementadas de diferentes formas.
+Por otra parte, el medio por el cual se recolectan los datos del cliente, el medio para calcular las condiciones de la hipoteca y cómo se firma son **detalles** que la lógica de negocio no necesita conocer. 
 
-Por ejemplo, una regla de negocio sería:
+Simplificándolo, la lógica de negocio se limita a establecer reglas que podrán ser implementadas de diferentes formas. Por ejemplo, una regla de negocio sería:
 
-*"Se notificará mensualmente al cliente de su saldo actual y de su deuda pendiente."*
+> *"Se notificará mensualmente al cliente de su saldo actual y de su deuda pendiente."*
 
-¿Cómo se notifica? ¿Se envía un correo físico? ¿Un SMS? ¿Estará disponible en la web? ¿Se le llamará por teléfono? ¿O lo haremos mediante un asistente de voz?
+Esta regla de negocio no nos dice cómo se notificará al cliente. Esa notificación se considera un detalle de implementación. ¿Se envía un correo físico? ¿Un SMS? ¿Estará disponible en la web? ¿Se le llamará por teléfono? ¿O lo haremos mediante un asistente de voz?
 
-Las arquitecturas limpias dan una respuesta a cómo estructurar el código de forma que las reglas de negocio sean lo más independientes posibles de los detalles de implementación.
+Uno de los grandes éxitos de las arquitecturas limpias es que separan claramente la lógica de negocio de los detalles de implementación. En terminos vistos en este texto, las arquitecturas limpias crean abstracciones e interfaces de forma que la lógica de negocio no depende de los detalles de implementación y son estos últimos los que dependen de la lógica de negocio.
 
 ## La regla de la dependencia
 
