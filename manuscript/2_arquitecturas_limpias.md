@@ -76,7 +76,7 @@ Personalmente, me gusta agrupar los casos de uso en funciones puras dentro de ar
 import { IMortage } from "types/IMortage";
 
 /**
- * Los servicios definen funciones puras que realizan operaciones sobre las entidades
+ * Caso de uso: Calcular el total de una hipoteca
  */
 export function computeTotal(mortage: IMortage): number {
   return mortage.amount * mortage.interest * mortage.years;
@@ -85,16 +85,12 @@ export function computeTotal(mortage: IMortage): number {
 /**
  * Caso de uso: Conceder una hipoteca a un cliente
  */
-export function grant(mortage: IMortage, userId: string): IMortage {
-  // ...
-}
+export function grant(mortage: IMortage, userId: string): IMortage {}
 
 /**
  * Caso de uso: Cancelar una hipoteca
  */
-export function cancel(mortage: IMortage): IMortage {
-  // ...
-}
+export function cancel(mortage: IMortage): IMortage {}
 ```
 
 La ventaja de esta aproximación es que, al tratarse de funciones puras, la lógica de negocio es muy fácil de probar. Por ejemplo la función `computeTotal` es una función pura que recibe una hipoteca y devuelve un número. Por lo tanto, podemos probarla de la siguiente forma:
@@ -179,3 +175,7 @@ Por lo tanto, decimos que existe un *conacimiento* estático de nombre y tipo en
 Si `IMortage` pasa a llamarse `Mortage` o `Hipoteca`, el programa dejará de funcionar. Si `IMortage` pasa a tener un campo `amount` de tipo `string` en lugar de `number`, el programa también dejará de funcionar.
 
 Estos tipos de *conacimiento* son prácticamente inevitables y son los más débiles que podemos tener en un sistema. Debido a que se trata de un *conacimiento* estático, el compilador o herramientas como [ESLint](https://eslint.org/) pueden detectarlos y prevenirlos antes de que el programa se ejecute.
+
+## Resumen
+
+En este capítulo hemos visto que las arquitecturas limpias proponen separar la lógica de negocio de los detalles de implementación. A su vez la lógica de negocio se divide en dos grupos, las entidades y los casos de uso. Las entidades representan los conceptos de negocio y los casos de uso representan las reglas de negocio que se aplican a esas entidades. Por último, los detalles de implementación son los encargados de realizar todas las tareas restantes como mostrar la información al usuario, persistir los datos, gestionar una caché o comunicarse con otros sistemas.
