@@ -602,7 +602,7 @@ let usuario1 = crearUsuario('Alice', configuracionPorDefecto);
 let usuario2 = crearUsuario('Bob', configuracionPorDefecto);
 
 console.log('Configuración inicial de Alice:', usuario1.configuracion);
-console.log('Configuración inicial de Bob:', usuario2.configuracion);
+console.log('Configuración inicial de Bob:', usxuario2.configuracion);
 
 // Cambio de tema en el usuario1 afecta al usuario2 !
 usuario1.configuracion.tema = 'oscuro';

@@ -1,4 +1,4 @@
-# Arquitecturas limpias
+**# Arquitecturas limpias
 
 A lo largo de la historia de la informática, se han propuesto innumerables principios y patrones para ayudarnos a ordenar las dependencias y, en definitiva, mejorar la arquitectura de un sistema. Por diferentes motivos, la mayoría de esta literatura ha estado casi siempre orientada exclusivamente al _backend_; sin embargo, muchos de esos conceptos pueden considerarse "universales" y pueden utilizarse como punto de partida para proponer diferentes soluciones adaptadas al mundo del _frontend_.
 
@@ -122,3 +122,4 @@ Por lo tanto, decimos que existe un _conacimiento_ estático de nombre y tipo en
 Si `IMortage` pasa a llamarse `Mortage` o `Hipoteca`, el programa dejará de funcionar. Si `IMortage` pasa a tener un campo `amount` de tipo `string` en lugar de `number`, el programa también dejará de funcionar.
 
 Estos tipos de _conacimiento_ son prácticamente inevitables y son los más débiles que podemos tener en un sistema. Debido a que se trata de un _conacimiento_ estático, el compilador o herramientas como ESLint pueden detectarlos y prevenirlos antes de que el programa se ejecute.
+**
