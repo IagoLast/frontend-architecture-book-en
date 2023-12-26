@@ -26,6 +26,7 @@ Uno de los grandes éxitos de las arquitecturas limpias es que separan clarament
 
 Uno de los conceptos fundamentales de las arquitecturas limpias es que la dependencia fluye desde fuera hacia dentro. Las entidades no saben nada de las reglas de negocio y las reglas de negocio no saben nada de los detalles de implementación. Bajo este enfoque, la forma en la que se guarda la información es un detalle, la interfaz de usuario es un detalle y las comunicaciones con otros sistemas son considerados detalles.
 
+{width: "40%"}
 ![El flujo de las dependencias en las arquitecturas limpias.](resources/img//2_arquitectura/arquitectura_limpia.png)
 
 ## Entidades
