@@ -224,9 +224,9 @@ En este caso, si tenemos typescript utilizado de forma correcta podriamos llegar
 
 #### *Conacimiento* de tipo
 
-El *conacmiento* de tipo se produce cuando **múltiples piezas deben estar de acuerdo en el tipo de datos de una entidad.** Los argumentos de las funciones son un ejemplo sencillo de esta forma de *conacimiento*. Por ejemplo, si una función originalmente acepta un *array* de elementos y se modifica para recibir un conjunto (*set*) en su lugar, todas las llamadas a esa función deben ser ajustadas acorde para asegurar que el sistema siga funcionando correctamente.
+El *conacmiento* de tipo se produce cuando **múltiples piezas deben estar de acuerdo en el tipo de datos de una entidad.** Los argumentos de las funciones son un ejemplo sencillo de esta forma de *conacimiento*. Por ejemplo, si una función originalmente acepta un *array* de elementos y se modifica para recibir un conjunto (*set*) en su lugar, todas las llamadas a esa función deben ser ajustadas para asegurar que el sistema siga funcionando correctamente.
 
-**Ejemplo**
+**Ejemplo: Conacimiento de tipo**
 
 Imaginemos un archivo `library.service.ts` que exporta una función `createLibrary` que recibe un *array* de libros.
 
@@ -270,16 +270,20 @@ import { createLibrary } from "library.service.ts";
 const book1 = new Book("Frontend Testing");
 const book2 = new Book("Frontend Architecture");
 
-// Es necesario hacer cambios en este archivo
-const books = new Set([book1, book2]);
-const library = createLibrary(books);
+// El array es sustituido por un conjunto
+const library = createLibrary(new Set([book1, book2]));
 ```
 
-Este tipo de *conacimiento* es muy similar al de nombre y, por lo general, es difícil de eliminar. Además, no supone un gran problema dado que los analizadores estáticos pueden detectar errores relacionados en tiempo de compilación.
+Este tipo de *conacimiento* es muy similar al de nombre y por lo general es difícil de eliminar. Además no supone un gran problema dado que los analizadores estáticos pueden detectar errores relacionados en tiempo de compilación.
 
 #### *Conacimiento* de significado
 
-El *conacimiento* de significado se produce cuando **múltiples piezas deben ponerse de acuerdo en el significado de un valor concreto.**
+El *conacimiento* de significado se produce cuando **múltiples piezas deben ponerse de acuerdo en el significado de un valor concreto.**.
+
+A diferencia de los tipos o de los nombres, los errores el significado de los valores no se puede detectar de forma automática. Una variable "volumen" con un valor 1 podría ser correcta o incorrecta en función del significado que le demos a ese valor. 
+
+Si el volumen es un valor entre 1 y 100 y queremos representar el volumen mínimo, el valor 1 sería correcto. Sin embargo, si el volumen es un valor entre 0 y 1 y queremos representar el volumen máximo, el valor 1 sería incorrecto.
+
 
 **Ejemplo 1: Asignando números a roles**
 
@@ -303,7 +307,9 @@ function addBookToLibrary(
 }
 ```
 
-En este ejemplo los valores primitivos `1` y `2` se están utilizando para representar roles de usuarios. Decimos por tanto que hay un *conacimiento* de significado en estos valores, dado que las diferentes piezas de nuestro software deben conocer el significado de estos valores para funcionar correctamente de forma que si cambiamos la asignación de roles y decidimos que `1` significa «lector» y `2` significa «administrador» tendremos que cambiar el código de la función `addBookToLibrary` para que siga funcionando correctamente.
+En este ejemplo los valores primitivos `1` y `2` se están utilizando para representar roles de usuarios. De forma implícita, el código está asumiendo que los valores `1` y `2` representan los roles de `invitado` y de `lector` respectivamente y que esos roles no tienen permiso para añadir libros a la librería.
+
+Decimos por tanto que hay un *conacimiento* de significado en estos valores, dado que las diferentes piezas de nuestro software deben conocer el significado de estos valores para funcionar correctamente de forma que si cambiamos la asignación de roles y decidimos que `1` significa «lector» y `2` significa «administrador» tendremos que cambiar el código de la función `addBookToLibrary` para que siga funcionando correctamente.
 
 Este tipo de *conacimiento* es más peligroso que los anteriores porque los analizadores estáticos no pueden detectarlo. La buena noticia, es que podemos transformarlo en *conacimiento* de tipo o *conacimiento* de nombre de diferentes formas, por ejemplo transformándo los valores en constantes:
 
@@ -327,7 +333,7 @@ function addBookToLibrary(
 }
 ```
 
-En el código refactorizado podemos ver cómo hemos reducido la fuerza del *conacimiento*. El código de la función `addbookToLibrary` tendrá que cambiar si cambiamos el nombre o el tipo de las constantes utilizadas para representar los roles, pero no tendrá que hacerlo si cambiamos sus valores concretos.
+En el código refactorizado podemos ver cómo hemos reducido la fuerza del *conacimiento*. Tras el refactor, el código de la función `addbookToLibrary` tendrá que cambiar si cambiamos el nombre o el tipo de las constantes utilizadas para representar los roles, pero no tendrá que hacerlo si cambiamos sus valores concretos.
 
 **Ejemplo 2: Unidades monetarias**
 
@@ -337,9 +343,9 @@ Otro ejemplo frecuente de *conacimiento* de significado aparece de forma recurre
 const priceEUR = 10.5;
 ```
 
-¿En qué moneda se expresa el precio? De forma implícita nuestro código está asumiendo que el significado del número `price` está expresado en euros. Si de un día para otro el equipo de producto decide que hay que expandirse a Estados Unidos y que tenemos que modificar el código para que los precios estén expresados en dólares y en euros tendremos que hacer cambios todas partes debido a este *conacimiento* de significado.
+¿En qué moneda se expresa el precio? De forma implícita nuestro código está asumiendo que el significado del número `price` está expresado en euros. Si de un día para otro el equipo de producto decide que hay que expandirse a Estados Unidos y que tenemos que modificar el código para que los precios estén expresados en dólares y en euros es posible que tengamos que hacer cambios todas partes debido a este *conacimiento* de significado.
 
-Una solución sencilla es hacer este significado explícito en el código, por ejemplo creando un objeto `Price` que incluya de forma explícita la divisa y la cantidad.
+Una posible solución (que puede traer problemas de [YAGNI](https://es.wikipedia.org/wiki/YAGNI)) es hacer este significado explícito en el código, por ejemplo creando un objeto `Price` que incluya de forma explícita la divisa y la cantidad.
 
 ```ts
 import { Price, USD, EUR } from "money";
@@ -352,7 +358,9 @@ const priceEUR = Price(9.5, EUR);
 
 El *conacimiento* de posición se produce cuando **múltiples piezas tienen que ponerse de acuerdo en el órden de valores.**
 
-**Ejemplo: _useState_**
+Veámoslo con ejemplos.
+
+**Ejemplo: *Conacimiento* de posición en React *useState***
 
 Un ejemplo de *conacimiento* de posición lo tenemos en [la función `useState` de React](https://es.react.dev/reference/react/useState). Esta función devuelve un *array* con dos posiciones. La primera posición contiene una referencia al estado y la segunda una función que permite actualizarlo de forma reactiva.
 
@@ -362,7 +370,7 @@ const [state, setState] = useState("dummy_state");
 
 Cualquier pieza que utilice la función `useState` tiene que saber que el primer parámetro contiene el estado y el segúndo contiene un setter. Es necesario por tanto, conocer el órden de los valores para poder utilizarlos de forma correcta.
 
-En Typescript se podría eliminar este *conacimiento* de forma sencilla devolviendo un objeto. Donde el orden de los valores no importa, transformando el *conacimiento* de posición en *conacimiento* de nombre y tipo:
+En Typescript se podría eliminar este *conacimiento* de forma sencilla devolviendo en lugar de un *array* un objeto donde el orden de los valores no importa. De esta forma transformamos el *conacimiento* de posición en *conacimiento* de nombre y tipo.
 
 ```ts
 const { state, setState } = useStateConasence("dummy_state");
@@ -418,9 +426,9 @@ sendEmail({
 
 El *conacimiento* de algoritmo se produce cuando **múltiples piezas deben ponerse de acuerdo en un determinado algoritmo para funcionar.** Aunque este *conacimiento* puede parecer obvio, puede causar errores, ya que es bastante difícil de detectar.
 
-**Ejemplo Comprobar número DNI**
+**Ejemplo: Comprobar número DNI**
 
-Todos los ciudadanos españoles tienen asignado un número asociado a su *Documento Nacional de Identidad* o DNI acompañado de un dígito de control. Para obtener el dígito de control basta realizar el módulo 23 del número del DNI y asignar la letra correspondiente de la siguiente lista: `TRWAGMYFPDXBNJZSQVHLCKE`.
+Todos los ciudadanos españoles tienen asignado un número asociado a su *Documento Nacional de Identidad* o DNI acompañado de un dígito de control. Para obtener el dígito de control basta [realizar el módulo 23 del número del DNI y asignar la letra correspondiente](https://es.wikibooks.org/wiki/Algoritmia/Algoritmo_para_obtener_la_letra_del_NIF) de la siguiente lista: `TRWAGMYFPDXBNJZSQVHLCKE`.
 
 Si en nuestro código tenemos una función llamada `addControlDigit` y otra función llamada `checkDNI`. La primera se encarga de añadir el dígito de control y la segunda de comprobar si el DNI es válido. 
 
@@ -439,9 +447,9 @@ function checkDNI(dni: string): boolean {
 ```
 Podemos decir que incluso aunque no exista una dependencia explícita entre ambas funciones existe un *conacimiento* de algoritmo entre ellas ya que si se decide cambiar el algoritmo tendrán que cambiarse ambas funciones a la vez para preservar la corrección del sistema.
 
-**Ejemplo: _Encoding_**
+**Ejemplo: Codificación y decodificación de caracteres**
 
-Otro ejemplo clásico de *conacimiento* de algoritmo es la codificación y decodificación de caracteres. Por ejemplo, a la hora de abrir un archivo en _node_ hay que especificar la coficicación utilizando el parámetro `encoding`.
+Otro ejemplo clásico de *conacimiento* de algoritmo es la codificación y decodificación de caracteres. Por ejemplo, a la hora de abrir un archivo en *node.js* hay que especificar la coficicación utilizando el parámetro `encoding`.
 
 Si un archivo se guarda en formato `A` y se decodifica utilizando otra codificación `B` es probable que nos encontremos con errores, a causa de un *conacimiento* de algoritmo entre los módulos `readFile` y `writeFile`.
 
@@ -509,9 +517,9 @@ Sin embargo, este código presenta una pequeña condición de carrera. Nadie nos
 
 #### *Conacimiento* de tiempo
 
-El *conacimiento* de tiempo se produce cuando** múltiples elementos deben ponerse de acuerdo en el tiempo en el que se ejecutarán ciertas órdenes**. A diferencia del *conacimiento* de la sección previa, donde solamente importa el orden de ejecución, en el *conacimiento* de tiempo se tiene en cuenta el momento exacto o la duración de algún acontecimiento concreto.
+El *conacimiento* de tiempo se produce cuando **múltiples elementos deben ponerse de acuerdo en el tiempo en el que se ejecutarán ciertas órdenes**. A diferencia del *conacimiento* de la sección previa, donde solamente importa el orden de ejecución, en el *conacimiento* de tiempo se tiene en cuenta el momento exacto o la duración de algún acontecimiento concreto.
 
-**Ejemplo: _Refresh token de oauth_**
+**Ejemplo: Refresh tokens**
 
 Cuando nos autenticamos contra un sistema utilizando Oauth es frecuente que obtengamos una respuesta como esta:
 
@@ -535,7 +543,7 @@ const client = await ApiClient.create(credentials);
 client.getSomeData();
 ```
 
-**Ejemplo: Mostrar y esconder un _toast_**
+**Ejemplo: Mostrar y esconder un *toast***
 
 Otro ejemplo de *conacimiento* temporal más sencillo de entender puede darse en los modales o los *toasts*. Donde tenemos que esperar un tiempo concreto antes de esconderlo para que el usuario tenga tiempo a leer su contenido.
 
@@ -551,30 +559,30 @@ async function showSavedChangesToast() {
 
 #### *Conacimiento* de valor
 
-El *conacimiento* de valor se produce cuando **múltiples piezas tienen que ponerse de acuerdo en cómo debe cambiar un cierto valor**. No debemos confundir este tipo de *conacimiento* con el de significado. Mientras el *conacimiento* de significado establece una convención por la cual un valor cualquiera representa un concepto de nuestra lógica de negocio, el *conacimiento* de valor hace referencia a un valor concreto.
+El *conacimiento* de valor se produce cuando **múltiples piezas tienen que ponerse de acuerdo en cómo debe cambiar un cierto valor**. No debemos confundir este tipo de *conacimiento* con el de significado. Mientras el *conacimiento* de significado establece una convención por la cual un valor cualquiera representa un concepto de nuestra lógica de negocio, el *conacimiento* de valor hace referencia a un valor en concreto.
 
-Con el *conacimiento* de significado te puedo decir que 1 significa «abierto» y 0 significa «cerrado» e inmediatamente después cambiar la convención y decir que `true` significa «abierto» y `false` significa «cerrado». Con el «conacimiento» de valor diríamos que «la función devolvera un `1` o que la función devolverá un `0`», haciendo referencia a estos valores concretos y no a sus significados.
+Con el *conacimiento* de significado podemos decir que 1 significa «abierto» y 0 significa «cerrado» e inmediatamente después cambiar la convención y decir que `true` significa «abierto» y `false` significa «cerrado». Con el «conacimiento» de valor diríamos que «la función devolvera un `1` o que la función devolverá un `0`», haciendo referencia a estos valores concretos y no a sus significados. Todo esto se entiende mejor con un ejemplo.
 
-**Ejemplo: Valores _hard-coded_:**
+**Ejemplo: Valores *hard-coded***
 
 Un ejemplo clásico para ilustrar el *conacimiento* de valor es el de los test, donde es habitual jugar con ciertos valores predefinidos para comprobar si el resultado de un test es el adecuado. Por ejemplo, el siguiente fragmento de código contiene un test unitario de una función `sum` que suma los valores de un *array*:
 
 ```ts
-test("should sum two numbers when the numbers are positive integers", () => {
+test("should sum array values", () => {
   const actual = sum([1, 4]);
   expect(actual).toEqual(5);
 });
 ```
 
-Obsérvese que no hay ningún significado asociado a los números y son los valores concretos los que dan coherencia al programa. Decimos, por tanto, que existe un *conacimiento* local entre la el valor 5 de la línea 3 y los valores 1 y 4 de la línea 2. Es, por tanto, el valor exacto de cada número el que genera el *conacimiento* entre las diferentes instrucciones.
+Obsérvese que **no hay ningún significado asociado a los números y son los valores concretos los que dan coherencia al código**. Decimos, por tanto, que existe un *conacimiento* local entre la el valor 5 de la línea 3 y los valores 1 y 4 de la línea 2. Es, por tanto, el valor exacto de cada número el que genera el *conacimiento* entre las diferentes instrucciones.
 
 #### *Conacimiento* de identidad
 
-El *conacimiento* de identidad se produce cuando **múltiples piezas tienen que ponerse de acuerdo en las referencias a un objeto**. Es históricamente una de las causas más frecuentes de errores en javascript, hasta el punto de que muchas personas adoptan un estilo de programación inmutable.
+El *conacimiento* de identidad se produce cuando **múltiples piezas tienen que ponerse de acuerdo en las referencias a un objeto**. Es históricamente una de las causas más frecuentes de errores en Javascript, hasta el punto de que muchas personas adoptan un estilo de programación inmutable.
 
 **Ejemplo: Referencias a objetos**
 
-En este ejemplo, crearUsuario crea un nuevo usuario con una configuración predeterminada. Sin embargo, ambos usuarios, `usuario1` y `usuario2`, están utilizando la misma referencia al objeto `configuracionPorDefecto`. Cuando `usuario1` cambia su tema a 'oscuro', este cambio también afecta a `usuario2`, ya que ambos comparten la misma referencia de configuración.
+En este ejemplo, `crearUsuario` crea un nuevo usuario con una configuración predeterminada. Sin embargo, ambos usuarios, `usuario1` y `usuario2`, están utilizando la misma referencia al objeto `configuracionPorDefecto`. Cuando `usuario1` cambia su tema a 'oscuro', este cambio también afecta a `usuario2`, ya que ambos comparten la misma referencia de configuración.
 
 
 ```ts
@@ -603,6 +611,7 @@ console.log('Configuración de Alice después del cambio:', usuario1.configuraci
 console.log('Configuración de Bob después del cambio de Alice:', usuario2.configuracion);
 ```
 
+Decimos por tanto que existe un *conacimiento* de identidad entre `usuario1` y `usuario2` porque ambos comparten la misma referencia al objeto `configuracionPorDefecto`. Si queremos evitar este *conacimiento* podemos crear una nueva referencia al objeto `configuracionPorDefecto` clonando este objeto cada vez que llamamos a `crearUsuario`.
 
 
 ## Diagramas de dependencias
