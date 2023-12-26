@@ -2,27 +2,29 @@
 
 Los paradigmas de programación son categorías que nos permiten clasificar diferentes filosofías y teorías de programación. Cada uno de ellos tiene sus propias ventajas y desventajas, y en términos generales, pueden limitar lo que los programadores pueden lograr. En este capítulo, exploraremos los paradigmas de programación más relevantes, examinando su origen, ventajas e inconvenientes. Comenzaremos con los fundamentos de la programación y concluiremos con su aplicación en el desarrollo frontend moderno, donde, gracias a lenguajes como TypeScript, podemos aprovechar lo mejor de cada paradigma.
 
+Conocer las principales ventajas y desventajas de cada paradigma y la forma en la que evolucionaron a lo largo de la historia nos ayudará a comprender mejor el código que escribimos y a tomar decisiones más informadas sobre cómo abordar los problemas que se nos presentarán en el futuro como programadores.
+
 ## Un poco de historia
 
-En 1939, el Reino Unido y Alemania se enfrentaron militarmente en lo que hoy conocemos como "la Segunda Guerra Mundial". Uno de los grandes desafíos para el bando Aliado era que los alemanes utilizaban una máquina llamada "Enigma" para cifrar todas sus comunicaciones.
+En 1939, el Reino Unido y Alemania se enfrentaron militarmente en lo que hoy conocemos como ["la Segunda Guerra Mundial"](https://es.wikipedia.org/wiki/Segunda_Guerra_Mundial). Uno de los grandes desafíos para el bando Aliado era que los alemanes utilizaban una máquina llamada ["Enigma"](https://es.wikipedia.org/wiki/Enigma_(m%C3%A1quina)) para cifrar todas sus comunicaciones.
 
-Simplificando bastante, podemos decir que la máquina Enigma era una máquina de escribir que cambiaba las letras en función de la configuración de una serie de rotores. Para descifrar los mensajes escritos con Enigma, era necesario conocer la configuración original y realizar el proceso inverso. Sin embargo, si esta configuración era desconocida, había que probar todas las combinaciones posibles hasta encontrar un mensaje con sentido.
+Simplificando bastante, podemos decir que la máquina Enigma era especie de máquina de escribir que cifraba mensajes intercambiando las letras en función de la configuración de una serie de rotores. Para descifrar los mensajes escritos con Enigma, era necesario conocer la configuración original y realizar el proceso inverso. Sin embargo, si esta configuración era desconocida, había que probar todas las combinaciones posibles hasta encontrar un mensaje con sentido.
 
 Debido a que probar todas estas combinaciones manualmente en un tiempo razonable era una tarea casi imposible, [Alan Turing](https://es.wikipedia.org/wiki/Alan_Turing), uno de los matemáticos británicos encargados de descifrar los códigos alemanes, se planteó construir una máquina que lo ayudara en su misión.
 
-Como resultado, se creó [el "Bombe"](https://es.wikipedia.org/wiki/Bombe), una máquina que ayudó a los aliados a romper el cifrado de la máquina Enigma, contribuyendo así a ganar la guerra y, suponemos, animando a Turing a continuar con sus investigaciones sobre lo que él llamaba "máquinas de computación". La función del Bombe era probar diferentes configuraciones de la máquina Enigma a una velocidad sobrehumana hasta encontrar la correcta.
+Como resultado, se creó [el "Bombe"](https://es.wikipedia.org/wiki/Bombe), una máquina que ayudó a los aliados a romper el cifrado de la máquina Enigma, contribuyendo así a ganar la guerra y, suponemos, animando a Turing a continuar con sus investigaciones sobre lo que él llamaba "máquinas de computación". 
 
-Aunque esta máquina funcionaba correctamente, no podía realizar funciones distintas a su propósito original de descifrar códigos. Turing quería ir más allá y crear una máquina que pudiera realizar cualquier cálculo solicitado.
+La función del Bombe era probar diferentes configuraciones de la máquina Enigma a una velocidad sobrehumana hasta encontrar la correcta y aunque funcionaba correctamente, no podía realizar funciones distintas a su propósito original de descifrar códigos. Turing quería ir más allá y crear una máquina que pudiera realizar cualquier cálculo solicitado.
 
 En 1945, presentó su [propuesta para el desarrollo de un motor de computación automático](https://www.npl.co.uk/getattachment/about-us/History/Famous-faces/Alan-Turing/turing-proposal-Alan-LR.pdf?lang=en-GB), donde describió detalladamente el funcionamiento, las piezas e instrucciones de uno de los primeros ordenadores de la historia.
 
-Una de las ideas brillantes de Turing fue plantear el concepto de lo que hoy en día se conoce como "máquina de Turing universal". Una máquina que no tiene una función específica, sino que puede ejecutar cualquier programa gracias a que tiene instrucciones y datos mezclados en su memoria.
+Una de las ideas brillantes de Turing fue plantear el concepto de lo que hoy en día se conoce como [máquina de Turing universal](https://es.wikipedia.org/wiki/M%C3%A1quina_de_Turing_universal). Una computador que no tiene una función específica, sino que puede ejecutar cualquier programa gracias a que tiene instrucciones y datos mezclados en su memoria.
 
-Gracias a esta universalidad, el programador puede crear un programa arbitrario y hacer que la máquina lo ejecute, ya sea descifrando códigos secretos, calculando trayectorias de proyectiles o subiendo una foto a una red social. Este principio de [máquina de Turing universal](https://es.wikipedia.org/wiki/M%C3%A1quina_de_Turing_universal) sigue vigente en los ordenadores modernos. La principal diferencia es que los programas escritos por Turing se almacenaban en forma de tarjetas perforadas, mientras que hoy en día disponemos de potentes lenguajes de programación para comunicarnos con las máquinas.
+Gracias a esta universalidad, un programador puede crear un programa arbitrario y hacer que la máquina lo ejecute, ya sea descifrar códigos alemanes, calcular trayectorias de proyectiles o subir fotos a una red social. Este principio de [máquina de Turing universal](https://es.wikipedia.org/wiki/M%C3%A1quina_de_Turing_universal) sigue vigente en los ordenadores modernos. La principal diferencia es que los programas escritos por Turing se almacenaban en forma de tarjetas perforadas, mientras que hoy en día disponemos de potentes lenguajes de programación para comunicarnos con las máquinas.
 
-![Tarjetas perforadas con instrucciones](<resources/img/3/Punch_cards_in_tray_for_Pilot_ACE_computer_built_at_the_National_Physical_Laboratory_c._1950_(9672239226).jpg>).
+![Tarjetas perforadas con instrucciones](https://upload.wikimedia.org/wikipedia/commons/3/39/Punch-card-blue.jpg)
 
-Esto implica un aspecto clave: todos los programas que escribamos tendrán una capacidad de cómputo equivalente a la de una máquina de Turing universal y, por lo tanto, la forma en que los representemos es secundaria. Los paradigmas, los lenguajes y todas las herramientas que utilizamos como programadores son abstracciones de esta "Máquina de Turing", las cuales permiten a los humanos razonar sobre los programas de manera sencilla. Sin embargo, en términos prácticos, estas abstracciones no ofrecen ninguna ventaja para las computadoras, ya que, en última instancia, solo entienden unos y ceros.
+Uno de los puntos claves de toda esta historia es que al menos de momento **todos los programas que escribamos tendrán una capacidad de cómputo equivalente a la de una máquina de Turing universal** y, por lo tanto, la forma en que los representemos es secundaria. Los paradigmas, los lenguajes y todas las herramientas que utilizamos como programadores son abstracciones de esta Máquina de Turing diseñadas para facilitar las tareas de programación a los humanos. Sin embargo, en términos prácticos, estas abstracciones no ofrecen ninguna ventaja para las computadoras, ya que, en última instancia, solo entienden unos y ceros.
 
 ## Programación imperativa clásica
 
@@ -797,7 +799,7 @@ function createApp(logger: ILogger, repository: IRepository) {
 
 Vemos que la función `createApp` ya no depende de ningún objeto concreto y pasa a depender de interfaces. Además recibe ambos objetos ya inicializados, por lo que no necesita conocer los parámetros que recibe el constructor ni necesita saber nada de como crear estos objetos.
 
-## Conclusión
+## Resumen
 
 En este apartado, hemos repasado los diferentes paradigmas de programación que han existido a lo largo de la historia.
 
