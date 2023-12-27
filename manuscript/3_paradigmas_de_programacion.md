@@ -126,7 +126,7 @@ Estas estructuras (funciones y condicionales) que hoy nos parecen evidentes, no 
 
 ## Programación estructurada
 
-En 1986, Böhm, Corrado y Jacopini Giuseppe publicaron lo que hoy en día se conoce como [teorema de la programación estructurada](https://en.wikipedia.org/wiki/Structured_program_theorem). En este _paper_, demuestran que cualquier función computable puede ser representada por una combinación de tres tipos de instrucciones: secuencia, selección y repetición.
+En 1986, Böhm, Corrado y Jacopini Giuseppe publicaron lo que hoy en día se conoce como [teorema de la programación estructurada](https://en.wikipedia.org/wiki/Structured_program_theorem). En este *paper*, demuestran que cualquier función computable puede ser representada por una combinación de tres tipos de instrucciones: secuencia, selección y repetición.
 
 - La secuencia consiste básicamente en ejecutar subprogramas uno tras otro.
 - La selección consiste en ejecutar un subprograma si se cumple una condición, y otro si no se cumple.
@@ -298,8 +298,7 @@ Si vemos esta linea, ¿es posible saber el valor de x?
 const x = incrementar(123);
 ```
 
-Es imposible saber el valor de `x` sin conocer el valor de `contador`. Hay una especie de _conacimiento de valor_ implícito que hace que este código sea potencialmente difícil de mantener.
-La buena noticia es que cualquier función impura puede transformarse en una función pura pasando como parámetros todos los datos que necesita para realizar su trabajo.
+Es imposible saber el valor de `x` sin conocer el valor de `contador`. Hay una especie de *conacimiento de valor* implícito que hace que este código sea potencialmente difícil de mantener. La buena noticia es que cualquier función impura puede transformarse en una función pura pasando como parámetros todos los datos que necesita para realizar su trabajo.
 
 ```ts
 function incrementarPura(contador: number, incremento: number) {
@@ -318,18 +317,18 @@ const z = incrementar(4, 6);
 En este fragmento de código podemos conocer los valores esperados de `x`, `y` y `z` conociendo los valores de los argumentos.
 
 El hecho de obtener el mismo resultado con los mismos parámetros es necesario pero no suficiente para que una función sea considerada pura.
-A continuación se muestra uun ejemplo de una función que aunque siempre devuelve el mismo resultado dados los mismos parámetros contiene efectos secundarios.
+A continuación se muestra un ejemplo de una función que aunque siempre devuelve el mismo resultado dados los mismos parámetros contiene efectos secundarios.
 
 ```ts
 const estado = 123;
 
-function incrementarConEfectosSecundarios(contador: number; incremento: number) {
+function fn2(contador: number; incremento: number) {
   estado++;
   return contador + incremento;
 }
 ```
 
-Vemos que la función `incrementarConEfectosSecundarios` no depende de ningún estado externo y su valor de retorno depende exclusivamente de los valores de los parámetros. Sin embargo, la función modifica el estado externo `estado`. Esto es lo que se conoce como "efecto secundario". Un "efecto secundario" se refiere a cualquier acción o cambio que ocurre fuera del ámbito de una función y que puede afectar al estado del programa. Los efectos secundarios suelen ser cambios en variables globales, modificación de archivos, llamadas a servicios externos, interacciones con la red, entre otros.
+Vemos que la función `fn2` no depende de ningún estado externo y su valor de retorno depende exclusivamente de los valores de los parámetros. Sin embargo, la función modifica una variable externa `estado`. Esto es lo que se conoce como "efecto secundario". Un "efecto secundario" se refiere a cualquier acción o cambio que ocurre fuera del ámbito de una función y que puede afectar al estado del programa. Los efectos secundarios suelen ser cambios en variables globales, modificación de archivos, llamadas a servicios externos, interacciones con la red, entre otros.
 
 Los efectos secundarios no son necesariamente malos, y muchas veces son necesarios para interactuar con el entorno externo y lograr que los programas sean útiles. Sin embargo, es recomendable minimizarlos y controlarlos adecuadamente para evitar comportamientos inesperados y facilitar el mantenimiento del código.
 
@@ -501,9 +500,7 @@ miCoche.acelerar();
 console.log(miCoche.velocidad); // 60
 ```
 
-En el ejemplo, Coche hereda de Vehiculo, lo que significa que Coche tiene acceso a métodos como acelerar y frenar.
-
-Este mismo comportamiento lo podemos conseguir _encapsulando_ un objeto Vehiculo dentro de un objeto Coche.
+En el ejemplo, Coche hereda de Vehiculo, lo que significa que Coche tiene acceso a métodos como acelerar y frenar. Este mismo comportamiento lo podemos conseguir *encapsulando* un objeto Vehiculo dentro de un objeto Coche.
 
 ```ts
 class Vehiculo {
@@ -584,7 +581,7 @@ const edad = persona.getAge();
 persona.yearOfBirth = 1991; // This does not work.
 ```
 
-En cierta medida, la encapsulación puede ser vista como una forma de conseguir una especie de _"inmutabilidad parcial"_ dado que aunque el objeto sigue teniendo un estado mutable es posible limitar su modificación desde fuera obligando a utilizar métodos específicos para modificar el estado del objeto.
+En cierta medida, la encapsulación puede ser vista como una forma de conseguir una especie de *"inmutabilidad parcial"* dado que aunque el objeto sigue teniendo un estado mutable es posible limitar su modificación desde fuera obligando a utilizar métodos específicos para modificar el estado del objeto.
 
 ### Abstracción
 
@@ -650,7 +647,7 @@ En este ejemplo, la clase `CuentaBancaria` encapsula el estado de una cuenta ban
 
 De nuevo, vemos que una y otra vez se repite el principio básico de ocultar los detalles de implementación y crear una abstracción donde se expone solo una interfaz pública bien definida para interactuar con el objeto.
 
-## Typescript, el lenguaje del _frontend_
+## Typescript, el lenguaje del *frontend*
 
 En el momento de escribir estas líneas, mi lenguaje favorito para la programación frontend es TypeScript. TypeScript ofrece características de programación imperativa, funcional y orientada a objetos, lo que permite a los desarrolladores escribir código según sus preferencias personales.
 
