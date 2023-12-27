@@ -2,27 +2,36 @@
 
 Los patrones de diseño son soluciones a problemas comunes que surgen en el desarrollo de software. Se describen como un conjunto de soluciones a problemas de diseño que se han probado y se sabe que funcionan. Los patrones de diseño se pueden utilizar para mejorar la calidad del software, haciéndolo más fácil de entender, más fácil de mantener y más fácil de escalar.
 
+Los patrones de diseño son simplemente un catálogo de soluciones probadas a problemas comunes. No son una solución mágica que se pueda aplicar a cualquier problema y pretenden:
+
+- Ofrecer a los programadores herramientas con las que enfrentarse a problemas conocidos.
+- Evitar que los programadores tengan que reinventar la rueda cada vez que se enfrentan a un problema ya resuelto.
+- Establecer un lenguaje común entre los programadores para que puedan comunicarse de forma más eficiente.
+- Estandarizar en la medida de lo posible el diseño de software.
+- Facilitar el aprendizaje de nuevos programadores.
+
+
 ## Patrones clásicos
 
-En 1994 un grupo de 4 autoroes conocidos en inglés como *gang of four* (GoF) publicaron un libro titulado *Design Patterns: Elements of Reusable Object-Oriented Software* en el que describían 23 patrones de diseño.
+En 1994 un grupo de 4 autores conocidos en inglés como *gang of four* (GoF) publicaron un libro titulado [Design Patterns: Elements of Reusable Object-Oriented Software](https://www.amazon.com/Design-Patterns-Elements-Reusable-Object-Oriented/dp/0201633612) en el que describían los 23 patrones de diseño originales. En un principio pense en dedicar parte de este libro a comentar todos estos patrones, sin embargo hay tanta información de calidad en internet que no creo que valga la pena repetirlo aqui.
 
-En un principio pense en dedicar parte de este libro a comentar todos estos patrones, sin embargo hay tanta información de calidad en internet que no creo que valga la pena repetirlo aqui.
-
-Webs como https://refactoring.guru/design-patterns o https://sourcemaking.com/design_patterns son una fuente de información muy valiosa sobre patrones de diseño.
+Existen webs como [refactoring.guru](https://refactoring.guru/design-patterns) o [sourcemaking](https://sourcemaking.com/design_patterns) son una fuente de información gratuita y de calidad sobre diferentes patrones de diseño. En este texto nos vamos a limitar a mencionar sin entrar en detalle algunos patrones que resultan relevantes en el contexto del desarrollo web.
 
 ### Patrón Observador
 
-De todos los patrones clásicos mencionados anteriormente, el patrón observador es el único en el que creo que vale la pena detenerse. Digo esto porque casi todos los frameworks de desarrollo web modernos utilizan este patrón de una forma u otra.
+De todos los patrones clásicos mencionados anteriormente, el patrón observador es uno en el que creo que vale la pena detenerse. Digo esto porque casi todos los frameworks de desarrollo web modernos utilizan este patrón de una forma u otra.
 
-Desde la [aparición de los primeros frameworks de frontend como Backbone.js](https://www.builder.io/blog/history-of-reactivity) casi todos los frameworks han seguido una aprooximación similar: Separar los datos de la interfaz gráfica y hacer que de alguna forma la UI se actualice "automátciamente" cuando los datos cambian.
+Desde la [aparición de los primeros frameworks de frontend como Backbone.js](https://www.builder.io/blog/history-of-reactivity) casi todos los frameworks han seguido una aproximación similar: Separar los datos de la interfaz gráfica y hacer que de alguna forma la UI se actualice automáticamente cuando los datos cambian.
 
 El típico ejemplo es una lista de tareas. Tenemos una variable `tareas` en javascript que contiene un array de strings que de alguna forma se muestran en la interfaz gráfica. Si añadimos un elemento al array, la interfaz gráfica se actualiza automáticamente.
 
 ```ts
+// DATOS
 const tareas = ["comprar leche", "comprar pan", "comprar huevos"];
 ```
 
 ```html
+<!-- VISTA -->
 <ul>
   <li>comprar leche</li>
   <li>comprar pan</li>
@@ -77,9 +86,7 @@ function renderizarContador() {
 }
 ```
 
-Sin embargo esta aproximación tiene varios problemas. Para empezar si alguien actualiza la lista de tareas directamente en el array, la interfaz gráfica no se actualizará.
-
-Además, si queremos añadir más funcionalidad como por ejemplo un botón para borrar una tarea, tendremos que añadir más código que actualice la interfaz gráfica.
+Sin embargo esta aproximación tiene varios problemas. Si alguien actualiza la lista de tareas directamente en el array, la interfaz gráfica no se actualizará. Además, si queremos añadir más funcionalidad como por ejemplo un botón para borrar una tarea, tendremos que añadir más código que actualice la interfaz gráfica.
 
 Para solucionar el primer problema podríamos encapsular el objeto array de alguna forma que impida que se modifique directamente el array. Por ejemplo podríamos crear una clase `Tareas` que tenga un método `add` que añada una tarea al array y que llame a las funciones `renderizarTareas` y `renderizarContador`:
 
@@ -102,7 +109,7 @@ Una posible solución es que la lista de tareas tenga una lista de "observadores
 
 De esta forma lo único que tienen que hacer los observadores es implementar la función `notify` registrarse en la lista de observadores de la lista de tareas.
 
-```tsx
+```ts
 interface Observador {
   notify(tareas: Array<string>): void;
 }
@@ -130,8 +137,8 @@ class Tareas implements Sujeto {
 /**
  * El componente de UI se puede implementar con un objeto (clase)
  *
- * Este componente implementa la interfaz Observador. Por lo tanto expondrá una función
- * notify que se llamará cada vez que se añada una tarea.
+ * Este componente implementa la interfaz Observador. 
+ * `notify` se llamará cada vez que se añada una tarea.
  */
 class TareasUI implements Observador {
   /**
@@ -150,8 +157,7 @@ class TareasUI implements Observador {
 
   /**
    * Renderiza la lista de tareas.
-   * Es una función bastante primitiva que borra la lista y la vuelve a crear
-   * desde cero con los datos actualizados.
+   * Borra la lista y la vuelve a crear desde cero.
    */
   render(tareas: Array<string>) {
     const ul = document.getElementById("tareas");
@@ -165,16 +171,14 @@ class TareasUI implements Observador {
 }
 ```
 
-Como podemos ver, el patrón observador es una forma elegante de conectar los datos con la interfaz gráfica sin embargo la cantidad de código que hay que escribir para conseguir un comportamiento relativamente sencillo es bastante grande.
-
-Esto contrasta con la forma en la que funcionan los frameworks modernos. Por ejemplo react y sus hooks permiten hacer lo mismo con menos código:
+Como podemos ver, el patrón observador es una forma elegante de conectar los datos con la interfaz gráfica sin embargo la cantidad de código que hay que escribir para conseguir un comportamiento relativamente sencillo es bastante grande. Esto contrasta con la forma en la que funcionan los frameworks modernos. Por ejemplo React y sus hooks permiten hacer lo mismo con menos código:
 
 ```tsx
 function ListaDeTareas() {
   /**
    * El hook useState conecta el componente ListaDeTareas con el
    * estado (tareas) de forma que cada vez que se modifique el estado
-   * utilizando la función setTareas, el componente se volverá a renderizar.
+   * utilizando la función setTareas, el componente se re-renderiza.
    */
   const [tareas, setTareas] = useState([
     "comprar leche",
