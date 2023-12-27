@@ -2,9 +2,9 @@
 
 Los patrones de diseño son soluciones a problemas comunes que surgen en el desarrollo de software. Se describen como un conjunto de soluciones a problemas de diseño que se han probado y se sabe que funcionan. Los patrones de diseño se pueden utilizar para mejorar la calidad del software, haciéndolo más fácil de entender, más fácil de mantener y más fácil de escalar.
 
-## Patrones clásicos (_Gang of Four_)
+## Patrones clásicos
 
-En 1994 un grupo de 4 autoroes conocidos en inglés coo _gang of four_ (GoF) publicaron un libro titulado _Design Patterns: Elements of Reusable Object-Oriented Software_ en el que describían 23 patrones de diseño.
+En 1994 un grupo de 4 autoroes conocidos en inglés como *gang of four* (GoF) publicaron un libro titulado *Design Patterns: Elements of Reusable Object-Oriented Software* en el que describían 23 patrones de diseño.
 
 En un principio pense en dedicar parte de este libro a comentar todos estos patrones, sin embargo hay tanta información de calidad en internet que no creo que valga la pena repetirlo aqui.
 
