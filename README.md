@@ -3,7 +3,6 @@
 ## Notas.
 
 - Capítulo de paradigmas de programación:
-  - Repasar con las ideas de Martin en mente.
 - Capitulo de principios:
   - Extender Inversión de depdenencias.
   - Extender conclusiones.

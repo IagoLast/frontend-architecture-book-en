@@ -136,11 +136,25 @@ Un subprograma, a su vez no es más que un conjunto de instrucciones que se ejec
 
 A diferencia de lo que se pueda pensar, este teorema no entra a valorar si se debe o no cambiar el estilo de programación, sino que se limita a demostrar que cualquier función computable, o para que nos entendamos, algoritmo que una máquina de Turing puede calcular, puede ser representada por una combinación de las tres instrucciones anteriores.
 
-Apenas dos años más tarde, [Edsger Dijkstra](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) publicó un artículo en el que afirmaba que el uso del GOTO era un problema y que debería ser eliminado de los lenguajes de programación modernos. Este planteamiento generó un debate en la comunidad que se prolongó durante varios años y que finalmente respaldó la postura de Dijkstra. Es posible que esta sea una de las razones por las cuales lenguajes como TypeScript no incluyen el uso del GOTO.
+Apenas dos años más tarde, [Edsger Dijkstra](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) uno de los informáticos más influyentes de la historia, publicó un artículo en el que afirmaba que el uso del GOTO era un problema y que debería ser eliminado de los lenguajes de programación modernos. Este planteamiento generó un debate en la comunidad que se prolongó durante varios años y que finalmente respaldó la postura de Dijkstra.
 
-El uso del GOTO permite saltar desde una instrucción a prácticamente cualquier parte del programa, lo que ocasiona una carga cognitiva muy elevada para el programador. Para comprender el flujo de un programa que utiliza GOTOs, es necesario mantener en mente el estado de todas las variables y reconstruir mentalmente todos esos saltos.
+Dijskstra fué una de las primeras personas en denominarse a si mismo "programador", y gracias a su fuerte báse matemática y física contrubiyó a hacer de la programación una disciplina un poco más formal.
+Simplificando, Dijskstra buscaba programar de una forma mediante la cual se pudiese demostrar formalmente que un software era correcto. Su visión era tratar de construir software complejo a partir de piezas más sencillas sobre las que existiese una demostración formal de su correctitud.  Esto era mucho más complicado si el software se construía a partir de GOTOs, ya que esta instrucción rompe por completo la secuencialidad del programa y hace que en cualquier momento el flujo pueda saltar a cualquier parte eliminando todo tipo de modularidad.
 
-En la actualidad, aunque el GOTO ya no existe, seguimos utilizando saltos en el software a través del uso de instrucciones condicionales. La complejidad de estos saltos puede ser medida mediante la [complejidad ciclomática](https://es.wikipedia.org/wiki/Complejidad_ciclom%C3%A1tica), la cual representa una medida de la complejidad de un programa basada en el número de caminos posibles que puede tomar.
+Por todo esto, Dijsktra propuso utilizar únicamente las tres estructuras que se demostraron suficientes para representar cualquier función computable: secuencia, selección y repetición. Creando software que se pudiese descomponer y verificar formalmente de forma modular. Pese a que expuso sus ideas sobre desarrollo de software utilizando verificación formal en sus libros [A discipline of programming](https://www.goodreads.com/book/show/2276288.A_Discipline_of_Programming) [(resumido en este artículo de Medium)](https://joshuatauberer.medium.com/notes-from-dijkstras-a-discipline-of-programming-bfbc9749f2c) y [A method of programming](https://www.goodreads.com/book/show/3144461-a-method-of-programming) la verificación formal no ha calado en la industria y sigue siendo una práctica minoritaria. Por contra, los desarrolladores en lugar de demostrar que el software es correcto mediante verificación formal, demuestran que es incorrecto mediante tests.
+
+### Conclusión
+
+Un aspecto fundamental que podemos extraer de las investigaciones de Dijkstra es que el desarrollo de software es una tarea extremadamente compleja. Una estrategia para abordar esta complejidad es descomponer el problema en subproblemas más pequeños y manejables. Estos subproblemas se resuelven utilizando tres tipos básicos de instrucciones: secuencia, selección y repetición, y se validan mediante pruebas.
+
+La habilidad de construir pequeñas unidades de software que pueden ser verificadas y refutadas a través de pruebas constituye la esencia del legado de la programación estructurada.
+
+
+I> Es importante destacar que, en el contexto del desarrollo de software, las pruebas no verifican en el sentido absoluto, sino que más bien buscan refutar. En consonancia con el principio de falsabilidad, propuesto por Karl Popper en el ámbito de la filosofía de la ciencia, las pruebas en programación están diseñadas para encontrar errores o fallos en el software. Si una prueba falla, esto refuta la hipótesis de que el programa funciona correctamente en el escenario probado. Sin embargo, si todas las pruebas pasan, no podemos afirmar con certeza absoluta que el software esté libre de errores; simplemente no hemos encontrado errores con las pruebas realizadas. Esta distinción es crucial y alinea el desarrollo de software con un enfoque científico basado en la falsabilidad, donde el objetivo es continuamente probar y refutar, mejorando así la robustez del software.
+
+
+
+
 
 ## Programación funcional
 
@@ -457,13 +471,13 @@ Personalmente no soy muy fan de aplicar programación orientada a objetos en ent
 
 ### Clases y Objetos
 
-En programación orientada a objetos una clase puede ser vista como una plantilla o un molde que define la estructura y el comportamiento de los objetos que se crean a partir de ella. Los objetos son cada una de las instancias concretas de una clase.
+A diferencia de la programación funcional, donde aplicamos funciones a datos `f(objecto)` en la programación orientada a objetos los propios objetos tienen funciones que se pueden ejecutar `objecto.f()`. Quizá este paradigma hace que para mucha gente la programación sea un proceso más intuitivo, ya que se asemeja más a la forma en que pensamos y nos relacionamos con el mundo real. En programación orientada a objetos una clase puede ser vista como una plantilla o un molde que define la estructura y el comportamiento de los objetos que se crean a partir de ella. Los objetos son cada una de las instancias concretas de una clase.
 
-### Herencia
+### Herencia
 
-La herencia es uno de los conceptos fundamentales en orientación a objetos. Mi único comentario al respecto será para advertir al lector de que **no recomiendo hacer uso de la herencia** y mucho menos en typescript. Salvo por motivos específicos de rendimiento, la mayoría de veces donde es necesario aplicar herencia, se puede aplicar encapsulación de objetos.
+La herencia es uno de los conceptos fundamentales en orientación a objetos. Mi único comentario al respecto será para advertir al lector de que **no recomiendo hacer uso de la herencia** y mucho menos en Typescript. Salvo por motivos muy específicos la mayoría de veces donde es necesario aplicar herencia, se puede aplicar encapsulación de objetos.
 
-La herencia crea dependencias implícitas entre clases que pueden no ser evidentes haciendo que el código se vuelva muy complejo de entender. Además estas relaciones son muy difíciles de deshacer una vez establecidas.
+**La herencia crea dependencias implícitas entre clases que pueden no ser evidentes haciendo que el código se vuelva muy complejo de entender.** Además estas relaciones son muy difíciles de deshacer una vez establecidas.
 
 ```ts
 class Vehiculo {
@@ -557,7 +571,7 @@ console.log(miCoche.getVelocidad()); // 60
 
 ### Encapsulación
 
-La encapsulación es uno de los pilares fundamentales de la programación orientada a objetos y se refiere a la práctica de restringir el acceso a ciertos componentes de un objeto, ocultando los detalles internos de su implementación. Al encapsular el estado de un objeto (sus atributos) y exponer solo ciertas operaciones (métodos) para interactuar con ese estado, se protege la integridad de los datos y se asegura que sólo puedan ser modificados de maneras predefinidas y controladas. Además, la encapsulación permite que un objeto pueda cambiar su implementación interna sin afectar a otros objetos o código que dependa de él. Esto facilita la modularidad, el mantenimiento y la reutilización del código, ya que los objetos pueden interactuar entre sí a través de interfaces bien definidas sin necesidad de conocer el funcionamiento interno de los demás.
+La encapsulación es otro de los pilares fundamentales de la programación orientada a objetos y se refiere a la práctica de restringir el acceso a ciertos componentes de un objeto, ocultando los detalles internos de su implementación. Al encapsular el estado de un objeto (sus atributos) y exponer solo ciertas operaciones (métodos) para interactuar con ese estado, se protege la integridad de los datos y se asegura que sólo puedan ser modificados de maneras predefinidas y controladas. Además, la encapsulación permite que un objeto pueda cambiar su implementación interna sin afectar a otros objetos o código que dependa de él. Esto facilita la modularidad, el mantenimiento y la reutilización del código, ya que los objetos pueden interactuar entre sí a través de interfaces bien definidas sin necesidad de conocer el funcionamiento interno de los demás.
 
 
 ```ts
@@ -585,11 +599,11 @@ En cierta medida, la encapsulación puede ser vista como una forma de conseguir 
 
 ### Abstracción
 
-Como ya hemos visto, la abstracción es para mi, uno de los conceptos fundamentales de orientación a objetos y de arquiectura de software en general.
+Como ya hemos visto, la abstracción es, para mí, uno de los conceptos fundamentales de la Programación Orientada a Objetos (POO) y de la arquitectura de software en general.
 
-La abstracción en software se puede definir como una operación mental destinada a aislar conceptualmente una propiedad o función concreta de una entidad ignorando otras propiedades del objeto en cuestión. Si nos centramos en orientación a objetos, estas abstracciones son las llamadas "clases".
+La abstracción en el software se puede definir como una operación mental destinada a aislar conceptualmente una propiedad o función específica de una entidad, ignorando otras propiedades del objeto en cuestión. Si nos centramos en la Programación Orientada a Objetos, estas abstracciones son las llamadas "clases".
 
-Cada clase representa una entidad concreta de nuestra lógica de negocio y representia mediante un conjunto de atributos las propiedades de la entidad y un conjunto de métodos que representan las operaciones que podemos realizar sobre la entidad.
+Cada clase representa una entidad concreta de nuestra lógica de negocio y se representa mediante un conjunto de atributos, los cuales definen las propiedades de la entidad, y un conjunto de métodos que representan las operaciones que se pueden realizar sobre la entidad.
 
 ```ts
 class CuentaBancaria {
@@ -651,9 +665,9 @@ De nuevo, vemos que una y otra vez se repite el principio básico de ocultar los
 
 En el momento de escribir estas líneas, mi lenguaje favorito para la programación frontend es TypeScript. TypeScript ofrece características de programación imperativa, funcional y orientada a objetos, lo que permite a los desarrolladores escribir código según sus preferencias personales.
 
-A continuación se muestran algunos consejos que, en mi opinión, pueden ayudar a los desarrolladores a escribir mejor código.
+A continuación se muestran dos consejos que, en mi opinión, pueden ayudar a los desarrolladores a escribir mejor código.
 
-### Utiliza POJOS y funciones puras en lugar de clases
+### Utilizar POJOS y funciones puras en lugar de clases
 
 En mi experiencia, considero que no es recomendable utilizar "Objetos" en TypeScript para el desarrollo frontend. En cambio, es preferible optar por funciones puras para implementar la lógica de negocio y [POJOs (Plain Old JavaScript Objects)](https://en.wikipedia.org/wiki/Plain_old_Java_object) para persistir la información.
 
@@ -672,7 +686,7 @@ interface IPersona {
 }
 ```
 
-En este caso, hemos definido una interfaz llamada "IPersona" que especifica las propiedades que debe tener un objeto de este tipo. Luego, podemos crear instancias de este POJO de la siguiente manera:
+En este caso, hemos definido una interfaz llamada `IPersona` que especifica las propiedades que debe tener un objeto de este tipo. Luego, podemos crear instancias de este POJO de la siguiente manera:
 
 ```ts
 const persona1: IPersona = {
@@ -733,7 +747,7 @@ console.log(getArea(rectangulo));
 
 
 
-### Funciones como objetos de primera clase
+### Aprovecharse de las funciones como objetos de primera clase
 
 Como ya hemos visto, en TypeScript las funciones son objetos de primera clase, lo que significa que pueden ser asignadas a variables, pasadas como parámetros o devueltas como resultado de otras funciones. 
 
@@ -797,6 +811,7 @@ function createApp(logger: ILogger, repository: IRepository) {
 
 Vemos que la función `createApp` ya no depende de ningún objeto concreto y pasa a depender de interfaces. Además recibe ambos objetos ya inicializados, por lo que no necesita conocer los parámetros que recibe el constructor ni necesita saber nada de como crear estos objetos.
 
+
 ## Resumen
 
 En este apartado, hemos repasado los diferentes paradigmas de programación que han existido a lo largo de la historia.
@@ -815,6 +830,3 @@ Finalmente, dado que Typescript ofrece características de todos ellos, ofrecemo
 - La programación funcional presenta conceptos como la inmutabilidad y las funciones puras, lo que nos ayuda a escribir programas más fáciles de entender y probar.
 - La programación orientada a objetos incide en conceptos como la abstracción y la modularidad.
 - Lenguajes como Typescript ofrecen diferentes opciones de múltiples paradigmas, pero es importante elegir el enfoque adecuado para cada caso.
-
-
-****

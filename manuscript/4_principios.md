@@ -279,7 +279,7 @@ El principio de segregación de interfaces (ISP) es quizá uno de los más senci
 
 El principio de inversión de dependencias es, desde mi punto de vista, el más importante de todos. Este principio dice:
 
-> *_Un sistema es más flexible si depende de abstracciones en lugar de depender de detalles_.*
+> *Un sistema es más flexible si depende de abstracciones en lugar de depender de detalles.*
 
 En lenguajes tipados estáticamente como Java o Kotlin, esto se traduce en que los *imports* deberían hacer referencia a interfaces o clases abstractas.
 

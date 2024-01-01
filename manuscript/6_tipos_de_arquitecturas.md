@@ -11,23 +11,25 @@ La web está en constante evolución y, aunque sus orígenes se remontan a antes
 - La autenticación.
 - La vista.
 
-En sus inicios, las aplicaciones web consistían en una serie de documentos HTML estáticos a los que se podía acceder mediante enlaces. Estas aplicaciones se conocen como MPA (Multi Page Application). Las MPA tienen la ventaja de ser muy sencillas de desarrollar y presentaban una carga inicial muy rápida. Sin embargo, la única forma de interacción era recargar la página por completo. Esto resultaba ineficiente en situaciones donde solo deseábamos actualizar una parte específica del DOM, como al ver diferentes fotos de un producto en una tienda en línea.
+En sus inicios, las aplicaciones web consistían en una serie de documentos HTML estáticos (no cambian con el tiempo) referenciados por un *Unifom Resource Locator* (URL). Estas aplicaciones se conocen como MPA (Multi Page Application). Las MPA tienen la ventaja de ser muy sencillas de desarrollar y presentaban una carga inicial muy rápida. Sin embargo, la única forma de interacción era recargar la página por completo. Esto resultaba ineficiente en situaciones donde solo deseábamos actualizar una parte específica del [DOM](https://developer.mozilla.org/es/docs/Web/API/Document_Object_Model), como por ejemplo al ver las diferentes fotos de un producto en una tienda en línea.
 
-Para abordar esta limitación y dotar de interactividad a las MPA se empezaron a añadir fragmentos de javascript mejorando la experiencia (PEMPA).
+Para abordar esta limitación y dotar de interactividad a las MPA se empezaron a añadir fragmentos de javascript (PEMPA) que mejoraban la experiencia de usuario añadiendo animaciones, mostrando y escondiendo elementos etc.
 
 Con el tiempo, el código javascript fue creciendo y se empezó a utilizar para gestionar todos los aspectos de la aplicación, incluido el enrutado. En este punto, las aplicaciones web se conocen como SPA, siglas en inglés de Single Page Application o "aplicaciones de una sola página". Estas aplicaciones tienen un único archivo HTML desde el cual se carga una gran cantidad de javascript que, una vez cargado, se encarga de gestionar todos los aspectos de la aplicación, incluyendo el enrutado, la persistencia de datos y la vista.
 
 Aunque inicialmente esto parecía una idea prometedora, el tiempo necesario para descargar, procesar y ejecutar toda esa cantidad de javascript resulta bastante elevado, lo que ralentiza el inicio de la aplicación y da lugar a una experiencia de usuario deficiente en la primera renderización.
 
-Esto es un problema grave para webs donde el tiempo de carga inicial es crítico (periódicos, tiendas...etc). Por lo que se comenzaron a utilizar técnicas de pre-renderización, donde la aplicación se renderiza primero en el servidor y se envía el HTML resultante al cliente. De esta forma, el usuario puede ver la aplicación de manera instantánea mientras se descarga y ejecuta el resto del javascript.
+Esto era un problema grave para webs donde el tiempo de carga inicial es crítico (periódicos, tiendas...etc). Por lo que se comenzaron a utilizar técnicas de pre-renderización, donde la aplicación se renderiza primero en el servidor y se envía el HTML resultante al cliente (Server side rendering o SSR). De esta forma, el usuario puede ver la aplicación de manera instantánea mientras se descarga y ejecuta el resto del javascript.
 
-Por último, mencionaremos las nuevas aproximaciones propuestas por Vercel y Next.js, basadas en SSC (Server-Side Components).
+En el momento de escribir estas lineas se está hablando bastante de las nuevas aproximaciones propuestas por Vercel y Next.js, basadas en SSC (Server-Side Components) sobre las que todavía no tengo una opinión fuerte.
 
 ## MPA
 
-MPA es la abreviatura de **M**ulti**P**age **A**pplication. Se trata de una aplicación web que se compone de varias páginas, cada una de ellas con su propio HTML, CSS y JavaScript.
+MPA es la abreviatura de **M**ulti **P**age **A**pplication. Se trata de una aplicación web que se compone de varias páginas, cada una de ellas con su propio HTML, CSS y JavaScript.
 
-En esta arquitectura, cada vez que el usuario hace una petición al servidor, este responde con una página HTML completa, la cual incluye todos los recursos necesarios para que la página se muestre correctamente. Imaginemos una aplicación de lista de tareas (TODO LIST). Esta aplicación consta de las siguientes páginas:
+En esta arquitectura, cada vez que el usuario hace una petición al servidor, este responde con una página HTML completa, la cual incluye todos los recursos necesarios para que la página se muestre correctamente. 
+
+Como ejemplo imaginemos una aplicación de lista de tareas *TODO LIST*. Esta aplicación consta de las siguientes páginas:
 
 - Una página de inicio de sesión, donde el usuario puede acceder. `login.html`
 - Una página para visualizar todas sus tareas. `list-taks.html`
