@@ -4,8 +4,6 @@
 
 - Capítulo de paradigmas de programación:
 - Capitulo de principios:
-  - Extender Inversión de depdenencias.
-  - Extender conclusiones.
 - Capítulo de patrones:
   - Explicar la relacion con observer y Open/Closed
   - Crear ejemplo de Proxy

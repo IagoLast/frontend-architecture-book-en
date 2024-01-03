@@ -153,7 +153,7 @@ Este enunciado se remonta a los años 80, cuando para actualizar la última vers
 
 El propósito de este principio es evitar que un cambio aparentemente pequeño resulte en una cascada de modificaciones en diferentes módulos. El OCP busca promover el diseño de módulos que sean **fáciles de extender sin necesidad de ser modificados**. Cuando surgen nuevos requisitos, simplemente se añade nuevo código en lugar de modificar el código existente, evitando así estos cambios en cascada.
 
-**Ejemplo: Sistema de _plugins_ CARTO**
+**Ejemplo: Sistema de *plugins* CARTO**
 
 Durante mi etapa en CARTO, formé parte del equipo encargado de desarrollar Reveal, una plataforma dedicada a generar informes geoespaciales sobre lugares físicos. Esta herramienta nos permitía estudiar diversas características tanto de los lugares en sí como de las zonas en las que se encontraban. Entre los datos analizados se incluían aspectos demográficos, puntos de interés, áreas accesibles a pie, tráfico peatonal, entre otros.
 
@@ -195,7 +195,7 @@ class Stack implements Datastructure { ... }
 class Queue implements Datastructure { ... }
 ```
 
-Podemos ver que estrictamente hablando estas clases son _[invariantes](https://en.wikipedia.org/wiki/Class_invariant)_. Podemos usar una cola y una pila indistintamente y el compilador no va a protestar. Sin embargo, **su coportamiento es diferente** y es esto a lo que hacen referencia Wing y Liskov en su artículo. No solo basta con que «compile», ya que en ocasiones el sistema de tipos no es suficiente para capturar todos los errores posibles de un sistema, sino que hay que razonar sobre el comportamiento de los subtipos para preservar el comportamiento correcto. Robert C. Martin leyó este artículo y decidió que era buena idea incluirlo como uno de sus principios SO**L**ID ya que el apellido de la autora le encajaba perfectamente a su acrónimo.
+Podemos ver que estrictamente hablando estas clases son *[invariantes](https://en.wikipedia.org/wiki/Class_invariant)*. Podemos usar una cola y una pila indistintamente y el compilador no va a protestar. Sin embargo, **su coportamiento es diferente** y es esto a lo que hacen referencia Wing y Liskov en su artículo. No solo basta con que «compile», ya que en ocasiones el sistema de tipos no es suficiente para capturar todos los errores posibles de un sistema, sino que hay que razonar sobre el comportamiento de los subtipos para preservar el comportamiento correcto. Robert C. Martin leyó este artículo y decidió que era buena idea incluirlo como uno de sus principios SO**L**ID ya que el apellido de la autora le encajaba perfectamente a su acrónimo.
 
 La reflexión que hace Robert es que la definición de subtipos de Liskov y Wing debería aplicarse a cualquier interfaz: *Cualquier implementación de un interfaz debería preservar el comportamiento*. Además, extiende este concepto no solo a funciones, sino a interfaces de cualquier nivel, como por ejemplo una API REST. Para ilustrar LSP, Robert utiliza lo que llama *"el problema del cuadrado rectángulo"*.
 
@@ -264,16 +264,14 @@ Según Robert esto es una violación flagrante del LSP:
 
 El Principio de Sustitución de Liskov (LSP) nos indica que, al implementar una interfaz, debemos garantizar **que cualquier implementación de esta interfaz sea completamente intercambiable**, teniendo en cuenta tanto el sistema de tipos como el comportamiento.
 
-Esto es aplicable a cualquier nivel en el software. Desde una función, por ejemplo, `Array.sort()` es una interfaz que implementa un algoritmo de ordenación. Sin embargo, como programadores, no sabemos el detalle de la implementación; podría ser _quicksort_ o _mergesort_. A nivel de sistema, `Notifier.sendSMS(message)` podría estar montado utilizando Twilio o podría ser una implementación propia.
+Esto es aplicable a cualquier nivel en el software. Desde una función, por ejemplo, `Array.sort()` es una interfaz que implementa un algoritmo de ordenación. Sin embargo, como programadores, no sabemos el detalle de la implementación; podría ser *quicksort* o *mergesort*. A nivel de sistema, `Notifier.sendSMS(message)` podría estar montado utilizando Twilio o podría ser una implementación propia.
 
 De nuevo, este principio nos lleva a crear software más sencillo de mantener porque separaremos las interfaces de las implementaciones concretas con la garantía de que podremos utilizar cualquier implementación de la interfaz sin preocuparnos por el detalle de la implementación.
 
 
 ## ISP
 
-El principio de segregación de interfaces (Interface Segregation Principle) establece que las interfaces deben ser lo más pequeñas y específicas posibles, evitando definir métodos que no sean utilizados por todas las clases que la implementan. En otras palabras, este principio señala que es mejor tener varias interfaces pequeñas y específicas que una sola grande y genérica.
-
-El principio de segregación de interfaces (ISP) es quizá uno de los más sencillos de entender. En esencia, nos dice que por lo general es mala idea depender de cosas que no vamos a necesitar y que, por lo tanto, es una buena idea dividir los conceptos con los que trabajamos, tratando de maximizar la cohesión y minimizar el acoplamiento. De nuevo, este principio se puede aplicar a cualquier nivel, desde funciones hasta la arquitectura del sistema completo.
+El principio de segregación de interfaces (Interface Segregation Principle) establece que las interfaces deben ser lo más pequeñas y específicas posibles, evitando definir métodos que no sean utilizados por todas las clases que la implementan. En otras palabras, este principio señala que es mejor tener varias interfaces pequeñas y específicas que una sola grande y genérica. El principio de segregación de interfaces (ISP) es quizá uno de los más sencillos de entender. En esencia, nos dice que por lo general es mala idea depender de cosas que no vamos a necesitar y que, por lo tanto, es una buena idea dividir los conceptos con los que trabajamos, tratando de maximizar la cohesión y minimizar el acoplamiento. De nuevo, este principio se puede aplicar a cualquier nivel, desde funciones hasta la arquitectura del sistema completo.
 
 ## DIP
 
@@ -281,11 +279,9 @@ El principio de inversión de dependencias es, desde mi punto de vista, el más 
 
 > *Un sistema es más flexible si depende de abstracciones en lugar de depender de detalles.*
 
-En lenguajes tipados estáticamente como Java o Kotlin, esto se traduce en que los *imports* deberían hacer referencia a interfaces o clases abstractas.
+En lenguajes tipados estáticamente como Java o Kotlin aplicar este principio es tan sencillo como hacer que *imports* hagan referencia únicamente a interfaces o clases abstractas en lugar de a clases concretas. Sin embargo, en el mundo de Javascript / Typescript es más difícil implementar este principio, y diremos que solo deberíamos depender de *"abstracciones estables"*.
 
-Sin embargo, en el mundo de Javascript / Typescript, es más difícil implementar este principio, y diremos que solo deberíamos depender de "abstracciones estables".
-
-Por ejemplo, imaginemos que nuestro *product manager* quiere enviar analíticas a Google Analytics cada vez que un usuario haga clic en un botón.
+El concepto de *abstracción estable* es bastante subjetivo, pero podemos decir que una abstracción es estable si es poco probable que cambie. Por ejemplo en un sistema bancario, el concepto `Tarjeta` probablemente sea estable y siempre tendrá un número PAN, una fecha de caducidad, un nombre y un código de seguridad. En comparación, la librería que utilizamos para analizar el tráfico puede considerarse una abstracción mucho menos estable, ya que es probable que cambie en el futuro, bien porque se actualice o porque decidamos cambiar de proveedor. Por ejemplo, imaginemos que nuestro *product manager* quiere enviar analíticas a Google Analytics cada vez que un usuario haga clic en un botón.
 
 
 ```tsx
@@ -300,18 +296,43 @@ function FooComponent() {
 }
 ```
 
-En este caso estamos acoplando nuestro componente a Google Analytics, lo que significa que si en el futuro queremos cambiar de proveedor, o la librería se actualiza con breaking changes tendremos que modificar el componente y todos los que envien analíticas.
+En este caso estamos acoplando nuestro componente a Google Analytics, lo que significa cambios en la librería nos obligarán a realizar cambios en el componente.
 
-Para evitar esto, podemos crear una interfaz que represente el comportamiento que necesitamos y utilizarla en su lugar.
-
-Esta opción utiliza inyección de dependencias para pasar la implementación de la interfaz a nuestro componente y por tanto invertir la dependencia.
+Imaginemos que en la nueva versión en lugar de `googleAnalytics.send` se genera un método `googleAnalytics.track`. Esto significa que tendremos que modificar todos los componentes que envían analíticas a Google Analytics.
 
 ```tsx
+function FooComponent() {
+  return (
+    <button
+      onClick={() => googleAnalytics.track("foo-button-clicked")}
+    >
+      click me
+    </button>
+  );
+}
+```
+
+Lo mismo sucedería si decidimos cambiar de proveedor de analíticas. Para evitar esto, podemos crear una interfaz estable que represente el comportamiento que necesitamos y utilizarla en su lugar. Veamos un ejemplo donde se utiliza inyección de dependencias para pasar la implementación de la interfaz a nuestro componente y por tanto invertir la dependencia:
+
+```tsx
+/**
+ * Definimos una interfaz estable IAnalytics.
+ * Cualquier implementación concreta de esta interfaz
+ * tendrá un método `send` que nos permite registrar un evento.
+ */
 interface IAnalytics {
   send: (event: string) => void;
 }
 
-function FooComponent({I analytics }: { analytics: IAnalytics }) {
+/**
+ * El componente recibirá una implementación concreta de la interfaz
+ * en tiempo de ejecución.
+ */
+interface IProps {
+  analytics: IAnalytics;
+}
+
+function FooComponent(props: IProps) {
   return (
     <button
       onClick={() => analytics.send("foo-button-clicked")}
@@ -322,7 +343,9 @@ function FooComponent({I analytics }: { analytics: IAnalytics }) {
 }
 ```
 
-Otra opción es crear un servicio intermedio que encapsule la lógica de envío de analíticas y que los componentes dependan únicamente de este servicio.
+Vemos que el componente `FooComponent` no depende de Google Analytics, sino de una interfaz que representa el comportamiento que necesitamos. Esto significa que podemos cambiar la implementación de la interfaz sin necesidad de modificar el componente. Otra opción mas sencilla para desacoplar el componente de la implementación concreta es crear un servicio intermedio que encapsule la lógica de envío de analíticas detrás de una interfaz estable y que los componentes dependan únicamente de este servicio. 
+
+Por un lado creamos una archivo `analytics.service.ts` que encapsula la lógica de envío de analíticas y que internamente utiliza Google analytics:
 
 ```tsx
 // analytics.service.ts
@@ -334,9 +357,11 @@ export function send(event: IEvent) {
 }
 ```
 
+Por otro lado, nuestro componente únicamente conoce la interfaz estable `analytics.service.ts` y no depende directamente de Google Analytics:
+
 ```tsx
 // foo.component.tsx
-import {send} from '@services/analytics.service';
+import { send } from '@services/analytics.service';
 
 function FooComponent() {
   return (
@@ -349,15 +374,11 @@ function FooComponent() {
 }
 ```
 
-Vemos que en ambos casos hemos invertido las dependencias. Ahora nuestro componente no depende de Google Analytics, sino de una interfaz o un servicio que encapsula la lógica de envío de analíticas. 
+De esta forma si la dependencia inestable cambiara, únicamente tendríamos que modificar el servicio `analytics.service.ts` y no todos los componentes que envían analíticas.
 
 
 ## Conclusión
 
-En este capítulo hemos visto los cinco principios SOLID.
+En este capítulo hemos visto los cinco principios SOLID. Estos principios han sido el ABC de las buenas prácticas de programación durante muchos años y aunque es cierto que existe un debate sobre la vigencia y utilidad de los mismos, creo que no está de más conocerlos y valorar la idea fundamental subyacente a todos ellos: **Definir interfaces claras que nos permitan trabajar en diferentes niveles de abstracción de forma que en cada nivel no sea necesario conocer los detalles de implementación de los niveles inferiores.** La **S** nos dice que no hagamos demasiadas cosas a la vez, la **O** nos dice que permitamos flexibilidad en el código, la **L** nos dice que las implementaciones de las interfaces deben respetar el comportamiento esperado, la **I** nos dice que no dependamos de cosas que no necesitamos y la **D** nos dice que no dependamos de detalles de implementación.
 
-Aunque es cierto que existe un debate sobre la vigencia y utilidad de estos principios, creo que hay una idea fundamental subyacente a todos ellos:
-
-Definir interfaces claras que nos permitan trabajar en diferentes niveles de abstracción de forma que en cada nivel no sea necesario conocer los detalles de implementación de los niveles inferiores.
-
-De esta forma los programadores pueden trabajar y razonar en un determinado nivel de forma aislada razonando sobre abstracciones e interfaces evitando la carga cognitiva extra que supondría conocer todos los detalles de implementación.
+En definitiva, estos principios nos ayudan a crear código donde los programadores pueden trabajar y razonar en un determinado nivel de forma aislada razonando sobre abstracciones e interfaces evitando la carga cognitiva extra que supondría conocer todos los detalles de implementación.
