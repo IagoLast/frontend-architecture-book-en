@@ -1,1 +1,1 @@
-6_tipos_de_arquitecturas.md
+5_patrones.md
