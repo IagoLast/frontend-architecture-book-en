@@ -112,7 +112,6 @@ La clase `Tareas` encapsula el array de tareas y expone una función `add` que s
 
 ```ts
 class Tareas {
-  // Tareas es privado y solo se puede acceder a él a través de la función add
   private tareas: string[] = [];
 
   add(name: string) {
@@ -127,7 +126,9 @@ class Tareas {
 }
 ```
 
-El problema ahora es que el sujeto (la clase `Tareas`) está acoplado a los observadores (las funciones `renderizarTareas` y `renderizarContador`) de forma que por cada funcionalidad nueva en la UI tenemos que modificar la clase `Tareas` para que llame a las nuevas funciones rompiendo el principio de Open/Closed visto anteriormente ya que nuestro código no puede ser extendido sin modificar el código existente.
+El problema ahora es que el método `add` de la clase `Tareas`) está acoplado a las funciones `renderizarTareas` y `renderizarContador`, es más, está acoplado a la interfaz gráfica de forma que por cada funcionalidad nueva que queramos añadir a la UI tendríamos que modificar la clase `Tareas` para que llame a las nuevas funciones. Esto es una clara violación del principio de Open/Closed visto anteriormente ya que el código no puede ser extendido (no podemos añadir nueva funcionalidad) sin modificar el código existente.
+
+En un mundo ideal, queremos que la clase `Tareas` tenga una única responsabilidad: *mantener una lista de tareas actualizada* y queremos que el código esté desacoplado de la interfaz gráfica y de cualquier funcionalidad derivada de cambios en la lista.
 
 
 El patrón observador nos permite solucionar este problema de forma elegante, desacoplando los sujetos de los observadores y preservando el principio de Open/Closed. Por un lado definiremos una interfaz `Observador` que define una función `notify` que se llamará cada vez que el sujeto cambie su estado. Por otro lado definiremos una interfaz `Sujeto` que define una función `register` que se encarga de añadir un observador a la lista de observadores. De esta forma, cada vez que el sujeto cambie su estado, llamará a la función `notify` de todos los observadores registrados.
@@ -143,7 +144,7 @@ interface Sujeto {
 }
 ```
 
-La clase `Tareas` implementa la interfaz `Sujeto`. Esto quiere decir que expondrá una función `register` que se encargará de añadir un observador a la lista de observadores. Además, cada vez que se añada una tarea, llamará a la función `notify` de todos los observadores registrados.
+La clase `Tareas` implementa la interfaz `Sujeto`. Esto quiere decir que expondrá una función `register` que se encargará de registrar un observador a una lista de observadores. Cada vez que se añada una tarea utilizando el método se llamará a la función `notify` de todos los observadores registrados. Esto permite desacoplar totalmente a la clase tareas de sus observadores. La clase tareas únicamente sabe que tendrá una lista de "observadores" que tienen un método notify y sabe que debe notificarlos cuando algo pase, pero no conoce la implementación concreta de estos observadores. Podríamos tener un observador que renderice la lista de tareas, otro que renderice un contador de tareas o incluso uno que envíe por correo electrónico la lista de tareas. Cualquiera de estos comportamientos es posible sin necesidad de cambiar el código. Por lo que decimos que está abierto a la extensión, se pueden añadir nuevas funcionalidades pero cerrado a la modificación, es decir, no es necesario modificar el código existente.
 
 ```ts
 class Tareas implements Sujeto {
@@ -166,7 +167,7 @@ class Tareas implements Sujeto {
 }
 ```
 
-Por otro lado tendremos nuestro componente de UI que implementa la interfaz `Observador`. Esto quiere decir que tendrá una función `notify` que se llamará cada vez que se añada una tarea. En este caso, la función `notify` simplemente llamará a la función `render` que se encarga de renderizar la lista de tareas.
+Por otro lado tendremos nuestros observadores, que implementarán los comportamientos concretos que queremos que ocurran cuando se añada una tarea. Por ejemplo, podríamos tener una clase `TareasUI` que implementa la interfaz `Observador`. Esto quiere decir que tendrá una función `notify` que se llamará cada vez que se añada una tarea. En este caso, la función `notify` simplemente llamará a la función `render` que se encarga de renderizar la lista de tareas.
 
 
 ```ts
@@ -207,38 +208,68 @@ class TareasUI implements Observador {
 }
 ```
 
-Si ahora queremos añadir un contador, simplemente tenemos que añadir una función `renderCounter` que se encargue de actualizar el contador y que se llame desde la función `notify` de `TareasUI`.
+Si ahora queremos añadir un contador, simplemente tenemos que añadir un nuevo observador `CounterUI` que funcione de forma similar:
 
 ```ts
-class TareasUI implements Observador {
+class CounterUI implements Observador {
   constructor(private tareas: Tareas) {
     this.tareas.register(this);
   }
 
   notify(tareas: Array<string>) {
     this.render(tareas);
-    // El único cambio es que ahora también se llama a renderCounter
-    this.renderCounter(tareas);
   }
 
   render(tareas: Array<string>) {
-    const ul = document.getElementById("tareas");
-    ul.innerHTML = "";
-    tareas.forEach((tarea) => {
-      const li = document.createElement("li");
-      li.innerText = tarea;
-      ul.appendChild(li);
-    });
-  }
-
-  renderCounter(tareas: Array<string>) {
     const contador = document.getElementById("contador");
     contador.innerText = `Hay ${tareas.length} tareas`;
   }
 }
 ```
 
-De esta forma hemos desacoplado el código de la lista de tareas `Tareas` del código de la interfaz gráfica `TareasUI` y hemos conseguido que la interfaz gráfica se actualice automáticamente cada vez que se añada una tarea. Sin embargo la cantidad de código que hay que escribir para conseguir un comportamiento relativamente sencillo es bastante grande. Esto contrasta con la forma en la que funcionan los frameworks modernos. Por ejemplo React y sus hooks permiten hacer lo mismo con menos código.
+O incluso podríamos tener un observador que envíe un correo electrónico cada vez que se añada una tarea:
+
+```ts
+class EmailNotifier implements Observador {
+  constructor(private tareas: Tareas) {
+    this.tareas.register(this);
+  }
+
+  notify(tareas: Array<string>) {
+    this.sendEmail(tareas);
+  }
+
+  sendEmail(tareas: Array<string>) {
+    // ... implementación de envío de email
+  }
+}
+```
+
+La forma de conectarlo todo sería algo así:
+
+```ts
+// Creamos una instancia de Tareas
+const tareas = new Tareas();
+/**
+ * Creamos una instancia de TareasUI 
+ * conectada a la instancia de Tareas
+ */
+const tareasUI = new TareasUI(tareas);
+/**
+ * Creamos una instancia de CounterUI 
+ * conectada a la instancia de Tareas
+ */
+const counterUI = new CounterUI(tareas);
+/**
+ * Creamos una instancia de EmailNotifier 
+ * conectada a la instancia de Tareas
+ */
+const emailNotifier = new EmailNotifier(tareas);
+```
+De esta forma hemos desacoplado el código de la lista de tareas `Tareas` de los comportamientos concretos que queremos que ocurran cuando se añada una tarea. 
+
+
+Este código es bastante verboso y repetitivo, y crear observadores y conectarlos a los sujetos es una tarea que se repite constantemente en el desarrollo web. Por este motivo, la mayoría de frameworks modernos de desarrollo web implementan este patrón de forma transparente para el desarrollador. Por ejemplo, React conecta mágicamente los componentes con el estado utilizando el hook `useState`. Esta función nos devuelve un array con dos elementos: el estado y una función que se encarga de actualizar el estado. Cada vez que la función `setTareas` se ejecuta, React notifica a los componentes que dependen del estado y los re-renderiza automáticamente.
 
 ```tsx
 function ListaDeTareas() {
