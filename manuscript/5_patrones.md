@@ -1,8 +1,6 @@
 # Patrones
 
-Los patrones de diseño son soluciones a problemas comunes que surgen en el desarrollo de software. Se describen como un conjunto de soluciones a problemas de diseño que se han probado y se sabe que funcionan. Los patrones de diseño se pueden utilizar para mejorar la calidad del software, haciéndolo más fácil de entender, más fácil de mantener y más fácil de escalar.
-
-Los patrones de diseño son simplemente un catálogo de soluciones probadas a problemas comunes. No son una solución mágica que se pueda aplicar a cualquier problema y pretenden:
+Los patrones de diseño son soluciones a problemas comunes que surgen en el desarrollo de software. Se describen como un conjunto de soluciones a problemas de diseño que se han probado y se sabe que funcionan. Los patrones de diseño se pueden utilizar para mejorar la calidad del software, haciéndolo más fácil de entender, más fácil de mantener y más fácil de escalar. Los patrones de diseño son simplemente un catálogo de soluciones probadas a problemas comunes. No son una solución mágica que se pueda aplicar a cualquier problema y pretenden:
 
 - Ofrecer a los programadores herramientas con las que enfrentarse a problemas conocidos.
 - Evitar que los programadores tengan que reinventar la rueda cada vez que se enfrentan a un problema ya resuelto.
@@ -11,19 +9,19 @@ Los patrones de diseño son simplemente un catálogo de soluciones probadas a pr
 - Facilitar el aprendizaje de nuevos programadores.
 
 
-## Patrones clásicos
+## Patrones de diseño web
 
 En 1994 un grupo de 4 autores conocidos en inglés como *gang of four* (GoF) publicaron un libro titulado [Design Patterns: Elements of Reusable Object-Oriented Software](https://www.amazon.com/Design-Patterns-Elements-Reusable-Object-Oriented/dp/0201633612) en el que describían los 23 patrones de diseño originales. En un principio pense en dedicar parte de este libro a comentar todos estos patrones, sin embargo hay tanta información de calidad en internet que no creo que valga la pena repetirlo aqui.
 
-Existen webs como [refactoring.guru](https://refactoring.guru/design-patterns) o [sourcemaking](https://sourcemaking.com/design_patterns) son una fuente de información gratuita y de calidad sobre diferentes patrones de diseño. En este texto nos vamos a limitar a mencionar sin entrar en detalle algunos patrones que resultan relevantes en el contexto del desarrollo web.
+Webs como [refactoring.guru](https://refactoring.guru/design-patterns) o [sourcemaking](https://sourcemaking.com/design_patterns) son una fuente de información gratuita y de calidad sobre diferentes patrones de diseño por lo que en este texto nos vamos a limitar a algunos patrones que resultan relevantes en el contexto del desarrollo web.
 
 ### Patrón Observador
 
-De todos los patrones clásicos mencionados anteriormente, el patrón observador es uno en el que creo que vale la pena detenerse. Digo esto porque casi todos los frameworks de desarrollo web modernos utilizan este patrón de una forma u otra.
+De todos los patrones clásicos mencionados anteriormente, el patrón observador es uno en el que creo que vale la pena detenerse. Por una parte porque hacer que la interfaz de usuario *(UI)* reacciones correctamente a cambios es [uno de los problemas históricos del desarrollo frontend](https://www.builder.io/blog/history-of-reactivity), y por otro porque ilustra perfectamente la aplicacion de los principios de diseño vistos anteriormente.
 
-Desde la [aparición de los primeros frameworks de frontend como Backbone.js](https://www.builder.io/blog/history-of-reactivity) casi todos los frameworks han seguido una aproximación similar: Separar los datos de la interfaz gráfica y hacer que de alguna forma la UI se actualice automáticamente cuando los datos cambian.
+Para hablar sobre este patrón utilizaremos el típico ejemplo es una lista de tareas. Una aplicación que permite ver y añadir tareas a una lista de tareas.
 
-El típico ejemplo es una lista de tareas. Tenemos una variable `tareas` en javascript que contiene un array de strings que de alguna forma se muestran en la interfaz gráfica. Si añadimos un elemento al array, la interfaz gráfica se actualiza automáticamente.
+Simplificando, podemos imaginarnos que tenemos una variable `tareas` que contiene un array de strings que de alguna forma se mostrarán en la interfaz gráfica. Ademas si añadimos un elemento al array, la interfaz gráfica debería actualizarse automáticamente *reaccionando* a estos cambios.
 
 ```ts
 // DATOS
@@ -39,9 +37,9 @@ const tareas = ["comprar leche", "comprar pan", "comprar huevos"];
 </ul>
 ```
 
-Uno de los retos del frontend es conectar los datos con la interfaz gráfica. ¿Cómo podemos hacer para que la interfaz gráfica se actualice automáticamente cuando los datos cambian? En este caso ¿Cómo podríamos hacer para que la lista de tareas se actualice automáticamente cuando añadimos un elemento al array?
+Uno de los retos del frontend es conectar los datos con la interfaz gráfica. ¿Cómo podemos hacer para que la interfaz gráfica se actualice automáticamente cuando los datos cambian? En este caso concreto ¿Cómo podríamos hacer para que la lista de tareas se actualice automáticamente cuando añadimos un elemento al array?
 
-El patrón observador es un patrón de comportamiento que da una solución elegante a este problema. El objetivo fundamental del patrón observador es defnir una dependencia entre objetos de forma que cuando un objeto cambie su estado, todos los objetos que dependen de él sean notificados y actualicen su estado automáticamente.
+El patrón observador es un patrón de comportamiento que da una solución elegante a este problema. El objetivo fundamental del patrón observador es definir una dependencia entre objetos de forma que cuando un objeto cambie su estado, todos los objetos que dependen de él sean notificados y actualicen su estado automáticamente.
 
 El patrón observador define dos entidades, los `sujetos` y los `observadores`. Los sujetos son los objetos que cambian su estado y los observadores son los objetos que dependen de los sujetos y que deben ser notificados cuando el estado de los sujetos cambia. Esta interacción se conoce en ocasiones como `publicar-suscribir` o pubsub.
 
@@ -55,11 +53,9 @@ Implementar un patrón observador no es una tarea trivial y tenemos que hacernos
   <li>comprar pan</li>
   <li>comprar huevos</li>
 </ul>
-
-<p id="contador">Hay 3 tareas</p>
 ```
 
-Una forma primitiva de sincronizar el estado de la lista de tareas (vista) con el array de tareas (vista) sería crear una función `addTask` que cada vez que se añada un elemento en el array llame explícitamente a una función `renderizarTareas` y a una función `renderizarContador` que actualice la interfaz gráfica.
+Una forma primitiva de sincronizar el estado de la lista de tareas (vista) con el array de tareas (vista) sería creando una función `addTask` que cada vez que se ejecuta, añaade un elemento al array y vuelve a renderizar la lista de tareas. Por ejemplo:
 
 ```ts
 const tareas = ["comprar leche", "comprar pan", "comprar huevos"];
@@ -67,9 +63,12 @@ const tareas = ["comprar leche", "comprar pan", "comprar huevos"];
 function addTask(name: string) {
   tareas.push(name);
   renderizarTareas();
-  renderizarContador();
 }
 
+/**
+ * Por simplicidad esta función borra la lista 
+ * y la vuelve a crear desde cero añaadiendo todos los elementos.
+ */
 function renderizarTareas() {
   const ul = document.getElementById("tareas");
   ul.innerHTML = "";
@@ -79,16 +78,37 @@ function renderizarTareas() {
     ul.appendChild(li);
   });
 }
+```
 
+Sin embargo esta aproximación tiene varios problemas. Si alguien actualiza la lista de tareas directamente en el array, la interfaz gráfica no se actualizará. (la única forma es llamandoa `addTask`) Además, si queremos añadir más funcionalidad como por ejemplo un contador que muestre el número de tareas, tendremos que modificar la función `addTask` para que actualice el contador.
+
+```html
+<h1>Todo list</h1>
+
+<ul id="tareas">
+  <li>comprar leche</li>
+  <li>comprar pan</li>
+  <li>comprar huevos</li>
+</ul>
+
+<p id="contador">Hay 3 tareas</p>
+```
+
+
+
+Para solucionar el primer problema podríamos encapsular el objeto array de alguna forma que impida que se modifique directamente el array. Por ejemplo podríamos crear una clase `Tareas` que tenga un método `add` que añada una tarea al array y que llame a las funciones `renderizarTareas` y `renderizarContador`. 
+
+
+La función `renderizarContador` se encarga de actualizar el contador. Simplemente accede a la longitud del array de tareas y lo muestra en el DOM:
+
+```js
 function renderizarContador() {
   const contador = document.getElementById("contador");
   contador.innerText = `Hay ${tareas.length} tareas`;
 }
 ```
 
-Sin embargo esta aproximación tiene varios problemas. Si alguien actualiza la lista de tareas directamente en el array, la interfaz gráfica no se actualizará. Además, si queremos añadir más funcionalidad como por ejemplo un botón para borrar una tarea, tendremos que añadir más código que actualice la interfaz gráfica.
-
-Para solucionar el primer problema podríamos encapsular el objeto array de alguna forma que impida que se modifique directamente el array. Por ejemplo podríamos crear una clase `Tareas` que tenga un método `add` que añada una tarea al array y que llame a las funciones `renderizarTareas` y `renderizarContador`:
+La clase `Tareas` encapsula el array de tareas y expone una función `add` que se encarga de añadir una tarea al array y de llamar a las funciones `renderizarTareas` y `renderizarContador`. También expone una propiedad `length` que devuelve la longitud del array de tareas:
 
 ```ts
 class Tareas {
@@ -100,14 +120,18 @@ class Tareas {
     renderizarTareas();
     renderizarContador();
   }
+
+  get length() {
+    return this.tareas.length;
+  }
 }
 ```
 
-El problema ahora es que el sujeto (la clase `Tareas`) está acoplado a los observadores (las funciones `renderizarTareas` y `renderizarContador`). Si en la interfaz gráfica queremos añadir nuevos componentes de UI que dependan de la lista de tareas, tendremos que modificar la clase `Tareas` para que llame a las nuevas funciones y esto es una mala idea.
+El problema ahora es que el sujeto (la clase `Tareas`) está acoplado a los observadores (las funciones `renderizarTareas` y `renderizarContador`) de forma que por cada funcionalidad nueva en la UI tenemos que modificar la clase `Tareas` para que llame a las nuevas funciones rompiendo el principio de Open/Closed visto anteriormente ya que nuestro código no puede ser extendido sin modificar el código existente.
 
-Una posible solución es que la lista de tareas tenga una lista de "observadores" que expongan una función `notify` que se llame cada vez que se añada una tarea. De esta forma la clase `Tareas` no tiene que saber nada de los observadores, se genera una abstracción a traves de una interfaz que únicamente expone la función `notify`.
 
-De esta forma lo único que tienen que hacer los observadores es implementar la función `notify` registrarse en la lista de observadores de la lista de tareas.
+El patrón observador nos permite solucionar este problema de forma elegante, desacoplando los sujetos de los observadores y preservando el principio de Open/Closed. Por un lado definiremos una interfaz `Observador` que define una función `notify` que se llamará cada vez que el sujeto cambie su estado. Por otro lado definiremos una interfaz `Sujeto` que define una función `register` que se encarga de añadir un observador a la lista de observadores. De esta forma, cada vez que el sujeto cambie su estado, llamará a la función `notify` de todos los observadores registrados.
+
 
 ```ts
 interface Observador {
@@ -117,13 +141,20 @@ interface Observador {
 interface Sujeto {
   register(observador: Observador): void;
 }
+```
 
+La clase `Tareas` implementa la interfaz `Sujeto`. Esto quiere decir que expondrá una función `register` que se encargará de añadir un observador a la lista de observadores. Además, cada vez que se añada una tarea, llamará a la función `notify` de todos los observadores registrados.
+
+```ts
 class Tareas implements Sujeto {
   private tareas: string[] = [];
   private observadores: Observador[] = [];
 
   add(name: string) {
     this.tareas.push(name);
+    /**
+     * Cada vez que se añade una tarea se llama a la función notify
+     */
     this.observadores.forEach((observador) => {
       observador.notify(tareas);
     });
@@ -133,7 +164,12 @@ class Tareas implements Sujeto {
     this.observadores.push(observador);
   }
 }
+```
 
+Por otro lado tendremos nuestro componente de UI que implementa la interfaz `Observador`. Esto quiere decir que tendrá una función `notify` que se llamará cada vez que se añada una tarea. En este caso, la función `notify` simplemente llamará a la función `render` que se encarga de renderizar la lista de tareas.
+
+
+```ts
 /**
  * El componente de UI se puede implementar con un objeto (clase)
  *
@@ -171,12 +207,43 @@ class TareasUI implements Observador {
 }
 ```
 
-Como podemos ver, el patrón observador es una forma elegante de conectar los datos con la interfaz gráfica sin embargo la cantidad de código que hay que escribir para conseguir un comportamiento relativamente sencillo es bastante grande. Esto contrasta con la forma en la que funcionan los frameworks modernos. Por ejemplo React y sus hooks permiten hacer lo mismo con menos código:
+Si ahora queremos añadir un contador, simplemente tenemos que añadir una función `renderCounter` que se encargue de actualizar el contador y que se llame desde la función `notify` de `TareasUI`.
+
+```ts
+class TareasUI implements Observador {
+  constructor(private tareas: Tareas) {
+    this.tareas.register(this);
+  }
+
+  notify(tareas: Array<string>) {
+    this.render(tareas);
+    // El único cambio es que ahora también se llama a renderCounter
+    this.renderCounter(tareas);
+  }
+
+  render(tareas: Array<string>) {
+    const ul = document.getElementById("tareas");
+    ul.innerHTML = "";
+    tareas.forEach((tarea) => {
+      const li = document.createElement("li");
+      li.innerText = tarea;
+      ul.appendChild(li);
+    });
+  }
+
+  renderCounter(tareas: Array<string>) {
+    const contador = document.getElementById("contador");
+    contador.innerText = `Hay ${tareas.length} tareas`;
+  }
+}
+```
+
+De esta forma hemos desacoplado el código de la lista de tareas `Tareas` del código de la interfaz gráfica `TareasUI` y hemos conseguido que la interfaz gráfica se actualice automáticamente cada vez que se añada una tarea. Sin embargo la cantidad de código que hay que escribir para conseguir un comportamiento relativamente sencillo es bastante grande. Esto contrasta con la forma en la que funcionan los frameworks modernos. Por ejemplo React y sus hooks permiten hacer lo mismo con menos código.
 
 ```tsx
 function ListaDeTareas() {
   /**
-   * El hook useState conecta el componente ListaDeTareas con el
+   * El hook useState conecta mágicamente el componente ListaDeTareas con el
    * estado (tareas) de forma que cada vez que se modifique el estado
    * utilizando la función setTareas, el componente se re-renderiza.
    */
@@ -206,13 +273,10 @@ Siguiendo con el ejemplo anterior, podría ser útil modificar el objeto array d
 
 Esta es [la aproximación que siguen otros frameworks como Vue](https://vuejs.org/guide/extras/reactivity-in-depth.html#how-reactivity-works-in-vue) que formalmente puede definirse como patrón Proxy. El patrón proxy es un patrón de diseño estructural que permite crear un objeto que actúa como sustituto de otro objeto. El objetivo del patrón proxy es controlar el acceso al objeto original, permitiendo realizar operaciones adicionales cuando se accede al objeto original por ejemplo modificar el DOM.
 
-### Conclusión
 
-Lo importante de este apartado es entender que uno de los valores que nos aportan los frameworks es la facilidad para actualizar la vista automáicamente cuando los datos cambian y que para conseguir esto los frameworks seguramente utilizarán variaciones sobre patrones que tienen más de 20 años de antiguedad.
+### MVC
 
-## MVC
-
-Otra circustancia que damos por supuesta cuando desarrollamos aplicaciones web es que los datos deben estar desacoplados de la interfaz gráfica. sin embargo ¿Por qué es esto así? ¿Por qué no podemos simplemente escribir código que actualice el DOM directamente y tener datos y vista centralizados en el mismo lugar?
+Una circustancia que damos por supuesta cuando desarrollamos aplicaciones web es que los datos deben estar desacoplados de la interfaz gráfica. sin embargo ¿Por qué es esto así? ¿Por qué no podemos simplemente escribir código que actualice el DOM directamente y tener datos y vista centralizados en el mismo lugar?
 
 Volvamos al ejemplo de la lista de tareas.
 
