@@ -9,13 +9,11 @@ Los patrones de diseño son soluciones a problemas comunes que surgen en el desa
 - Facilitar el aprendizaje de nuevos programadores.
 
 
-## Patrones de diseño web
-
 En 1994 un grupo de 4 autores conocidos en inglés como *gang of four* (GoF) publicaron un libro titulado [Design Patterns: Elements of Reusable Object-Oriented Software](https://www.amazon.com/Design-Patterns-Elements-Reusable-Object-Oriented/dp/0201633612) en el que describían los 23 patrones de diseño originales. En un principio pense en dedicar parte de este libro a comentar todos estos patrones, sin embargo hay tanta información de calidad en internet que no creo que valga la pena repetirlo aqui.
 
 Webs como [refactoring.guru](https://refactoring.guru/design-patterns) o [sourcemaking](https://sourcemaking.com/design_patterns) son una fuente de información gratuita y de calidad sobre diferentes patrones de diseño por lo que en este texto nos vamos a limitar a algunos patrones que resultan relevantes en el contexto del desarrollo web.
 
-### Patrón Observador
+## Patrón Observador
 
 De todos los patrones clásicos mencionados anteriormente, el patrón observador es uno en el que creo que vale la pena detenerse. Por una parte porque hacer que la interfaz de usuario *(UI)* reacciones correctamente a cambios es [uno de los problemas históricos del desarrollo frontend](https://www.builder.io/blog/history-of-reactivity), y por otro porque ilustra perfectamente la aplicacion de los principios de diseño vistos anteriormente.
 
@@ -298,18 +296,12 @@ function ListaDeTareas() {
 }
 ```
 
-### Patrón Proxy
-
-Siguiendo con el ejemplo anterior, podría ser útil modificar el objeto array de tareas para que automáticamente notificase a los "obsevadores" cada vez que se llame a la función `push` del propio array.
-
-Esta es [la aproximación que siguen otros frameworks como Vue](https://vuejs.org/guide/extras/reactivity-in-depth.html#how-reactivity-works-in-vue) que formalmente puede definirse como patrón Proxy. El patrón proxy es un patrón de diseño estructural que permite crear un objeto que actúa como sustituto de otro objeto. El objetivo del patrón proxy es controlar el acceso al objeto original, permitiendo realizar operaciones adicionales cuando se accede al objeto original por ejemplo modificar el DOM.
+Otros frameworks como [Vue siguen una aproximación diferente para conseguir la reactividad](https://vuejs.org/guide/extras/reactivity-in-depth.html#how-reactivity-works-in-vue). En el caso concreto de Vue se implementa un [patrón llamado Proxy](https://refactoring.guru/design-patterns/proxy) que se encarga de notificar a los componentes que dependen del estado cuando este cambia.
 
 
-### MVC
+## MVC
 
-Una circustancia que damos por supuesta cuando desarrollamos aplicaciones web es que los datos deben estar desacoplados de la interfaz gráfica. sin embargo ¿Por qué es esto así? ¿Por qué no podemos simplemente escribir código que actualice el DOM directamente y tener datos y vista centralizados en el mismo lugar?
-
-Volvamos al ejemplo de la lista de tareas.
+Una circustancia que damos por supuesta cuando desarrollamos aplicaciones web es que los datos deben estar desacoplados de la interfaz gráfica. sin embargo ¿Por qué es esto así? ¿Por qué no podemos simplemente escribir código que actualice el DOM directamente y tener datos y vista centralizados en el mismo lugar? Volvamos al ejemplo de la lista de tareas:
 
 ```html
 <h1>Todo list</h1>
@@ -321,25 +313,30 @@ Volvamos al ejemplo de la lista de tareas.
 <p id="contador">Hay 3 tareas</p>
 ```
 
-Esta vez vamos a utilizar únicamente typescript (sin frameworks) y vamos a almacenar los datos directamente en el DOM.
+En este ejemplo vamos a utilizar únicamente Typescript (sin frameworks) y vamos a almacenar los datos directamente en el DOM en lugar de tener una variable `tareas`. Con estos requisitos, imaginemos la función `addTask` que se encargaría de añadir una tarea al DOM y de actualizar el contador:
 
 ```ts
 function addTask(task: string) {
+  // Obtenemos el elemento ul del DOM
   const ul = document.getElementById("tareas");
+  // Creamos un elemento li
   const li = document.createElement("li");
+  // Le añadimos el texto de la tarea
   li.innerText = task;
+  // Le añadimos la clase tarea al elemento li
   li.classList.add("tarea");
+  // Añadimos el elemento li al elemento ul
   ul.appendChild(li);
+  // Obtenemos el elemento contador del DOM
   const contador = document.getElementById("contador");
-  contador.innerText = `Hay ${ul.children.length} tareas`;
+  // Obtenemos la longitud de la lista de tareas /!\
+  const taskLength = ul.children.length;
+  // Actualizamos el contador
+  contador.innerText = `Hay ${taskLength} tareas`;
 }
 ```
 
-La diferencia fundamental entre esta función `addTask` y las vistas anteriormente es que en esta ocasión no tenemos ningún objeto javascript que contenga la lista de tareas (modelo) si no que los datos están directamente en el DOM.
-
-Quizá se vea más claro si añadimos un atributo `isCompleted` a cada tarea que indique si la tarea está completada o no.
-
-Con la aproximación tradicional donde el objeto tareas está separado de la interfaz gráfica, el objeto tareas podría ser algo así:
+De este código, nos quedaremos con las dos últimas instrucciones. Para actualizar el contador, en lugar de obtener el número de tareas de un array de javascript, simplemente contamos el número de elementos `li` que hay dentro del elemento `ul`. Es decir, estamos utilizando el DOM como fuente de datos. Quizá se vea más claro si añadimos un atributo `isCompleted` a cada tarea que indique si la tarea está completada o no. Con la aproximación tradicional donde el objeto tareas está separado de la interfaz gráfica, el array `tareas` podría ser algo así:
 
 ```ts
 const tareas = [
@@ -362,8 +359,7 @@ const tareas = [];
 function addTask(task: { name: string; isCompleted: boolean }) {
   // Añade una tarea al array de tareas
   tareas.push(task);
-  // Notifica a los observadores que se ha añadido una tarea
-  // En este caso llamamos directamente a la función render
+  // por simplicidad llamamos a la función render
   render(tareas);
 }
 
@@ -375,6 +371,7 @@ function render(
 ) {
   const ul = document.getElementById("tareas");
   ul.innerHTML = "";
+  // Por cada tarea del modelo, creamos un elemento li y lo añadimos al DOM
   tareas.forEach((tarea) => {
     const li = document.createElement("li");
     li.innerText = tarea.name;
@@ -384,8 +381,10 @@ function render(
     }
     ul.appendChild(li);
   });
+  // Finalmente actualizamos el contador
   const contador = document.getElementById("contador");
-  contador.innerText = `Hay ${ul.children.length} tareas`;
+  // La fuente de datos es el modelo
+  contador.innerText = `Hay ${tareas.length} tareas`;
 }
 ```
 
@@ -400,7 +399,7 @@ Por ejemplo esta funcion `render` que recibe como parámetro un array de tareas 
 <p id="contador">Hay 3 tareas</p>
 ```
 
-Por otro lado, la aproximación donde los datos están directamente en el DOM sería algo así:
+Ahora veamos el mismo código pero utilizando el DOM como fuente de datos:
 
 ```ts
 // No tenemos ningún modelo.
@@ -424,43 +423,55 @@ function addTask(task: { name: string; isCompleted: boolean }) {
 
 Esta aproximación funciona y quiza incluso desde un punto de vista de rendimiento sea la óptima sin embargo aunque a priori puede parecer la más sencilla, la experiencia acumulada en la época de JQuery parece indicar que mezclar vista y datos a la larga se convierte en un código tremendamente difícil de mantener.
 
-Por ejemplo, si queremos añadir un botón para borrar una tarea, tendremos que añadir un event listener al botón que borre la tarea del DOM y que actualice el contador. Si luego queremos añadir un botón para eliminar tareas, tendríamos que acordarnos de volver a escribir el código que se encarga de actualizar el contador y así con cada nueva funcionalidad.
+¿Que pasaría si queremos añadir un contador de tareas completadas?
 
-Llegados a un punto, se vuelve tremendamente complicado razonar sobre el código porque no existe una "fuente de la verdad" a donde podamos acudir para saber como se debería comportar la aplicación.
+Si tenemos datos y vista separados, simplemente tendríamos que añadir una función que cuente el número de tareas completadas y que actualice el contador:
 
-Como solución a estos problemas, la industria del software ha adoptado y prácticamente ha estandarizado que las aplicaciones web sigan el patrón MVC o alguna de sus variaciones.
+```ts
+function countCompletedTasks(tasks: Array<{ name: string; isCompleted: boolean }>) {
+  return tasks.filter((task) => task.isCompleted).length;
+}
+```
 
-MVC es un patrón de diseño de software que separa la interfaz de usuario (UI) de la lógica de negocios definiendo tres componentes principales:
+En la versión donde los datos viven en el DOM esta función es más complicada, ya que tiene que acceder a los elementos del DOM y contar el número de elementos que tengan la clase `tarea--completada`:
 
-- **Modelo**: representa los datos de la aplicación.
-- **Vista:** muestra los datos al usuario.
-- **Controlador:** maneja las entradas del usuario y actualiza el modelo y la vista.
+```ts
+function countCompletedTasks() {
+  const ul = document.getElementById("tareas");
+  const completedTasks = ul.querySelectorAll(".tarea--completada");
+  return completedTasks.length;
+}
+```
 
-El modelo suele ser una variable en memoria que representa los datos de la aplicación. Los datos del modelo pueden ser de cualquier tipo y podemos hacer uso del poder de Typescript para definir tipos complejos.
+Aunque en este ejemplo concreto la diferencia no es muy grande, en aplicaciones más complejas, la diferencia es abismal. Para conocer un dato tan sencillo como cuantas tareas se han marcado como completadas estamos acoplando los detalles de implementación de la vista y las clases de CSS con el código que se encarga de contar las tareas completadas.
 
-La vista es la parte de la aplicación que muestra los datos al usuario. En el contexto de las apliaciones web la vista es el código HTML que se muestra en el navegador web del usuario.
+¿Qué pasaria por ejemplo si queremos añadir un botón para borrar una tarea? Tendremos que añadir un event listener al botón que borre la tarea del DOM y que actualice el contador. Si luego queremos añadir un botón para eliminar tareas, tendríamos que acordarnos de volver a escribir el código que se encarga de actualizar el contador y así con cada nueva funcionalidad. Llegados a un punto, se vuelve tremendamente complicado razonar sobre el código porque no existe una "fuente de la verdad" a donde podamos acudir para saber como se debería comportar la aplicación.
 
-El controlador es el pegamento que conecta el modelo con la vista. El controlador es el encargado de actualizar el modelo cuando el usuario interactúa con la vista y de actualizar la vista cuando el modelo cambia.
+Como solución a estos problemas, la industria del software ha adoptado y prácticamente ha estandarizado que las aplicaciones web sigan el patrón MVC o alguna de sus variaciones. MVC es un patrón de diseño de software que separa la interfaz de usuario (UI) de la lógica de negocio definiendo tres componentes principales:
 
-Siendo formales, frameworks como Angular.js Vue o React utilizan [una variación del MVC conocida como MVVM (Model-View-ViewModel)](https://www.guru99.com/mvc-vs-mvvm.html) que se adapta mejor a las aplicaciones web.
+- **Modelo**: Representa los datos de la aplicación.
+- **Vista:** Muestra los datos al usuario.
+- **Controlador:** Maneja las entradas del usuario y actualiza el modelo y la vista.
 
-A diferencia del MVC, en el MVVM el modelo no sabe nada de la vista consiguiendo un esquema parecido al definido por las arquiecturas limpias.
+El modelo suele ser una variable en memoria que representa los datos de la aplicación. Los datos del modelo pueden ser de cualquier tipo y podemos hacer uso del poder de Typescript para definir tipos complejos. La vista es la parte de la aplicación que muestra los datos al usuario. En el contexto de las apliaciones web la vista es el código HTML que se muestra en el navegador web del usuario. El controlador es el pegamento que conecta el modelo con la vista. El controlador es el encargado de actualizar el modelo cuando el usuario interactúa con la vista y de actualizar la vista cuando el modelo cambia. Siendo formales, frameworks como Angular.js Vue o React utilizan [una variación del MVC conocida como MVVM (Model-View-ViewModel)](https://www.guru99.com/mvc-vs-mvvm.html) que se adapta mejor a las aplicaciones web porque a diferencia del MVC, en el MVVM el modelo no sabe nada de la vista consiguiendo un esquema parecido al definido por las arquiecturas limpias.
 
-En el caso concrto de react podemos ver la vista como un componente puro
+En el caso concrto de React podemos ver la vista como un componente puro:
 
 ```tsx
 function TodoList() {
   const { tasks } = useTodoList();
-  return;
-  <div>
-    <h1>Todo list</h1>
-    <ul>
-      {tasks.map((task) => (
-        <li key={task.id}>{task.name}</li>
-      ))}
-    </ul>
-    <p>Hay {tasks.length} tareas</p>
-  </div>;
+
+  return (
+    <div>
+      <h1>Todo list</h1>
+      <ul>
+        {tasks.map((task) => (
+          <li key={task.id}>{task.name}</li>
+        ))}
+      </ul>
+      <p>Hay {tasks.length} tareas</p>
+    </div>
+  );
 }
 ```
 
@@ -488,12 +499,8 @@ export function useTodoList() {
 }
 ```
 
-El VM también ofrece funciones que se encargan de actualizar el modelo cuando la vista emita eventos como consecuencia de la interacción del usuario. En este caso la función `handleTaskAdd` se encarga de añadir una tarea al modelo cuando el usuario añada una tarea. _(Nota: en el ejemplo se omite toda esta parte por simpliciadad)_
+El VM también ofrece funciones que se encargan de actualizar el modelo cuando la vista emita eventos como consecuencia de la interacción del usuario. En este caso la función `handleTaskAdd` se encarga de añadir una tarea al modelo cuando el usuario añada una tarea. *(Nota: en el ejemplo se omite toda esta parte por simpliciadad)*
 
 ## Conclusiónes
 
-En este capítulo hemos visto una definición de "patrón de diseño" y hemos enlazado a varias webs que explican los patrones clásicos. De todos los patrones clásicos nos hemos interesado en dos en concreto: el patrón observador y el patrón proxy.
-
-Estos patrones son interesantes porque son la base de los frameworks modernos de desarrollo web para conectar modelo (datos) con vista (interfaz gráfica).
-
-También hemos visto el patrón MVC y su variación MVVM, utilizados en todas las apliaciones web modernas para desacoplar la vista de los datos. En capítulos posteriores dedicaremos tiempo a profundizar en cómo se debe gestionar el estado de una aplicación web moderna.
+En este capítulo hemos visto una definición de "patrón de diseño" y hemos enlazado a varias webs que explican los patrones clásicos. Aunque podría ser interesante hablar de más patrones en este texto, nos hemos limitado a estudiar el patrón observador, viendo su relevancia en el mundo del frontend y su relación con los principios de diseño SOLID. También hemos visto el patrón MVC y su variación MVVM, utilizados en todas las apliaciones web modernas para desacoplar la vista de los datos. En capítulos posteriores dedicaremos tiempo a profundizar en cómo se debe gestionar el estado de una aplicación web moderna. Por último invito al lector a [profundizar en los patrones de diseño](https://www.oreilly.com/library/view/head-first-design/9781492077992/) pero advirtiendo que cuando tienes un martillo nuevo todos los problemas parecen clavos. Los patrones de diseño son una herramienta más y deben intentar utilizarse cuando sea necesario y no por el simple hecho de utilizarlos. 
