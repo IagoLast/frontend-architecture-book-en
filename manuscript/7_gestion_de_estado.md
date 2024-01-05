@@ -232,18 +232,22 @@ En el caso de las variables de solo lectura, no necesitamos notificar al framewo
 
 Vamos a imaginar una aplicación tan simple que su único objetivo es mostrar al usuario la hora en la que la propia aplicación se ha renderizado.
 
+\newpage
+
 En React tendríamos algo cómo esto:
 
 ```ts
 // Creamos una función App que representa nuestra aplicación
 export default function App() {
   /**
-   * El estado de nuestra aplicación está formado por la fecha y el idioma (locale) del navegador
+   * El estado de nuestra aplicación está formado por:
+   * La fecha y el idioma (locale) del navegador
    */
   const date = new Date();
   const locale = navigator.language;
   /**
-   * La lógica de negocio de nuestra aplicación consiste en formatear la fecha en el idioma del navegador
+   * La lógica de negocio de nuestra aplicación consiste en formatear
+   * la fecha en el idioma del navegador
    */
   const formatter = new Intl.DateTimeFormat(locale, {
     weekday: "long",
