@@ -512,7 +512,7 @@ interface IProps {
 }
 
 /**
- * El componente simplemente formateará la fecha en el locale indicado
+ * MainContent simplemente formateará la fecha en el locale indicado
  */
 function MainContent(props: IProps) {
   const formatter = new Intl.DateTimeFormat(props.locale, {
@@ -575,6 +575,7 @@ function Sidebar(props: ISidebarProps) {
     e.preventDefault();
     props.onLocaleChange(state.input);
   }
+
   return (
     <aside>
       <form onSubmit={handleSubmit}>
@@ -617,17 +618,17 @@ export default function App() {
 
 Vamos a analizar algunos aspectos de la aplicación en este punto.
 
-En primer lugar podemos ver que razonar y entender los componentes de forma independiente es trivial. Todos exponen una interfaz clara hacia el _exterior_ e indican a través de sus propiedades que parámetros esperan recibir.
+En primer lugar podemos ver que razonar y entender los componentes de forma independiente es trivial. Todos exponen una interfaz clara hacia el *exterior* e indican a través de sus propiedades que parámetros esperan recibir.
 
-- MainContent recibe una fecha y un locale.
-- SideBar recibe un callback cada vez que el usuario cambie el locale.
-- La app actua como "orquestador" y su responsabilidad es manejar los eventos que emite el sidebar enviando las propiedades adecuadas a los hijos correspondientes.
+- `MainContent` recibe una fecha y un locale.
+- `SideBar` recibe un callback cada vez que el usuario cambie el locale.
+- `App` actua como "orquestador" y su responsabilidad es manejar los eventos que emite el sidebar enviando las propiedades adecuadas a los hijos correspondientes.
 
-¿Por que tiene el componente App un estado donde se almacenan la fecha y el locale?
+¿Por que tiene el componente `App` un estado donde se almacenan la fecha y el locale?
 
 Debido a las normas básicas de gestión de estado. A grandes rasgos decimos que **el estado debe estar lo más abajo posible en el árbol de nodos**. Es decir, el estado debe estar lo más cerca posible de los componentes que lo utilizan. Y en caso de que varios componentes necesiten el mismo estado, este debe estar lo más cerca posible de su ancestro común.
 
-En nuestro caso, el sidebar necesita un estado para almacenar el valor del input y el maincontent necesita un estado para almacenar el locale y la fecha. Sin embargo como queremos que el locale varíe en función del input del usuario, necesitamos que ambos componentes compartan el mismo estado por lo que locale y date "flotan" hacia el primer ancestro común que es el componente App.
+En nuestro caso, el `Sidebar` necesita un estado para almacenar el valor del input y el `MainContent` necesita un estado para almacenar el locale y la fecha. Sin embargo como queremos que el locale varíe en función del input del usuario, necesitamos que ambos componentes compartan el mismo estado por lo que locale y date "flotan" hacia el primer ancestro común que es el componente App.
 
 De esta forma conseguimos que el componente una abstracción y evitamos que los demás componentes tengan que conocer los detalles de implementación y se limiten a interactuar con una interfaz formada por los atributos/propiedades de ese componente.
 
