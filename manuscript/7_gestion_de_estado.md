@@ -145,8 +145,8 @@ En este caso nos basta probar únicamente dos casos: Una URL cuyo protocolo es `
 
 Variables de estado relevantes | UI esperada
 |---|---|
-https://www.example.com | <h1>SEGURO</h1>
-http://www.example.com | <h1>INSEGUROv</h1>
+https://www.example.com | SEGURO
+http://www.example.com | INSEGURO
 
 
 Siendo formales diremos que estamos eligiendo un elemento representativo de cada [clase de equivalencia](https://es.wikipedia.org/wiki/Clase_de_equivalencia) y comprobando que el programa se comporta de la forma esperada en cada caso.
@@ -164,7 +164,7 @@ Imaginemos una app que decide si conceder o no un crédito a un cliente. Esta ap
 Si repesentamos todas las combinaciones posibles de estas variables en una tabla de verdad podemos ver las relaciones entre las variables y el resultado:
 
 
-Casado | >30 | estables | Concedido
+Casado | >30 | Ingresos Estables | Conceder Crédito
 |---|---|---|----|
 0 | 0 | 0 | 0
 0 | 0 | 1 | 1
@@ -234,7 +234,7 @@ Vamos a imaginar una aplicación tan simple que su único objetivo es mostrar al
 
 En React tendríamos algo cómo esto:
 
-```tsx
+```ts
 // Creamos una función App que representa nuestra aplicación
 export default function App() {
   /**
@@ -280,7 +280,7 @@ Ahora vamos a modificar la aplicación añadiendo un formulario que permita al u
 
 Este cambio nos permitirá estudiar varios temas. En primer lugar podemos ver cómo funciona la reactividad en React, y como las llamadas a `setState` provocan que el framework vuelva a renderizar los componentes afectados. También veremos la diferencia entre componentes controlados y no controlados.
 
-```tsx
+```ts
 import { useState } from "react";
 
 export default function App() {
@@ -356,7 +356,7 @@ Más de uno sentirá la tentación de convertir el input en un componente contro
 
 Ya de por sí, esto podría provocar problemas de rendimiento, pero un problema mucho más grave es que, por ejemplo, si el usuario escribe `ger`, la aplicación intentará formatear la fecha en el locale `g` y luego en el locale `ge`, los cuales no son locales válidos y podrían causar errores.
 
-```tsx
+```ts
 import { useState } from "react";
 
 export default function App() {
@@ -417,7 +417,7 @@ export default function App() {
 
 Para arreglar esto podríamos modificar el estado añadiendo dos variables: Una para representar el contenido del input y otra para representar el locale que se está mostrando.
 
-```tsx
+```ts
 import { useState } from "react";
 
 export default function App() {
@@ -491,7 +491,7 @@ Empecemos por _MainContent_. El objetivo de este componente es, dado un locale y
 f(locale, fecha) = UI_fecha_con_locale
 ```
 
-```tsx
+```ts
 /**
  * El componente recibirá un locale y una fecha
  */
@@ -529,7 +529,7 @@ Por otra parte tenemos el componente `Aside`. Cuyá función será la recibir el
 
 Este asíde puede ser visto desde fuera como un componente no controlado. Una caja negra que emitirá un evento cada vez que el usuario cambie el valor del locale.
 
-```tsx
+```ts
 /**
  * El componente recibirá un callback que se ejecutará
  * cada vez que el usuario cambie el locale
@@ -584,7 +584,7 @@ function Sidebar(props: ISidebarProps) {
 
 Finalmente el componente padre `App` queda de la siguiente forma:
 
-```tsx
+```ts
 export default function App() {
   const [state, setState] = useState({
     locale: navigator.language,
@@ -624,7 +624,7 @@ De hecho, el lector observador se habrá percatado de que no es necesario que Si
 
 Podríamos refactorizar este componente de la siguiente forma:
 
-```tsx
+```ts
 function Sidebar(props: ISidebarProps) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -664,7 +664,7 @@ Una de las soluciones más sencillas es la API de [LocalStorage](https://develop
 
 En nuestro caso, puede ser útil para guardar el locale que el usuario ha seleccionado, de modo que la próxima vez que abra la aplicación no tenga que volver a seleccionarlo. Veamos cómo quedaría el código:
 
-```tsx
+```ts
 export default function App() {
   /**
    * Tenemos una variable state donde
@@ -701,7 +701,7 @@ Es importante destacar que aunque el origen de los datos es localstorage, seguim
 
 En el ejemplo siguiente cada vez que hacemos un `localStorage.setItem('locale', x)` React no es consciente de que el valor del locale ha cambiado y no re-rendizara el componente. Esta es precisamente la función principal de `useState`, dar al programador un getter y un setter reactivos asociados al componente donde se declaran de forma que cada vez que se modifica el valor de una variable de estado, React vuelve a renderizar el componente.
 
-```tsx
+```ts
 export default function App() {
   const date = new Date();
   const locale = localStorage.getItem("locale") || "en-US";
@@ -729,7 +729,7 @@ En este momento, si copio la URL y otra persona la abre, verá un texto completa
 
 Quizá la mejor opción sea **modificar la URL de manera que sea posible reconstruir un estado a partir de ella.**
 
-```tsx
+```ts
 export default function App() {
   // Creamos un objeto search donde se almacenan los query parameters.
   const search = new URLSearchParams(window.location.search);
@@ -841,7 +841,7 @@ La previsión meteorológica se representa mediante un código de dos dígitos c
 
 Para implementar esta aplicación es suficiente con almacenar la previsión meteorológica en un estado:
 
-```tsx
+```ts
 const [state, setState] = useState("00");
 ```
 
@@ -849,7 +849,7 @@ Y añadir un efecto que se ejecute al montar el componente y que solicite la pre
 
 > Nota: Es recomendable entender [como funciona useEffect](https://react.dev/reference/react/useEffect) para entender esta sección. También es importante saber [cuando no utilizarlos](https://react.dev/learn/you-might-not-need-an-effect). Personalmente rara vez utilizo efectos y en su lugar utilizo librerías como react-query.
 
-```tsx
+```ts
 /**
  * Este efecto se ejecutará cada vez que se monte el componente.
  */
@@ -876,7 +876,7 @@ Este código tiene un par de problemas que hacen que la experiencia de usuario n
 Vemos que durante 5 segundos el usuario ve unos datos erroneos porque la aplicación aún no ha obtenido los datos adecuados. Una posible solución sería
 establecer el estado a `undefined` y mostrar un spinner mientras se obtienen los datos.
 
-```tsx
+```ts
 function AppDelTiempo() {
   // El estado inicial es undefined
   const [state, setState] = useState(undefined);
@@ -909,7 +909,7 @@ Por lo tanto, existen tres posibles situaciones en las que la aplicación puede 
 
 Estas tres situaciones deben representarse en el estado de nuestra aplicación para proporcionar una experiencia de usuario adecuada. Veamos el código resultante:
 
-```tsx
+```ts
 function AppDelTiempo() {
   /**
    * El estado tiene dos atributos fundamentales:
@@ -949,7 +949,7 @@ Una crítica que le podemos hacer a esta aplicación es que el usuario no puede 
 
 Una primera opción es persistir en el estado de la aplicación en el estado de React `useState`:
 
-```tsx
+```ts
 import { useEffect, useState } from "react";
 
 interface IState {
@@ -1027,7 +1027,7 @@ export default function AppDelTiempo() {
 
 El problema surge cuando recargamos la página y perdemos los datos de latitud y longitud. Una solución sería guardar los datos persistiéndolos en localstorage o en la URL. Por motivos didácticos, vamos a optar por persistirlos en la URL:
 
-```tsx
+```ts
 import { useEffect, useState } from "react";
 
 interface IState {
@@ -1127,7 +1127,7 @@ Una de las opciones sería guardar el usuario y la contraseña en el estado de R
 
 Luego, en cada solicitud que se haga al servidor, se adjuntarían los parámetros `username` y `password` para que el servidor pueda verificar la legitimidad de la solicitud. Sin embargo, es fundamental recalcar que almacenar contraseñas de esta manera es peligroso y poco seguro, ya que expone las contraseñas y facilita su robo por parte de posibles atacantes. Esta solución es inadecuada y no se debe utilizar en aplicaciones reales.
 
-```tsx
+```ts
 function App() {
   const [state, setState] = useState({
     username: "",
@@ -1170,7 +1170,7 @@ Queda claro que la única opción segura para almacenar este tipo de datos _sens
 
 Veamos un ejemplo utilizando sessionStorage:
 
-```tsx
+```ts
 import { useEffect, useState } from "react";
 
 interface IState {
@@ -1292,7 +1292,7 @@ Para lograr esta sincronización, debemos tener en claro los puntos en los que s
 
 El valor inicial se establece en la llamada a `useState` y se puede obtener del `sessionStorage`:
 
-```tsx
+```ts
 const [state, setState] = useState<IState>({
   // El valor inicial de data es un array vacío
   data: [],
@@ -1307,7 +1307,7 @@ const [state, setState] = useState<IState>({
 
 El login se produce cuando el usuario envía el formulario de login. Esto ejecuta la función `handleLoginSubmit` que se encarga de guardar los datos en el `sessionStorage` y en el estado de React:
 
-```tsx
+```ts
 function handleLoginSubmit(e: React.FormEvent<HTMLFormElement>) {
   // 1. Evitamos que el navegador recargue la página (es el comportamiento por defecto)
   e.preventDefault();
@@ -1327,7 +1327,7 @@ function handleLoginSubmit(e: React.FormEvent<HTMLFormElement>) {
 
 El proceso inverso se produce cuando el usuario hace click en el botón de logout. Esto ejecuta la función `handleLogoutClick` que se encarga de borrar los datos del `sessionStorage` y del estado de React:
 
-```tsx
+```ts
 function handleLogoutClick() {
   // 1. Borramos los datos del sessionStorage
   sessionStorage.setItem("username", "");
@@ -1339,13 +1339,13 @@ function handleLogoutClick() {
 
 Por último, debemos mencionar que contamos con un efecto de React que se ejecutará cuando cambien `username` o `password`. Este efecto tiene la responsabilidad de invocar la función `fetchData`, que a su vez se encarga de realizar la llamada a la API y actualizar el estado de React con los datos proporcionados por la API:
 
-```tsx
+```ts
 useEffect(() => {
   fetchData({ username: state.username, password: state.password });
 }, [state.password, state.username]);
 ```
 
-## ¿Cómo se comunica el estado entre los componentes de una aplicación?
+## ¿Cómo comunicar el estado entre componentes?
 
 Hasta este punto, hemos explorado diversas formas de persistir el estado:
 
@@ -1378,7 +1378,7 @@ En React, los datos que fluyen desde un componente padre a sus componentes hijos
 6. React detecta los cambios en el estado y actualiza los componentes con el nuevo estado.
 7. Los componentes hijos reciben el nuevo estado y se actualizan en consecuencia.
 
-```tsx
+```ts
 function Parent() {
   const [state, setState] = useState({
     count: 0,
@@ -1409,7 +1409,7 @@ Como regla general, **debemos ubicar el estado lo más cerca posible del compone
 
 Vamos a ilustrar esto con un ejemplo: un validador de contraseñas.
 
-```tsx
+```ts
 import { useState } from "react";
 
 export default function ValidadorDeContraseñas() {
@@ -1469,7 +1469,7 @@ Ahora, imaginemos que deseamos presentar un mensaje al usuario que indique los r
 
 Esta funcionalidad se implementará en un componente independiente llamado `PasswordErrors`, el cual se encargará de mostrar los errores asociados con la contraseña. Dicho componente recibirá la contraseña como una propiedad y proporcionará un mensaje de error si la contraseña no cumple con los requisitos establecidos. Por simplicidad, el único requisito que se considerará es que la contraseña debe contener al menos 8 caracteres.
 
-```tsx
+```ts
 interface IPasswordErrorProps {
   password: string;
 }
@@ -1484,7 +1484,7 @@ function PasswordErrors(props: IPasswordErrorProps) {
 
 El componente App nos queda de la siguiente forma:
 
-```tsx
+```ts
 export default function ValidadorDeContraseñas() {
   return (
     <main>
@@ -1502,7 +1502,7 @@ La técnica más sencilla para lograr esto se conoce como **flotar el estado**. 
 
 En consecuencia, el estado que deseamos compartir es la contraseña en sí. Dado que la contraseña se encuentra en el componente `PasswordInput`, debemos trasladar este estado al componente `ValidadorDeContraseñas`.
 
-```tsx
+```ts
 export default function ValidadorDeContraseñas() {
   /**
    * El estado se flota al componente padre
@@ -1525,7 +1525,7 @@ export default function ValidadorDeContraseñas() {
 }
 ```
 
-```tsx
+```ts
 interface IPasswordInputProps {
   password: string;
   onChange: (password: string) => void;
@@ -1568,7 +1568,7 @@ function PasswordInput(props: IPasswordInputProps) {
 }
 ```
 
-```tsx
+```ts
 interface IPasswordErrorProps {
   password: string;
 }
@@ -1603,7 +1603,7 @@ App > Sidebar > Menu > Profile > Avatar
 
 En este caso, el componente `Avatar` necesita conocer las iniciales nombre del usuario para poder renderizarse correctamente. El componente `App` es el que tiene acceso al nombre del usuario, por lo que el estado se tiene que pasar por todos los componentes del árbol de componentes hasta llegar al componente `Avatar`.
 
-```tsx
+```ts
 function App() {
   // La app tiene acceso a las iniciales del nombre del usuario
   const { initials } = useApp();
