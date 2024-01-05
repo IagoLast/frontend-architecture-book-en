@@ -143,10 +143,10 @@ Siguiendo este razonamiento podríamos preguntarnos. ¿Qué posibles valores pue
 En este caso nos basta probar únicamente dos casos: Una URL cuyo protocolo es `https` y otra cuyo protocolo es `http`. Si el programa funciona correctamente en estos dos casos, es razonable asumir que funciona correctamente en todos los casos.
 
 
-Variables de estado relevantes | UI esperada
-|---|---|
-https://www.example.com | SEGURO
-http://www.example.com | INSEGURO
+| Variables de estado relevantes | UI esperada |
+| ------------------------------ | ----------- |
+| https://www.example.com        | SEGURO      |
+| http://www.example.com         | INSEGURO    |
 
 
 Siendo formales diremos que estamos eligiendo un elemento representativo de cada [clase de equivalencia](https://es.wikipedia.org/wiki/Clase_de_equivalencia) y comprobando que el programa se comporta de la forma esperada en cada caso.
@@ -164,16 +164,16 @@ Imaginemos una app que decide si conceder o no un crédito a un cliente. Esta ap
 Si repesentamos todas las combinaciones posibles de estas variables en una tabla de verdad podemos ver las relaciones entre las variables y el resultado:
 
 
-Casado | >30 | Ingresos Estables | Conceder Crédito
-|---|---|---|----|
-0 | 0 | 0 | 0
-0 | 0 | 1 | 1
-0 | 1 | 0 | 1
-0 | 1 | 1 | 1
-1 | 0 | 0 | 0
-1 | 0 | 1 | 1
-1 | 1 | 0 | 1
-1 | 1 | 1 | 1
+| Casado | >30 | Ingresos Estables | Conceder Crédito |
+| ------ | --- | ----------------- | ---------------- |
+| 0      | 0   | 0                 | 0                |
+| 0      | 0   | 1                 | 1                |
+| 0      | 1   | 0                 | 1                |
+| 0      | 1   | 1                 | 1                |
+| 1      | 0   | 0                 | 0                |
+| 1      | 0   | 1                 | 1                |
+| 1      | 1   | 0                 | 1                |
+| 1      | 1   | 1                 | 1                |
 
 
 En este ejemplo vemos perfectamente como la variable "Casado" no influye en el resultado y podemos abstraernos de ella. Podemos decir que la variable "Casado" es una variable de estado irrelevante para este programa y poner el foco en las otras dos variables.
@@ -232,7 +232,7 @@ En el caso de las variables de solo lectura, no necesitamos notificar al framewo
 
 Vamos a imaginar una aplicación tan simple que su único objetivo es mostrar al usuario la hora en la que la propia aplicación se ha renderizado.
 
-\newpage
+{pagebreak}
 
 En React tendríamos algo cómo esto:
 
@@ -320,7 +320,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <div>
       <aside>
         <form onSubmit={handleSubmit}>
           <label htmlFor="locale">Locale</label>
@@ -341,7 +341,7 @@ export default function App() {
           </time>
         </pre>
       </main>
-    </>
+    </div>
   );
 }
 ```
@@ -390,12 +390,15 @@ export default function App() {
    */
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const locale = e.target.value;
-    // Al actualizar el estado la aplicación se vuelve a renderizar y dará un error si el locale no es válido.
+    /*
+     * Al actualizar el estado la aplicación se vuelve a renderizar.
+     * Si el locale no es válido. dará un error.
+     */
     setState({ ...state, locale });
   }
 
   return (
-    <>
+    <div>
       <aside>
         <label htmlFor="locale">Locale</label>
         <input
@@ -414,7 +417,7 @@ export default function App() {
           </time>
         </pre>
       </main>
-    </>
+    </div>
   );
 }
 ```
@@ -445,18 +448,22 @@ export default function App() {
    */
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const input = e.target.value;
-    // Al actualizar el estado la aplicación se vuelve a renderizar y dará un error si el locale no es válido.
+    /*
+     * Al actualizar el estado la aplicación se vuelve a renderizar.
+     * Si el locale no es válido. dará un error.
+     */
     setState({ ...state, input });
   }
 
   function handleSubmit(e: React.FormEvent) {
-    e.preventDefault(); // Evitamos que la página se recargue
+    // Evitamos que la página se recargue
+    e.preventDefault();
     // Actualizamos el locale con el nuevo valor del input
     setState({ ...state, locale: state.input });
   }
 
   return (
-    <>
+    <div>
       <aside>
         <form onSubmit={handleSubmit}>
           <label htmlFor="input">Locale</label>
@@ -478,7 +485,7 @@ export default function App() {
           </time>
         </pre>
       </main>
-    </>
+    </div>
   );
 }
 ```
@@ -487,12 +494,12 @@ En esta versión el input es un componente controlado y el locale únicamente se
 
 ### Ejemplo 2: Flotando el estado
 
-Ahora vamos a intentar dividir el código en varios _componentes_. Un componente padre _App_ y dos componentes hijos llamados _Sidebar_ y _MainContent_ respectivamente.
+Ahora vamos a intentar dividir el código en varios *componentes*. Un componente padre `App` y dos componentes hijos llamados `Sidebar`y `MainContent` respectivamente.
 
-Empecemos por _MainContent_. El objetivo de este componente es, dado un locale y una fecha, pintar la fecha en la que se renderiza de forma correcta.
+Empecemos por `MainContent`. El objetivo de este componente es, dado un locale y una fecha, pintar la fecha en la que se renderiza de forma correcta.
 
-```md
-f(locale, fecha) = UI_fecha_con_locale
+```$
+f(locale, fecha) = UI_{fecha_con_locale}
 ```
 
 ```ts
