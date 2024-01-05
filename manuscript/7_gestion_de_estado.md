@@ -70,7 +70,7 @@ Un ejemplo podría ser la URL de una API REST o el número máximo de elementos 
 
 Aunque pueda resultar contraintuitivo, el propio código de una aplicación puede ser visto como una *variable* más dentro del estado `S`$ dado que cambios en esta variable producirán cambios en la interfaz de usuario. Supongamos un ejemplo, tenemos un programa cuya única funcionalidad es saludar al usuario. Para ello se escribe un componente `Hello` que recibe un nombre y devuelve un saludo:
 
-```tsx
+```ts
 function hello1(name: string): string {
   return `<h1>Hola ${name}!<h1>`;
 }
@@ -98,7 +98,7 @@ Se refiere a todos los valores que se almacenan en servidores externos y se tran
 
 Son los valores que el usuario introduce en la aplicación, como texto en formularios, opciones de selección, interacciones con elementos de la interfaz de usuario o incluso la posición del puntero del ratón.
 
-### ¿Por qué analizar el estado?
+## ¿Por qué analizar el estado?
 
 LLegados a este punto es probable que el lector se este preguntando a donde nos lleva este apartado tan teórico.
 
@@ -122,7 +122,7 @@ Veámoslo con un ejemplo sencillo: Imaginemos que tenemos que escribir un progra
 
 Cómo podemos ver, en la propia definición del problema ya tenemos una pista de que variables de estado son relevantes para este programa. En este caso, la única variable de estado que afecta al resultado es el protocolo de la url del navegador.
 
-```tsx
+```ts
 function App1() {
   const protocol = window.location.protocol;
 
@@ -144,6 +144,7 @@ En este caso nos basta probar únicamente dos casos: Una URL cuyo protocolo es `
 
 
 Variables de estado relevantes | UI esperada
+|---|---|
 https://www.example.com | <h1>SEGURO</h1>
 http://www.example.com | <h1>INSEGUROv</h1>
 
@@ -158,11 +159,9 @@ El programador debe poder abstraerse de cuantas más variables mejor para poder 
 
 Cuando hablamos de abstracción o encapsulación hablamos de reducir el número de variables que tenemos que tener en cuenta a la hora de realizar una tarea, cuando hablamos de cohesión hablamos de "poner encima de la mesa" todas esas variables y cuando hablamos de acoplamiento hablamos de la necesidad de conocer variables de otras partes de la aplicación cuando realizamos una tarea.
 
-Imaginemos una app que decide si conceder o no un crédito a un cliente. Esta app tiene 3 variables binarias: Estado civil (soltero o casado), Ingresos estables (si o no) y Edad (mayor o menor de 30 años). 
+Imaginemos una app que decide si conceder o no un crédito a un cliente. Esta app tiene 3 variables binarias: Estado civil (soltero o casado), Ingresos estables (si o no) y Edad (mayor o menor de 30 años). El crédito se concede si es mayor de 30 años o tiene ingresos estables.
 
-El crédito se concede si es mayor de 30 años o tiene ingresos estables.
-
-Podemos representar todas las combinaciones posibles de esas variables en una tabla y ver que el resultado de la aplicación es siempre el mismo. En este caso, podemos decir que la variable "a" no influye en el resultado y que podemos abstraernos de ella.
+Si repesentamos todas las combinaciones posibles de estas variables en una tabla de verdad podemos ver las relaciones entre las variables y el resultado:
 
 
 Casado | >30 | estables | Concedido
@@ -180,9 +179,9 @@ Casado | >30 | estables | Concedido
 En este ejemplo vemos perfectamente como la variable "Casado" no influye en el resultado y podemos abstraernos de ella. Podemos decir que la variable "Casado" es una variable de estado irrelevante para este programa y poner el foco en las otras dos variables.
 
 
-### Entonces, ¿Qué es el Estado de una Aplicación?
+### Conclusión
 
-Podríamos definir el estado de una aplicación web como la información que se mantiene y actualiza durante la interacción del usuario con la aplicación. Esto abarca datos como la configuración de la aplicación, las preferencias del usuario, el progreso de una tarea o los resultados de una búsqueda. En definitiva, _el estado representa el conjunto de variables y datos que determinan cómo la aplicación se comporta y se muestra al usuario en un momento dado._
+Podríamos definir el estado de una aplicación web como la información que se mantiene y actualiza durante la interacción del usuario con la aplicación. Esto abarca datos como la configuración de la aplicación, las preferencias del usuario, el progreso de una tarea o los resultados de una búsqueda. En definitiva, *el estado representa el conjunto de variables y datos que determinan cómo la aplicación se comporta y se muestra al usuario en un momento dado.*
 
 La URL en la que nos encontramos forma parte del estado, el texto introducido en un campo es parte del estado, el idioma y el propio usuario que está navegando también son parte del estado. Podemos afirmar de nuevo, que una de las misiónes del frontend es transformar ese estado en HTML y CSS para representar la aplicación de manera que el usuario pueda interactuar con ella de manera intuitiva y agradable. Volviendo a la teoría, podemos imaginar toda nuestra aplicación como una función que recibe el estado y devuelve la interfaz de usuario (UI) que se mostrará en la pantalla.
 
@@ -190,9 +189,7 @@ La URL en la que nos encontramos forma parte del estado, el texto introducido en
 f(S) = UI
 ```
 
-Pero... si le damos una vuelta ¿No es exactamente esto [lo que hace React](https://react.dev/reference/react-dom/client/createRoot#createroot)?
-
-Recordemos que las aplicaciones escritas en frameworks como React tienen una forma parecida a esta:
+Pero... si le damos una vuelta ¿No es exactamente esto [lo que hace React](https://react.dev/reference/react-dom/client/createRoot#createroot)? Recordemos que las aplicaciones escritas en frameworks como React tienen una forma parecida a esta:
 
 ```ts
 // Importamos la función createRoot de react
@@ -207,7 +204,7 @@ const root = createRoot(domNode);
 root.render(<App />);
 ```
 
-Y esta `App` no es más que es una función que dado un estado devuelve una UI.
+Donde `App` no es más que es una función que dado un estado devuelve una UI.
 
 ```ts
 function App() {
@@ -221,9 +218,7 @@ function App() {
 
 En problema es que el estado de esta aplicación no es explícito y razonar sobre el comportamiento de la app ante todas las combinaciones posibles del estado es un problema totalmente inabarcable si no disponemos de la ayuda de una buena arquitectura.
 
-En React (o Vue o Angular), el estado está repartido en diferentes lugares. En parámentros, en la URL, en hooks, en variables globales, en providers, en elementos del dom, en el código fuente, en peticiones al servidor...
-
-Ordenar y clasificar todas estas variables de estado es una tarea compleja y es precisamente una de las tareas fundamentales de la arquitectura de software.
+En React (o Vue o Angular), el estado está repartido en diferentes lugares. En parámentros, en la URL, en hooks, en variables globales, en providers, en elementos del DOM, en el código fuente, en peticiones al servidor... Ordenar y clasificar todas estas variables de estado es una tarea compleja y es precisamente una de las tareas fundamentales de la arquitectura de software.
 
 ## Ejemplos de Gestión de Estado
 
