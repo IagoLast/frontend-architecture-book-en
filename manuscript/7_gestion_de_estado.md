@@ -226,7 +226,7 @@ Ahora que hemos definido el concepto de estado y hemos explorado su relación co
 
 ### Ejemplo 0: Variables de solo lectura
 
-Además de clasificar las variables de estado en estáticas y dinámicas, es una buena idea considerar si se trata de variables de _"solo lectura"_ o si se trata de variables de _lectura y escritura_.
+Además de clasificar las variables de estado en estáticas y dinámicas, es una buena idea considerar si se trata de variables de *"solo lectura"* o si se trata de variables de *lectura y escritura*.
 
 En el caso de las variables de solo lectura, no necesitamos notificar al framework de que se ha producido un cambio en su valor. Sin embargo, en el caso de las variables de lectura y escritura, sí necesitamos informar al framework de que se ha producido un cambio en su valor para que pueda volver a renderizar los componentes afectados.
 
@@ -280,14 +280,49 @@ Podemos ver que el estado de esta aplicación está formado por dos variables di
 
 ### Ejemplo 1: Variables de lectura y escritura
 
-Ahora vamos a modificar la aplicación añadiendo un formulario que permita al usuario elegir el idioma en el que se muestra la fecha. Por defecto se utilizará el idioma del navegador pero el usuario podrá cambiarlo y la aplicación debe reaccionar (re-renderizarse) cuando estos cambios se produzcan.
+Ahora vamos a modificar la aplicación añadiendo un formulario que permita al usuario elegir el idioma en el que se muestra la fecha. Por defecto se utilizará el idioma del navegador pero el usuario podrá cambiarlo y la aplicación debe reaccionar (volver a renderizarse) cuando estos cambios se produzcan.
 
-Este cambio nos permitirá estudiar varios temas. En primer lugar podemos ver cómo funciona la reactividad en React, y como las llamadas a `setState` provocan que el framework vuelva a renderizar los componentes afectados. También veremos la diferencia entre componentes controlados y no controlados.
+Este ejemplo nos permitirá estudiar varios temas: En primer lugar podemos ver cómo funciona la reactividad en React, y como las llamadas a `setState` provocan que el framework vuelva a renderizar los componentes afectados. También veremos la diferencia entre componentes controlados y no controlados.
+
+Nota: Las llamadas a `useState` son equivalentes a [crear un objeto reactivo en Vue](https://vuejs.org/api/reactivity-core.html#reactive)
 
 ```ts
+// React
+const [state, setState] = useState({
+  date: new Date(),
+  locale: navigator.language,
+});
+
+// Vue
+const state = reactive({
+  date: new Date(),
+  locale: navigator.language,
+});
+```
+
+En Vue la vista se actualiza automáticamente cuando el estado cambia. En React, en cambio, es necesario llamar a la función `setState` para que el framework vuelva a renderizar los componentes afectados:
+
+```ts
+// React
+setState({
+  ...state,
+  locale: "es-ES",
+})
+
+// Vue
+state.locale = "es-ES"
+```
+
+Por simplicidad utilizaremos React en los controladores de los ejemplos, pero desde un punto de vista de arquitectura ambos frameworks son equivalentes.
+
+
+
+
+```ts
+// app.controller.ts
 import { useState } from "react";
 
-export default function App() {
+export function useAppController() {
   /**
    * Tenemos una variable state donde
    * guardamos el estado de la aplicación.
@@ -319,6 +354,34 @@ export default function App() {
     setState({ ...state, locale });
   }
 
+  return {
+    state,
+    formatter,
+    handleSubmit,
+  }
+}
+```
+Cuando el usuario envía el formulario. Esto activa la función `handleSubmit`, que a su vez llama a `setState` con un nuevo valor para la variable `locale`. No obstante, en este ejemplo, algo muy interesante está ocurriendo. El valor del input con el id `locale` **no se está guardando en el estado**. En cambio, el valor de este input se está guardando implícitamente en el DOM.
+
+A pesar de no tener el valor asociado a ningún estado, todavía podemos acceder a él cuando el usuario envía el formulario mediante `e.target.elements.locale.value`. Sin embargo, no tenemos una variable de estado que esté sincronizada con su valor, como sucede en el caso de la fecha. Esto es lo que comúnmente se conoce como ["componentes no controlados"](https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components).
+
+Aunque no existe una definición formal, podemos decir que **los componentes controlados son aquellos cuyo estado está representado mediante atributos o propiedades, mientras que los componentes no controlados mantienen un estado interno que no es visible desde fuera** y, por lo tanto, no se puede modificar.
+
+En nuestro ejemplo, el input para seleccionar un idioma es un componente no controlado, ya que su valor no se almacena en el estado de React, sino que se guarda en el DOM y solo se recupera cuando el usuario envía el formulario.
+
+Mientras que la vista quedaría de la siguiente forma:
+
+```ts
+export function AppView() {
+  /**
+   * Obtenemos del controlador 
+   * el estado y los event-handlers
+   */
+  const { state, formatter, handleSubmit } = useAppController();
+
+  /**
+   * Renderizamos la vista
+   */
   return (
     <div>
       <aside>
@@ -346,19 +409,9 @@ export default function App() {
 }
 ```
 
-En este caso, se ejecuta la función `setState` cuando el usuario envía el formulario. Esto activa la función `handleSubmit`, que a su vez llama a `setState` con un nuevo valor para la variable `locale`.
-
-No obstante, en este ejemplo, algo muy interesante está ocurriendo. El valor del input con el id `locale` **no se está guardando en el estado**. En cambio, el valor de este input se está guardando implícitamente en el DOM.
-
-A pesar de no tener el valor asociado a ningún estado, todavía podemos acceder a él cuando el usuario envía el formulario mediante `e.target.elements.locale.value`. Sin embargo, no tenemos una variable de estado que esté sincronizada con su valor, como sucede en el caso de la fecha. Esto es lo que comúnmente se conoce como ["componentes no controlados"](https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components).
-
-Aunque no existe una definición formal, podemos decir que **los componentes controlados son aquellos cuyo estado está representado mediante atributos o propiedades, mientras que los componentes no controlados mantienen un estado interno que no es visible desde fuera** y, por lo tanto, no se puede modificar.
-
-En nuestro ejemplo, el input para seleccionar un idioma es un componente no controlado, ya que su valor no se almacena en el estado de React, sino que se guarda en el DOM y solo se recupera cuando el usuario envía el formulario.
-
 Más de uno sentirá la tentación de convertir el input en un componente controlado y guardar su valor en el estado de la aplicación en la variable `locale`. Sin embargo, en este caso, esto no es una buena idea, ya que al guardar el locale en el estado, daríamos lugar a que la aplicación intente re-renderizarse cada vez que el usuario escriba un carácter en el input.
 
-Ya de por sí, esto podría provocar problemas de rendimiento, pero un problema mucho más grave es que, por ejemplo, si el usuario escribe `ger`, la aplicación intentará formatear la fecha en el locale `g` y luego en el locale `ge`, los cuales no son locales válidos y podrían causar errores.
+Ya de por sí, esto podría provocar problemas de rendimiento, pero un problema mucho más grave es que, por ejemplo, si el usuario escribe `ger`, la aplicación intentará formatear la fecha en el locale `g` y luego en el locale `ge`, los cuales no son locales válidos y provocarán un error.
 
 ```ts
 import { useState } from "react";
@@ -490,31 +543,34 @@ export default function App() {
 }
 ```
 
-En esta versión el input es un componente controlado y el locale únicamente se actualiza cuando el usuario envía el formulario.
+En esta versión el `input` es un componente controlado y el `locale` únicamente se actualiza cuando el usuario envía el formulario.
 
 ### Ejemplo 2: Flotando el estado
 
-Ahora vamos a intentar dividir el código en varios *componentes*. Un componente padre `App` y dos componentes hijos llamados `Sidebar`y `MainContent` respectivamente.
+Ahora vamos a intentar dividir el código en varios *componentes*. Un componente padre `App` y dos componentes hijos llamados `Sidebar` y `MainContent` respectivamente.
 
-Empecemos por `MainContent`. El objetivo de este componente es, dado un locale y una fecha, pintar la fecha en la que se renderiza de forma correcta.
+![Ejemplo 2](resources/img/7_gestion_de_estado/example_2_app.png)
+
+Empecemos por `MainContent`: El objetivo de este componente será que dado un locale, formatee la fecha actual en el locale indicado.
 
 ```$
-f(locale, fecha) = UI_{fecha_con_locale}
+f(locale) = UI_{fechaLocal}
 ```
 
 ```ts
 /**
- * El componente recibirá un locale y una fecha
+ * El componente recibe un locale
  */
 interface IProps {
   locale: string;
-  date: Date;
 }
 
 /**
  * MainContent simplemente formateará la fecha en el locale indicado
  */
-function MainContent(props: IProps) {
+export default function MainContent(props: IProps) {
+  const date = new Date();
+
   const formatter = new Intl.DateTimeFormat(props.locale, {
     weekday: "long",
     month: "long",
@@ -527,18 +583,16 @@ function MainContent(props: IProps) {
   return (
     <main>
       <pre>
-        <time dateTime={props.date.toISOString()}>
-          {formatter.format(props.date)}
-        </time>
+        <time dateTime={date.toISOString()}>{formatter.format(date)}</time>
       </pre>
     </main>
   );
 }
 ```
 
-Por otra parte tenemos el componente `Aside`. Cuyá función será la recibir el input del usuario y emitir un evento cuando este elija un locale válido.
+Este componente tiene un estado interno que no es visible desde fuera y que no se puede modificar. El estado de este componente está formado por una variable `date` que representa la fecha actual. Además recibe un parámetro `locale` que representa el idioma en el que se desea mostrar la fecha.
 
-Este asíde puede ser visto desde fuera como un componente no controlado. Una caja negra que emitirá un evento cada vez que el usuario cambie el valor del locale.
+Por otra parte tenemos el componente `Aside`. Cuyá función será la recibir el input del usuario y emitir un evento cuando este elija un locale válido. Este `Aside` puede ser visto desde fuera como un componente no controlado. Una caja negra que emitirá un evento cada vez que el usuario cambie el valor del locale.
 
 ```ts
 /**
@@ -600,7 +654,6 @@ Finalmente el componente padre `App` queda de la siguiente forma:
 export default function App() {
   const [state, setState] = useState({
     locale: navigator.language,
-    date: new Date(),
   });
 
   function handleLocaleChange(locale: string) {
@@ -608,42 +661,49 @@ export default function App() {
   }
 
   return (
-    <>
+    <div className="App">
       <Sidebar onLocaleChange={handleLocaleChange} />
-      <MainContent date={state.date} locale={state.locale} />
-    </>
+      <MainContent locale={state.locale} />
+    </div>
   );
 }
 ```
 
-Vamos a analizar algunos aspectos de la aplicación en este punto.
+Vamos a analizar algunos aspectos de la aplicación en este punto. En primer lugar podemos ver que razonar y entender los componentes de forma independiente es trivial. Todos exponen una interfaz clara hacia el *exterior* indicando que parámetros esperan recibir:
 
-En primer lugar podemos ver que razonar y entender los componentes de forma independiente es trivial. Todos exponen una interfaz clara hacia el *exterior* e indican a través de sus propiedades que parámetros esperan recibir.
-
-- `MainContent` recibe una fecha y un locale.
-- `SideBar` recibe un callback cada vez que el usuario cambie el locale.
+- `MainContent` recibe un locale y se encarga de formatear la fecha en ese locale.
+- `SideBar` recibe un callback que se ejecutará cada vez que el usuario cambie el locale.
 - `App` actua como "orquestador" y su responsabilidad es manejar los eventos que emite el sidebar enviando las propiedades adecuadas a los hijos correspondientes.
 
-¿Por que tiene el componente `App` un estado donde se almacenan la fecha y el locale?
+¿Por qué tiene el componente `App` un estado donde se almacenan el locale? Debido a las normas básicas de gestión de estado. Podría ser tentador intentar conectar directamente el `Sidebar` con el `MainContent` y que el `Sidebar` actualice el `locale` del `MainContent` cada vez que el usuario cambie el valor del input. Pero la experiencia ha demostrado que conectar componentes hermanos es una muy mala idea.
 
-Debido a las normas básicas de gestión de estado. A grandes rasgos decimos que **el estado debe estar lo más abajo posible en el árbol de nodos**. Es decir, el estado debe estar lo más cerca posible de los componentes que lo utilizan. Y en caso de que varios componentes necesiten el mismo estado, este debe estar lo más cerca posible de su ancestro común.
+En su lugar, la norma básica de gestión de estado dice que **el estado debe estar lo más bajo posible en el árbol de nodos**. Es decir, el estado debe estar lo más cerca posible de los componentes que lo utilizan. Y en caso de que varios componentes necesiten el mismo estado, este debe moverse a su primer ancestro común.
 
-En nuestro caso, el `Sidebar` necesita un estado para almacenar el valor del input y el `MainContent` necesita un estado para almacenar el locale y la fecha. Sin embargo como queremos que el locale varíe en función del input del usuario, necesitamos que ambos componentes compartan el mismo estado por lo que locale y date "flotan" hacia el primer ancestro común que es el componente App.
+![Ejemplo 2](resources/img/7_gestion_de_estado/gestion_estado_2.png)
 
-De esta forma conseguimos que el componente una abstracción y evitamos que los demás componentes tengan que conocer los detalles de implementación y se limiten a interactuar con una interfaz formada por los atributos/propiedades de ese componente.
 
-De hecho, el lector observador se habrá percatado de que no es necesario que Sidebar tenga un estdo y que es suficiente con que ejecute el callback que se le inyecta como propiedad con el valor del input introducido por el usuario cada vez que el formulario se _envía_.
+En nuestro caso, el `Sidebar` necesita un estado para almacenar el valor del input y el `MainContent` necesita un estado para almacenar el locale. Sin embargo como queremos que el `locale` cambie en función de lo que el usuario escriba, necesitamos que ambos componentes compartan el mismo estado por lo debemos de mover el `locale` a su primer ancestro común, que en este caso es el componente `App`.
+
+De esta forma conseguimos abstraer los componentes entre sí (bajo acoplamiento) evitando que tengan que conocer sus detalles de implementación y se limiten a interactuar con una interfaz formada por los atributos/propiedades de cada uno de ellos. De hecho, el lector observador se habrá percatado de que no es necesario que `Sidebar` tenga un estado y que es suficiente con que ejecute el callback que se le inyecta como propiedad con el valor del input introducido por el usuario cada vez que el formulario se *envía*.
 
 Podríamos refactorizar este componente de la siguiente forma:
 
 ```ts
 function Sidebar(props: ISidebarProps) {
+  /**
+   * Cada vez que se envíe el formulario
+   * ejecutamos el callback con el valor del input.
+   * 
+   * No es necesario guardar este valor en ninguna variable.
+   * El valor del input se recupera directamente del DOM.
+   */
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     // @ts-expect-error Elements is not typed
     const value = e.target.elements["input"].value;
     props.onLocaleChange(value);
   }
+
   return (
     <aside>
       <form onSubmit={handleSubmit}>
@@ -656,15 +716,9 @@ function Sidebar(props: ISidebarProps) {
 }
 ```
 
-Mágicamente hemos conseguido uno de los objetivos de la arquitectura: Desacoplar cada una de las piezas que forman nuestro software para que únicamente conozcan sus interfaces e ignoren los detalles de implementación.
+Mágicamente hemos conseguido uno de los objetivos de la arquitectura: Desacoplar cada una de las piezas que forman nuestro software para que únicamente conozcan sus interfaces e ignoren los detalles de implementación. En el caso de `Sidebar` su interfaz es algo asi como *"tú pasame una función y la voy a ejecutar cada vez que el usuario cambie el locale, del resto me encargo yo"* Cómo desarrollador lo único que tienes que saber es que existe un componente `<Sidebar />` que recibe una propiedad `onLocaleChange` que contiene una función que se va a ejecutar con el `locale` nuevo cada vez que el usuario cambie el valor del input.
 
-En el caso de Sidebar su interfaz es algo asi como _"tú pasame una función y la voy a ejecutar cada vez que el usuario cambie el locale, del resto me encargo yo"_
-
-Cómo usuario lo único que tienes que saber es que existe un componente `<SideBar />` que recibe una propiedad `onLocaleChange` que contiene una función que se va a ejecutar con el `locale` nuevo.
-
-En el caso de MainContent la interfaz dice algo así como: _"Tu pasame una fecha y un locale y yo te lo renderizo"_
-
-Lo realmente importante es que mientras mantengamos estas intefaces estables, podremos realizar cambios en las diferentes piezas sin miedo a romper nada y sin necesidad de los temidos "cambios en cascada" por el cual para realizar un pequeño cambio en un componente tenemos que hacer cambios que se propagan inesperadamente por toda nuestra aplicación.
+En el caso de `MainContent` la interfaz dice algo así como: *"Tu pasame un locale y yo te lo renderizo"* Lo realmente importante es que mientras mantengamos estas intefaces estables, podremos realizar cambios en las diferentes piezas sin miedo a romper nada y sin necesidad de los temidos "cambios en cascada" por el cual para realizar un pequeño cambio en un componente tenemos que hacer cambios que se propagan inesperadamente por toda nuestra aplicación.
 
 ### Ejemplo 3: Añadiendo persistencia en el navegador (localstorage)
 
