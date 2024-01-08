@@ -559,38 +559,53 @@ f(locale) = UI_{fechaLocal}
 
 ```ts
 /**
- * El componente recibe un locale
+ * El componente recibirá un locale
  */
 interface IProps {
   locale: string;
 }
 
-/**
- * MainContent simplemente formateará la fecha en el locale indicado
- */
-export default function MainContent(props: IProps) {
-  const date = new Date();
-
-  const formatter = new Intl.DateTimeFormat(props.locale, {
+function formatDate(locale: string, date: Date) {
+  return new Intl.DateTimeFormat(locale, {
     weekday: "long",
     month: "long",
     day: "numeric",
     hour: "numeric",
     minute: "numeric",
     second: "numeric",
-  });
+  }).format(date);
+}
+
+/**
+ * MainContent simplemente formateará la fecha en el locale indicado
+ */
+export default function MainContent(props: IProps) {
+  const [date] = useState(new Date());
 
   return (
     <main>
       <pre>
-        <time dateTime={date.toISOString()}>{formatter.format(date)}</time>
+        <time dateTime={date.toISOString()}>
+          {formatDate(props.locale, date)}
+        </time>
       </pre>
     </main>
   );
 }
 ```
 
-Este componente tiene un estado interno que no es visible desde fuera y que no se puede modificar. El estado de este componente está formado por una variable `date` que representa la fecha actual. Además recibe un parámetro `locale` que representa el idioma en el que se desea mostrar la fecha.
+Este componente tiene un estado interno que no es visible desde fuera y que no se puede modificar. El estado de este componente está formado por una variable `date` que representa la fecha actual.
+
+**¿Por qué no guardar la fecha en una constante?**
+
+```ts
+const date = new Date();
+```
+
+La respuesta a esta pregunta es que si guardamos la fecha en una constante, esta se reasignará cada vez que se renderice el componente. Por lo tanto, cada vez que el usuario cambie el locale, el componente se volverá a renderizar y la fecha se actualizará. En cambio, si guardamos la fecha utilizando `useState` la fecha se incializará únicamente la primera vez que se renderice el componente y no se volverá a actualizar.
+
+
+ Además recibe un parámetro `locale` que representa el idioma en el que se desea mostrar la fecha.
 
 Por otra parte tenemos el componente `Aside`. Cuyá función será la recibir el input del usuario y emitir un evento cuando este elija un locale válido. Este `Aside` puede ser visto desde fuera como un componente no controlado. Una caja negra que emitirá un evento cada vez que el usuario cambie el valor del locale.
 
