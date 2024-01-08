@@ -12,7 +12,7 @@ Esta definición es intencionadamente ambigua, pero tal y como dice Richard Feyn
 
 ## ¿Para qué es necesaria una arquitectura?
 
-En mi opinión, **la gran ventaja de tener una buena arquitectura se reduce a** una cosa: **ser más productivos** y, por lo tanto, ahorrar nuestro tiempo y el dinero de la empresa. Un software con una buena arquitectura es más fácil de mantener; el proceso de incorporación de nuevos programadores se reduce considerablemente; las dependencias se actualizan sin demasiados problemas; las nuevas funcionalidades y correcciones de errores pueden añadirse en menos tiempo; y, en general, escribir tests será mucho más sencillo.
+En mi opinión, **la gran ventaja de tener una buena arquitectura se reduce a** una cosa: **ser más productivos** y, por lo tanto, ahorrar nuestro tiempo y el dinero de la empresa. Un software con una buena arquitectura es más fácil de mantener; el proceso de incorporación de nuevos programadores se reduce considerablemente; las dependencias se actualizan sin demasiados problemas; las nuevas funcionalidades y correcciones de errores pueden realizarse en menos tiempo; y, en general, escribir tests será mucho más sencillo.
 
 Uno de los mejores ejemplos que ayuda a visualizar la importancia de la arquitectura y de tener un código bien organizado está extraído de [un post de Pusher](https://pusher.com/tutorials/clean-architecture-introduction/). En este post se presenta la siguiente imagen junto al texto:
 
@@ -38,13 +38,13 @@ Pero, ¿qué es una interfaz? ¿Qué son los detalles de implementación? ¿Qué
 
 Vamos intentar ilustrar estos conceptos con unos ejemplos que espero que todo el mundo entienda.
 
-En primer lugar, el ejemplo de los grifos en nuestras casas, donde podemos aplicar el concepto de dependencia y la idea de interfaces simplificadas en la arquitectura de software. En nuestras viviendas, la mayoría de las personas desconoce por completo el complejo funcionamiento del ciclo del agua. Lo que conocemos y utilizamos de manera intuitiva son las simples interfaces de los grifos: al girar el grifo rojo obtenemos agua caliente, y al girar el grifo azul obtenemos agua fría.
+En primer lugar, el ejemplo de los grifos en nuestras casas, donde podemos aplicar el concepto de dependencia y la idea de interfaces simplificadas en la arquitectura de software. En nuestras viviendas, la mayoría de las personas desconoce por completo el complejo funcionamiento del ciclo del agua, lo que conocemos y utilizamos de manera intuitiva son las simples interfaces de los grifos: al girar el grifo rojo obtenemos agua caliente, y al girar el grifo azul obtenemos agua fría.
 
 Esta interfaz oculta los llamados **detalles de implementación** y nos brinda una experiencia de uso intuitiva y sin complicaciones. No necesitamos saber cómo funciona el sistema de calentamiento del agua, cómo se distribuye a través de las tuberías ni qué procesos están involucrados. Simplemente interactuamos con la interfaz que se nos presenta, girando el grifo correspondiente según nuestras necesidades.
 
-Otro ejemplo se puede observar en el contexto de los automóviles. Como conductores, no necesitamos conocer los detalles de implementación del motor, como la cilindrada, la presión de los neumáticos o la aleación utilizada para el alternador. Simplemente interactuamos con la interfaz formada por tres pedales y un volante para acelerar, frenar y controlar la dirección del vehículo.
+Otro ejemplo se puede observar en el contexto de los automóviles. Como conductores, no necesitamos conocer los detalles de implementación del motor, como la cilindrada, el funcionamiento de los inyectores o la aleación utilizada para el alternador. Simplemente interactuamos con la interfaz formada por tres pedales y un volante para acelerar, frenar y controlar la dirección del vehículo.
 
-Sin embargo, un mecánico que se encarga del mantenimiento y reparación de los automóviles necesita tener conocimientos diferentes sobre las características técnicas del motor, los sistemas de suspensión o los frenos, entre otros aspectos. Decimos que el mecánico se encuentra en otro "nivel de abstracción". En estre otro nivel de abstracción tendrá también sus propias interfaces. Por ejemplo, si el mecánico se encuentra que la bombilla está fundida puede pedir una pieza de repuesto y cambiarla simplemente conociendo su numero de serie y modelo pero sin necesidad de conocer los detalles de implementación de la bombilla como el proceso exacto de fabricación del vidrio o el tipo de gas que contiene. A su vez estos detalles de implementación si son conocidos por un ingeniero especializado en la fabricación de faros de automóviles que necesita tener un conocimiento detallado sobre las propiedades de los materiales, la óptica y los requisitos reglamentarios de iluminación...
+Sin embargo, un mecánico que se encarga del mantenimiento y reparación de los automóviles necesita tener conocimientos diferentes sobre las características técnicas del motor, los sistemas de suspensión o los frenos, entre otros aspectos. Decimos que el mecánico se encuentra en otro "nivel de abstracción". Este otro nivel de abstracción tendrá también sus propias interfaces. Por ejemplo, si el mecánico se encuentra que la bombilla está fundida puede pedir una pieza de repuesto y cambiarla simplemente conociendo su numero de serie y modelo, pero sin necesidad de conocer los detalles de implementación de la bombilla, como el proceso exacto de fabricación del vidrio o el tipo de gas que contiene. A su vez estos detalles de implementación si son conocidos por un ingeniero especializado en la fabricación de faros de automóviles, que necesita tener un conocimiento detallado sobre las propiedades de los materiales, la óptica, los requisitos reglamentarios de iluminación...
 
 Vemos en todos estos ejemplos tres conceptos bien diferenciados: abstracciones, detalles e interfaces, que definimos a continuación:
 
@@ -58,15 +58,15 @@ Por lo general, cualquier conductor sabe que al girar el volante en el sentido d
 
 Ahora volvamos al *software*.
 
-Como programadores, estaremos saltando continuamente entre diferentes niveles de abstracción. No es lo mismo la interfaz gráfica que la capa que envía datos al servidor. Cuando hacemos un `console.log()`, estamos dando un salto de fe. Las funciones en sí mismas son una abstracción de la cual simplemente tenemos que conocer su interfaz (nombre y parámetros) para realizar una tarea. El cómo se realiza esa tarea es un detalle de implementación.
+Como programadores, estaremos saltando continuamente entre diferentes niveles de abstracción. No es lo mismo la interfaz gráfica que la capa que envía datos al servidor. Cuando hacemos un `console.log()`, estamos dando un salto de fe. Las funciones en sí mismas son una abstracción de la cual simplemente tenemos que conocer su interfaz (combinación de nombre y parámetros) para realizar una tarea. El cómo se realiza esa tarea es un detalle de implementación.
 
-Por eso, uno de los objetivos de una buena arquitectura es organizar y definir correctamente las interfaces y los detalles que existirán en cada nivel de abstracción para gestionar las dependencias. Volviendo a nuestro ejemplo, ahora que conocemos la diferencia entre detalle e interfaz, podemos matizar y decir que **la dependencia entre dos piezas de *software* solo depende de la interfaz que la piezas exponen y el resto se considerarán detalles de implementación.**
+Por eso, uno de los objetivos de una buena arquitectura es organizar y definir correctamente las interfaces y los detalles que existirán en cada nivel de abstracción para gestionar las dependencias. Volviendo a nuestro ejemplo, ahora que conocemos la diferencia entre detalle e interfaz, podemos matizar y decir que **la dependencia entre dos piezas de *software* viene dada por la interfaz que las piezas exponen y el resto se considerarán detalles de implementación.**
 
 Si logramos que la interfaz de una pieza se mantenga estable, actuará como una barrera que evita que los cambios se propaguen por el código cada vez que modifiquemos la implementación. Pongamos un ejemplo sencillo: Si consideramos una función que recibe un array de strings y devuelve el mismo array pero con todos los elementos en mayúsculas, podemos observar la distinción entre interfaz y implementación.
 
 La interfaz de esta función se define por su nombre y sus parámetros: por ejemplo, podríamos llamarla `convertirAMayusculas(array)`. La interfaz establece qué se espera que haga la función, en este caso, convertir los elementos del array a mayúsculas y qué parámetros necesita para hacerlo, en este caso, un array de strings.
 
-La implementación, por otro lado, se refiere a cómo se logra el resultado deseado. Hay diferentes enfoques posibles para implementar esta función. Algunas opciones incluyen el uso de `map`:
+La implementación, por otro lado, se refiere a cómo se logra el resultado deseado. Hay diferentes enfoques posibles para implementar esta función. Una posible implementación podría hacer uso de la función `map`:
 
 ```js
 function convertirAMayusculas(array) {
@@ -74,7 +74,7 @@ function convertirAMayusculas(array) {
 }
 ```
 
-O podríamos utilizar la funcion `foreach``
+Otra posible implementación podría utilizar la funcion `foreach``
 
 ```js
 function convertirAMayusculas(array) {
@@ -95,11 +95,12 @@ La tarea de un arquitecto, según Robert C. Martin, es minimizar la cantidad de 
 
 ### Desarrollo.
 
-Aunque sea una afirmación bastante genérica, intentaremos ilustrarla con algunos ejemplos. Una buena arquitectura prescribe una serie de herramientas y prácticas que ayudan a los desarrolladores a ser más productivos.
+Una buena arquitectura prescribe una serie de herramientas y prácticas que ayudan a los desarrolladores a ser más productivos. Aunque sea una afirmación bastante genérica, intentaremos ilustrarla con algunos ejemplos.
 
-Cómo de difícil es arrancar el proyecto después de clonar el repositorio? ¿Cuánto tiempo se tarda en instalar las dependencias? ¿Cuánto tiempo tarda un desarrollador en poder "montar" el proyecto? Conectarse a una base de datos de pruebas, tener usuarios de prueba, etc. ¿Cuánto tiempo se tarda en ejecutar las pruebas? ¿Existe un estándar de código? ¿Tenemos herramientas que permitan el autoformateo? ¿Tenemos pruebas que nos ayuden a encontrar errores? ¿Tenemos una política de nombrado de ramas? ¿Tenemos un flujo de trabajo con GIT? ¿Están actualizadas las dependencias?
+¿Cómo de difícil es arrancar el proyecto después de clonar el repositorio? ¿Cuánto tiempo se tarda en instalar las dependencias? ¿Cuánto tiempo tarda un desarrollador en poder "montar" el proyecto? Conectarse a una base de datos de pruebas, tener usuarios de prueba, etc. ¿Cuánto tiempo se tarda en ejecutar las pruebas? ¿Existe un estándar de código? ¿Tiene herramientas que permitan el autoformateo? ¿Tiene pruebas que nos ayuden a encontrar errores? ¿Hay una política de nombrado de ramas? ¿Existe un flujo de trabajo con GIT? ¿Están actualizadas las dependencias?
 
-Todos estos aspectos deben ser considerados por el equipo y deben optimizarse para colaborar con una buena arquitectura del proyecto.
+Todos estos aspectos deben ser considerados por el equipo y deben optimizarse para conseguir una buena arquitectura para el proyecto.
+
 
 ### Despliegue
 
@@ -107,16 +108,16 @@ Relacionado con lo anterior, una buena arquitectura se encarga de que el desplie
 
 ### Operación
 
-Una buena arquitectura facilita la operación de un sistema. ¿Cuánto tiempo se tarda en encontrar un error? ¿Sabemos cuanta memoria se consume? ¿Cuantos clientes estan teniendo fallos? ¿Cuánto tiempo se tarda en corregirlo? ¿Cuánto tiempo se tarda en hacer un rollback? ¿Tenemos observabilidad de lo que está pasando? ¿Tenemos métricas de usuarios?
+Una buena arquitectura facilita la operación de un sistema. ¿Cuánto tiempo se tarda en encontrar un error? ¿Se sabe cuanta memoria se consume? ¿Cuantos clientes estan teniendo fallos? ¿Cuánto tiempo se tarda en corregirlo? ¿Cuánto tiempo se tarda en hacer un rollback? ¿Hay observabilidad de lo que está pasando? ¿Existen métricas de usuarios?
 
 ### Mantener opciones abiertas
 
-Por último, una buena arquitectura mantiene todas las posibles opciones abiertas tanto tiempo como sea posible. Algunas decisiones, por ejemplo, el framework que se va a utilizar, son difíciles de cambiar una vez que se han tomado (migrar un proyecto de React a Vue); sin embargo, una buena arquitectura puede facilitar el cambio de ciertas decisiones en el futuro.
+Por último, una buena arquitectura mantiene todas las posibles opciones abiertas tanto tiempo como sea posible. Algunas decisiones, por ejemplo, el framework que se va a utilizar, son difíciles de cambiar una vez que se han tomado (por ejemplo, migrar un proyecto de React a Vue); sin embargo, una buena arquitectura puede facilitar el cambio de ciertas decisiones en el futuro.
 
 Por ejemplo, un sistema de analíticas (podríamos usar Google Analytics o Heap.io) puede abstraerse dentro de una interfaz `analytics` que nos permita cambiar de proveedor (implementación concreta) en el futuro sin mayor dificultad.
 
 ## Resumen
 
-En este primer capítulo hemos visto una definición de *arquitectura de software* y hemos reflexionado sobre los aspectos fundamentales de una buena arquitectura. En general, podemos decir que una arquitectura ayuda a reducir el esfuerzo cognitivo que soportan los programadores al trabajar en un proyecto, y su característica fundamental es la organización de las dependencias. Las arquitecturas organizan las dependencias de un proyecto definiendo interfaces que permiten abstraer detalles de implementación.
+En este primer capítulo hemos visto una definición de *arquitectura de software* y hemos reflexionado sobre los aspectos fundamentales de una buena arquitectura. En general, podemos decir que una arquitectura ayuda a reducir el esfuerzo cognitivo que soportan los programadores al trabajar en un proyecto, y una de sus características fundamentales es la organización de las dependencias. Las arquitecturas organizan las dependencias de un proyecto definiendo interfaces que permiten abstraer detalles de implementación.
 
 También hemos visto otros aspectos importantes de una buena arquitectura, como la facilidad de desarrollo, despliegue, operación y mantenimiento de un sistema de software, así como la capacidad de mantener todas las opciones abiertas tanto tiempo como sea posible.
