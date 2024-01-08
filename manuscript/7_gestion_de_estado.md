@@ -319,6 +319,7 @@ Por simplicidad utilizaremos React en los controladores de los ejemplos, pero de
 
 
 ```ts
+
 // app.controller.ts
 import { useState } from "react";
 
@@ -565,6 +566,10 @@ interface IProps {
   locale: string;
 }
 
+/**
+ * El formateador se puede convertir en una función pura
+ * definida fuera del componente.
+ */
 function formatDate(locale: string, date: Date) {
   return new Intl.DateTimeFormat(locale, {
     weekday: "long",
@@ -602,10 +607,7 @@ Este componente tiene un estado interno que no es visible desde fuera y que no s
 const date = new Date();
 ```
 
-La respuesta a esta pregunta es que si guardamos la fecha en una constante, esta se reasignará cada vez que se renderice el componente. Por lo tanto, cada vez que el usuario cambie el locale, el componente se volverá a renderizar y la fecha se actualizará. En cambio, si guardamos la fecha utilizando `useState` la fecha se incializará únicamente la primera vez que se renderice el componente y no se volverá a actualizar.
-
-
- Además recibe un parámetro `locale` que representa el idioma en el que se desea mostrar la fecha.
+La respuesta a esta pregunta es que si guardamos la fecha en una constante, esta se reasignará cada vez que se renderice el componente. Por lo tanto, cada vez que el usuario cambie el locale, el componente se volverá a renderizar y la fecha se actualizará. En cambio, si guardamos la fecha utilizando `useState` la fecha se incializará únicamente la primera vez que se renderice el componente y no se volverá a actualizar. Además recibe un parámetro `locale` que representa el idioma en el que se desea mostrar la fecha.
 
 Por otra parte tenemos el componente `Aside`. Cuyá función será la recibir el input del usuario y emitir un evento cuando este elija un locale válido. Este `Aside` puede ser visto desde fuera como un componente no controlado. Una caja negra que emitirá un evento cada vez que el usuario cambie el valor del locale.
 
@@ -757,7 +759,6 @@ export default function App() {
      * o se establece a "en-US" si no existe.
      */
     locale: localStorage.getItem("locale") || "en-US",
-    date: new Date(),
   });
 
   /**
@@ -772,19 +773,20 @@ export default function App() {
   return (
     <>
       <Sidebar onLocaleChange={handleLocaleChange} />
-      <MainContent date={state.date} locale={state.locale} />
+      <MainContent locale={state.locale} />
     </>
   );
 }
 ```
 
-Es importante destacar que aunque el origen de los datos es localstorage, seguimos necesitando utilizar `useState`. Eso es porque de otra forma React no sabe que el valor de `locale` ha cambiado en localstorage y por tanto no va a volver a renderizar el componente. Por tanto si queremos mantener la reactividad, tenemos que sicronizar el localstorage con un estado de React, de forma que cada vez que se modifica el localstorage, se modifica también el estado de React forzando a que se vuelva a renderizar el componente.
+Lo único que tenemos que tener en cuenta es que aunque el origen de los datos es localstorage, seguimos necesitando utilizar `useState`. 
 
-En el ejemplo siguiente cada vez que hacemos un `localStorage.setItem('locale', x)` React no es consciente de que el valor del locale ha cambiado y no re-rendizara el componente. Esta es precisamente la función principal de `useState`, dar al programador un getter y un setter reactivos asociados al componente donde se declaran de forma que cada vez que se modifica el valor de una variable de estado, React vuelve a renderizar el componente.
+Esto es porque aunque el valor de `locale` se obtiene de localstorage, el estado de React no se actualiza automáticamente cuando el valor de `locale` cambia en localstorage y por tanto no se va a volver a renderizar el componente. Si queremos mantener la reactividad, tendremos que sicronizar manualmente el localstorage con un estado de React (`useState`), de forma que cada vez que se modifica el localstorage, se modifica también el estado de React forzando a que se vuelva a renderizar el componente.
+
+En el fragmento de código siguiente cada vez que hacemos un `localStorage.setItem('locale', x)` React no es consciente de que el valor del locale ha cambiado y no re-rendizara el componente. Esta es precisamente la función principal de `useState`, dar al programador un getter y un setter reactivos asociados al componente donde se declaran de forma que cada vez que se modifica el valor de una variable de estado, React vuelve a renderizar el componente:
 
 ```ts
 export default function App() {
-  const date = new Date();
   const locale = localStorage.getItem("locale") || "en-US";
 
   function handleLocaleChange(locale: string) {
@@ -794,7 +796,7 @@ export default function App() {
   return (
     <>
       <Sidebar onLocaleChange={handleLocaleChange} />
-      <MainContent date={date} locale={locale} />
+      <MainContent locale={locale} />
     </>
   );
 }
