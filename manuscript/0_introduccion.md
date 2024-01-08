@@ -78,14 +78,15 @@ Otra posible implementación podría utilizar la funcion `foreach``
 
 ```js
 function convertirAMayusculas(array) {
-  array.forEach((elemento, indice) => {
-    array[indice] = elemento.toUpperCase();
+  const arrayEnMayusculas = [];
+  array.forEach((elemento) => {
+    arrayEnMayusculas.push(elemento.toUpperCase());
   });
-  return array;
+  return arrayEnMayusculas;
 }
 ```
 
-En estos casos, la interfaz de la función `convertirAMayusculas` sigue siendo la misma: recibir un array de strings y devolver el mismo array con los elementos en mayúsculas. La diferencia radica en la implementación, es decir, cómo se realiza internamente la transformación de los elementos.
+En estos casos, la interfaz de la función `convertirAMayusculas` sigue siendo la misma: recibir un array de strings y devolver un array con los elementos en mayúsculas. La diferencia radica en la implementación, es decir, cómo se realiza internamente la transformación de los elementos.
 
 Al mantener la interfaz constante, podemos cambiar la implementación según nuestras necesidades o preferencias, sin afectar el código que utiliza esta función. **Esto demuestra cómo una interfaz estable actúa como una barrera que permite cambios en la implementación sin afectar a otros componentes que dependen de ella.**
 
