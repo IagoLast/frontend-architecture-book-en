@@ -809,49 +809,24 @@ export default function App() {
 
 ### Ejemplo 4: Persistiendo el estado en la URL.
 
-En el ejemplo anterior, el estado de la aplicación se guarda en el navegador utilizando la API de LocalStorage. Sin embargo, como veremos a continuación, este método tiene algunas características que, según el caso, pueden resultar ventajas o inconvenientes. Veamos un ejemplo donde usar LocalStorage es limitante.
-
-Imaginemos que queremos modificar la aplicación anterior para que los usuarios puedan compartir el enlace a la aplicación con un estado determinado. Es decir, que yo pueda compartir un enlace a mi aplicación mostrando el texto `martes, 2 de mayo, 9:35:08`.
+En el ejemplo anterior, el estado de la aplicación se guarda en el navegador utilizando la API de LocalStorage. Sin embargo, como veremos a continuación, este método tiene algunas características que, según el caso, pueden resultar ventajas o inconvenientes. Veamos un ejemplo donde usar LocalStorage es limitante: Imaginemos que queremos modificar la aplicación anterior para que los usuarios puedan compartir el enlace a la aplicación con un estado determinado. Es decir, que yo pueda compartir un enlace a mi aplicación mostrando el texto `martes, 2 de mayo, 9:35:08`.
 
 En este momento, si copio la URL y otra persona la abre, verá un texto completamente diferente según la hora en que lo abra y el idioma predeterminado de su navegador. Aunque este ejemplo puede parecer absurdo, pensemos en una aplicación como Google Maps, donde la capacidad de compartir enlaces representando un estado concreto de la aplicación como unas coordenadas o una ubicación específica es una característica fundamental. ¿Cómo podemos lograr esto?
 
-Quizá la mejor opción sea **modificar la URL de manera que sea posible reconstruir un estado a partir de ella.**
+
+Una opción es modificar la aplicación para guardar y recuperar la `fecha` y el `locale` desde la URL. Para ello podemos crear un `servicio` que exporte una una función con estos comportamientos. En primer lugar para obtener la fecha de la URL:
 
 ```ts
-export default function App() {
-  // Creamos un objeto search donde se almacenan los query parameters.
-  const search = new URLSearchParams(window.location.search);
-  // Obtenemos la fecha de la url
-  const date = getDateAndPersistValueInURL();
-  // Obtenemos el locale de la url o el valor por defecto.
-  const locale = search.get("locale") ?? "en-US";
-
-  function handleLocaleChange(locale: string) {
-    // Creamos una copia de la url actual
-    const newUrl = new URL(window.location.href);
-    // Actualizamos el parámetro locale con el nuevo valor
-    newUrl.searchParams.set("locale", locale);
-    // Navegamos a la nueva url (recargando toda la página)
-    window.location.href = newUrl.href;
-  }
-
-  return (
-    <>
-      <Sidebar onLocaleChange={handleLocaleChange} />
-      <MainContent date={date} locale={locale} />
-    </>
-  );
-}
-
 /**
  * Obtiene el valor de la fecha de la URL.
  * Si el valor no existe lo crea y lo persiste en la URL.
  */
-function getDateAndPersistValueInURL() {
+function getDateAndPersistValueInURL(): Date {
+  // Obtenemos internamente los search parameters
+  const search = new URLSearchParams(window.location.search);
   // Inicializamos una variable con la fecha actual
   const now = new Date();
-  // Creamos un objeto search donde se almacenan los query parameters.
-  const search = new URLSearchParams(window.location.search);
+  // Creamos un objeto search donde se almacenan los query parameters. const search = new URLSearchParams(window.location.search);
   // Obtenemos el query parameter "date"
   const date = search.get("date");
   // Si date no existe
@@ -869,38 +844,161 @@ function getDateAndPersistValueInURL() {
 }
 ```
 
-En el ejemplo anterior, estamos utilizando la URL para persistir el idioma y la fecha en los search parameters `locale` y `date`, respectivamente. Esta técnica que nos permite reconstruir fácilmente el estado de la aplicación a partir de una URL concreta se conoce como [deep linking](https://es.wikipedia.org/wiki/Enlace_profundo).
+Otra similar para obtener el `locale`:
 
-Parece evidente que poder compartir enlaces a secciones concretas de una webapp supone una gran ventaja desde el punto de vista de la usabilidad. Lo que no es tan evidente es la ventaja que esta técnica ofrece desde el punto de vista del desarrollo. El deep linking nos permite reproducir un estado y, por tanto, nos facilita la depuración de aplicaciones de forma relativamente sencilla.
+```ts
+/**
+ * Obtiene el valor de la fecha de la URL.
+ * Si el valor no existe lo crea y lo persiste en la URL.
+ */
+function getDateAndPersistLocaleInURL(): string {
+  // Obtenemos internamente los search parameters
+  const search = new URLSearchParams(window.location.search);
+  // Obtenemos el query parameter "date"
+  const locale = search.get("locale");
+  // Si date no existe
+  if (!locale) {
+    // Creamos una nueva URL a partir de la actual
+    const newUrl = new URL(window.location.href);
+    // Inicializamos una variable con el locale actual
+    const currentLocale = navigator.language ?? "en-US";
+    // Añadimos un parámetro date a esa URL con el valor de "now"
+    newUrl.searchParams.set("locale", currentLocale);
+    // Navegamos a esa nueva URL
+    window.location.href = newUrl.href;
+    return currentLocale;
+  }
+  // Es el date existe simplemente devolvemos su fecha asociada
+  return locale;
+}
+```
 
-Si recibiesemos un informe de error del tipo:
+Por último, el servicio exportará una función para persistir el `locale` en la URL específicamente:
 
-> "El usuario se queja de que la aplicación no le funciona, esta es la URL:
-> `http://127.0.0.1:5173/?date=2023-05-02T07%3A55%3A39.927Z&locale=jap`
+```ts
+function persistLocale(locale: string) {
+  const search = new URLSearchParams(window.location.search);
+  // Creamos una nueva URL a partir de la actual
+  const newUrl = new URL(window.location.href);
+  // Guardamos el locale
+  newUrl.searchParams.set("locale", locale);
+  // Navegamos a esta url
+  window.location.href = newUrl.href;
+}
+```
 
-Simplemente viendo la URL podemos ver que el valor de `locale` es `jap`. Y investigando un poco veríamos que `jap` no es un valor válido (los únicos valores permitidos para el japones son `jp` y `ja_JP`).
+A continuación presentamos los cambios en el resto de la aplicación. A grandes rasgos consisten en utilizar este servicio en los diferentes componentes, empezando por `App`:
 
-Tradicionalmente en la URL simplemente indicamos la _pagina_ en la que se encuentra el usuario, `dashboard`, `ticket-details`, `confirm-booking` pero rara vez la utilizamos para reflejar si un menú está desplegado, si un modal está abierto o incluso el texto introducido en un campo concreto. Un ejemplo de deep linking donde gran parte del estado de la aplicación se refleja en la URL es Google Maps. Google maps almacena muchísima información en la URL, la latitud, la longitud, el zoom, o incluso un identificador de un restaurante concreto.
+```ts
+export default function App() {
+  const locale = urlService.getDateAndPersistLocaleInURL();
 
-Por ejemplo si buscamos restaurantes cerca de `pontevedra` la URL cambia a:
+  function handleLocaleChange(locale: string) {
+    urlService.persistLocale(locale);
+  }
 
-`https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z`
+  return (
+    <div className="App">
+      <Sidebar initialLocale={locale} onLocaleChange={handleLocaleChange} />
+      <MainContent locale={locale} />
+    </div>
+  );
+}
+```
 
-Si hago click en uno de ellos, hago click en la primera reseña y expando la primera foto de la misma la url cambia a:
+Este componente utilizará el servicio para obtener el locale y actualizarlo cuando el `Sidebar` llame a `onLocaleChange`.  En el `Sidebar` es necesario añadir una nueva propiedad `initialLocale` a través de la cual se le dará un valor inicial al estado del input:
 
-`https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm`
+```ts
+interface ISidebarProps {
+  initialLocale: string;
+  onLocaleChange: (locale: string) => void;
+}
 
-Si alguien abre esa URl debería ver exáctamente la misma foto de una pizza que yo estoy viendo.
+export default function Sidebar(props: ISidebarProps) {
+  /**
+   * El estado interno del componente se inicializa
+   * con el valor pasado a través de la propiedad.
+   */
+  const [state, setState] = useState({
+    input: props.initialLocale,
+  });
+
+  
+  function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const input = e.target.value;
+    setState({ ...state, input });
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    props.onLocaleChange(state.input);
+  }
+
+  return (
+    <aside>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="input">Locale</label>
+        <input
+          type="text"
+          id="input"
+          name="input"
+          value={state.input}
+          onChange={handleInputChange}
+        />
+        <button type="submit">Go</button>
+      </form>
+    </aside>
+  );
+}
+```
+
+Por último el `MainContent` se actualiza para obtener la fecha desde el servicio:
+
+```ts
+interface IProps {
+  locale: string;
+}
+
+
+export default function MainContent(props: IProps) {
+  // Obtenemos la fecha desde el servicio directamente
+  const date = urlService.getDateAndPersistValueInURL();
+
+  return (
+    <main>
+      <pre>
+        <time dateTime={date.toISOString()}>
+          {dateService.formatDate(props.locale, date)}
+        </time>
+      </pre>
+    </main>
+  );
+}
+```
+
+Gracias a todo esto conseguimos recrear el estado relevante de la aplicación a partir de la URL. Esta técnica se conoce como [deep linking](https://es.wikipedia.org/wiki/Enlace_profundo).
+
+Esta técnica ofrece ventajas claras desde el punto de vista de la usabilidad y, lo que es más interesante desde el punto de vista del desarrollo. A grandes rasgos, el *Deep Linking* nos permite reproducir un estado y, por tanto, nos facilita la depuración de aplicaciones de forma relativamente sencilla.
+
+Si recibiesemos un informe de error del tipo: *El usuario se queja de que la aplicación no le funciona, esta es la URL* y tras investigar un poco, vemos que esta es la URL que da error: [http://127.0.0.1:5173/?date=2023-05-02T07%3A55%3A39.927Z&locale=jap](http://127.0.0.1:5173/?date=2023-05-02T07%3A55%3A39.927Z&locale=jap). Simplemente viendo la URL podemos ver que el valor de `locale` es `jap`. Y investigando un poco veríamos que `jap` no es un valor válido (los únicos valores permitidos para el japones son `jp` y `ja_JP`).
+
+Tradicionalmente en la URL simplemente indicamos la *página* en la que se encuentra el usuario, `/dashboard`, `/ticket-details`, `/confirm-booking` pero rara vez la utilizamos para reflejar si un menú está desplegado, si un modal está abierto o incluso el texto introducido en un campo concreto. Esto hace que los desarrolladores almacenen en el estado muchas más variables de las estrictamente necesarias y que se pierda simplicidad, facilidad de desarrollo y usabilidad.
+
+Un ejemplo de deep linking donde gran parte del estado de la aplicación se refleja en la URL es Google Maps. Google maps almacena muchísima información en la URL, la latitud, la longitud, el zoom, o incluso un identificador de un restaurante concreto.
+
+Por ejemplo si buscamos restaurantes cerca de `pontevedra` la URL cambia a: *https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z*.
+
+Si hago click en uno de ellos, hago click en la primera reseña y expando la primera foto de la misma la url cambia a: *https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm*
+
+Si alguien abre esa URL debería ver exáctamente la misma foto de una pizza que yo estoy viendo.
 
 #### Entonces, ¿debemos persistir todo el estado en la URL?
 
-¡Absolutamente no! El deep linking es una herramienta que conviene conocer y dominar. Además de sus ventajas en la interfaz de usuario y experiencia del usuario, también ofrece beneficios para el desarrollo al facilitar el razonamiento y la depuración de aplicaciones.
-
-Sin embargo, hay una serie de problemas y limitaciones que debemos tener en cuenta, especialmente el hecho de que **los datos de la URL son públicos y quedan almacenados en el historial del navegador.**
+¡Absolutamente no! El deep linking es una herramienta que conviene conocer y dominar. Además de sus ventajas en la interfaz de usuario y experiencia del usuario, también ofrece beneficios para el desarrollo al facilitar el razonamiento y la depuración de aplicaciones. Sin embargo, hay una serie de problemas y limitaciones que debemos tener en cuenta, especialmente el hecho de que **los datos de la URL son públicos y quedan almacenados en el historial del navegador.**
 
 Imaginemos un formulario de "inicio de sesión" en el que los desarrolladores han decidido persistir absolutamente todo en la URL, de modo que a medida que el usuario escribe su nombre de usuario y contraseña, estos datos se almacenan en la URL. En un momento dado, la URL podría tener esta forma:
 
-`wwww.example.com/login?username=iagolast&password=123456`
+*wwww.example.com/login?username=iagolast&password=123456*
 
 Es evidente que esto plantea un riesgo significativo para la seguridad y, además, no aporta ninguna ventaja en términos de interfaz de usuario ni experiencia del usuario.
 
