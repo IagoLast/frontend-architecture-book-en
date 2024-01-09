@@ -1002,294 +1002,181 @@ Imaginemos un formulario de "inicio de sesión" en el que los desarrolladores ha
 
 Es evidente que esto plantea un riesgo significativo para la seguridad y, además, no aporta ninguna ventaja en términos de interfaz de usuario ni experiencia del usuario.
 
-### Ejemplo 4: Añadiendo persistencia en el servidor (fetch)
+### Ejemplo 5: Interactuando con el servidor.
 
-Las técnicas que hemos visto anteriormente sirven para representar el estado en el cliente. Sin embargo, en ciertas aplicaciones, es necesario almacenar los datos en un servidor central desde donde puedan ser recuperados por el cliente en cualquier momento.
+Las técnicas que hemos visto anteriormente sirven para representar el estado en el cliente. Sin embargo, en la mayoría de las aplicaciones, es necesario almacenar los datos en un servidor central desde donde puedan ser recuperados por el cliente en cualquier momento.
 
-Pensemos de nuevo en Google Maps. Google Maps no almacena fotos en alta resolución de la tierra en el dispositivo del usuario. En cambio, cartografía y guarda datos actualizados de la superficie terrestre en su servidor. Cada vez que un usuario abre la aplicación, esta detecta su latitud y longitud, y solicita al servidor la porción de "mapa" actualizada para esa ubicación.
+Pensemos de nuevo en Google Maps. Google Maps no almacena fotos en alta resolución de la tierra en el dispositivo del usuario. En cambio, cartografía y guarda datos actualizados de la superficie terrestre en su servidor. Cada vez que un usuario abre la aplicación, esta detecta su latitud y longitud, y solicita al servidor la porción de *mapa* correspondiente a esa ubicación.
 
 Otro ejemplo podría ser la aplicación de un banco, donde cada vez que el usuario abra la aplicación, esta solicite al servidor del banco la lista actualizada de transacciones del usuario. Las transacciones se almacenan en el servidor del banco y la aplicación se las descarga y las muestra cuando el usuario las solicita.
 
-La comunicación con el servidor es un tema lo suficientemente interesante como para dedicarle un capítulo entero. Sin embargo, por ahora, vamos a limitarnos a estudiar algunos aspectos generales. Comencemos explorando la relación entre el estado y la comunicación asíncrona, utilizando como ejemplo una aplicación de pronóstico del tiempo. Para simplificar, crearemos una aplicación que simplemente muestre la previsión diaria para Pontevedra, utilizando la API de Open-Meteo.
+La comunicación con el servidor es un tema lo suficientemente interesante como para dedicarle un libro entero. Sin embargo, por ahora, vamos a limitarnos a estudiar algunos aspectos generales.
+
+En primer lugar vamos a estudiar la relación entre el estado y la comunicación asíncrona, utilizando como ejemplo una aplicación de pronóstico del tiempo. Para simplificar, crearemos una aplicación que simplemente muestre la previsión diaria para Pontevedra, utilizando [la API de Open-Meteo](https://open-meteo.com/).
 
 Open meteo nos ofrece un endpoint `forecast` que nos devuelve la previsión para una localización concreta. Por ejemplo, la previsión para Pontevedra se puede obtener en la siguiente URL:
 
-https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true
+*[https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true](https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true)*
 
 La aplicación funcionará de la siguiente forma:
 
-- El usuario abre la web-app.
+- El usuario abre la aplicación.
 - La aplicación solicita al servidor la previsión para Pontevedra.
 - El servidor contesta con un JSON con la previsión para Pontevedra.
 - La aplicación muestra la previsión obtenida de forma adecuada.
 
-La previsión meteorológica se representa mediante un código de dos dígitos cuyo significado viene dado por la WMO https://www.nodc.noaa.gov/archive/arc0021/0002199/1.1/data/0-data/HTML/WMO-CODE/WMO4677.HTM. `00` significa "día despejado" y `21` significa "lluvisoso".
+La previsión meteorológica se representa mediante un [código de dos dígitos cuyo significado viene dado por la WMO](https://www.nodc.noaa.gov/archive/arc0021/0002199/1.1/data/0-data/HTML/WMO-CODE/WMO4677.HTM). Donde por ejemplo `00` significa "día despejado" y `21` significa "lluvisoso".
 
-Para implementar esta aplicación es suficiente con almacenar la previsión meteorológica en un estado:
+Siguiento los principios de las arquitecturas limpias, podríamos considerar que nuestros objetos de negocio serán las previsiones `IForecast` y podemos empezar por generar un servicio que se encargue de acceder a los datos en el servidor. Este servicio será un repositorio. En primer lugar necesitaremos un servicio que se encargue de acceder a los datos en el servidor. Y unos objetos de negocio.
+
+Como hemos dicho, representaremos los objetos de negocio mediante tipos:
 
 ```ts
-const [state, setState] = useState("00");
+// IForceast.d.ts
+export interface IForecast {
+  temperature: number;
+  weathercode: number;
+  winddirection: number;
+  windspeed: number;
+}
 ```
 
-Y añadir un efecto que se ejecute al montar el componente y que solicite la previsión al servidor:
-
-> Nota: Es recomendable entender [como funciona useEffect](https://react.dev/reference/react/useEffect) para entender esta sección. También es importante saber [cuando no utilizarlos](https://react.dev/learn/you-might-not-need-an-effect). Personalmente rara vez utilizo efectos y en su lugar utilizo librerías como react-query.
+Y crearemos un repositorio que ofrecerá una función `getForecast` que dada una ubicación devuelva un objeto `IForecast`:
 
 ```ts
-/**
- * Este efecto se ejecutará cada vez que se monte el componente.
- */
-useEffect(() => {
-  // Realiza una petición al servidor de previsión meteorológica
-  fetch(
-    "https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true"
+// forecast.repository.ts
+import { IForecast } from "@/types/forecast";
+
+const BASE_URL = "https://api.open-meteo.com/v1";
+
+interface IGetForecastArgs {
+  lat: number;
+  lon: number;
+}
+
+export function getForecast(args: IGetForecastArgs): Promise<IForecast> {
+  return fetch(
+    `${BASE_URL}/forecast?latitude=${args.lat}&longitude=${args.lon}&current_weather=true`
   )
-    // Obtiene la respuesta en formato JSON
-    .then((response) => response.json())
-    // Guarda la predicción en el estado
-    .then((data) => setState(data.current_weather.weathercode));
-}, []);
-```
+    .then((res) => {
+      return res.json();
+    })
+    .then((raw) => {
+      const forecast: IForecast = {
+        temperature: raw.current_weather.temperature,
+        weathercode: raw.current_weather.weathercode,
+        winddirection: raw.current_weather.winddirection,
+        windspeed: raw.current_weather.windspeed,
+      };
 
-Este código tiene un par de problemas que hacen que la experiencia de usuario no sea buena. Para ver este problema de forma clara vamos a asumir que la API tarda 5 segundos en contestar y repasar el flujo de ejecución:
-
-- El usuario abre la web app.
-  - La aplicación realiza la petición al servidor
-    - Como el estado por defecto es `00`, el usuario ve "día despejado" en la previsión.
-  - 5 segundos mas tarde el servidor contesta con el código `22` que significa "nieve".
-  - La aplicación se actualiza para indicar "nieve".
-
-Vemos que durante 5 segundos el usuario ve unos datos erroneos porque la aplicación aún no ha obtenido los datos adecuados. Una posible solución sería
-establecer el estado a `undefined` y mostrar un spinner mientras se obtienen los datos.
-
-```ts
-function AppDelTiempo() {
-  // El estado inicial es undefined
-  const [state, setState] = useState(undefined);
-
-  // Se obtienen los datos al montar el componente
-  useEffect(() => {
-    fetch(
-      "https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true"
-    )
-      .then((response) => response.json())
-      .then((data) => setState(data.current_weather.weathercode));
-  }, []);
-
-  // Se muestra un spinner si no hay prediccion
-  if (state === undefined) {
-    return <Spinner />;
-  }
-
-  return <Forecast code={state} />;
+      return forecast;
+    });
 }
+
+export default { getForecast };
 ```
 
-Esta solución es mucho mejor. Sin embargo, ¿qué pasa si la petición al servidor falla? ¿Y si el servidor está caído? ¿O si el usuario no tiene conexión a internet? En todos estos casos, el valor del estado no se actualizará y el usuario verá una pantalla de carga indefinida, creando una situación muy frustrante (que, creo, todos hemos experimentado) en la que no es posible determinar si la aplicación está rota o simplemente está cargando.
+A continuación tendremos que conectar la aplicación con este repositorio. Por simplicidad siempre mostrará el tiempo en la misma localización. Lo interesante es entender que cuando tenemos llamadas al servidor tendremos asincronía y es necesario tener en cuenta 3 posibles estados:
 
-Por lo tanto, existen tres posibles situaciones en las que la aplicación puede encontrarse:
+- `success`: Las llamadas asíncronas se han completado correctamente.
+- `error`: Se ha producido un error en alguna llamada asíncrona.
+- `pending`: Se está ejecutando alguna llamada asíncrona.
 
-- La petición al servidor se está realizando.
-- La petición al servidor ha fallado.
-- La petición al servidor ha tenido éxito.
+Tenemos por tanto, que reflejar estos 3 estados en nuestra aplicación. Dado que el framework tiene que poder reaccionar a cambios en este estado para poder pintar la aplicación correctamente y que no tiene sentido reflejarlo en la URL utilizaremos un `useState` de React para almacenar una variable `networkStatus` que representa el estado de la petición a `getForecast`.
 
-Estas tres situaciones deben representarse en el estado de nuestra aplicación para proporcionar una experiencia de usuario adecuada. Veamos el código resultante:
-
-```ts
-function AppDelTiempo() {
-  /**
-   * El estado tiene dos atributos fundamentales:
-   * - state: que puede ser "loading", "error" o "success"
-   * - data: que contiene los datos de la previsión
-   */
-  const [state, setState] = useState({
-    state: "loading", // El estado inicial es "loading"
-    data: undefined,
-  });
-
-  useEffect(() => {
-    fetch(
-      "https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true"
-    )
-      .then((response) => response.json())
-      // Cuando la petición se completa con éxito, actualizamos el estado a "success"
-      .then((data) => setState(state: 'success',  data: data.current_weather.weathercode))
-      // Cuando la petición falla, actualizamos el estado a "error"
-      .catch((err) => setState(state: 'error',  data: undefined));
-  }, []);
-
-  // Si el estado es "loading" mostramos un spinner
-  if (state.state === 'loading') {
-    return <Spinner />;
-  }
-  // Si el estado es "error" mostramos un mensaje de error genérico
-  if (state.state === 'error') {
-    return <ErrorMessage />;
-  }
-  // Si el estado es "success" mostramos la previsión
-  return <Forecast code={state} />;
-}
-```
-
-Una crítica que le podemos hacer a esta aplicación es que el usuario no puede decidir las coordenadas o ciudad de las que quiere obtener la previsión meteorológica. Como hemos visto en este capítulo para añadir esta funcionalidad tendremos que añadir dos nuevas variables `lat` y `lon` a nuestro estado.
-
-Una primera opción es persistir en el estado de la aplicación en el estado de React `useState`:
+En función de este `networkStatus` mostraremos la aplicación en un estado diferente:
 
 ```ts
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface IState {
-  state: "loading" | "success" | "error";
-  data: number | undefined;
-  lat: string;
-  lon: string;
+  network: "pending" | "error" | "success";
+  forecast: IForecast | null;
 }
 
-export default function AppDelTiempo() {
-  /**
-   * Es estado se modifica añadiendo latitud y logitud
-   */
+export default function App() {
   const [state, setState] = useState<IState>({
-    state: "loading",
-    data: undefined,
-    lat: "42.4310000",
-    lon: "-8.6443500",
+    network: "pending",
+    forecast: null,
   });
 
-  function handleLatChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setState({ ...state, lat: e.target.value });
+  if (state.network === "pending") {
+    return <div className="App"> Loading... </div>;
   }
 
-  function handleLonChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setState({ ...state, lon: e.target.value });
-  }
-
-  useEffect(() => {
-    fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current_weather=true`
-    )
-      .then((response) => response.json())
-      .then((data) => {
-        setState((s) => ({
-          ...s,
-          state: "success",
-          data: data.current_weather.weathercode,
-        }));
-      })
-      .catch((err) =>
-        setState((s) => ({ ...s, state: "error", data: undefined }))
-      );
-  }, [state.lat, state.lon]);
-
-  if (state.state === "loading") {
-    return <div> loading </div>;
-  }
-
-  if (state.state === "error") {
-    return <div> Error </div>;
+  if (state.network === "error") {
+    return <div className="App"> Error... </div>;
   }
 
   return (
-    <>
-      <aside>
-        <input
-          type="text"
-          value={state.lat}
-          onChange={handleLatChange}
-        />
-        <input
-          type="text"
-          value={state.lon}
-          onChange={handleLonChange}
-        />
-      </aside>
-      <main>
-        <Forecast code={state.data} />
-      </main>
-    </>
+    <div className="App">
+      <pre>{JSON.stringify(state.forecast, null, '\t')}</pre>
+    </div>
   );
 }
 ```
 
-El problema surge cuando recargamos la página y perdemos los datos de latitud y longitud. Una solución sería guardar los datos persistiéndolos en localstorage o en la URL. Por motivos didácticos, vamos a optar por persistirlos en la URL:
+A continuación tendremos que ejecutar la función `getForecast` cada vez que el componente se renderize, para ello en React se utilizará [la función `useEffect`](https://es.react.dev/reference/react/useEffect) o en Vue [el hook onMounted](https://vuejs.org/api/composition-api-lifecycle.html#onmounted).
+
 
 ```ts
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
+import forecastRepository from "@/repositories/forecast.repository";
 
 interface IState {
-  state: "loading" | "success" | "error";
-  data: number | undefined;
+  network: "pending" | "error" | "success";
+  forecast: IForecast | null;
 }
 
-export default function AppDelTiempo() {
-  /**
-   * Latitud y longitud se extraen de la query string de la URL
-   */
-  const searchParams = new URLSearchParams(window.location.search);
-  const lat = searchParams.get("lat") ?? "42.4310000";
-  const lon = searchParams.get("lon") ?? "-8.6443500";
-
-  /**
-   * El estado refleja la carga de datos
-   */
+export default function App() {
   const [state, setState] = useState<IState>({
-    state: "loading",
-    data: undefined,
+    network: "pending",
+    forecast: null,
   });
 
   useEffect(() => {
-    fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`
-    )
-      .then((response) => response.json())
-      .then((data) => {
-        setState((s) => ({
-          ...s,
-          state: "success",
-          data: data.current_weather.weathercode,
-        }));
+    forecastRepository
+      .getForecast({
+        lat: 42.431,
+        lon: -8.64435,
       })
-      .catch((err) =>
-        setState((s) => ({ ...s, state: "error", data: undefined }))
-      );
-  }, [lat, lon]);
+      /**
+       * Cuando la llamada tenga éxito se guarda la predicción
+       * y se actualiza el estado.
+       */
+      .then((forecast) => {
+        console.log(forecast);
+        setState({ network: "success", forecast });
+      })
+      /**
+       * En caso de error se borra la predicción
+       * y se indica error.
+       */
+      .catch((err) => {
+        console.error(err);
+        setState({ network: "error", forecast: null });
+      });
+      // Únicamente se ejecuta en el render inicial
+  }, []);
 
-  if (state.state === "loading") {
-    return <div> loading </div>;
+  if (state.network === "pending") {
+    return <div className="App"> Loading... </div>;
   }
 
-  if (state.state === "error") {
-    return <div> Error </div>;
+  if (state.network === "error") {
+    return <div className="App"> Error... </div>;
   }
 
   return (
-    <>
-      <aside>
-        {/* Podemos basarnos en el comportamiento por defecto del navegador */}
-        <form>
-          <input name="lat" type="text" defaultValue={lat} />
-          <input name="lon" type="text" defaultValue={lon} />
-          <button type="submit">Go</button>
-        </form>
-      </aside>
-      <main>
-        <Forecast code={state.data} />
-      </main>
-    </>
+    <div className="App">
+      <pre>{JSON.stringify(state.forecast, null, "\t")}</pre>
+    </div>
   );
 }
 ```
 
-En este ejemplo hemos realizado algunos cambios:
 
-- La información meteorológica se almacena en el servidor y el cliente solo hace peticiones de datos cuando es necesario.
-- El estado del cliente consiste en: coordenadas, estado de la petición (que incluye el estado de la red) y datos de la previsión meteorológica.
-  - El estado de la petición se gestiona mediante la API `useState` de React. Es un estado local que no se persiste y se pierde al recargar la página.
-  - Las coordenadas se extraen de la URL. Esto permite recargar la página sin perder los datos y compartir una predicción de manera sencilla.
-
-Para las coordenadas, hemos utilizado componentes no controlados y un formulario. El formulario aprovecha el comportamiento predeterminado del navegador, de modo que cada vez que se envía, la página se actualiza con las nuevas coordenadas.
-
-### Ejemplo 5: Añadiendo autenticación y autorización
+### Ejemplo 6: Añadiendo autenticación y autorización
 
 En el ejemplo anterior, hemos explorado de manera superficial cómo funciona una aplicación moderna en la que el servidor almacena y comunica datos, mientras que el cliente los solicita y muestra. También hemos visto diversas formas de persistir el estado en el cliente, todas diseñadas para mejorar la experiencia del usuario al permitir indicar si la aplicación está cargando, compartir la previsión o recargar la página sin perder datos y tener que comenzar de nuevo.
 
