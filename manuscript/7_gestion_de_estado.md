@@ -789,6 +789,11 @@ En el fragmento de código siguiente cada vez que hacemos un `localStorage.setIt
 export default function App() {
   const locale = localStorage.getItem("locale") || "en-US";
 
+  /**
+   * Cuando el usuario cambia el locale la aplicación
+   * no reacciona porque React no es consciente de que
+   * el valor de locale en localStorage ha cambiado.
+   */
   function handleLocaleChange(locale: string) {
     localStorage.setItem("locale", locale);
   }
