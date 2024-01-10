@@ -276,7 +276,7 @@ export default function App() {
 }
 ```
 
-Podemos ver que el estado de esta aplicación está formado por dos variables dinámicas de sistema, `date` y `locale`. Podría ser tentador de almacenar estas variables en un estado de React usando la función `useState`, sin embargo estas variables son de sólo lectura y por tanto no necesitaremos notificar al framework de que se han producido cambios en su valor, por lo que para almacenarlas es suficiente con utilizar dos constantes.
+Podemos ver que el estado de esta aplicación está formado por dos variables dinámicas de sistema, `date` y `locale`. Podría ser tentador de almacenar estas variables en un estado reactivo usando la función `useState`, sin embargo estas variables son de sólo lectura y por tanto no necesitaremos notificar al framework de que se han producido cambios en su valor, por lo que para almacenarlas es suficiente con utilizar dos constantes.
 
 ### Ejemplo 1: Variables de lectura y escritura
 
@@ -368,7 +368,7 @@ A pesar de no tener el valor asociado a ningún estado, todavía podemos acceder
 
 Aunque no existe una definición formal, podemos decir que **los componentes controlados son aquellos cuyo estado está representado mediante atributos o propiedades, mientras que los componentes no controlados mantienen un estado interno que no es visible desde fuera** y, por lo tanto, no se puede modificar.
 
-En nuestro ejemplo, el input para seleccionar un idioma es un componente no controlado, ya que su valor no se almacena en el estado de React, sino que se guarda en el DOM y solo se recupera cuando el usuario envía el formulario.
+En nuestro ejemplo, el input para seleccionar un idioma es un componente no controlado, ya que su valor no se almacena en el estado reactivo, sino que se guarda en el DOM y solo se recupera cuando el usuario envía el formulario.
 
 Mientras que la vista quedaría de la siguiente forma:
 
@@ -781,7 +781,7 @@ export default function App() {
 
 Lo único que tenemos que tener en cuenta es que aunque el origen de los datos es localstorage, seguimos necesitando utilizar `useState`. 
 
-Esto es porque aunque el valor de `locale` se obtiene de localstorage, el estado de React no se actualiza automáticamente cuando el valor de `locale` cambia en localstorage y por tanto no se va a volver a renderizar el componente. Si queremos mantener la reactividad, tendremos que sicronizar manualmente el localstorage con un estado de React (`useState`), de forma que cada vez que se modifica el localstorage, se modifica también el estado de React forzando a que se vuelva a renderizar el componente.
+Esto es porque aunque el valor de `locale` se obtiene de localstorage, el estado reactivo no se actualiza automáticamente cuando el valor de `locale` cambia en localstorage y por tanto no se va a volver a renderizar el componente. Si queremos mantener la reactividad, tendremos que sicronizar manualmente el localstorage con un estado reactivo (`useState`), de forma que cada vez que se modifica el localstorage, se modifica también el estado reactivo forzando a que se vuelva a renderizar el componente.
 
 En el fragmento de código siguiente cada vez que hacemos un `localStorage.setItem('locale', x)` React no es consciente de que el valor del locale ha cambiado y no re-rendizara el componente. Esta es precisamente la función principal de `useState`, dar al programador un getter y un setter reactivos asociados al componente donde se declaran de forma que cada vez que se modifica el valor de una variable de estado, React vuelve a renderizar el componente:
 
@@ -986,9 +986,9 @@ Tradicionalmente en la URL simplemente indicamos la *página* en la que se encue
 
 Un ejemplo de deep linking donde gran parte del estado de la aplicación se refleja en la URL es Google Maps. Google maps almacena muchísima información en la URL, la latitud, la longitud, el zoom, o incluso un identificador de un restaurante concreto.
 
-Por ejemplo si buscamos restaurantes cerca de `pontevedra` la URL cambia a: *https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z*.
+Por ejemplo si buscamos restaurantes cerca de `pontevedra` la URL cambia a: [https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z](https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z)
 
-Si hago click en uno de ellos, hago click en la primera reseña y expando la primera foto de la misma la url cambia a: *https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm*
+Si hago click en uno de ellos, hago click en la primera reseña y expando la primera foto de la misma la url cambia a: [https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm](https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm)
 
 Si alguien abre esa URL debería ver exáctamente la misma foto de una pizza que yo estoy viendo.
 
@@ -1115,6 +1115,7 @@ export default function App() {
   );
 }
 ```
+{pagebreak}
 
 A continuación tendremos que ejecutar la función `getForecast` cada vez que el componente se renderize, para ello en React se utilizará [la función `useEffect`](https://es.react.dev/reference/react/useEffect) o en Vue [el hook onMounted](https://vuejs.org/api/composition-api-lifecycle.html#onmounted).
 
@@ -1175,261 +1176,27 @@ export default function App() {
 }
 ```
 
+#### TODO: Condiciones de carrera
+
+
+
 
 ### Ejemplo 6: Añadiendo autenticación y autorización
 
-En el ejemplo anterior, hemos explorado de manera superficial cómo funciona una aplicación moderna en la que el servidor almacena y comunica datos, mientras que el cliente los solicita y muestra. También hemos visto diversas formas de persistir el estado en el cliente, todas diseñadas para mejorar la experiencia del usuario al permitir indicar si la aplicación está cargando, compartir la previsión o recargar la página sin perder datos y tener que comenzar de nuevo.
+#### TODO: Hablar de singleton + axios
 
-Sin embargo, ¿qué sucedería si tuviéramos una aplicación en la que los datos son privados en lugar de públicos? ¿Cómo podemos asegurar que el servidor solo envíe datos a usuarios autorizados?
-
-Para ilustrar esta situación, consideremos un nuevo ejemplo: una aplicación ficticia que muestra las transacciones bancarias de un usuario.
-
-Imaginemos que el servidor proporciona una API con un punto final `/transactions` que devuelve las transacciones de un usuario específico. La pregunta es: ¿cómo podemos informar al servidor sobre qué usuario se trata? Además, ¿cómo puede el servidor estar seguro de que la solicitud es legítima, es decir, que el usuario que hace la solicitud es realmente el dueño de las transacciones?
-
-Una primera solución a este problema sería agregar dos nuevos parámetros, `username` y `password`, en cada solicitud. Esto permitiría que el servidor identifique a qué usuario nos referimos utilizando el primer parámetro, y utilice el segundo para verificar que tenemos los permisos necesarios y no se filtren las transacciones a usuarios malintencionados:
-
-```
-GET /transactions?username=alice&password=1234
-```
-
-> Nota: Es importante mencionar que la solución presentada anteriormente es incorrecta y no segura para el manejo de autenticación en aplicaciones web. Almacenar contraseñas en el cliente y enviarlas en cada solicitud es una práctica insegura, ya que expone las contraseñas y facilita su robo por parte de atacantes.
-
-Asumiendo que esta solución es incorrecta pero la estamos utilizando con fines ilustrativos, surge la pregunta de dónde guardar este estado de usuario y contraseña.
-
-Una de las opciones sería guardar el usuario y la contraseña en el estado de React utilizando el hook `useState`. En esta opción, al abrir la aplicación, solicitaríamos al usuario que ingrese sus credenciales a través de un formulario y luego las almacenaríamos en una variable de estado.
-
-Luego, en cada solicitud que se haga al servidor, se adjuntarían los parámetros `username` y `password` para que el servidor pueda verificar la legitimidad de la solicitud. Sin embargo, es fundamental recalcar que almacenar contraseñas de esta manera es peligroso y poco seguro, ya que expone las contraseñas y facilita su robo por parte de posibles atacantes. Esta solución es inadecuada y no se debe utilizar en aplicaciones reales.
-
-```ts
-function App() {
-  const [state, setState] = useState({
-    username: "",
-    password: "",
-  });
-
-  function handleLogin() { ... }
-
-  if (!state.username || !state.password) {
-    return <LoginForm onLogin={handleLogin} />;
-  }
-
-  return <TransactionList username={state.username} password={state.password}  />
-}
-
-interface ITransactionListProps {
-  username: string;
-  password: string;
-}
-
-function TransactionList(props: ITransactionListProps) {
-  const [state, setState] = useState({
-    transactions: [],
-  });
-
-  useEffect(() => {
-    fetch(`www.example.com/transactions?username=${props.username}&password=${props.password}`)
-    .then(res => res.json())
-    .then(transactions => {
-      setState({...state, transactions})
-    });
-
-  }, [])
-}
-```
-
-El problema de esta opción es que el estado de React reside en la "memoria". Esto significa que en cuanto se recargue la página, se realizará un "logout" involuntario y el usuario tendrá que volver a introducir sus datos. Para evitar esto, podríamos optar por la segunda alternativa: guardar los datos en la URL. Sin embargo, no parece una buena idea que el nombre de usuario y la contraseña sean visibles para todo el mundo en la barra del navegador.
-
-Queda claro que la única opción segura para almacenar este tipo de datos _sensibles_ es utilizar alguna de las formas de persistencia que nos ofrecen los navegadores: cookies y almacenamiento local (storage).
-
-Veamos un ejemplo utilizando sessionStorage:
-
-```ts
-import { useEffect, useState } from "react";
-
-interface IState {
-  username: string;
-  password: string;
-  state: "loading" | "success" | "error";
-  data: Array<{ name: string; amount: number }>;
-}
-
-export default function AppDelBanco() {
-  /**
-   * El estado refleja la carga de datos
-   */
-  const [state, setState] = useState<IState>({
-    data: [],
-    password: sessionStorage.getItem("password") || "",
-    state: "loading",
-    username: sessionStorage.getItem("username") || "",
-  });
-
-  function fetchData(args: { username: string; password: string }) {
-    if (!args.username || !args.password) {
-      return setState((s) => ({ ...s, state: "success", data: [] }));
-    }
-    return fetch(
-      `/transactions.json?username=${encodeURIComponent(
-        args.username
-      )}&password=${encodeURIComponent(args.password)}`
-    )
-      .then((response) => response.json())
-      .then((data) => {
-        setState((s) => ({
-          ...s,
-          state: "success",
-          data: data,
-        }));
-      })
-      .catch((err) =>
-        setState((s) => ({ ...s, state: "error", data: [] }))
-      );
-  }
-
-  function handleLoginSubmit(e: React.FormEvent<HTMLFormElement>) {
-    // Prevent the browser from reload the page
-    e.preventDefault();
-
-    // @ts-expect-error We know that elements has a field called username
-    const username = e.target.elements.username.value;
-    // @ts-expect-error We know that elements has a field called password
-    const password = e.target.elements.password.value;
-
-    sessionStorage.setItem("username", username);
-    sessionStorage.setItem("password", password);
-
-    setState((s) => ({ ...s, username, password }));
-  }
-
-  function handleLogoutClick() {
-    sessionStorage.setItem("username", "");
-    sessionStorage.setItem("password", "");
-
-    setState((s) => ({ ...s, username: "", password: "" }));
-  }
-
-  useEffect(() => {
-    fetchData({ username: state.username, password: state.password });
-  }, [state.password, state.username]);
-
-  if (state.state === "loading") {
-    return <div> loading </div>;
-  }
-
-  if (state.state === "error") {
-    return <div> Error </div>;
-  }
-
-  return (
-    <>
-      <aside>
-        {state.username ? (
-          <div>
-            {" "}
-            Hello {state.username}
-            <button onClick={handleLogoutClick}>Logout</button>
-          </div>
-        ) : (
-          <form onSubmit={handleLoginSubmit}>
-            <input
-              placeholder="username"
-              name="username"
-              type="text"
-            />
-            <input
-              placeholder="password"
-              name="password"
-              type="password"
-            />
-            <button type="submit">Login</button>
-          </form>
-        )}
-      </aside>
-      <main>
-        <pre>{JSON.stringify(state.data, null, 2)}</pre>
-      </main>
-    </>
-  );
-}
-```
-
-Lo primero que debemos entender es que React vuelve a renderizar los componentes cuando se producen cambios el estado de React (definido usando la función `useState`).
-
-Como mencionamos anteriormente, no podemos guardar directamente el nombre de usuario y la contraseña en el estado de React, ya que este no se mantiene persistente. Por lo tanto, la opción es almacenarlos en `sessionStorage` y sincronizarlos con el estado de React.
-
-Para lograr esta sincronización, debemos tener en claro los puntos en los que se modifica la autenticación:
-
-- Valor inicial
-- Inicio de sesión (login)
-- Cierre de sesión (logout)
-
-El valor inicial se establece en la llamada a `useState` y se puede obtener del `sessionStorage`:
-
-```ts
-const [state, setState] = useState<IState>({
-  // El valor inicial de data es un array vacío
-  data: [],
-  // El valor inicial de state es "loading"
-  state: "loading",
-  // El valor inicial de password se extrae de sessionStorage
-  password: sessionStorage.getItem("password") || "",
-  // El valor inicial de username se extrae de sessionStorage
-  username: sessionStorage.getItem("username") || "",
-});
-```
-
-El login se produce cuando el usuario envía el formulario de login. Esto ejecuta la función `handleLoginSubmit` que se encarga de guardar los datos en el `sessionStorage` y en el estado de React:
-
-```ts
-function handleLoginSubmit(e: React.FormEvent<HTMLFormElement>) {
-  // 1. Evitamos que el navegador recargue la página (es el comportamiento por defecto)
-  e.preventDefault();
-
-  // 2. Extraemos los datos del formulario utilizando target.elements.
-  const username = e.target.elements.username.value;
-  const password = e.target.elements.password.value;
-
-  // 3. Persistimos los datos en el sessionStorage
-  sessionStorage.setItem("username", username);
-  sessionStorage.setItem("password", password);
-
-  // 4. Notificamos a React de que el estado ha cambiado (esto producirá un re-render)
-  setState((s) => ({ ...s, username, password }));
-}
-```
-
-El proceso inverso se produce cuando el usuario hace click en el botón de logout. Esto ejecuta la función `handleLogoutClick` que se encarga de borrar los datos del `sessionStorage` y del estado de React:
-
-```ts
-function handleLogoutClick() {
-  // 1. Borramos los datos del sessionStorage
-  sessionStorage.setItem("username", "");
-  sessionStorage.setItem("password", "");
-  // 2. Notificamos a React de que el estado ha cambiado (esto producirá un re-render)
-  setState((s) => ({ ...s, username: "", password: "" }));
-}
-```
-
-Por último, debemos mencionar que contamos con un efecto de React que se ejecutará cuando cambien `username` o `password`. Este efecto tiene la responsabilidad de invocar la función `fetchData`, que a su vez se encarga de realizar la llamada a la API y actualizar el estado de React con los datos proporcionados por la API:
-
-```ts
-useEffect(() => {
-  fetchData({ username: state.username, password: state.password });
-}, [state.password, state.username]);
-```
-
-## ¿Cómo comunicar el estado entre componentes?
+## Flotación de estado
 
 Hasta este punto, hemos explorado diversas formas de persistir el estado:
 
 - Variables locales
-- Estado local de React (`useState`)
+- Estado reactivo
 - La URL
-- Almacenamiento en el navegador (cookies, sessionStorage, localStorage, IndexedDB, etc.)
+- Almacenamiento en el navegador
 
 Entre todas estas alternativas, la URL y las variables de navegador actúan como variables globales accesibles para todos los componentes.
 
-Es importante recordar que React no reacciona a cambios en estas variables globales y que solamente el estado local de React (creado mediante `useState`) provocará un nuevo renderizado de los componentes al cambiar. En los ejemplos anteriores, solo hemos utilizado unos pocos componentes, lo que hace que sea relativamente sencillo entender cómo se comunica el estado entre ellos. No obstante, en una aplicación real, habrá numerosos componentes, lo que complicará la gestión y la comunicación del estado, convirtiéndola en una tarea compleja.
+Es importante recordar que React no reacciona a cambios en estas variables globales y que solamente el estado reactivo (creado mediante `useState`) provocará un nuevo renderizado de los componentes al cambiar. En los ejemplos anteriores, solo hemos utilizado unos pocos componentes, lo que hace que sea relativamente sencillo entender cómo se comunica el estado entre ellos. No obstante, en una aplicación real, habrá numerosos componentes, lo que complicará la gestión y la comunicación del estado, convirtiéndola en una tarea compleja.
 
 A lo largo del tiempo se han propuesto diversas soluciones, siendo Redux la más conocida aunque, en mi opinión, en lugar de simplificar, tiende a complicar las cosas.
 
@@ -1437,18 +1204,18 @@ En esta sección, exploraremos cómo llevar a cabo una gestión adecuada del est
 
 ### One way data flow
 
-Antes de adentrarnos en detalles, es importante comprender un concepto fundamental cuando hablamos de aplicaciones frontend, conocido como el _flujo de datos unidireccional_, también referido como _"One-way data flow"_. Esta técnica, ampliamente utilizada en la programación reactiva funcional, implica que los datos tienen un único camino para ser transferidos a otras partes de la aplicación. En esencia, esto significa que los **componentes hijos no pueden actualizar directamente los datos provenientes de su componente padre. Los componentes hijos solamente tienen la capacidad de notificar al componente padre que ha ocurrido un evento, y es el componente padre quien debe actualizar el estado en respuesta a esta notificación.** Como resultado de esta actualización, se desencadenará un nuevo proceso de renderizado en los componentes hijos, reflejando así el nuevo estado.
+Antes de adentrarnos en detalles, es importante comprender un concepto fundamental cuando hablamos de aplicaciones frontend, conocido como el *flujo de datos unidireccional*, también referido como *"One-way data flow"*. Esta técnica, ampliamente utilizada en la programación reactiva funcional, implica que los datos tienen un único camino para ser transferidos a otras partes de la aplicación. En esencia, esto significa que los **componentes hijos no pueden actualizar directamente los datos provenientes de su componente padre. Los componentes hijos solamente tienen la capacidad de notificar al componente padre que ha ocurrido un evento, y es el componente padre quien debe actualizar el estado en respuesta a esta notificación.** Como resultado de esta actualización, se desencadenará un nuevo proceso de renderizado en los componentes hijos, reflejando así el nuevo estado.
 
 El flujo de datos unidireccional es un principio fundamental presente en varios de los principales frameworks modernos, como React, Angular y Vue.js y como programadores debemos tenerlo presente en todo momento.
 
-En React, los datos que fluyen desde un componente padre a sus componentes hijos se denominan "props" (propiedades), y debido a su diseño, React no admite el enlace de datos bidireccional. En otras palabras, los componentes hijos no pueden actualizar directamente el estado de su componente padre. Esta limitación asegura una arquitectura predecible en cuanto al flujo de datos.En React, el flujo de datos se desarrolla de la siguiente manera:
+En React, los datos que fluyen desde un componente padre a sus componentes hijos se denominan "props" (propiedades), y debido a su diseño, React no admite el enlace de datos bidireccional. En otras palabras, los componentes hijos no pueden actualizar directamente el estado de su componente padre. Esta limitación asegura una arquitectura predecible en cuanto al flujo de datos. En React, el flujo de datos tiene la siguiente forma:
 
-1. El componente padre mantiene un estado y lo comparte entre sus diversos hijos.
-2. El componente padre proporciona _"callbacks"_ a los hijos a través de las propiedades.
-3. Estos callbacks son funciones que los hijos pueden ejecutar cuando ocurren eventos específicos.
+1. El componente padre mantiene un estado y lo comparte entre sus diversos hijos a traves de propiedades.
+2. El componente padre proporciona *"callbacks"* a los hijos a través de las propiedades.
+3. Estos *callbacks* son funciones que los hijos pueden ejecutar cuando ocurren eventos específicos.
 4. Los componentes hijos pueden ejecutar las funciones suministradas por el padre.
 5. Al ejecutarse una función, el componente padre actualiza su estado.
-6. React detecta los cambios en el estado y actualiza los componentes con el nuevo estado.
+6. React detecta los cambios en el estado y actualiza los componentes correspondientes.
 7. Los componentes hijos reciben el nuevo estado y se actualizan en consecuencia.
 
 ```ts
@@ -1729,6 +1496,6 @@ En este capítulo, hemos reflexionado acerca del concepto de estado en una aplic
 
 Además, hemos observado que el estado puede ser persistido de diversas formas, cada una con sus propias ventajas e inconvenientes. También hemos notado que frameworks como React implementan algún sistema que les permite volver a renderizar la vista cuando ciertas variables cambian.
 
-Hemos explorado cómo React nos brinda una API para establecer estados locales mediante `useState`, y hemos examinado las distintas opciones disponibles para persistir el estado de nuestra aplicación: variables locales, estado de React, contexto y variables globales del navegador.
+Hemos explorado cómo React nos brinda una API para establecer estados locales mediante `useState`, y hemos examinado las distintas opciones disponibles para persistir el estado de nuestra aplicación: variables locales, estado reactivo, contexto y variables globales del navegador.
 
 Finalmente, hemos aprendido cómo gestionar el estado en React de manera efectiva para compartirlo entre componentes. Hemos visto cómo, a través de la Context API y flotando el estado, es posible crear una aplicación con numerosos componentes y una arquitectura predecible, sin la necesidad de herramientas como Redux.
