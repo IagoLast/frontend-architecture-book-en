@@ -986,9 +986,9 @@ Tradicionalmente en la URL simplemente indicamos la *página* en la que se encue
 
 Un ejemplo de deep linking donde gran parte del estado de la aplicación se refleja en la URL es Google Maps. Google maps almacena muchísima información en la URL, la latitud, la longitud, el zoom, o incluso un identificador de un restaurante concreto.
 
-Por ejemplo si buscamos restaurantes cerca de `pontevedra` la URL cambia a: [https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z](https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z)
+Por ejemplo si buscamos restaurantes cerca de `pontevedra` https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z](https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z
 
-Si hago click en uno de ellos, hago click en la primera reseña y expando la primera foto de la misma la url cambia a: [https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm](https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm)
+Si hago click en uno de ellos, hago click en la primera reseña y expando la primera foto de la misma la url cambia a https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm
 
 Si alguien abre esa URL debería ver exáctamente la misma foto de una pizza que yo estoy viendo.
 
