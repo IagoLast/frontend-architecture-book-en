@@ -1235,9 +1235,7 @@ Cada vez que se haga click en un botón se cambiará la latitud o la logitud y s
   }, [state.lat, state.lon]);
 ```
 
-Sin embargo esta aproximación tiene un problema bastante frecuente: una [condición de carrera](https://es.wikipedia.org/wiki/Condici%C3%B3n_de_carrera)
-
-Veámoslo con un diagrama de secuencia:
+Sin embargo esta aproximación tiene un problema bastante frecuente: una [condición de carrera](https://es.wikipedia.org/wiki/Condici%C3%B3n_de_carrera) veámoslo con un diagrama de secuencia:
 
 ![secuencia](resources/img/7_gestion_de_estado/asincronia.png)
 
@@ -1250,9 +1248,9 @@ El flujo es el siguiente:
 5. Posteriormente se procesa la petición de Pontevedra y le llega la respuesta al frontend.
 6. La aplicación mostrará el tiempo en Pontevedra
 
-Vemos un caso claro de condición de carrera en la que el usuario espera ver el tiempo en Oslo y sin embargo ve el tiempo en Pontevedra. Este tipo de problemas son relativamente frecuentes en las aplicaciónes que interactuan con el servidor y tenerlas en cuenta es complejo.
+Vemos un caso claro de condición de carrera en la que el usuario espera ver el tiempo en Oslo y sin embargo ve el tiempo en Pontevedra. Este tipo de problemas son relativamente frecuentes en las aplicaciónes que interactuan con el servidor y manejarlas es complejo.
 
-Este problema en concreto se puede solucionar [abortando la petición inicial cuando se realice una nueva](https://developer.mozilla.org/en-US/docs/Web/API/AbortController). Realizar este proceso a mano es tedioso y propenso a errores por lo que se recomienda utilizar una librería como [Tanstack Query](https://tanstack.com/query/latest) que maneje el estado asíncrono por nosotros. [https://stackoverflow.com/questions/75696558/how-to-prevent-race-conditions-using-react-query](https://stackoverflow.com/questions/75696558/how-to-prevent-race-conditions-using-react-query).
+Este problema en concreto se puede solucionar [abortando la petición inicial cuando se realice una nueva](https://developer.mozilla.org/en-US/docs/Web/API/AbortController). Realizar este proceso a mano es tedioso y propenso a errores por lo que se recomienda utilizar una librería como [Tanstack Query](https://tanstack.com/query/latest) que maneje el estado asíncrono y [este tipo de situaciones](https://stackoverflow.com/questions/75696558/how-to-prevent-race-conditions-using-react-query) por nosotros.
 
 
 ### Ejemplo 6: Añadiendo autenticación y autorización

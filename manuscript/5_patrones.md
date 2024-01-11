@@ -501,6 +501,110 @@ export function useTodoList() {
 
 El VM también ofrece funciones que se encargan de actualizar el modelo cuando la vista emita eventos como consecuencia de la interacción del usuario. En este caso la función `handleTaskAdd` se encarga de añadir una tarea al modelo cuando el usuario añada una tarea. *(Nota: en el ejemplo se omite toda esta parte por simpliciadad)*
 
+## Patrón repositorio
+
+El Patrón Repositorio es un patrón de diseño estructural utilizado en la programación para abstraer **la lógica que maneja el acceso a los datos del resto de la aplicación**. En el contexto de la arquitectura frontend, este patrón es una pequeña capa que actúa como un intermediario entre la lógica de la aplicación y la comunicación con el servidor.
+
+### Objetivos Principales:
+
+1. **Abstracción de la Fuente de Datos**: Encapsula la lógica de acceso a los datos, separándola de la lógica de negocio de la aplicación frontend.
+2. **Desacoplamiento**: Reduce la dependencia directa del frontend sobre la fuente de datos específica (como APIs de servidor), facilitando la mantenibilidad y escalabilidad.
+3. **Consistencia**: Provee un mecanismo centralizado para manejar operaciones de datos, asegurando una forma consistente de acceso y manipulación de los mismos.
+
+En última instancia el patrón repositorio se reduce a exponer una serie de funciones para realizar operaciones sobre los datos. Por lo general estas funciones estarán agrupadas en un archivo con el nombre del recurso `<nombre-del-recurso>.repository.ts` dentro de una carpeta `repositories`.
+
+Imaginemos que tenemos una aplicación en Typescript para gestionar una lista de tareas en el servidor. Nuestro objeto de dominio en la aplicación es la tarea `ITodo` que tendrá los siguientes campos:
+
+```ts
+interface ITodo {
+  id: string;
+  title: string;
+  description: string;
+  completedAt: Date;
+}
+```
+
+Nuestro repositorio será un archivo typescript `todo-repository.ts` con una serie de funciones que permiten realizar operaciones con los todos, por ejemplo:
+
+```ts
+// todo.repository.ts
+
+interface IListArgs {
+  from?: Date;
+  completedTo?: Date;
+}
+
+export function list(args: IListArgs): Promise<Array<ITodo>> {
+  // Implementación concreta
+}
+
+export function markAsCompleted(id: string): Promise<void> {
+  // Implementación concreta
+}
+
+export function create(args: ITodo): Promise<ITodo> {
+  // ...
+}
+
+export default { list, markAsCompleted, create }
+```
+
+En el ejemplo vemos dos operaciones `list` que permite obtener una lista de tareas dado un criterio de búsqueda y `markAsCompleted` que permite marcar una tarea como completada dado su `id`.
+
+De esta forma, la comunicación con el servior estará abstraida en nuestra aplicación y esta únicamente tiene que conocer la interfaz del repositorio formada por los nombres, argumentos y valores de retorno de los métodos. Pero no tiene que conocer los detalles de implementación del servidor que podría ser una API REST, GraphQL o cambiar los nombres de los campos.
+
+Por lo general es buena idea tener un [default export](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/export) que agrupe todas las funciones en un único namespace. Esto es bueno por dos razones: legibilidad y *testabilidad*.
+
+En cuanto a lebilidad, me resulta más sencillo esto: 
+
+
+```ts
+import todoRepository from '@/repositories/todo.repository.ts';
+import userRepository from '@/repositories/user.repository.ts';
+
+const todos = await todoRepository.list();
+const users = await userRepository.list();
+```
+
+Que esto:
+
+```ts
+import { listTodos } from '@/repositories/todo.repository.ts';
+// El nombre de la funcion no indica claramente el recurso.
+import { list } from '@/repositories/user.repository.ts';
+
+const todos = await listTodos();
+const users = await list(); 
+```
+
+Además, es mucho mas sencillo [añadir test dobles en el namespace por defecto](https://vitest.dev/api/vi.html#vi-spyon) que en [funciones exportadas de forma independiente](https://vitest.dev/api/vi.html#vi-mock).
+
+```ts
+import todoRepository from '@/repositories/todo.repository.ts';
+
+/**
+ * En un entorno de pruebas podemos hacer que el repositorio
+ * devuelva datos controlados de forma sencilla.
+ */
+spyOn(todoRepository, 'list').mockResolveValue([]);
+```
+
+```ts
+.mock('@/repositories/todo.repository.ts', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/repositories/todo.repository.ts')>()
+  return {
+    ...mod,
+    // replace some exports
+    list: vi.fn().mockResolveValue([]);
+  }
+})
+```
+
+
+## Patrón singleton
+
+## Patrón CQRS
+
 ## Conclusiónes
 
 En este capítulo hemos visto una definición de "patrón de diseño" y hemos enlazado a varias webs que explican los patrones clásicos. Aunque podría ser interesante hablar de más patrones en este texto, nos hemos limitado a estudiar el patrón observador, viendo su relevancia en el mundo del frontend y su relación con los principios de diseño SOLID. También hemos visto el patrón MVC y su variación MVVM, utilizados en todas las apliaciones web modernas para desacoplar la vista de los datos. En capítulos posteriores dedicaremos tiempo a profundizar en cómo se debe gestionar el estado de una aplicación web moderna. Por último invito al lector a [profundizar en los patrones de diseño](https://www.oreilly.com/library/view/head-first-design/9781492077992/) pero advirtiendo que cuando tienes un martillo nuevo todos los problemas parecen clavos. Los patrones de diseño son una herramienta más y deben intentar utilizarse cuando sea necesario y no por el simple hecho de utilizarlos. 
