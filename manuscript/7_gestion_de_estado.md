@@ -1178,7 +1178,81 @@ export default function App() {
 
 #### TODO: Condiciones de carrera
 
+Vamos a realizar unos pocos cambios en la aplicación de previsión meteorológica para que el usuario pueda ver el tiempo en diferentes ciudades. Para conseguir esto basta con guardar las coordenadas en el estado y crear 3 botones:
 
+
+```ts
+<div>
+  <button
+    onClick={() => {
+      setState((s) => ({ ...s, lat: "42.431", lon: "-8.64435" }));
+    }}
+  >
+    View Pontevedra
+  </button>
+  <button
+    onClick={() => {
+      setState((s) => ({ ...s, lat: "41.390205", lon: "2.154007" }));
+    }}
+  >
+    View Barcelona
+  </button>
+  <button
+    onClick={() => {
+      setState((s) => ({ ...s, lat: "59.911491", lon: "10.757933" }));
+    }}
+  >
+    View Oslo
+  </button>
+</div>
+```
+
+Cada vez que se haga click en un botón se cambiará la latitud o la logitud y se volverá a ejecutar el efecto para obtener la previsión meteorológica:
+
+```ts
+  const [state, setState] = useState<IState>({
+    network: "pending",
+    forecast: null,
+    lat: "42.431",
+    lon: "-8.64435",
+  });
+
+  useEffect(() => {
+    setState((s) => ({ ...s, forecast: null, network: "pending" }));
+    forecastRepository
+      .getForecast({
+        lat: state.lat,
+        lon: state.lon,
+      })
+      .then((forecast) => {
+        console.log(forecast);
+        setState((s) => ({ ...s, network: "success", forecast }));
+      })
+      .catch((err) => {
+        console.error(err);
+        setState((s) => ({ ...s, network: "error", forecast: null }));
+      });
+  }, [state.lat, state.lon]);
+```
+
+Sin embargo esta aproximación tiene un problema bastante frecuente: una [condición de carrera](https://es.wikipedia.org/wiki/Condici%C3%B3n_de_carrera)
+
+Veámoslo con un diagrama de secuencia:
+
+![secuencia](resources/img/7_gestion_de_estado/asincronia.png)
+
+El flujo es el siguiente:
+
+1. El usuario abre la aplicación y solicita el tiempo en Pontevedra.
+2. Sin que el servidor llegue a responder el usuario solicita el tiempo en Oslo.
+3. Por un cualquier motivo la respuesta de Oslo se procesa antes que la de Pontevedra.
+4. La aplicación muestra el tiempo en Oslo
+5. Posteriormente se procesa la petición de Pontevedra y le llega la respuesta al frontend.
+6. La aplicación mostrará el tiempo en Pontevedra
+
+Vemos un caso claro de condición de carrera en la que el usuario espera ver el tiempo en Oslo y sin embargo ve el tiempo en Pontevedra. Este tipo de problemas son relativamente frecuentes en las aplicaciónes que interactuan con el servidor y tenerlas en cuenta es complejo.
+
+Este problema en concreto se puede solucionar [abortando la petición inicial cuando se realice una nueva](https://developer.mozilla.org/en-US/docs/Web/API/AbortController). Realizar este proceso a mano es tedioso y propenso a errores por lo que se recomienda utilizar una librería como [Tanstack Query](https://tanstack.com/query/latest) que maneje el estado asíncrono por nosotros. [https://stackoverflow.com/questions/75696558/how-to-prevent-race-conditions-using-react-query](https://stackoverflow.com/questions/75696558/how-to-prevent-race-conditions-using-react-query).
 
 
 ### Ejemplo 6: Añadiendo autenticación y autorización
