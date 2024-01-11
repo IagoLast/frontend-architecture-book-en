@@ -1255,7 +1255,70 @@ Este problema en concreto se puede solucionar [abortando la petición inicial cu
 
 ### Ejemplo 6: Añadiendo autenticación y autorización
 
-#### TODO: Hablar de singleton + axios
+Finalmente, discutiremos otro tema importante en la gestión de estado: la autenticación. Básicamente, la autenticación en el frontend implica guardar credenciales. Estas credenciales, adjuntas a cada petición, aseguran que el usuario real es quien hace la petición, ya que solo él debería tener acceso a ellas.
+
+Por lo general, queremos que se pueda recargar la página sin necesidad de volver a iniciar sesión y es una mala idea guardar estas crendenciales públicamente en la URL por lo que únicamente nos queda el localstorage o las cookies.
+
+Cuando el usuario inicie sesión utilizando su usuario y su contraseña, o mediante [OIDC](https://es.wikipedia.org/wiki/OpenID_Connect) de alguna forma obtendrá un `token` que posteriormente deberá adjuntarse a las peticiones. 
+
+```ts
+function login(username, password) {
+  apiclient.('/login', { username, password } )
+  .then(token => {
+    sessionStorage.setItem('token', token)
+  });
+}
+```
+
+Posteriormente podremos enviar este token a nuestro cliente de la API para que automáticamente lo adjunte a nuestras peticiones:
+
+```ts
+// api-client.ts
+
+// Construimos el cliente de la API
+export const apiClient = { ... }
+// Obtenemos el token de sessionStorage
+const token = sessionStorage.getItem('token');
+apiClient.token = token;
+
+// ...
+
+// Si existe el token las peticiones estarán autenticadas.
+apiClient.getTodos()
+```
+
+Por lo general no generaremos nuestros clientes de API y utilizaremos librerias como [Axios](https://axios-http.com/es/docs/intro).
+
+Axios nos permite [crear una instancia](https://axios-http.com/es/docs/instance) (un singleton) con el que centralizar las llamadas al backend:
+
+```ts
+const client = axios.create({
+  baseURL: 'https://some-domain.com/api/',
+  timeout: 1000,
+  headers: {
+    'Content-Type': `application/json`
+  }
+});
+```
+
+Como por lo general no conoceremos el valor del token en el momento de crear el `cliente` es frecuente que se utilicen [interceptores](https://axios-http.com/es/docs/interceptors). Los interceptores son funciones que se ejecutan cada vez que se realiza una petición y que la modifican, por ejemplo añadiendo headers de autenticación.
+
+```ts
+client.interceptors.request.use(
+	(config) => {
+		const token = localStorage.getItem('token');
+
+		if (token) {
+			config.headers['x-authorization'] = `${token}`;
+		}
+
+		return config;
+	}
+);
+```
+
+De esta forma conseguimos que en cada petición se evalua dinámicamente si el token existe y en caso afirmativo se añadirá la cabecera correspondiente.
+
 
 ## Flotación de estado
 
