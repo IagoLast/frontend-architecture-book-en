@@ -503,7 +503,7 @@ El VM también ofrece funciones que se encargan de actualizar el modelo cuando l
 
 ## Patrón repositorio
 
-El Patrón Repositorio es un patrón de diseño estructural utilizado en la programación para abstraer **la lógica que maneja el acceso a los datos del resto de la aplicación**. En el contexto de la arquitectura frontend, este patrón es una pequeña capa que actúa como un intermediario entre la lógica de la aplicación y la comunicación con el servidor.
+El [Patrón Repositorio](https://martinfowler.com/eaaCatalog/repository.html) es un patrón de diseño estructural utilizado en la programación para abstraer **la lógica que maneja el acceso a los datos del resto de la aplicación**. En el contexto de la arquitectura frontend, este patrón es una pequeña capa que actúa como un intermediario entre la lógica de la aplicación y la comunicación con el servidor.
 
 ### Objetivos Principales:
 
@@ -555,7 +555,7 @@ De esta forma, la comunicación con el servior estará abstraida en nuestra apli
 
 Por lo general es buena idea tener un [default export](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/export) que agrupe todas las funciones en un único namespace. Esto es bueno por dos razones: legibilidad y *testabilidad*.
 
-En cuanto a lebilidad, me resulta más sencillo esto: 
+En cuanto a legibilidad, me resulta más sencillo esto: 
 
 
 ```ts
@@ -602,6 +602,116 @@ spyOn(todoRepository, 'list').mockResolveValue([]);
 
 
 ## Patrón singleton
+
+El Patrón Singleton es un concepto fundamental en el mundo del desarrollo de software, especialmente valorado en la programación orientada a objetos. Su idea central es bastante sencilla: asegurar que una clase tenga solo una única instancia y proporcionar un punto de acceso global a esa instancia. En esencia, es como tener un recurso exclusivo que todos en una aplicación pueden compartir, pero que no se duplica ni se crea nuevamente.
+
+¿Por qué es importante esto? Imagina que estás construyendo un sistema complejo, como un sitio web grande o una aplicación. En este sistema, hay ciertos componentes, como una configuración global, una conexión a una base de datos o un manejador de logs, que realmente solo necesitas crear una vez. Tener múltiples instancias de estos componentes no solo es innecesario, sino que también puede causar problemas de consistencia y rendimiento. Aquí es donde el Singleton se vuelve valioso: garantiza que solo exista una instancia de un componente, accesible desde cualquier parte de la aplicación.
+
+El Singleton logra esto controlando el proceso de creación de objetos. En lugar de permitir que el código cliente genere nuevas instancias cada vez que lo necesita, el Singleton restringe la creación de objetos a una sola ocasión. Esto se realiza típicamente mediante una función especial dentro de la clase que devuelve la instancia única. Si la instancia no existe, la función la crea; si ya existe, simplemente la devuelve. De esta manera, independientemente de cuántas veces se solicite el recurso, siempre se recibe la misma instancia.
+
+Aunque el Patrón Singleton tiene sus raíces en los lenguajes orientados a objetos, como Java o C++, su aplicación en TypeScript, un lenguaje más moderno y adaptado a los paradigmas de la programación web, presenta una simplicidad notable. TypeScript, siendo un superconjunto de JavaScript, ofrece un enfoque diferente y más flexible para implementar patrones de diseño, incluyendo el Singleton.
+
+En los lenguajes orientados a objetos tradicionales, implementar el Patrón Singleton implica crear una clase con un constructor privado y un método estático que maneja la creación y el acceso a la única instancia de la clase. Este enfoque garantiza que no se puedan crear múltiples instancias, manteniendo el control centralizado sobre el acceso a la instancia única.
+
+Sin embargo, en TypeScript, el concepto de Singleton se simplifica debido a cómo el lenguaje maneja los módulos. Cada archivo en TypeScript es tratado como un módulo y se evalúa una sola vez, lo que significa que cualquier variable o instancia exportada desde un módulo es, por defecto, una instancia única. Esta característica del sistema de módulos de TypeScript reduce la necesidad de la estructura de clase tradicional para implementar un Singleton.
+
+Un ejemplo típico donde tener una instancia única es una buena idea es en el cliente de una API. En muchas aplicaciones frontend es común hacer llamadas al servidor reutilizando una serie de cabeceras autenticación, content type:
+
+```ts
+function listTodos(token: string) {
+  fetch('https://example.com/api/todos', {
+    method: 'GET', 
+    headers: {
+        'Content-Type': 'application/json', 
+        'Authorization': `Bearer ${token}`,
+        'Other-Header': 'header-value'
+    }
+  })
+  .then(response => response.json()) 
+  .then(data => {
+      console.log(data); 
+  })
+  .catch(error => {
+      console.error('Error:', error);
+  });
+}
+
+function getTodo(id: string, token: string) {
+  fetch(`https://example.com/api/todos/${id}`, {
+    method: 'GET', 
+    headers: {
+        'Content-Type': 'application/json', 
+        'Authorization': `Bearer ${token}`,
+        'Other-Header': 'header-value'
+    }
+  })
+  .then(response => response.json()) 
+  .then(data => {
+      console.log(data); 
+  })
+  .catch(error => {
+      console.error('Error:', error);
+  });
+}
+```
+
+En lugar de en cada petición tener que añadir todas las cabeceras ( y en especial la de autenticación), parece una buena idea tener un objeto `client` donde de alguna forma guardemos todos estos datos para no tener que reescribirlos de cada vez:
+
+```ts
+const state = {
+  token: ''
+}
+
+export const client = function(url, options) {
+  return fetch(url, {
+    ...options,
+    headers: {
+        'Content-Type': 'application/json', 
+        'Authorization': `Bearer ${state.token}`,
+        'Other-Header': 'header-value'
+        ...options.headers,
+    }
+  })
+  .then(response => response.json()) 
+}
+
+export function initClient(token: string) {
+  state.token = token;
+}
+```
+
+De esta forma en nuestra aplicación simplemente tendremos que importar el cliente, inicializarlo con los datos necesarios:
+
+```ts
+initClient('dummy_token');
+```
+y a continuación utilizarlo:
+
+```ts
+import { client } from '@/api-client';
+
+function listTodos() {
+  client('https://example.com/api/todos', { method: 'GET'})
+  .then(data => {
+      console.log(data); 
+  })
+  .catch(error => {
+      console.error('Error:', error);
+  });
+}
+
+function getTodo(id: string) {
+  client(`https://example.com/api/todos/${id}`, { method: 'GET'})
+  .then(data => {
+      console.log(data); 
+  })
+  .catch(error => {
+      console.error('Error:', error);
+  });
+}
+```
+
+De esta forma client abstrae al repositorio de todos de toda la lógica relacionada con los headers o la autenticación. De hecho, si el token caduca, simplemente tenemos que manejar su renovación en un único lugar y al tratarse de una única instancia, todos los repositorios estarán actualizados.
 
 ## Patrón CQRS
 
