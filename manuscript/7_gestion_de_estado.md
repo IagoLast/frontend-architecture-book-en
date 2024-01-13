@@ -1419,10 +1419,7 @@ Como regla general, **debemos ubicar el estado lo más abajo posible del árbol 
 Vamos a ilustrar esto con un ejemplo: un validador de contraseñas.
 
 ```ts
-import { useState } from "react";
-
 export default function ValidadorDeContraseñas() {
-
   return (
     <main>
       <h1>Validador de contraseñas</h1>
@@ -1432,7 +1429,11 @@ export default function ValidadorDeContraseñas() {
     </main>
   );
 }
+```
 
+En este ejemplo, tenemos un componente padre llamado `ValidadorDeContraseñas`, que contiene un componente hijo llamado `PasswordInput`:
+
+```ts
 function PasswordInput() {
   const [state, setState] = useState({
     password: "",
@@ -1465,15 +1466,13 @@ function PasswordInput() {
 }
 ```
 
-En este ejemplo, tenemos un componente padre llamado `ValidadorDeContraseñas`, que contiene un componente hijo llamado `PasswordInput`.
+
 
 El componente `PasswordInput` es un componente no controlado que posee su propio estado. Dicho estado incluye dos propiedades: una para representar la contraseña en sí misma y otra para controlar si esta debe ser visible para el usuario o no.
 
 Cada vez que el usuario modifica la contraseña, se activa el callback `onChange` del elemento `input`, lo cual provoca un proceso de renderizado del componente con la nueva contraseña. Del mismo modo, cuando el usuario hace clic en el botón para mostrar/ocultar la contraseña, se ejecuta el callback `onClick` del botón, lo que desencadena otro proceso de renderizado del componente con la contraseña visible u oculta.
 
-Ahora, imaginemos que deseamos presentar un mensaje al usuario que indique los requisitos necesarios para que la contraseña sea considerada segura.
-
-Esta funcionalidad se implementará en un componente independiente llamado `PasswordErrors`, el cual se encargará de mostrar los errores asociados con la contraseña. Dicho componente recibirá la contraseña como una propiedad y proporcionará un mensaje de error si la contraseña no cumple con los requisitos establecidos. Por simplicidad, el único requisito que se considerará es que la contraseña debe contener al menos 8 caracteres.
+Ahora, imaginemos que deseamos presentar un mensaje al usuario que indique los requisitos necesarios para que la contraseña sea considerada segura. Esta funcionalidad se implementará en un componente independiente llamado `PasswordErrors`, el cual se encargará de mostrar los errores asociados con la contraseña. Dicho componente recibirá la contraseña y proporcionará un mensaje de error si la contraseña no cumple con los requisitos establecidos. Por simplicidad, el único requisito que se considerará es que la contraseña debe contener al menos 8 caracteres.
 
 ```ts
 interface IPasswordErrorProps {
@@ -1532,6 +1531,8 @@ export default function ValidadorDeContraseñas() {
 ```
 
 El componente padre tendrá un estado reactivo donde almacenará la contraseña. El valor de la contraseña se transmite a los componentes hijos a través de propiedades. Por su parte el componente `PasswordInput` tendrá dos nuevos atributos: `password` y `onChange`.
+
+{pagebreak}
 
 El componente mantiene un estado reactivo propio para saber si la contraseña es visible o no.
 
