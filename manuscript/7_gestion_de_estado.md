@@ -986,11 +986,11 @@ Tradicionalmente en la URL simplemente indicamos la *página* en la que se encue
 
 Un ejemplo de deep linking donde gran parte del estado de la aplicación se refleja en la URL es Google Maps. Google maps almacena muchísima información en la URL, la latitud, la longitud, el zoom, o incluso un identificador de un restaurante concreto.
 
-Por ejemplo si buscamos restaurantes cerca de `pontevedra` https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z](https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z
+Por ejemplo si buscamos restaurantes cerca de `pontevedra` tendremos la siguiente URL:
 
-Si hago click en uno de ellos, hago click en la primera reseña y expando la primera foto de la misma la url cambia a https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm
+https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z
 
-Si alguien abre esa URL debería ver exáctamente la misma foto de una pizza que yo estoy viendo.
+Si hago click en uno de ellos, hago click en la primera reseña y expando la primera foto de la misma la url cambia a [esta](https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm) y si alguien la abre debería ver exáctamente la misma foto de una pizza que yo estoy viendo.
 
 #### Entonces, ¿debemos persistir todo el estado en la URL?
 
@@ -1086,6 +1086,8 @@ Tenemos por tanto, que reflejar estos 3 estados en nuestra aplicación. Dado que
 
 En función de este `networkStatus` mostraremos la aplicación en un estado diferente:
 
+{pagebreak}
+
 ```ts
 import { useState } from "react";
 
@@ -1115,10 +1117,11 @@ export default function App() {
   );
 }
 ```
-{pagebreak}
+
 
 A continuación tendremos que ejecutar la función `getForecast` cada vez que el componente se renderize, para ello en React se utilizará [la función `useEffect`](https://es.react.dev/reference/react/useEffect) o en Vue [el hook onMounted](https://vuejs.org/api/composition-api-lifecycle.html#onmounted).
 
+{pagebreak}
 
 ```ts
 import { useState, useEffect } from "react";
@@ -1176,7 +1179,7 @@ export default function App() {
 }
 ```
 
-#### TODO: Condiciones de carrera
+#### Condiciones de carrera
 
 Vamos a realizar unos pocos cambios en la aplicación de previsión meteorológica para que el usuario pueda ver el tiempo en diferentes ciudades. Para conseguir esto basta con guardar las coordenadas en el estado y crear 3 botones:
 
@@ -1329,21 +1332,21 @@ Hasta este punto, hemos explorado diversas formas de persistir el estado:
 - La URL
 - Almacenamiento en el navegador
 
-Entre todas estas alternativas, la URL y las variables de navegador actúan como variables globales accesibles para todos los componentes.
+Entre todas estas alternativas, la URL y las variables de navegador actúan como variables globales, es decir, su valor es accesible desde cualquier punto de la aplicación.
 
-Es importante recordar que React no reacciona a cambios en estas variables globales y que solamente el estado reactivo (creado mediante `useState`) provocará un nuevo renderizado de los componentes al cambiar. En los ejemplos anteriores, solo hemos utilizado unos pocos componentes, lo que hace que sea relativamente sencillo entender cómo se comunica el estado entre ellos. No obstante, en una aplicación real, habrá numerosos componentes, lo que complicará la gestión y la comunicación del estado, convirtiéndola en una tarea compleja.
+Recordemos que los frameworks no reaccionan a cambios en estas variables globales y que solamente el estado reactivo (creado mediante `useState` o `reactive`) provocará un nuevo renderizado de los componentes al cambiar su valor. En los ejemplos anteriores, solo hemos utilizado unos pocos componentes, lo que hace que sea relativamente sencillo entender cómo se comunica el estado entre ellos. No obstante, en una aplicación real, habrá numerosos componentes, lo que complicará la gestión y la comunicación del estado, convirtiéndola en una tarea compleja. A lo largo del tiempo se han propuesto diversas soluciones como [Redux](https://es.redux.js.org/) o [Pinia](https://pinia.vuejs.org/) y más recientemente [XState](https://stately.ai/docs/xstate).
 
-A lo largo del tiempo se han propuesto diversas soluciones, siendo Redux la más conocida aunque, en mi opinión, en lugar de simplificar, tiende a complicar las cosas.
+Personalmente, creo que utilizar el estado reactivo local de los componentes de forma adecuada es suficiente en la gran mayoría de las aplicaciones. En esta sección, exploraremos cómo llevar a cabo una gestión adecuada del estado utilizando una técnica conocida como **flotación del estado**.
 
-En esta sección, exploraremos cómo llevar a cabo una gestión adecuada del estado utilizando únicamente los contextos de React y una técnica conocida como **flotación del estado**.
+### Flujo de datos unidireccional
 
-### One way data flow
+Antes de adentrarnos en detalles, es importante comprender un concepto fundamental cuando hablamos de aplicaciones frontend, conocido como el *flujo de datos unidireccional*, conocido en inglés como *"One-way data flow"*. Esta técnica, ampliamente utilizada en la programación reactiva funcional, implica **que los datos tienen un único camino para ser transferidos a otras partes de la aplicación**. En esencia, los **componentes hijos no pueden actualizar directamente los datos provenientes de su componente padre. Los componentes hijos solamente tienen la capacidad de notificar al componente padre que ha ocurrido un evento, y es el componente padre quien debe actualizar el estado en respuesta a esta notificación.** Como resultado de esta actualización, se desencadenará un nuevo proceso de renderizado en los componentes hijos, reflejando así el nuevo estado.
 
-Antes de adentrarnos en detalles, es importante comprender un concepto fundamental cuando hablamos de aplicaciones frontend, conocido como el *flujo de datos unidireccional*, también referido como *"One-way data flow"*. Esta técnica, ampliamente utilizada en la programación reactiva funcional, implica que los datos tienen un único camino para ser transferidos a otras partes de la aplicación. En esencia, esto significa que los **componentes hijos no pueden actualizar directamente los datos provenientes de su componente padre. Los componentes hijos solamente tienen la capacidad de notificar al componente padre que ha ocurrido un evento, y es el componente padre quien debe actualizar el estado en respuesta a esta notificación.** Como resultado de esta actualización, se desencadenará un nuevo proceso de renderizado en los componentes hijos, reflejando así el nuevo estado.
+![](resources/img/7_gestion_de_estado/one_way_data_flow.png)
 
-El flujo de datos unidireccional es un principio fundamental presente en varios de los principales frameworks modernos, como React, Angular y Vue.js y como programadores debemos tenerlo presente en todo momento.
+El flujo de datos unidireccional es un principio fundamental presente en varios de los principales frameworks modernos y como programadores debemos tenerlo presente en todo momento.
 
-En React, los datos que fluyen desde un componente padre a sus componentes hijos se denominan "props" (propiedades), y debido a su diseño, React no admite el enlace de datos bidireccional. En otras palabras, los componentes hijos no pueden actualizar directamente el estado de su componente padre. Esta limitación asegura una arquitectura predecible en cuanto al flujo de datos. En React, el flujo de datos tiene la siguiente forma:
+Los datos que fluyen desde un componente padre a sus componentes hijos se denominan "props" (propiedades) o atributos y por lo general los componentes hijos no pueden alterar su valor. En otras palabras, los componentes hijos no pueden actualizar directamente el estado de su componente padre y deben utilizar eventos o `callbacks`. Esta limitación asegura una arquitectura predecible en cuanto al flujo de datos que la siguiente forma:
 
 1. El componente padre mantiene un estado y lo comparte entre sus diversos hijos a traves de propiedades.
 2. El componente padre proporciona *"callbacks"* a los hijos a través de las propiedades.
@@ -1353,11 +1356,10 @@ En React, los datos que fluyen desde un componente padre a sus componentes hijos
 6. React detecta los cambios en el estado y actualiza los componentes correspondientes.
 7. Los componentes hijos reciben el nuevo estado y se actualizan en consecuencia.
 
+
 ```ts
 function Parent() {
-  const [state, setState] = useState({
-    count: 0,
-  });
+  const [state, setState] = useState({ count: 0 });
 
   /**
    * Callback que se ejecuta cuando el hijo notifica un click
@@ -1366,21 +1368,53 @@ function Parent() {
     setState((s) => ({ ...s, count: s.count + 1 }));
   }
   /**
-   * El padre (App) inyecta al hijo el valor del contador (count) y el callback (handleClick)
-   *
-   * Es impotante entender que el hijo no modifica directamente el estado del padre sino que dispara el
-   * evento onClick que a su vez ejecuta el callback handleClick que se encarga de actualizar el estado en el padre.
-   *
+   * El padre (App) inyecta al hijo:
+   * - El valor del contador (count) 
+   * - El callback (handleClick)
    */
   return <Child onClick={handleClick} count={state.count} />;
 }
 ```
 
+En este ejemplo el componente hijo `<Child/>` no modifica directamente el estado del padre. Dispara el evento `onClick` que a su vez ejecuta el callback `handleClick` que se encarga de actualizar el estado en el padre.
+
+Esto se ve mejor en Vue donde en lugar de pasar el estado `state` al hijo y que este lo modifique en cada click...
+
+```ts
+import Child from "./components/Child.vue";
+import { reactive } from "vue";
+
+const state = reactive({ count: 0 });
+
+function handleClick() {
+  state.count = state.count + 1;
+}
+</script>
+```
+
+...le añadimos un eventListener `@click` leido *on click* que ejecutará la función `handleClick` cada vez que el hijo emita un evento click.
+
+```html
+<template>
+  <div class="App">
+    <Child @click="handleClick" :count="state.count" />
+  </div>
+</template>
+```
+
+El flujo de datos unidireccional, ofrece múltiples ventajas que facilitan el desarrollo y mantenimiento de aplicaciones. A continuación, se destacan algunas de las más significativas:
+
+- **Facilidad de Depuración:** Al saber exactamente de dónde vienen los datos y hacia dónde van, los desarrolladores podemos detectar 
+- **Control y claridad:** Al fluir los datos en una sola dirección, se reduce significativamente la probabilidad de errores relacionados con el manejo de estados. La unidireccionalidad proporciona una estructura clara y predecible, lo que facilita la comprensión del flujo de datos en la aplicación.
+- **Eficiencia:** Dado que las bibliotecas utilizadas están diseñadas teniendo en cuenta las características del flujo unidireccional, se evita el desperdicio de recursos. Además la gestión eficiente del estado y el flujo de datos contribuye a un mejor rendimiento de la aplicación, especialmente en escenarios de gran escala.
+
+En conclusión, el flujo de datos unidireccional reduce la carga cognitiva que tienen que soportar los desarrolladores a la hora de razonar sobre una aplicación. Como contrapartida, nos restringe a la hora de comunicar datos entre componentes hermanos o componentes que no mantienen una relación directa de descendencia, como aquellos en diferentes ramas del árbol de componentes.
+
 ### Flotando el estado
 
-Ahora que comprendemos los tipos de estados disponibles y cómo funciona el flujo de datos unidireccional, podemos establecer una pauta para compartir el estado entre los diversos componentes de una aplicación de gran envergadura.
+Ahora que comprendemos los tipos de estados disponibles y cómo funciona el flujo de datos unidireccional, podemos establecer una regla para compartir el estado entre los diversos componentes de una aplicación de gran envergadura.
 
-Como regla general, **debemos ubicar el estado lo más cerca posible del componente que lo utiliza dentro del árbol de componentes**. Esto significa que el estado debe residir tan abajo y cercano al componente que lo requiere como sea posible. Solo en casos donde necesitemos compartir ese estado entre dos o más componentes, debemos "flotar" dicho estado hacia el componente padre de todos ellos.
+Como regla general, **debemos ubicar el estado lo más abajo posible del árbol de componentes**. Esto significa que el estado debe residir tan abajo y cercano al componente que lo requiere como sea posible. Y únicamente en casos donde necesitemos compartir ese estado entre dos o más componentes, debemos "flotar" dicho estado hacia el componente padre de todos ellos.
 
 Vamos a ilustrar esto con un ejemplo: un validador de contraseñas.
 
@@ -1388,9 +1422,6 @@ Vamos a ilustrar esto con un ejemplo: un validador de contraseñas.
 import { useState } from "react";
 
 export default function ValidadorDeContraseñas() {
-  const [state, setState] = useState({
-    password: "",
-  });
 
   return (
     <main>
@@ -1465,7 +1496,7 @@ export default function ValidadorDeContraseñas() {
     <main>
       <h1>Validador de contraseñas</h1>
       <PasswordInput />
-      <PasswordErrors password="????" />
+      <PasswordErrors />
     </main>
   );
 }
@@ -1473,9 +1504,9 @@ export default function ValidadorDeContraseñas() {
 
 En esta situación, nos encontramos por primera vez con la necesidad de compartir un fragmento de estado. Debemos comunicar la contraseña ingresada en `PasswordInput` al componente `PasswordErrors`, de modo que este pueda mostrar el mensaje de error correspondiente.
 
-La técnica más sencilla para lograr esto se conoce como **flotar el estado**. Flotar el estado implica trasladar el fragmento de estado que deseamos compartir al ancestro común más cercano de los componentes que lo necesitan. En este caso, el ancestro común más cercano de `PasswordInput` y `PasswordErrors` es `ValidadorDeContraseñas`.
+La técnica más sencilla para lograr esto se conoce como **flotar el estado** e implica trasladar el fragmento de estado que deseamos compartir al ancestro común más cercano de los componentes que lo necesitan. En este caso, el ancestro común más cercano de `PasswordInput` y `PasswordErrors` es el propio `ValidadorDeContraseñas`.
 
-En consecuencia, el estado que deseamos compartir es la contraseña en sí. Dado que la contraseña se encuentra en el componente `PasswordInput`, debemos trasladar este estado al componente `ValidadorDeContraseñas`.
+El fragmento estado que deseamos compartir es la contraseña en sí. Dado que la contraseña se encuentra en el componente `PasswordInput`, debemos trasladarlo componente `ValidadorDeContraseñas`:
 
 ```ts
 export default function ValidadorDeContraseñas() {
@@ -1500,20 +1531,18 @@ export default function ValidadorDeContraseñas() {
 }
 ```
 
+El componente padre tendrá un estado reactivo donde almacenará la contraseña. El valor de la contraseña se transmite a los componentes hijos a través de propiedades. Por su parte el componente `PasswordInput` tendrá dos nuevos atributos: `password` y `onChange`.
+
+El componente mantiene un estado reactivo propio para saber si la contraseña es visible o no.
+
+
 ```ts
 interface IPasswordInputProps {
   password: string;
   onChange: (password: string) => void;
 }
 
-/**
- * PasswordInput pasa a ser un componente controlado.
- *
- * El valor de la contraseña se pasa por propiedad y recibe un callback
- * para notificar que el usuario ha cambiado el valor del input.
- *
- * El componente mantiene un estado propio para saber si la contraseña es visible o no.
- */
+
 function PasswordInput(props: IPasswordInputProps) {
   const [state, setState] = useState({
     isPasswordVisible: false,
@@ -1543,13 +1572,13 @@ function PasswordInput(props: IPasswordInputProps) {
 }
 ```
 
+El componente `PasswordErrors` simplemente recibe el valor de la contraseña como parámetro y renderizará los errores en caso de que existan.
+
 ```ts
 interface IPasswordErrorProps {
   password: string;
 }
-/**
- * El componente PasswordErrors recibe la contraseña por propiedad y renderiza los errores.
- */
+
 function PasswordErrors(props: IPasswordErrorProps) {
   if (props.password.length >= 8) {
     return null;
@@ -1557,6 +1586,8 @@ function PasswordErrors(props: IPasswordErrorProps) {
   return <p>La contraseña debe tener al menos 8 caracteres</p>;
 }
 ```
+
+Como suele ser habitual en las buenas soluciones flotar el estado parece una técnica increiblemente sencilla pero la realidad es que funciona sin problemas en aplicaciones mucho más grandes que este ejemplo y las normas de aplicación son exáctamente las mismas.
 
 #### Context API
 
@@ -1627,10 +1658,3 @@ Sin embargo, en mi experiencia personal, no representa un problema pasar diversa
 
 ## Conclusión
 
-En este capítulo, hemos reflexionado acerca del concepto de estado en una aplicación web. Hemos examinado cómo se define el estado y hemos notado que el frontend puede ser considerado como una función que transforma este estado en una interfaz gráfica de forma determinista.
-
-Además, hemos observado que el estado puede ser persistido de diversas formas, cada una con sus propias ventajas e inconvenientes. También hemos notado que frameworks como React implementan algún sistema que les permite volver a renderizar la vista cuando ciertas variables cambian.
-
-Hemos explorado cómo React nos brinda una API para establecer estados locales mediante `useState`, y hemos examinado las distintas opciones disponibles para persistir el estado de nuestra aplicación: variables locales, estado reactivo, contexto y variables globales del navegador.
-
-Finalmente, hemos aprendido cómo gestionar el estado en React de manera efectiva para compartirlo entre componentes. Hemos visto cómo, a través de la Context API y flotando el estado, es posible crear una aplicación con numerosos componentes y una arquitectura predecible, sin la necesidad de herramientas como Redux.

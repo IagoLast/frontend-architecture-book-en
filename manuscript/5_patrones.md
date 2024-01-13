@@ -715,6 +715,8 @@ De esta forma client abstrae al repositorio de todos de toda la lógica relacion
 
 ## Patrón CQRS
 
+https://martinfowler.com/bliki/CQRS.html
+
 ## Conclusiónes
 
 En este capítulo hemos visto una definición de "patrón de diseño" y hemos enlazado a varias webs que explican los patrones clásicos. Aunque podría ser interesante hablar de más patrones en este texto, nos hemos limitado a estudiar el patrón observador, viendo su relevancia en el mundo del frontend y su relación con los principios de diseño SOLID. También hemos visto el patrón MVC y su variación MVVM, utilizados en todas las apliaciones web modernas para desacoplar la vista de los datos. En capítulos posteriores dedicaremos tiempo a profundizar en cómo se debe gestionar el estado de una aplicación web moderna. Por último invito al lector a [profundizar en los patrones de diseño](https://www.oreilly.com/library/view/head-first-design/9781492077992/) pero advirtiendo que cuando tienes un martillo nuevo todos los problemas parecen clavos. Los patrones de diseño son una herramienta más y deben intentar utilizarse cuando sea necesario y no por el simple hecho de utilizarlos. 
