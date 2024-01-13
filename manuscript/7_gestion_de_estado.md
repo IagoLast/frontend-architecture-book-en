@@ -1342,7 +1342,7 @@ Personalmente, creo que utilizar el estado reactivo local de los componentes de 
 
 Antes de adentrarnos en detalles, es importante comprender un concepto fundamental cuando hablamos de aplicaciones frontend, conocido como el *flujo de datos unidireccional*, conocido en inglés como *"One-way data flow"*. Esta técnica, ampliamente utilizada en la programación reactiva funcional, implica **que los datos tienen un único camino para ser transferidos a otras partes de la aplicación**. En esencia, los **componentes hijos no pueden actualizar directamente los datos provenientes de su componente padre. Los componentes hijos solamente tienen la capacidad de notificar al componente padre que ha ocurrido un evento, y es el componente padre quien debe actualizar el estado en respuesta a esta notificación.** Como resultado de esta actualización, se desencadenará un nuevo proceso de renderizado en los componentes hijos, reflejando así el nuevo estado.
 
-![](resources/img/7_gestion_de_estado/one_way_data_flow.png)
+![Flujo de datos unidireccional](resources/img/7_gestion_de_estado/one_way_data_flow.png)
 
 El flujo de datos unidireccional es un principio fundamental presente en varios de los principales frameworks modernos y como programadores debemos tenerlo presente en todo momento.
 
