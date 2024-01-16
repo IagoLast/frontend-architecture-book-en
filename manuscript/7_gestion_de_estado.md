@@ -1353,7 +1353,7 @@ Los datos que fluyen desde un componente padre a sus componentes hijos se denomi
 3. Estos *callbacks* son funciones que los hijos pueden ejecutar cuando ocurren eventos específicos.
 4. Los componentes hijos pueden ejecutar las funciones suministradas por el padre.
 5. Al ejecutarse una función, el componente padre actualiza su estado.
-6. React detecta los cambios en el estado y actualiza los componentes correspondientes.
+6. El framework detecta los cambios en el estado y actualiza los componentes correspondientes.
 7. Los componentes hijos reciben el nuevo estado y se actualizan en consecuencia.
 
 
@@ -1414,7 +1414,7 @@ En conclusión, el flujo de datos unidireccional reduce la carga cognitiva que t
 
 Ahora que comprendemos los tipos de estados disponibles y cómo funciona el flujo de datos unidireccional, podemos establecer una regla para compartir el estado entre los diversos componentes de una aplicación de gran envergadura.
 
-Como regla general, **debemos ubicar el estado lo más abajo posible del árbol de componentes**. Esto significa que el estado debe residir tan abajo y cercano al componente que lo requiere como sea posible. Y únicamente en casos donde necesitemos compartir ese estado entre dos o más componentes, debemos "flotar" dicho estado hacia el componente padre de todos ellos.
+Como regla general, **debemos ubicar el estado lo más abajo posible del árbol de componentes**. Esto significa que el estado debe residir tan abajo y cercano al componente que lo requiere como sea posible y únicamente en casos donde necesitemos compartir ese estado entre dos o más componentes, debemos "flotar" dicho estado hacia el componente padre de todos ellos.
 
 Vamos a ilustrar esto con un ejemplo: un validador de contraseñas.
 
@@ -1590,17 +1590,15 @@ function PasswordErrors(props: IPasswordErrorProps) {
 
 Como suele ser habitual en las buenas soluciones flotar el estado parece una técnica increiblemente sencilla pero la realidad es que funciona sin problemas en aplicaciones mucho más grandes que este ejemplo y las normas de aplicación son exáctamente las mismas.
 
-#### Context API
+#### Estado reactivo global
 
-En ocasiones especiales, puede ser necesario compartir un estado entre múltiples componentes dentro del árbol de componentes. En tales casos, la técnica de "flotar el estado" podría volverse tediosa, ya que el estado debería atravesar múltiples capas del árbol de componentes, compartiendo la misma variable entre todos ellos.
+En ocasiones especiales, puede ser necesario compartir un estado entre múltiples componentes dentro del árbol de componentes. En tales casos, la técnica de "flotar el estado" podría volverse tediosa, ya que en última instancia el estado debería flotarse casi hasta el componente superior del árbol de componentes, compartiendo la misma variable entre todos ellos. Un ejemplo típico es el tema de la aplicación (oscuro/claro). Imaginemos que la aplicación cuenta con miles de componentes en su árbol y cada uno de ellos debe conocer si el usuario está en el modo oscuro o claro para renderizarse correctamente. ¿Tiene sentido que todos ellos reciban obligatoriamente una propiedad llamada `theme`?
 
-Un ejemplo típico es el tema de la aplicación (oscuro/claro). Imaginemos que la aplicación cuenta con miles de componentes en su árbol y cada uno de ellos debe conocer si el usuario está en el modo oscuro o claro para renderizarse correctamente. ¿Tiene sentido que todos ellos reciban obligatoriamente una propiedad llamada `theme`?
+En principio, sí, pero esto puede resultar problemático en cuanto a mantenimiento, ya que el código podría volverse redundante y engorroso. Por esta razón, [React nos brinda una API especial llamada Context API] y [Vue ofrece la API provide/inject](https://vuejs.org/guide/components/provide-inject). Ambas APIs permtiten la creación de una suerte de *"estado global reactivo"* que puede ser consumido por cualquier componente dentro del árbol, sin necesidad de pasar el estado mediante propiedades a través de todas las capas de componentes intermedios.
 
-En principio, sí, pero esto puede resultar problemático en cuanto a mantenimiento, ya que el código podría volverse redundante y engorroso. Por esta razón, React nos brinda una API especial llamada Context API, que permite la creación de un estado global que puede ser consumido por cualquier componente dentro del árbol, sin necesidad de pasar el estado a través de todas las capas del mismo.
+La web está repleta de ejemplos sobre cómo utilizar estas APIs, por lo que no entraremos en detalles. En lugar de eso, reflexionaremos sobre algunos casos en los que su uso es apropiado y cuál es su propósito.
 
-La web está repleta de ejemplos sobre cómo utilizar esta API, por lo que no entraremos en detalles. En lugar de eso, la mencionaremos y explicaremos algunos casos en los que su uso es apropiado y cuál es su propósito.
-
-El primer caso en el que he visto el uso de la Context API es para evitar lo que se conoce como `prop drilling` (el proceso de pasar las mismas propiedades a través de los distintos elementos del árbol de componentes de una aplicación).
+El primer caso en el que he visto el uso de la Context API es para evitar lo que se conoce como [prop drilling](https://vuejs.org/guide/components/provide-inject#prop-drilling) (el proceso de pasar las mismas propiedades a través de los distintos elementos del árbol de componentes de una aplicación).
 
 Imaginemos la siguiente estructura de componentes
 
@@ -1651,11 +1649,95 @@ function Avatar(props: { initials: string }) {
 }
 ```
 
-Puede resultar tentador crear un contexto en el componente `App` que permita a cualquiera de sus descendientes acceder a estas propiedades iniciales y, de este modo, evitar el `prop drilling`.
+Puede resultar tentador crear un contexto en el componente `App` que permita a cualquiera de sus descendientes acceder a estas propiedades iniciales y, de este modo, evitar el [prop drilling](https://vuejs.org/guide/components/provide-inject#prop-drilling). No obstante, en casos en los que necesitemos valores globales que vayan a ser utilizados por numerosos componentes de la aplicación, y que generarían complicaciones si intentáramos pasarlos manualmente a través de propiedades, puede ser una alternativa trasladarlos a contextos. Sin embargo, en mi experiencia personal, no representa un problema pasar diversas propiedades a los componentes a lo largo del árbol de manera explícita. De hecho, en ocasiones incluso considero esto beneficioso, ya que permite al programador identificar rápidamente qué propiedades recibe cada componente y de dónde provienen.
 
-No obstante, en casos en los que necesitemos valores globales que vayan a ser utilizados por numerosos componentes de la aplicación, y que generarían complicaciones si intentáramos pasarlos manualmente a través de propiedades, puede ser una alternativa trasladarlos a contextos.
+## Estado derivado
 
-Sin embargo, en mi experiencia personal, no representa un problema pasar diversas propiedades a los componentes a lo largo del árbol de manera explícita. De hecho, en ocasiones incluso considero esto beneficioso, ya que permite al programador identificar rápidamente qué propiedades recibe cada componente y de dónde provienen.
+Un último concepto sobre el que que hablar en el capítulo de gestión de estado es sobre el *estado derivado*. El estado derivado es el conjunto de variables cuyo valor puede conocerse a partir de otras variables del estado. Veámoslo con un ejemplo, imaginemos de nuevo nuestra aplicación de lista de tareas. En esta aplicación queremos una pantalla donde se muestren las tareas y un texto diciendo *"Tienes N tareas pendientes"* donde N se interpolará al número de tareas pendientes.
+
+Podría ser que alguien se sienta tentado de guardar en el estado del controlador todos esos valores:
+
+```ts
+function useTodoListController() {
+  const [state] = useState({
+    tasks: [],
+    taskLength: 0,
+    taskMessage: `Tienes ${state.tasks.length} tareas pendientes`,
+  });
+
+  // El controlador expone a la vista variables y funciones
+  return {
+    tasks: state.tasks,
+    taskLength: state.taskLength,
+    taskMessage: state.taskMessage,
+  }
+}
+```
+
+Y luego utilizarlo en la vista:
+
+```ts
+function TodoListView() {
+  // La vista usa el controlador y obtiene las variables necesarias
+  const { tasks, taskLength, taskMessage } = useTodoListController();
+
+  return (
+    <main>
+      <h1>{{taskMessage}}</h1>
+    </main>
+  );
+}
+```
+
+El problema es que **no es necesario guardar todas las variables en el estado reactivo**, en este ejemplo basta con persistir la lista de tareas y tanto `taskLength` como `taskMessage` se pueden derivar a partir de el valor de `tasks`:
+
+```ts
+function useTodoListController() {
+  /**
+   * El estado reactivo contiene únicamente
+   * las variables realmente necesarias
+   */
+  const [state] = useState({
+    tasks: [],
+  });
+
+  /**
+   * El controlador expone a la vista variables y funciones
+   */
+  return {
+    tasks: state.tasks,
+    taskLength: state.tasks.length,
+    taskMessage: `Tienes ${state.tasks.length} tareas pendientes`,
+  }
+}
+```
+
+Una crítica posible es que estamos recalculando en cada renderizado los valores, afectando al rendimiento de forma negativa. En el caso concreto de [React se ofrecen APIs para evitar realizar cálculos más veces de las necesarias](https://es.react.dev/reference/react/useMemo). En Vue todo este proceso se realiza utilizando [la API de computed](https://vuejs.org/guide/essentials/computed) que de forma similar, nos sirve para exponer valores en la vista que se recalculan a partir de un *estado primario*.
+
+```ts
+import { reactive, computed } from 'vue'
+
+/**
+ * El estado reactivo contiene únicamente las tareas.
+ */
+const state = reactive({ tasks: [] })
+
+/**
+ * Las otras propiedades se calculan dinámicamente.
+ */
+const taskLength = computed(() => {
+  return state.books.length;
+})
+/**
+ * Las otras propiedades se calculan dinámicamente.
+ */
+const taskMessage = computed(() => {
+  return `Tienes ${state.tasks.length} tareas pendientes`;
+})
+```
+
+En conclusión, antes de almacenar variables en el estado reactivo, es esencial evaluar si es realmente necesario hacerlo o si, en cambio, su valor puede ser derivado de otras variables del estado. En situaciones donde se pueda calcular el valor de esta manera, la variable debe ser tratada como un estado derivado y manejarse de forma correspondiente.
+
 
 ## Conclusión
 
