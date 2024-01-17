@@ -12,7 +12,7 @@ Para intentar romper con esta tendencia, vamos a dedicar este capítulo a analiz
 
 Como hemos visto, una de las principales responsabilidades de la arquitectura de software consiste en organizar y gestionar las dependencias que existen entre los distintos componentes del software. Las dependencias, en este contexto, son conexiones y relaciones entre los diferentes elementos del sistema, sean funciones, clases, módulos o incluso sistemas externos.
 
-Si bien las dependencias son un concepto abstracto, su correcta gestión y estructuración son fundamentales para lograr un sistema robusto y de calidad. Una dependencia puede entenderse como **una relación en la que un componente requiere conocer algo sobre otro para poder funcionar correctamente**. Por ejemplo, una función puede depender de los resultados generados por otra función, una clase puede depender de otra clase para acceder a sus propiedades o métodos.
+Si bien las dependencias son un concepto abstracto, su correcta gestión y estructuración son fundamentales para lograr un sistema robusto y de calidad. Una dependencia puede entenderse como **una relación en la que un componente requiere usar otro para poder funcionar correctamente**. Por ejemplo, una función puede depender de los resultados generados por otra función, una clase puede depender de otra clase para acceder a sus propiedades o métodos.
 
 La forma en que se establecen las dependencias tiene un impacto directo en la arquitectura del sistema. Un diseño adecuado busca minimizar el acoplamiento entre los componentes, es decir, reducir la cantidad de dependencias directas entre ellos. Por otro lado, se busca fomentar la cohesión, que implica agrupar elementos relacionados para garantizar que cada componente tenga una responsabilidad clara.
 
@@ -82,7 +82,7 @@ function divide(a: number, b: number): number {
 }
 ```
 
-Sin embargo, si añadimos una función `login`que se encarga de obtener un token de inicio de sesión, el módulo `calculadora.ts` perderá cohesión porque empezaremos a tener conceptos mezclados.
+Sin embargo, si añadimos una función `login` que se encarga de obtener un token de inicio de sesión, el módulo `calculadora.ts` perderá cohesión porque empezaremos a tener conceptos mezclados.
 
 ```ts
 // calculadora.ts
@@ -106,14 +106,14 @@ function login(username: string, password: string): void {
 }
 ```
 
-Por desgracia en el propio libro reconocen que la única forma de balancear correctamente acoplamiento y cohesión es mediante la experiencia y el sentido común. En mi caso y tras haber trabajado con diferentes equipos y en diferentes proyectos, he desarrollado una serie de intuiciones que me ayudan a tomar decicisiones pero por mucho que lo intente no soy capaz de escribir una heurística objetiva.
+Por desgracia en el propio libro reconocen que la única forma de balancear correctamente acoplamiento y cohesión es mediante la experiencia y el sentido común. En mi caso, tras haber trabajado con diferentes equipos y en diferentes proyectos, he desarrollado una serie de intuiciones que me ayudan a tomar decisiones, pero por mucho que lo intente no soy capaz de escribir una heurística objetiva.
 
 En general nos interesa que nuestros módulos tengan un acoplamiento bajo y una cohesión alta. Para lo primero buscamos "módulos predecibles", es decir, módulos con un comportamiento fácil de adivinar y con unas interfaces intuitivas que no requieran demasiado esfuerzo por parte del programador. Para lo segundo buscamos "sentido común". Si un código se encarga de acceder a los datos de los usuarios en el servidor probablemente tenga sentido situarlo en `users-repository.ts` y no en `calculadora.ts`.
 
-Tambiéne es interesante separar el sistema por *capas* y no mezclar interfaz de usuario con acceso a datos.
+También es interesante separar el sistema por *capas* y no mezclar interfaz de usuario con acceso a datos.
 
 
-Acoplamiento y cohesión son conceptos relativamente abstractos y rara vez se miden de forma objetiva. Por ello, en el siguiente apartado veremos una métrica que en mi opinión, ofrece una forma efectiva para razonar sobre las dependencias existentes en un sistema.
+Acoplamiento y cohesión son conceptos relativamente abstractos y rara vez se miden de forma objetiva. Por ello, en el siguiente apartado veremos una métrica, que en mi opinión, ofrece una forma efectiva para razonar sobre las dependencias existentes en un sistema.
 
 ## *Conacimiento*
 
@@ -152,13 +152,13 @@ Con estas características podemos establecer una jerarquía en base a la fuerza
 
 ### *Conacimiento* estático
 
-El *conacimiento* estático es aquel que **se puede detectar sin ejecutar el código**, simplemente leyendo la fuente. A su vez, se distinguen diferentes formas de *conacimiento* estático que listaremos por orden de fuerza creciente.
+El *conacimiento* estático es aquel que **se puede detectar sin ejecutar el código**, simplemente leyendo el código fuente. A su vez, se distinguen diferentes formas de *conacimiento* estático que listaremos por orden de fuerza creciente.
 
 #### *Conacimiento* de nombre
 
 El *conacimiento* de nombre se produce cuando **múltiples piezas de software deben estar de acuerdo en un nombre o identificador**. Los nombres de los métodos, parámetros o las propias variables son ejemplos de esta forma de *conacimiento*. Si el nombre de un método, de una clase o de unos parámetros cambia, las piezas que lo utilizan deben cambiarse para usar el nuevo nombre. El *conacimiento* de nombre es el más débil y, por lo general, no se puede eliminar, pero se puede controlar su localidad y su grado.
 
-**Ejemplo 1: *Conacimiento* de nombre**
+**Ejemplo 1: *Conacimiento* de nombre en el mismo módulo**
 
 ```ts
 const libros = [];
@@ -171,9 +171,9 @@ La primera linea y la segunda tienen *conacimiento* de nombre porque la segunda 
 
 En este caso el *conacimiento* tiene una localidad muy cercana (se produce en dos líneas consecutivas) y un grado muy bajo (únicamente hay dos lineas involucradas) por lo que es un *conacimiento* muy débil prácticamente imposible de eliminar.
 
-**Ejemplo 2: *Conacimiento* de nombre**
+**Ejemplo 2: *Conacimiento* de nombre entre distintos módulos**
 
-En el siguiente fragmento de código vemos la definición de una clase `BookLibrary`. Esta clase tiene un método `addBook` que recibe un parámetro `book` de tipo `Book` que, suponemos, añadirá un libro a la librería.
+En el siguiente fragmento de código vemos la definición de una clase `BookLibrary`. Esta clase tiene un método `addBook` que recibe un parámetro `book` de tipo `Book` que, suponemos, añadirá un libro a la biblioteca.
 
 ```ts
 export class BookLibrary {
@@ -219,7 +219,7 @@ y el archivo `file1.ts` la utiliza para añadir un libro.
 window.bookLibrary.addBook(book1);
 ```
 
-En este caso, si tenemos typescript utilizado de forma correcta podriamos llegar a detectar errores en tiempo de compilación. Pero en caso contrario, si cambiamos el nombre de la variable `bookLibrary` o de sus métodos. Es posible que algun archivo utilice la variable global de forma incorrecta no se detecte hasta tiempo de ejecución o incluso que otro archivo sin querer sobreescriba esa variable global cambiando por completo el comportamiento del sistema.
+En este caso, si tenemos typescript utilizado de forma correcta podriamos llegar a detectar errores en tiempo de compilación. Pero en caso contrario, si cambiamos el nombre de la variable `bookLibrary` o de sus métodos, es posible que algun archivo utilice la variable global de forma incorrecta y no se detecte hasta tiempo de ejecución o incluso que otro archivo sin querer sobreescriba esa variable global cambiando por completo el comportamiento del sistema.
 
 
 #### *Conacimiento* de tipo
@@ -280,9 +280,9 @@ Este tipo de *conacimiento* es muy similar al de nombre y por lo general es dif�
 
 El *conacimiento* de significado se produce cuando **múltiples piezas deben ponerse de acuerdo en el significado de un valor concreto.**.
 
-A diferencia de los tipos o de los nombres, los errores el significado de los valores no se puede detectar de forma automática. Una variable "volumen" con un valor 1 podría ser correcta o incorrecta en función del significado que le demos a ese valor. 
+A diferencia de los tipos o de los nombres, los errores en el significado de los valores no se puede detectar de forma automática. Una variable "volumen" con un valor 1 podría ser correcta o incorrecta en función del significado que le demos a ese valor. 
 
-Si el volumen es un valor entre 1 y 100 y queremos representar el volumen mínimo, el valor 1 sería correcto. Sin embargo, si el volumen es un valor entre 0 y 1 y queremos representar el volumen máximo, el valor 1 sería incorrecto.
+Si el volumen es un valor entre 1 y 100 y queremos representar el volumen mínimo, el valor 1 sería correcto. Sin embargo, si el volumen es un valor entre 0 y 1 y queremos representar el volumen mínimo, el valor 1 sería incorrecto.
 
 
 **Ejemplo 1: Asignando números a roles**
@@ -311,7 +311,7 @@ En este ejemplo los valores primitivos `1` y `2` se están utilizando para repre
 
 Decimos por tanto que hay un *conacimiento* de significado en estos valores, dado que las diferentes piezas de nuestro software deben conocer el significado de estos valores para funcionar correctamente de forma que si cambiamos la asignación de roles y decidimos que `1` significa «lector» y `2` significa «administrador» tendremos que cambiar el código de la función `addBookToLibrary` para que siga funcionando correctamente.
 
-Este tipo de *conacimiento* es más peligroso que los anteriores porque los analizadores estáticos no pueden detectarlo. La buena noticia, es que podemos transformarlo en *conacimiento* de tipo o *conacimiento* de nombre de diferentes formas, por ejemplo transformándo los valores en constantes:
+Este tipo de *conacimiento* es más peligroso que los anteriores porque los analizadores estáticos no pueden detectarlo. La buena noticia es que podemos transformarlo en *conacimiento* de tipo o *conacimiento* de nombre de diferentes formas, por ejemplo transformándo los valores en constantes:
 
 ```ts
 import { GUEST, READER } from "constants/roles";
@@ -373,14 +373,14 @@ Cualquier pieza que utilice la función `useState` tiene que saber que el primer
 En Typescript se podría eliminar este *conacimiento* de forma sencilla devolviendo en lugar de un *array* un objeto donde el orden de los valores no importa. De esta forma transformamos el *conacimiento* de posición en *conacimiento* de nombre y tipo.
 
 ```ts
-const { state, setState } = useStateConasence("dummy_state");
+const { state, setState } = useStateConnascence("dummy_state");
 ```
 
 **Ejemplo: Argumentos de funciones**
 
-Este es un tema bastante polémico. Hay personas que argumentan que el orden de los argumentos que reciben las funciones sirven para representar la importancia de los mismos. En mi caso soy bastante radical y veo conacimiento de nombre por todas partes, por lo que cuando escribo código, en muchas ocasiones mis funciones reciben un único parámetro `args`.
+Este es un tema bastante polémico. Hay personas que argumentan que el orden de los argumentos que reciben las funciones sirven para representar la importancia de los mismos. En mi caso soy bastante radical y veo conacimiento de posición por todas partes, por lo que cuando escribo código, en muchas ocasiones mis funciones reciben un único parámetro `args`.
 
-Imaginemos una función `sendEmail` con diferntes parámetros ordenados:
+Imaginemos una función `sendEmail` con diferentes parámetros ordenados:
 
 ```ts
 function sendEmail(
@@ -449,9 +449,9 @@ Podemos decir que incluso aunque no exista una dependencia explícita entre amba
 
 **Ejemplo: Codificación y decodificación de caracteres**
 
-Otro ejemplo clásico de *conacimiento* de algoritmo es la codificación y decodificación de caracteres. Por ejemplo, a la hora de abrir un archivo en *node.js* hay que especificar la coficicación utilizando el parámetro `encoding`.
+Otro ejemplo clásico de *conacimiento* de algoritmo es la codificación y decodificación de caracteres. Por ejemplo, a la hora de abrir un archivo en *node.js* hay que especificar la codificación utilizando el parámetro `encoding`.
 
-Si un archivo se guarda en formato `A` y se decodifica utilizando otra codificación `B` es probable que nos encontremos con errores, a causa de un *conacimiento* de algoritmo entre los módulos `readFile` y `writeFile`.
+Si un archivo se guarda en formato `base64` y se decodifica utilizando otra codificación `utf8` es probable que nos encontremos con errores, a causa de un *conacimiento* de algoritmo entre los módulos `readFile` y `writeFile`.
 
 ```js
 const contents = await readFile(filePath, { encoding: "utf8" });
@@ -511,7 +511,7 @@ Sin embargo, este código presenta una pequeña condición de carrera. Nadie nos
 2. DataDisplayer lanza una petición al servidor con id:1.
 3. Inmediatamente después el componente padre vuelve a cambiar el ID a `2`.
 4. DataDisplayer lanza otra petición con id:2.
-5. Por algún motivo de red (más habitual de lo que pensamos!) la petición 2 se resuelve primero.
+5. Por algún motivo de red (¡más habitual de lo que pensamos!) la petición 2 se resuelve primero.
 6. A continuación se resuelve la petición con id:1.
 7. El componente se queda en un estado inconsistene debido a el orden de las respuestas.
 
@@ -521,7 +521,7 @@ El *conacimiento* de tiempo se produce cuando **múltiples elementos deben poner
 
 **Ejemplo: Refresh tokens**
 
-Cuando nos autenticamos contra un sistema utilizando Oauth es frecuente que obtengamos una respuesta como esta:
+Cuando nos autenticamos contra un sistema utilizando OAuth es frecuente que obtengamos una respuesta como esta:
 
 ```json
 {
@@ -545,7 +545,7 @@ client.getSomeData();
 
 **Ejemplo: Mostrar y esconder un *toast***
 
-Otro ejemplo de *conacimiento* temporal más sencillo de entender puede darse en los modales o los *toasts*. Donde tenemos que esperar un tiempo concreto antes de esconderlo para que el usuario tenga tiempo a leer su contenido.
+Otro ejemplo de *conacimiento* temporal más sencillo de entender puede darse en los modales o los *toasts*, donde tenemos que esperar un tiempo concreto antes de esconderlo para que el usuario tenga tiempo a leer su contenido.
 
 ```ts
 async function showSavedChangesToast() {
@@ -574,7 +574,7 @@ test("should sum array values", () => {
 });
 ```
 
-Obsérvese que **no hay ningún significado asociado a los números y son los valores concretos los que dan coherencia al código**. Decimos, por tanto, que existe un *conacimiento* local entre la el valor 5 de la línea 3 y los valores 1 y 4 de la línea 2. Es, por tanto, el valor exacto de cada número el que genera el *conacimiento* entre las diferentes instrucciones.
+Obsérvese que **no hay ningún significado asociado a los números y son los valores concretos los que dan coherencia al código**. Decimos, por tanto, que existe un *conacimiento* local entre el valor 5 de la línea 3 y los valores 1 y 4 de la línea 2. Es, por tanto, el valor exacto de cada número el que genera el *conacimiento* entre las diferentes instrucciones.
 
 #### *Conacimiento* de identidad
 
@@ -616,7 +616,7 @@ Decimos por tanto que existe un *conacimiento* de identidad entre `usuario1` y `
 
 ## Diagramas de dependencias
 
-Ahora que hemos visto el concepto de dependencias y tenemos una métrica formal para cuantificarlas, es una buena idea presentar una herramienta que permita representarlas gráficamente, llamada "diagrama de dependencias".
+Ahora que hemos visto el concepto de dependencias y tenemos una métrica formal para cuantificarlas, es una buena idea presentar una herramienta que permita representarlas gráficamente: el diagrama de dependencias.
 
 Los diagramas de dependencias son representaciones que muestran gráficamente las dependencias existentes entre los diferentes componentes de un sistema de software.
 
@@ -630,8 +630,6 @@ Los diagramas de dependencias son relativamente sencillos y estan formados por d
 Al utilizar diagramas de dependencias, se pueden identificar de forma rápida y visual las interdependencias entre los componentes del sistema. Esto proporciona una comprensión clara de cómo los cambios en un componente pueden afectar a otros componentes relacionados. Además, los diagramas de dependencias facilitan la identificación de componentes altamente acoplados o con dependencias excesivas, lo que puede indicar oportunidades de mejora en la arquitectura del sistema.
 
 ![Diagrama de dependencias](resources/img/1/dependencias.png)
-
-En un diagrama de dependencias, los componentes del sistema se representan como nodos o cajas, y las dependencias se muestran mediante flechas o líneas que conectan los nodos correspondientes. La dirección de la flecha indica la dirección de la dependencia. Si la flecha sale de A hacia B decimos que A necesita conocer algo de B para funcionar por lo que cambios en la pieza B resultarán en cambios potenciales en la pieza A.
 
 ## Resumen
 
