@@ -88,11 +88,12 @@ function convertirAMayusculas(array) {
 
 En estos casos, la interfaz de la función `convertirAMayusculas` sigue siendo la misma: recibir un array de strings y devolver un array con los elementos en mayúsculas. La diferencia radica en la implementación, es decir, cómo se realiza internamente la transformación de los elementos.
 
-Al mantener la interfaz constante, podemos cambiar la implementación según nuestras necesidades o preferencias, sin afectar el código que utiliza esta función. **Esto demuestra cómo una interfaz estable actúa como una barrera que permite cambios en la implementación sin afectar a otros componentes que dependen de ella.**
+Al mantener la interfaz constante, podemos cambiar la implementación según nuestras necesidades o preferencias, sin afectar el código que utiliza esta función. Esto nos puede llevar a la siguiente conclusión: **una interfaz estable actúa como una barrera que permite cambios en la implementación, sin afectar a otros componentes que dependen de ella.**
+
 
 ## Otros aspectos de una buena arquitectura
 
-La tarea de un arquitecto, según Robert C. Martin, es minimizar la cantidad de recursos (humanos) necesarios para mantener un sistema de *software*. Por lo general, la parte que consume más recursos es la organización de las dependencias, y será a la que dediquemos más tiempo en este texto. Sin embargo, existen muchos otros aspectos de una buena arquitectura que sería conveniente mencionar.
+La labor de un arquitecto, de acuerdo con Robert C. Martin, consiste en reducir al mínimo la cantidad de recursos humanos necesarios para mantener un sistema de *software*. En mi experiencia, el aspecto que más recursos consume es la gestión de dependencias, y es a esto a lo que dedicaremos más tiempo en este texto. No obstante, hay numerosos otros aspectos de una buena arquitectura que también resultaría beneficioso mencionar.
 
 ### Desarrollo.
 
@@ -105,17 +106,39 @@ Todos estos aspectos deben ser considerados por el equipo y deben optimizarse pa
 
 ### Despliegue
 
-Relacionado con lo anterior, una buena arquitectura se encarga de que el despliegue de un proyecto sea sencillo. He visto proyectos en los que hacer un despliegue a producción es tan sencillo como mezclar un commit en la rama principal, y proyectos donde una persona tiene que ejecutar scripts manualmente durante horas conectado a un servidor por SSH rezando por no equivocarse en ningún paso.
+Relacionado con los aspectos previamente mencionados, una buena arquitectura garantiza que el despliegue de un proyecto sea sencillo y eficiente. He presenciado proyectos en los que realizar un despliegue en producción es tan fácil como mezclar un commit en la rama principal. Sin embargo, también he visto casos en los que una persona debe ejecutar scripts manualmente durante horas, conectándose a un servidor a través de SSH y esperando no cometer errores en ningún paso.
+
+La efectividad de un sistema de software está intrínsecamente ligada a su capacidad de ser desplegado fácilmente. Cuanto más alto es el costo de despliegue, menos útil resulta el sistema. Por tanto, un objetivo clave de la arquitectura de software debe ser facilitar un despliegue que pueda realizarse sin esfuerzo, idealmente en un único paso.
+
+Desafortunadamente, la estrategia de despliegue rara vez se considera durante el desarrollo inicial. Esto conduce a arquitecturas que pueden facilitar el desarrollo, pero complican significativamente el despliegue. Un ejemplo clásico es el uso de una arquitectura de microservicios en las etapas iniciales. Aunque esta arquitectura puede simplificar el desarrollo gracias a límites de componente claros y interfaces estables, el despliegue puede volverse un desafío debido al gran número de microservicios y la complejidad en configurar sus conexiones e iniciación.
+
+Si los arquitectos hubieran considerado los problemas de despliegue desde el principio, podrían haber optado por menos servicios, una combinación de servicios y componentes en proceso, y métodos más integrados para gestionar las interconexiones. Por lo tanto, es esencial que la facilidad de despliegue sea una prioridad desde el inicio de cualquier proyecto de software, asegurando que la arquitectura no solo sea favorable para el desarrollo, sino también para una implementación eficiente y libre de errores.
 
 ### Operación
 
-Una buena arquitectura facilita la operación de un sistema. ¿Cuánto tiempo se tarda en encontrar un error? ¿Se sabe cuanta memoria se consume? ¿Cuantos clientes estan teniendo fallos? ¿Cuánto tiempo se tarda en corregirlo? ¿Cuánto tiempo se tarda en hacer un rollback? ¿Hay observabilidad de lo que está pasando? ¿Existen métricas de usuarios?
+Una arquitectura de software bien diseñada es esencial para una operación eficiente del sistema. Las preguntas clave que se deben considerar incluyen: ¿Cuánto tiempo se tarda en identificar y corregir un error? ¿Estamos al tanto del consumo de memoria y del número de clientes afectados por fallos? ¿Cuán ágil es el proceso para revertir cambios problemáticos? ¿Contamos con una observabilidad clara de los eventos del sistema? ¿Disponemos de métricas precisas sobre el comportamiento de los usuarios?
+
+Si bien el impacto de la arquitectura en la operación del sistema suele ser menos dramático que en el desarrollo, despliegue y mantenimiento, su importancia no debe subestimarse. A menudo, los problemas operativos se solucionan incrementando los recursos de hardware, lo que puede ser efectivo a corto plazo. Sin embargo, este enfoque puede no ser sostenible a largo plazo, especialmente considerando que el hardware, aunque más económico que el personal, sigue representando un costo.
+
+Una arquitectura de software eficaz facilita enormemente la operación del sistema, y su eficiencia se ve potenciada mediante el uso de herramientas especializadas. Herramientas como [Datadog](https://www.datadoghq.com/), [Clarity](https://clarity.microsoft.com/) y [Sentry](https://sentry.io/) son interesantes para proporcionar una visión clara de lo que está sucediendo dentro del sistema. Estas plataformas permiten monitorear el rendimiento en tiempo real, rastrear errores y comprender la interacción del usuario, ofreciendo una información que ayude a la toma de decisiones operativas. Además, sistemas de gestión de tickets como [Jira](https://www.atlassian.com/software/jira) son interesantes para identificar y gestionar eficientemente los problemas reportados por los clientes. Estas herramientas no solo ayudan a diagnosticar y resolver problemas rápidamente, sino que también facilitan la comunicación entre los equipos de desarrollo y operaciones, mejorando la agilidad y eficiencia del proceso de mantenimiento y operación del sistema. En conjunto, estas herramientas transforman la arquitectura de un sistema en una entidad más dinámica y receptiva, ajustándose continuamente a las necesidades operativas y mejorando la experiencia general del usuario.
+
+### Mantenimiento
+
+De todos los elementos que conforman un sistema de software, [el mantenimiento suele ser el más costoso](https://www.oreilly.com/library/view/97-things-every/9780596805425/ch34.html). Esta realidad se manifiesta en la constante adición de nuevas funcionalidades y en la inevitable secuencia de defectos y correcciones, los cuales consumen una cantidad significativa de recursos humanos. El costo principal del mantenimiento radica en la exploración y el riesgo. La exploración implica el desafío de investigar dentro del software existente para determinar el lugar y la estrategia más adecuados para añadir una nueva característica o reparar un defecto. Al realizar estos cambios, siempre existe la probabilidad de generar defectos involuntarios, incrementando así el costo asociado al riesgo.
+
+Una arquitectura bien planificada puede mitigar enormemente estos costos. Al dividir el sistema en componentes y aislar estos componentes a través de interfaces estables, es posible clarificar las rutas para futuras funcionalidades y reducir significativamente el riesgo de fallos inadvertidos. Por lo tanto, el mantenimiento no es solo una fase más del ciclo de vida del software, sino un aspecto crítico que debe considerarse desde el inicio de la arquitectura de cualquier sistema de software.
 
 ### Mantener opciones abiertas
 
-Por último, una buena arquitectura mantiene todas las posibles opciones abiertas tanto tiempo como sea posible. Algunas decisiones, por ejemplo, el framework que se va a utilizar, son difíciles de cambiar una vez que se han tomado (por ejemplo, migrar un proyecto de React a Vue); sin embargo, una buena arquitectura puede facilitar el cambio de ciertas decisiones en el futuro.
+Una arquitectura de software eficaz se caracteriza por mantener abiertas todas las opciones posibles durante el mayor tiempo posible. Este enfoque se alinea con el principio de []"Last Responsible Moment" del movimiento Lean](https://www.oreilly.com/library/view/software-architects-handbook/9781788624060/a844b94f-be9e-456d-8ef0-cd9b46b41c33.xhtml#:~:text=The%20last%20responsible%20moment%20(LRM,the%20cost%20of%20making%20it.), que aboga por retrasar las decisiones hasta el momento más oportuno, cuando se dispone de la máxima información posible enfatizando la importancia de la flexibilidad en el diseño del software para adaptarse a cambios futuros.
 
-Por ejemplo, un sistema de analíticas (podríamos usar Google Analytics o Heap.io) puede abstraerse dentro de una interfaz `analytics` que nos permita cambiar de proveedor (implementación concreta) en el futuro sin mayor dificultad.
+En la práctica, esto significa que algunas decisiones, como la elección de un framework específico, deben ser abordadas con cautela, ya que son difíciles de cambiar una vez implementadas. Por ejemplo, migrar un proyecto de React a Vue puede resultar complejo. Sin embargo, una arquitectura bien diseñada facilita la modificación de ciertas decisiones en el futuro.
+
+Tomemos, por ejemplo, un sistema de análisis: la elección entre Google Analytics y Heap.io podría abstraerse dentro de una interfaz analytics. Esto permite un cambio en el proveedor (implementación concreta) en el futuro sin mayores complicaciones. Este enfoque de diseño mantiene abiertas las opciones y permite una mayor agilidad y adaptabilidad.
+
+Al priorizar la política (reglas y procedimientos del negocio) sobre los detalles técnicos (como dispositivos de IO, bases de datos, servidores y protocolos de comunicación), la arquitectura del software se vuelve más resistente a los cambios en estos últimos. La clave está en reconocer que los detalles son facilitadores necesarios, pero no deben influir ni limitar la política central del sistema. De esta manera, se pueden posponer las decisiones sobre detalles específicos, como la persistencia de datos o el proveedor de autenticación, hasta que sea absolutamente necesario hacerlas, maximizando así la flexibilidad y la capacidad de respuesta del software a las necesidades cambiantes.
+
+Un buen arquitecto maximiza el número de decisiones no tomadas, manteniendo la arquitectura abierta a cambios y adaptaciones futuras. Esto no solo facilita el desarrollo inicial, sino que también asegura una mayor longevidad y relevancia del software en un entorno tecnológico en constante evolución.
 
 ## Resumen
 
