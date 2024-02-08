@@ -2,9 +2,9 @@
 
 A lo largo de la historia de la informática, se han propuesto innumerables principios y patrones para ayudarnos a ordenar las dependencias y, en definitiva, mejorar la arquitectura de un sistema. Por diferentes motivos, la mayoría de esta literatura ha estado casi siempre orientada exclusivamente al *backend*; sin embargo, muchos de esos conceptos pueden considerarse "universales" y pueden utilizarse como punto de partida para proponer diferentes soluciones adaptadas al mundo del *frontend*.
 
-«Arquitectura limpia» es el término utilizado para describir una forma de estructurar el *software* descrita en el [libro homónimo escrito por Robert C Martin](https://www.amazon.com/Clean-Architecture-Craftsmans-Software-Structure/dp/0134494164). Este tipo de arquitecturas ha sentado las bases para muchas otras, pero sus principios básicos se conservan en todas ellas.
+«Arquitectura limpia» es el término utilizado para describir una forma de estructurar el *software* mostrada en el [libro homónimo escrito por Robert C Martin](https://www.amazon.com/Clean-Architecture-Craftsmans-Software-Structure/dp/0134494164). Este tipo de arquitecturas ha sentado las bases para muchas otras, pero sus principios básicos se conservan en todas ellas.
 
-A mi entender, la idea fundamental detrás de las arquitecturas limpias consiste en separar claramente *"el código de nuestras aplicaciones que da dinero"* tambien llamado **lógica de negocio** del resto código necesario para que las aplicaciones funcionen.
+A mi entender, la idea fundamental detrás de las arquitecturas limpias consiste en separar claramente *"el código de nuestras aplicaciones que da dinero"*, tambien llamado **lógica de negocio**, del resto código necesario para que las aplicaciones funcionen.
 
 Veámoslo con un ejemplo que creo que todo el mundo entenderá: "las hipotecas bancarias". A grandes rasgos, podemos decir que los bancos ofrecen préstamos a un determinado tipo de interés durante un número de años y obtienen un beneficio de esto. Dentro del argot bancario, se definen una serie de *"entidades"* como *Préstamo*, *Tipo de interés* o *Cliente* que todo banquero conoce y maneja a diario.
 
@@ -24,7 +24,7 @@ Uno de los grandes éxitos de las arquitecturas limpias es que separan clarament
 
 ## La regla de la dependencia
 
-Uno de los conceptos fundamentales de las arquitecturas limpias es **que la dependencia fluye desde fuera hacia dentro.** En la parte inferior se encuentran las entidades. Las entidades no saben nada de las reglas de negocio pero las reglas de negocio si que conocen las entidades. A su vez las reglas de negocio no saben nada de los detalles de implementación. Bajo este enfoque, la forma en la que se guarda la información es un detalle, la interfaz de usuario es un detalle y las comunicaciones con otros sistemas son considerados detalles. A continuación veremos con más detalle cada una de estas capas.
+Uno de los conceptos fundamentales de las arquitecturas limpias es **que la dependencia fluye desde fuera hacia dentro.** En la parte interior se encuentran las entidades. Las entidades no saben nada de las reglas de negocio pero las reglas de negocio si que conocen las entidades. A su vez las reglas de negocio no saben nada de los detalles de implementación. Bajo este enfoque, la forma en la que se guarda la información es un detalle, la interfaz de usuario es un detalle y las comunicaciones con otros sistemas son considerados detalles. A continuación veremos en más profundidad cada una de estas capas.
 
 {width: "40%"}
 ![El flujo de las dependencias en las arquitecturas limpias.](resources/img//2_arquitectura/arquitectura_limpia.png)
@@ -41,7 +41,7 @@ Por lo general las entidades presentan las siguientes características:
    1. El framework: El framework elegido para desarrollar una aplicación se considera un un detalle de implementación por lo que las entidades no deben depender de él ni conocerlo de ninguna manera.
    2. La UI: De forma similar, la interfaz de usuario elegida para mostrar las entidades es un detalle de implementación. Las entidades no deben saber si se muestran en una página con texto verde en mayúsculas o en un canvas con gráficos 3D.
    3. La persistencia: Las entidades no deben saber cómo se almacenan y recuperan. Nuestra aplicación puede utilizar una API REST, GraphQL o RPC. En cualquier caso, las entidades no deben conocer los detalles de implementación de la persistencia.
-3. **Resistencia al Cambio:** Las entidades son menos susceptibles a cambios en comparación con otras capas de la aplicación. Una librería de validación de formularios o de analíticas puede cambiar cada cierto tiempo pero el concepto `Usuario` se mantendrá estable.
+3. **Resistencia al Cambio:** Las entidades son menos susceptibles a cambios en comparación con otras capas de la aplicación. Una librería de validación de formularios o de analíticas puede cambiar cada cierto tiempo, pero el concepto `Usuario` se mantendrá más estable a lo largo del tiempo.
 
 Las entidades son los cimientos sobre los que se construirá el resto de la aplicación y todo el código dependerá de ellas de una forma u otra. Por esto tienen que ser bastante estables y la única dependencia que tendrán en el caso ideal es el propio lenguaje de programación que elijamos. En el caso de *TypeScript*, me gusta modelar las entidades utilizando tipos e interfaces definidos en [archivos de declaraciones de tipos](https://www.typescriptlang.org/docs/handbook/2/type-declarations.html#dts-files).
 
@@ -65,7 +65,7 @@ D> Hay personas que recomiendan utilizar clases; sin embargo, a lo largo de este
 
 Los casos de uso engloban toda la lógica y las reglas que podemos aplicar a nuestras entidades para que "el negocio funcione". Por esta razón, también se les conoce como "lógica de negocio". De forma similar a las entidades, los casos de uso suelen representar reglas de negocio que existen independientemente de la informática.
 
-Calcular el total de una hipoteca, o mover dinero de una cuenta a otra son ejemplos de casos de uso. Estas reglas de negocio existen independientemente de la informática y, por lo tanto, se consideran casos de uso.
+Calcular el total de una hipoteca o mover dinero de una cuenta a otra son ejemplos de casos de uso. Estas reglas de negocio existen independientemente de la informática y, por lo tanto, se consideran casos de uso.
 
 De acuerdo con la regla de la dependencia los casos de uso deben estar limitados a conocer únicamente las entidades y nunca, bajo ninguna circunstancia, deben tener conocimiento de detalles como el framework, la interfaz de usuario o el origen de los datos.
 
