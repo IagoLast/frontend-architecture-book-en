@@ -6,7 +6,7 @@ Conocer las principales ventajas y desventajas de cada paradigma y la forma en l
 
 ## Un poco de historia
 
-En 1939, el Reino Unido y Alemania se enfrentaron militarmente en lo que hoy conocemos como ["la Segunda Guerra Mundial"](https://es.wikipedia.org/wiki/Segunda_Guerra_Mundial). Uno de los grandes desafíos para el bando Aliado era que los alemanes utilizaban una máquina llamada ["Enigma"](https://es.wikipedia.org/wiki/Enigma_(m%C3%A1quina)) para cifrar todas sus comunicaciones.
+En 1939, Reino Unido y Alemania se enfrentaron militarmente en lo que hoy conocemos como ["la Segunda Guerra Mundial"](https://es.wikipedia.org/wiki/Segunda_Guerra_Mundial). Uno de los grandes desafíos para el bando Aliado era que los alemanes utilizaban una máquina llamada ["Enigma"](https://es.wikipedia.org/wiki/Enigma_(m%C3%A1quina)) para cifrar todas sus comunicaciones.
 
 Simplificando bastante, podemos decir que la máquina Enigma era especie de máquina de escribir que cifraba mensajes intercambiando las letras en función de la configuración de una serie de rotores. Para descifrar los mensajes escritos con Enigma, era necesario conocer la configuración original y realizar el proceso inverso. Sin embargo, si esta configuración era desconocida, había que probar todas las combinaciones posibles hasta encontrar un mensaje con sentido.
 
@@ -136,7 +136,7 @@ Un subprograma, a su vez no es más que un conjunto de instrucciones que se ejec
 
 A diferencia de lo que se pueda pensar, este teorema no entra a valorar si se debe o no cambiar el estilo de programación, sino que se limita a demostrar que cualquier función computable, o para que nos entendamos, algoritmo que una máquina de Turing puede calcular, puede ser representada por una combinación de las tres instrucciones anteriores.
 
-Apenas dos años más tarde, [Edsger Dijkstra](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) uno de los informáticos más influyentes de la historia, publicó un artículo en el que afirmaba que el uso del GOTO era un problema y que debería ser eliminado de los lenguajes de programación modernos. Este planteamiento generó un debate en la comunidad que se prolongó durante varios años y que finalmente respaldó la postura de Dijkstra.
+Apenas dos años más tarde, [Edsger Dijkstra](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra), uno de los informáticos más influyentes de la historia, publicó un artículo en el que afirmaba que el uso del GOTO era un problema y que debería ser eliminado de los lenguajes de programación modernos. Este planteamiento generó un debate en la comunidad que se prolongó durante varios años y que finalmente respaldó la postura de Dijkstra.
 
 Dijskstra fué una de las primeras personas en denominarse a si mismo "programador", y gracias a su fuerte báse matemática y física contrubiyó a hacer de la programación una disciplina un poco más formal.
 Simplificando, Dijskstra buscaba programar de una forma mediante la cual se pudiese demostrar formalmente que un software era correcto. Su visión era tratar de construir software complejo a partir de piezas más sencillas sobre las que existiese una demostración formal de su correctitud.  Esto era mucho más complicado si el software se construía a partir de GOTOs, ya que esta instrucción rompe por completo la secuencialidad del programa y hace que en cualquier momento el flujo pueda saltar a cualquier parte eliminando todo tipo de modularidad.
@@ -166,9 +166,9 @@ Analizar en profundidad este paradigma de programación requeriría un capítulo
 
 ### Funciones como objetos de primera clase
 
-En TypeScript, las funciones se tratan como objetos, lo que significa que, entre otras cosas, se pueden asignar a variables, pasar como parámetros o devolver como resultado de otras funciones. Esta característica, que puede parecer tan básica, no está presente en otros lenguajes de programación y representa una gran ventaja en términos de arquitectura para los programadores.
+En TypeScript, las funciones se tratan como objetos, lo que significa que, entre otras cosas, se pueden asignar a variables, pasar como parámetros o devolver como resultado de otras funciones. Esta característica, que puede parecer básica, no está presente en otros lenguajes de programación y representa una gran ventaja en términos de arquitectura para los programadores.
 
-Un ejemplo ilustrativo lo podemos ver con el patrón estrategia. El patrón estrategia es un patrón de diseño que permite cambiar el comportamiento de un objeto en tiempo de ejecución. En este patrón, se define una interfaz común para todos los algoritmos y se implementa una clase por cada algoritmo. De esta forma, es posible cambiar el comportamiento de un objeto en tiempo de ejecución simplemente cambiando la implementación de la interfaz. Como la mayoría de patrones sirve para abstraer los detalles de implementación de un algoritmo destras de una interfaz común.
+Un ejemplo ilustrativo lo podemos ver con el patrón estrategia. El patrón estrategia es un patrón de diseño que permite cambiar el comportamiento de un objeto en tiempo de ejecución. En este patrón, se define una interfaz común para todos los algoritmos y se implementa una clase por cada algoritmo. De esta forma, es posible cambiar el comportamiento de un objeto en tiempo de ejecución simplemente cambiando la implementación de la interfaz. Como la mayoría de patrones sirve para abstraer los detalles de implementación de un algoritmo detras de una interfaz común.
 
 Veamos un ejemplo:
 
@@ -304,7 +304,7 @@ function incrementar(incremento: number) {
 }
 ```
 
-Cando hablamos de funciones puras nos referimos a que el valor de retorno de una función depende exclusivamente de los valores de sus parámetros. En este caso tenemos una función `incrementar` que recibe un número y devuelve el resultado de sumarle el valor de `incremento` al contador. Esta bastante claro que esta función no puede considerarse pura, porque el resultado de la función depende de un estado externo `(contador)` de forma que si llamamos a la función varias veces con los mismos parámetros el resultado podría diferente de cada vez.
+Cuando hablamos de funciones puras nos referimos a que el valor de retorno de una función depende exclusivamente de los valores de sus parámetros. En este caso tenemos una función `incrementar` que recibe un número y devuelve el resultado de sumarle el valor de `incremento` al contador. Esta bastante claro que esta función no puede considerarse pura, porque el resultado de la función depende de un estado externo `(contador)` de forma que si llamamos a la función varias veces con los mismos parámetros el resultado podría ser diferente cada vez.
 
 Si vemos esta linea, ¿es posible saber el valor de x?
 
@@ -350,7 +350,7 @@ Los efectos secundarios no son necesariamente malos, y muchas veces son necesari
 
 Otra de las características fundamentales de la programación funcional es que todos los datos que se manejan son inmutables.
 
-Esto quiere decir que no hay forma de modificar un objeto una vez que se ha creado. En lugar de modificar un objeto, se crea una copia del mismo con los valores modificados. Esto puede parecer ineficiente desde el punto de vista de la memoria, pero en la práctica, salvo en contadas ocasiones, no supone un problema. Por contra, lo que si suele ser un problema es la mutabilidad de los datos. Veamos un ejemplo:
+Esto quiere decir que no hay forma de modificar un objeto una vez que se ha creado. En lugar de modificar un objeto, se crea una copia del mismo con los valores modificados. Esto puede parecer ineficiente desde el punto de vista de la memoria, pero en la práctica, salvo en contadas ocasiones, no supone un problema. Por contra, lo que sí suele ser un problema más recurrente es la mutabilidad de los datos. Veamos un ejemplo:
 
 Pongamos en contexto un escenario de "modelos" de un producto. Por ejemplo, un fabricante tiene detalles base para todos los móviles de cierta línea, pero cada móvil individual puede tener pequeños cambios en esos detalles. Al compartir el objeto de detalles, el problema surge cuando intentamos personalizar los detalles de un móvil en particular y terminamos afectando a todos los demás.
 
@@ -461,7 +461,7 @@ Esto puede conseguirse utilizando la palabras reservadas `const` y el tipo gené
 La inmutabilidad se presenta como una herramienta esencial en entornos paralelos, donde múltiples hilos de ejecución pueden intentar modificar simultáneamente un mismo objeto. En tales escenarios, si los datos son mutables, se corre el riesgo de que un hilo sobrescriba o altere la información que otro hilo está usando o modificando, lo que puede llevar a comportamientos inesperados y errores difíciles de rastrear. Al asegurarnos de que los datos son inmutables, eliminamos este riesgo, ya que cada hilo trabajará con su propia copia de los datos sin afectar a los demás. Esto no solo garantiza una mayor seguridad y estabilidad en la ejecución del programa, sino que también simplifica la lógica de programación y facilita el razonamiento sobre el comportamiento del sistema en contextos concurrentes.
 
 
-Por último recordar que aunque ofrece beneficios notables en ciertos contextos, es simplemente una herramienta más en el amplio arsenal de un desarrollador. No es necesario, ni siempre es conveniente, que todo en un programa sea inmutable. Al igual que cualquier otra herramienta o técnica, su eficacia radica en su aplicación adecuada. Abordar cada situación con la obsesión de hacer todo inmutable puede conducir a complejidades innecesarias. Como es habitual, en lugar de aplicar ciegamente la inmutabilidad, es recomendable evaluar las necesidades específicas de cada proyecto y equilibrar los pros y contras.
+Por último, recordar que aunque ofrece beneficios notables en ciertos contextos, es simplemente una herramienta más en el amplio arsenal de un desarrollador. No es necesario, ni siempre es conveniente, que todo en un programa sea inmutable. Al igual que cualquier otra herramienta o técnica, su eficacia radica en su aplicación adecuada. Abordar cada situación con la obsesión de hacer todo inmutable puede conducir a complejidades innecesarias. Como es habitual, en lugar de aplicar ciegamente la inmutabilidad, es recomendable evaluar las necesidades específicas de cada proyecto y valorar los pros y contras.
 
 ## Programación orientada a objetos
 
@@ -471,7 +471,7 @@ Personalmente no soy muy fan de aplicar programación orientada a objetos en ent
 
 ### Clases y Objetos
 
-A diferencia de la programación funcional, donde aplicamos funciones a datos `f(objecto)` en la programación orientada a objetos los propios objetos tienen funciones que se pueden ejecutar `objecto.f()`. Quizá este paradigma hace que para mucha gente la programación sea un proceso más intuitivo, ya que se asemeja más a la forma en que pensamos y nos relacionamos con el mundo real. En programación orientada a objetos una clase puede ser vista como una plantilla o un molde que define la estructura y el comportamiento de los objetos que se crean a partir de ella. Los objetos son cada una de las instancias concretas de una clase.
+A diferencia de la programación funcional, donde aplicamos funciones a datos `f(objeto)` en la programación orientada a objetos los propios objetos tienen funciones que se pueden ejecutar `objeto.f()`. Quizá este paradigma hace que para mucha gente la programación sea un proceso más intuitivo, ya que se asemeja más a la forma en que pensamos y nos relacionamos con el mundo real. En programación orientada a objetos una clase puede ser vista como una plantilla o un molde que define la estructura y el comportamiento de los objetos que se crean a partir de ella. Los objetos son cada una de las instancias concretas de una clase.
 
 ### Herencia
 
@@ -671,11 +671,11 @@ A continuación se muestran dos consejos que, en mi opinión, pueden ayudar a lo
 
 En mi experiencia, considero que no es recomendable utilizar "Objetos" en TypeScript para el desarrollo frontend. En cambio, es preferible optar por funciones puras para implementar la lógica de negocio y [POJOs (Plain Old JavaScript Objects)](https://en.wikipedia.org/wiki/Plain_old_Java_object) para persistir la información.
 
-Un POJO, acrónimo de "Plain Old JavaScript Object" (Objeto JavaScript Simple y Común), es una estructura de datos utilizada en programación para representar información de manera sencilla y legible en el lenguaje JavaScript. Se trata de un objeto que contiene solo propiedades, sin incluir funcioanlidades. Los POJOs son una forma común de modelar datos en aplicaciones, ya que son simples, fáciles de entender y no requieren el uso de bibliotecas o frameworks adicionales. 
+Un POJO, acrónimo de "Plain Old JavaScript Object" (Objeto JavaScript Simple y Común), es una estructura de datos utilizada en programación para representar información de manera sencilla y legible en el lenguaje JavaScript. Se trata de un objeto que contiene solo propiedades, sin incluir funcionalidades. Los POJOs son una forma común de modelar datos en aplicaciones, ya que son simples, fáciles de entender y no requieren el uso de bibliotecas o frameworks adicionales. 
 
 Estos objetos pueden contener datos y sus respectivas propiedades, lo que los hace ideales para representar entidades y datos en sistemas y aplicaciones.
 
-En TypeScript, podemos modelar POJOs de manera sencilla y con un enfoque más seguro gracias a la tipificación estática que ofrece el lenguaje. Para crear un POJO, simplemente definimos una interfaz o tipo personalizado utilizando la sintaxis de TypeScript. Por ejemplo, si queremos representar un objeto de tipo "Persona" con nombre, edad y ocupación, podemos hacerlo de la siguiente manera:
+En TypeScript, podemos modelar POJOs de manera sencilla y con un enfoque más seguro gracias al tipado estático que ofrece el lenguaje. Para crear un POJO, simplemente definimos una interfaz o tipo personalizado utilizando la sintaxis de TypeScript. Por ejemplo, si queremos representar un objeto de tipo "Persona" con nombre, edad y ocupación, podemos hacerlo de la siguiente manera:
 
 
 ```ts
@@ -762,7 +762,7 @@ const evenNumbers = numbers.filter((num) => num % 2 === 0);
 console.log(evenNumbers); // Output: [2, 4, 6, 8]
 ```
 
-Ein embargo el concepto clave que hay que entender es el de tener funciones como objetos facilita enormemente la **inyección de dependencias**.
+Sin embargo el concepto clave que hay que entender es el de tener funciones como objetos facilita enormemente la **inyección de dependencias**.
 
 La Inyección de Dependencias es un patrón de diseño y un concepto fundamental en el desarrollo de software que promueve la desacoplación y la modularidad en un sistema. **En lugar de que un componente o clase cree directamente sus dependencias, la Inyección de Dependencias permite que estas dependencias sean proporcionadas desde el exterior**. Esto significa que un componente no necesita conocer las implementaciones concretas de sus dependencias, sino solo sus interfaces. Esto facilita la flexibilidad y el cambio de comportamiento, ya que se pueden intercambiar fácilmente diferentes implementaciones sin afectar la lógica del componente que las utiliza.
 
