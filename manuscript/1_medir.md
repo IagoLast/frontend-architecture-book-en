@@ -340,7 +340,7 @@ En el código refactorizado podemos ver cómo hemos reducido la fuerza del *cona
 Otro ejemplo frecuente de *conacimiento* de significado aparece de forma recurrente cuando hablamos de dinero. Observemos el siguiente código:
 
 ```ts
-const priceEUR = 10.5;
+const price = 10.5;
 ```
 
 ¿En qué moneda se expresa el precio? De forma implícita nuestro código está asumiendo que el significado del número `price` está expresado en euros. Si de un día para otro el equipo de producto decide que hay que expandirse a Estados Unidos y que tenemos que modificar el código para que los precios estén expresados en dólares y en euros es posible que tengamos que hacer cambios todas partes debido a este *conacimiento* de significado.
@@ -373,7 +373,7 @@ Cualquier pieza que utilice la función `useState` tiene que saber que el primer
 En Typescript se podría eliminar este *conacimiento* de forma sencilla devolviendo en lugar de un *array* un objeto donde el orden de los valores no importa. De esta forma transformamos el *conacimiento* de posición en *conacimiento* de nombre y tipo.
 
 ```ts
-const { state, setState } = useStateConnascence("dummy_state");
+const { state, setState } = useStateConnasence("dummy_state");
 ```
 
 **Ejemplo: Argumentos de funciones**
@@ -559,11 +559,42 @@ async function showSavedChangesToast() {
 
 #### *Conacimiento* de valor
 
-El *conacimiento* de valor se produce cuando **múltiples piezas tienen que ponerse de acuerdo en cómo debe cambiar un cierto valor**. No debemos confundir este tipo de *conacimiento* con el de significado. Mientras el *conacimiento* de significado establece una convención por la cual un valor cualquiera representa un concepto de nuestra lógica de negocio, el *conacimiento* de valor hace referencia a un valor en concreto.
+El *conacimiento* de valor se produce cuando **existe una condición permanente que obliga a múltiples piezas a ponerse de acuerdo en cómo debe cambiar un cierto valor**. No debemos confundir este tipo de *conacimiento* con el de significado. Mientras el *conacimiento* de significado establece una convención por la cual un valor cualquiera representa un concepto de nuestra lógica de negocio, el *conacimiento* de valor hace referencia a un valor en concreto.
 
 Con el *conacimiento* de significado podemos decir que 1 significa «abierto» y 0 significa «cerrado» e inmediatamente después cambiar la convención y decir que `true` significa «abierto» y `false` significa «cerrado». Con el «conacimiento» de valor diríamos que «la función devolvera un `1` o que la función devolverá un `0`», haciendo referencia a estos valores concretos y no a sus significados. Todo esto se entiende mejor con un ejemplo.
 
-**Ejemplo: Valores *hard-coded***
+**Ejemplo: Valores relacionados**
+
+Imaginemos una tienda online donde por simplicidad, tenemos un estado donde se almacena el número de items en una tienda física `totalItemsInStore` y el número total de items `totalItems`.
+
+En este caso, `totalItemsInStore` y `totalItems` son valores cuyo cambio debe ser sincronizado. Cada vez que se realiza una venta `sellItem`, ambos, el total de artículos y los artículos en el almacén, deben decrementarse de manera coherente. Similarmente, al recibir nuevo stock `receiveNewStock`, ambos valores deben incrementarse.
+
+Esta sincronización asegura que el estado del inventario refleje con precisión tanto los recursos disponibles en la tienda como los almacenados, manteniendo la integridad de los datos del sistema de inventario. La falta de atención a esta forma de conacimiento puede llevar a inconsistencias en el inventario, como tener más artículos vendidos que los disponibles o más en el almacén de lo que se ha registrado, lo cual subraya la importancia de diseñar cuidadosamente estas interdependencias.
+
+En este caso es relativamente fácil de detectar porque es un conacimiento local, pero la cosa podría complicarse mucho si este tipo de conacimiento se produce en piezas aparentemente inconexas del sistema.
+
+```ts
+type InventoryState = {
+    totalItemsInStore: number;
+    totalItems: number;
+};
+
+function sellItem(state: InventoryState): InventoryState {
+    return {
+        totalItemsInStore: state.totalItemsInStore - 1,
+        totalItems: state.totalItems - (state.totalItems - 1),
+    };
+}
+
+function receiveNewStock(state: InventoryState, quantity: number): InventoryState {
+    return {
+        totalItemsInStore: state.totalItemsInStore + quantity,
+        totalItems: state.totalItems + quantity,
+    };
+}
+```
+
+**Ejemplo: Valores *hard-coded** en los tests*
 
 Un ejemplo clásico para ilustrar el *conacimiento* de valor es el de los test, donde es habitual jugar con ciertos valores predefinidos para comprobar si el resultado de un test es el adecuado. Por ejemplo, el siguiente fragmento de código contiene un test unitario de una función `sum` que suma los valores de un *array*:
 
@@ -578,7 +609,7 @@ Obsérvese que **no hay ningún significado asociado a los números y son los va
 
 #### *Conacimiento* de identidad
 
-El *conacimiento* de identidad se produce cuando **múltiples piezas tienen que ponerse de acuerdo en las referencias a un objeto**. Es históricamente una de las causas más frecuentes de errores en Javascript, hasta el punto de que muchas personas adoptan un estilo de programación inmutable.
+El *conacimiento* de identidad se produce cuando **múltiples piezas tienen que ponerse de acuerdo en las referencias a un objeto concreto**. Es históricamente una de las causas más frecuentes de errores en Javascript, hasta el punto de que muchas personas adoptan un estilo de programación inmutable.
 
 **Ejemplo: Referencias a objetos**
 
@@ -614,23 +645,50 @@ console.log('Configuración de Bob después del cambio de Alice:', usuario2.conf
 Decimos por tanto que existe un *conacimiento* de identidad entre `usuario1` y `usuario2` porque ambos comparten la misma referencia al objeto `configuracionPorDefecto`. Si queremos evitar este *conacimiento* podemos crear una nueva referencia al objeto `configuracionPorDefecto` clonando este objeto cada vez que llamamos a `crearUsuario`.
 
 
+### Reglas del conacimiento
+
+Una vez hemos visto los diferentes tipos de conacimiento y antes de hablar sobre consideraciones de diseño, es esencial comprender las reglas fundamentales que rigen el concepto de conacimiento. Estas reglas, derivadas y expandidas por Jim Weirich a partir de las guías de Meilir Page-Jones, forman la base para evaluar y mejorar la calidad del código en cualquier proyecto de software.
+
+#### Regla de Fuerza (RoS)
+
+Esta regla nos insta a crear el conacimiento más débil posible dentro de nuestro código. La "fuerza" de el conacimiento se mide por lo difícil que es detectar y refactorizar la dependencia. En el contexto de TypeScript, esto significa preferir dependencias explícitas y fácilmente identificables, como las tipificaciones fuertes y claras, sobre las implícitas o menos obvias.
+
+#### Regla de Localidad (RoL)
+
+La RoL sugiere que el código estrechamente relacionado puede tener formas más fuertes de conacimiento, mientras que el código más distante debe esforzarse por tener una conacimiento más débil. Esta regla impacta directamente en cómo estructuramos nuestro código en archivos y carpetas, promoviendo una organización que refleje la proximidad de las relaciones entre componentes. En proyectos de frontend, esto puede traducirse en agrupar componentes estrechamente relacionados en el mismo módulo o paquete.
+
+#### Regla de Grado (RoD)
+
+La Regla de Grado (RoD) establece que elementos con un alto grado de conacimiento son más difíciles de comprender y modificar que aquellos con un grado bajo. En TypeScript, esto se traduce en esforzarse por mantener las variables con un [scope](https://developer.mozilla.org/en-US/docs/Glossary/Scope) lo más local posible.
+
+#### Regla de Estabilidad (RoS)
+
+Esta última regla es particularmente útil cuando no es posible seguir las primeras tres reglas. Indica que si un elemento tiene una forma fuerte, baja localidad y alto grado de conacimiento, entonces debería cambiar muy poco, si es que cambia. Esto subraya la importancia de programar utilizando interfaces y APIs que sean estables y predecibles a lo largo del tiempo.
+
 ## Diagramas de dependencias
 
-Ahora que hemos visto el concepto de dependencias y tenemos una métrica formal para cuantificarlas, es una buena idea presentar una herramienta que permita representarlas gráficamente: el diagrama de dependencias.
+Tras haber explorado el concepto de dependencias y establecido una métrica formal para cuantificarlas, es crucial introducir una herramienta que nos permita representarlas gráficamente: el diagrama de dependencias.
 
-Los diagramas de dependencias son representaciones que muestran gráficamente las dependencias existentes entre los diferentes componentes de un sistema de software.
+Los diagramas de dependencias son representaciones gráficas que ilustran las relaciones de dependencia entre los distintos componentes de un sistema de software. Estos diagramas facilitan la visualización de cómo los elementos del sistema se interconectan y dependen mutuamente, proporcionando una visión clara y concisa de la estructura del sistema.
 
-Gracias a estos diagramas, podemos visualizar de manera clara y concisa cómo los diferentes elementos del sistema están conectados entre sí y cómo dependen unos de otros.
+Estos diagramas se componen de dos elementos fundamentales:
 
-Los diagramas de dependencias son relativamente sencillos y estan formados por dos elementos:
+- **Nodos**: Representan los componentes del sistema, tales como funciones, clases, módulos, o incluso sistemas externos.
+- **Flechas:** Ilustran las dependencias entre los nodos. Una flecha que va de A a B indica que A depende de B.
 
-- **Nodos:** Los nodos representan los diferentes componentes del sistema. Pueden ser funciones, clases, módulos o incluso sistemas externos.
-- **Flechas:** Las flechas representan las dependencias entre los diferentes nodos. Si una flecha sale de A hacia B decimos que A depende de B.
 
 Al utilizar diagramas de dependencias, se pueden identificar de forma rápida y visual las interdependencias entre los componentes del sistema. Esto proporciona una comprensión clara de cómo los cambios en un componente pueden afectar a otros componentes relacionados. Además, los diagramas de dependencias facilitan la identificación de componentes altamente acoplados o con dependencias excesivas, lo que puede indicar oportunidades de mejora en la arquitectura del sistema.
 
 ![Diagrama de dependencias](resources/img/1/dependencias.png)
 
+
+Aunque existen herramientas y librerías diseñadas para analizar el código fuente y construir automáticamente diagramas de dependencias, a día de hoy, no he encontrado ninguna que cumpla completamente con mis expectativas. No obstante, [Madge](https://github.com/pahen/madge) puede ser una opción útil para obtener una visión general rápida de las dependencias entre módulos en proyectos frontend.
+
+Sin embargo, en muchas situaciones, especialmente cuando se busca entender con precisión las dependencias complejas o se desea analizar específicamente los tipos de conacimiento en el diseño de software, mi recomendación es optar por el dibujo manual de los diagramas. Una herramienta para esto es [Excalidraw](https://excalidraw.com/) donde tendremos una pizarra virtual sobre la que representar diagramas de dependencias personalizados.
+
+
 ## Resumen
 
-En este capítulo hemos visto que controlar las dependencias es una de las funciones principales de la arquitectura del software. Para controlar y medir las dependencias hemos visto una métrica formal llamada *conacimiento* y una forma de representarlas gráficamente llamada diagrama de dependencias.
+En este capítulo, hemos visto la importancia de definir métricas formales para evaluar la calidad de la arquitectura de software. Nos hemos centrado en conceptos críticos como dependencia, acoplamiento, cohesión, y conacimiento, ofreciendo una perspectiva detallada sobre cómo estas métricas influyen en la robustez y calidad del sistema. Hemos hecho énfasis en la necesidad de comprender y gestionar adecuadamente las dependencias entre componentes del software, argumentando que una gestión eficaz de estas relaciones es fundamental para minimizar el acoplamiento y maximizar la cohesión, conduciendo así a una arquitectura más limpia y mantenible.
+
+Hemos introducido el conacimiento como una métrica avanzada para cuantificar las dependencias, destacando su utilidad para evaluar el acoplamiento y la cohesión de manera más detallada. Además, hemos mencionado los diagramas de dependencias como herramienta gráfica para visualizar las relaciones de alto nivel entre las piezas de un sistema.
