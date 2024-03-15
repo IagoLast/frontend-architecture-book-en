@@ -532,7 +532,7 @@ Cuando nos autenticamos contra un sistema utilizando OAuth es frecuente que obte
 }
 ```
 
-El hecho de que obtengamos un campo llamado `refresh_token` y otro llamado `expires` nos indica que el *token* de acceso caducará después de 3600 segundos (1h). Si estamos utilizando un *token* de acceso para hacer peticiones a una API existe un conacimiento temporal desde el momento en el que obtenemos el *token*.
+El hecho de que obtengamos un campo llamado `refresh_token` y otro llamado `expires` nos indica que el *token* de acceso caducará dekués de 3600 segundos (1h). Si estamos utilizando un *token* de acceso para hacer peticiones a una API existe un conacimiento temporal desde el momento en el que obtenemos el *token*.
 
 Este tipo de *conacimiento* es muy difícil de detectar y está escondido en el código. Por ejemplo, un cliente de una API podría estar utilizando un *token* de acceso caducado sin saberlo y no darse cuenta hasta que reciba un error de la API.
 

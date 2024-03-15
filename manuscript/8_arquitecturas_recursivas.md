@@ -2,7 +2,7 @@
 
 Siempre me han interesado las buenas prácticas de programación. Desde mi época universitaria hasta mis últimos trabajos, he observado cómo algunos programadores utilizan la falta de tiempo y la presión como justificación para desarrollar software de calidad cuestionable. Lamentablemente, esta baja calidad del software a menudo ralentiza a los programadores, provocando aún más retrasos y presión. Esto da lugar a un círculo vicioso del que es difícil salir.
 
-De todas las buenas prácticas, me he centrado durante los últimos años en los tests automáticos y las arquitecturas de software . Creo que, hoy en día, ningún buen programador cuestiona la importancia de tener pruebas automáticas, y la mayoría, con mayor o menor éxito, escriben tests unitarios. Sin embargo, tras trabajar en distintas empresas y proyectos, he percibido que, a menudo, la arquitectura de software queda relegada a un segundo plano, y raramente se ofrecen directrices claras sobre cómo estructurar las carpetas, gestionar las dependencias o administrar el estado. La mayoría de intentos al respecto son, en el mejor de los casos, tímidos esfuerzos provinientes de "seniors" que repiten ciegamente _buzzwords_ como Redux, Sagas, RXJS, o cualquier tecnología de moda, lo que termina generando problemas más complejos de los que se pretendían solucionar.
+De todas las buenas prácticas, me he centrado durante los últimos años en los tests automáticos y las arquitecturas de software. Creo que, hoy en día, ningún buen programador cuestiona la importancia de tener pruebas automáticas, y la mayoría, con mayor o menor éxito, escriben tests unitarios. Sin embargo, tras trabajar en distintas empresas y proyectos, he percibido que, a menudo, la arquitectura de software queda relegada a un segundo plano, y raramente se ofrecen directrices claras sobre cómo estructurar las carpetas, gestionar las dependencias o administrar el estado. La mayoría de intentos al respecto son, en el mejor de los casos, tímidos esfuerzos provenientes de "seniors" que repiten ciegamente *buzzwords* como Redux, Sagas, RXJS, o cualquier tecnología de moda, lo que termina generando problemas más complejos de los que se pretendían solucionar.
 
 Por si fuera poco, la realidad es que las documentaciones de los frameworks más populares hoy en día no profundizan en estos aspectos. Por ende, si quieres profundizar en conceptos de arquitecturas frontend o incluso de testing, es imprescindible hacer un esfuerzo adicional y explorar una variedad de blogs y libros por cuenta propia.
 
@@ -10,15 +10,15 @@ A lo largo de los últimos años, he investigado exhaustivamente sobre arquitect
 
 Gracias a este feedback, comencé a redactar un documento que detalla las características generales de estas arquitecturas, facilitando así que cualquier desarrollador que se una al equipo pueda comprenderlas y aplicarlas rápidamente. Con el paso del tiempo, este documento ha evolucionado y se ha convertido en el texto que estás leyendo ahora mismo.
 
-Todo lo que has leído en este libro hasta el momento es una suerte de "prólogo" cuyo objetivo es realizar una introducción las bases y principios que condujeron a las _arquitecturas recursivas_ que se detallan en este capítulo.
+Todo lo que has leído en este libro hasta el momento es una suerte de "prólogo" cuyo objetivo es realizar una introducción a las bases y principios que condujeron a las *arquitecturas recursivas* que se detallan en este capítulo.
 
 ## Introducción y principios
 
-Las arquitecturas recursivas están basadas en un principio muy simple, **la sencillez**.
+Las arquitecturas recursivas están basadas en un único principio, **la sencillez**.
 
-Las arquitecturas recursivas tienen este nombre porque organizan los proyectos de una forma que se repite una y otra vez de forma recursiva en cada una de las carpetas correspondientes a las páginas de la aplicación. De esta forma los programadores sólo tienen que recordar una serie de sencillas normas. Estas normas permiten un bajo acoplamiento, una alta cohesión, una mayor testabilidad y facilitan notablemente el onboarding de los desarrolladores.
+Las arquitecturas recursivas tienen este nombre porque organizan los proyectos de una forma que se repite una y otra vez de forma recursiva en cada una de las carpetas correspondientes a las páginas de la aplicación. De esta forma los programadores sólo tienen que recordar una serie de sencillas normas. Estas normas permiten un bajo acoplamiento, una alta cohesión, una mayor testabilidad y facilitan notablemente el *onboarding* de los desarrolladores.
 
-Las arquitecturas recursivas estan basadas en las arquitecturas limpias y como estas, las dependencias estan organizadas de forma que siempre fluyen desde las capas más externas a las más internas.
+Las arquitecturas recursivas están basadas en las arquitecturas limpias y como estas, las dependencias están organizadas de forma que siempre fluyen desde las capas más externas a las más internas.
 
 ![Flujo de la dependencia](resources/img/8/dependencia_ar.png)
 
@@ -35,7 +35,7 @@ interface Booking {
 }
 ```
 
-Inmediatamente después, tenemos los casos de uso representados mediante servicios. Los servicios serán funciones puras, fáciles de probar y que únicamente dependen de los objetos de dominio y de las constantes de negocio. Por ejemplo, podríamos tener un servicio `cancelBooking` que reciba una reserva y la cancele.
+Inmediatamente después, tenemos la lógica de negocio representados mediante servicios. Los servicios serán agrupaciones de funciones puras, fáciles de probar y que únicamente dependen de los objetos de dominio y de las constantes de negocio. Por ejemplo, podríamos tener un servicio `cancelBooking` que reciba una reserva y la cancele.
 
 ```ts
 function cancelBooking(booking: Booking): Booking {
@@ -47,7 +47,7 @@ A continuación tenemos la capa mas externa, que podemos denominar "frameworks &
 
 Estos detalles a su vez, se organizan en sub-capas internas donde la dependencia fluye también desde las capas más externas hacia las internas.
 
-En primer lugar tenemos las `vistas`. Las vistas son componentes escritos en el framework que elijamos que únicamente se encargan de renderizar la UI. Las vistas no tienen ningún tipo de lógica de negocio y obtienen todos los datos que necesitan a través de controladres.
+En primer lugar tenemos las `vistas`. Componentes escritos en el framework que elijamos que únicamente se encargan de renderizar la UI. Las vistas no tienen ningún tipo de lógica de negocio y obtienen todos los datos que necesitan a través de controladres.
 
 ```tsx
 // booking.view.tsx
@@ -137,71 +137,86 @@ export function edit(
 En ocasiones, una vista estará formada por otros componentes. Por ejemplo, podríamos tener un componente `BookingList` que renderice una lista de reservas.
 
 ```tsx
-// booking_list.view.tsx
+// booking-list.view.tsx
 function BookingListView() {
   const { query } = useBookingListController();
 
   return (
     <div>
-      {query.bookings.map((booking) => (
-        <BookingItem key={booking.id} booking={booking} />
-      ))}
+      {query.bookings.map((booking) => <BookingItem key={booking.id} booking={booking} />) }
     </div>
   );
 }
 ```
 
-A su vez el componente `BookingItem` podría estar formado de los componentes `BookerData` `BookingDates` y `BookingActions` cada uno formado a su vez por mas componentes.
-
-Además, es común que un componente tenga un controlador y unos tests unitarios, por lo que la carpeta `BookingList` tendría la siguiente estructura de archivos:
+A su vez el componente `BookingItem` podría estar formado de los componentes `BookerData` `BookingDates` y `BookingActions` cada uno formado a su vez por mas componentes. Además, es posible que un componente tenga un controlador y unos tests unitarios, por lo que la carpeta `booking-list` tendría la siguiente estructura de archivos:
 
 ```
-├── booking_list.controller.ts
-├── booking_list.spec.tsx
-├── booking_list.view.tsx
+├── booking-list.controller.ts
+├── booking-list.spec.tsx
+├── booking-list.view.tsx
 ```
 
-La segunda regla de las arquitecturas recursivas es que los componentes únicamente pueden conocer a componentes que estén dentro de su carpeta `components` o de los componentes globales de la aplicación. En este caso, como `BookingListView` tiene un componente BookinItem, este componente debe estar dentro de la carpeta `components` de `BookingListView`.
+La regla de oro de las arquitecturas recursivas es que **los componentes únicamente pueden conocer a componentes que estén dentro de su carpeta `components` o de los componentes globales de la aplicación.** En este caso, como `BookingListView` tiene un componente `BookingItem`, este componente debe estar dentro de la carpeta `components` de `BookingListView`.
 
 ```
-├── booking_list.controller.ts
-├── booking_list.view.spec.tsx
-├── booking_list.view.tsx
+├── booking-list.controller.ts
+├── booking-list.view.spec.tsx
+├── booking-list.view.tsx
 ├── components
-├──── booking_item
-├────── booking_item.controller.ts
-├────── booking_item.spec.tsx
-├────── booking_item.view.tsx
+├──── booking-item
+├────── booking-item.controller.ts
+├────── booking-item.spec.tsx
+├────── booking-item.view.tsx
 ```
 
 A su vez `BookingItem` tiene 3 componentes hijos `BookerData` `BookingDates` y `BookingActions` por lo que estos componentes deben estar dentro de la carpeta `components` de `BookingItem`.
 
 ```
-├── booking_list.controller.ts
-├── booking_list.view.spec.tsx
-├── booking_list.view.tsx
+├── booking-list.controller.ts
+├── booking-list.view.spec.tsx
+├── booking-list.view.tsx
 ├── components
-├──── booking_item
-├────── booking_item.controller.ts
-├────── booking_item.spec.tsx
-├────── booking_item.view.tsx
+├──── booking-item
+├────── booking-item.controller.ts
+├────── booking-item.spec.tsx
+├────── booking-item.view.tsx
 ├────── components
-├──────── booker_data (...)
-├──────── booking_dates (...)
-├──────── booking_actions (...)
+├──────── booker-data (...)
+├──────── booking-dates (...)
+├──────── booking-actions (...)
 ```
 
-Esta regla se repite de forma recursiva en cada uno de los componentes de la aplicación. Aunque pueda parecer restrictiva tiene una serie de ventajas importantes:
+Esta regla se repite de forma recursiva en cada uno de los componentes de la aplicación y aunque pueda parecer restrictiva o verbosa tiene una serie de ventajas importantes.
 
-En primer lugar indicamos de forma sencilla cómo estructurar los componentes de la aplicación. En segundo lugar, al tener una estructura de carpetas tan clara, es muy fácil encontrar el componente que estamos buscando. Por último y lo más importante la dependencia fluye siempre de padres a hijos pero nunca entre componentes "hermanos".
+En primer lugar indicamos de forma sencilla cómo estructurar los componentes de la aplicación de forma que cualquier desarrollador tarda minutos en entender toda una aplicación independiente de su tamaño.
 
-En el ejemplo anterior parece evidente que cambios en bookingItem pueden afectar a bookingListView. De la misma forma, cambios dentro de `booker_data` podrían afectar a `booking_item` o a `booking_list` pero en ningún caso `booking_item` podría afectar a `booking_dates` o `booking_actions`.
+En segundo lugar, al tener una estructura de carpetas tan clara, es muy fácil encontrar el componente que estamos buscando dada una vista.
+ 
+Por último y lo más importante las dependencias fluye siempre de padres a hijos pero nunca entre componentes "hermanos". Esto se consigue prohibiendo los imports relativos hacia arriba `import foo from '../..'`. 
+
+Gracias a esto sabemos que componentes pueden verse afectados por que cambios. En el ejemplo anterior, cambios en `BookingItem` pueden afectar a `BookingListView`. De la misma forma, cambios dentro de `booker-data` podrían afectar a `booking-item` o a `booking-list` pero en ningún caso cambios en `booking-item` podrán afectar a `booking-dates` o `booking-actions` si se sigue de forma correcta esta gestión de dependencias.
 
 ### Componentes globales
 
 Una pregunta que puede surgir en este punto es ¿Qué pasa si un componente, por ejemplo un botón, se utiliza en varias partes de la aplicación? ¿Debería estar duplicado en cada una de las carpetas de los componentes que lo utilizan?
 
-La respuesta es que no. En estos casos, los componentes globales se colocarán en una carpeta `components` en la raíz de la aplicación donde se almacenan todos los componentes globales de la aplicación.
+La respuesta es que no. En estos casos, los componentes globales se colocarán en una carpeta `components` en la raíz de la aplicación donde se almacenan todos los componentes globales de la aplicación. Por lo general estos componentes serán componentes de vista, casi si lógica de negocio y sin estado y por supuesto sin peticiones al servidor.
+
+*Ejemplo: Un componente "Tip" que renderiza una caja de texto azul con consejos útiles para el usuario:*
+
+```tsx
+import { Box } from '@chakra-ui/layout';
+import { PropsWithChildren } from 'react';
+
+export default function Tip(props: PropsWithChildren) {
+	return (
+		<Box fontSize="sm" mb="4" p="4" background="blue.50" borderRadius="2" borderWidth={1} borderColor="blue.100">
+			{props.children}
+		</Box>
+	);
+}
+```
 
 ## Organización de carpetas
 
@@ -229,7 +244,7 @@ Además de la carpeta `components` existen una serie de carpetas de primer nivel
 
 ### Páginas
 
-Existen un tipo especial de componentes llamados `páginas`. La peculiaridad de estos componentes es que estan asociados a una ruta de nuestra aplicación. Por ejemplo si entramos en example.com/bookings se debería renderizar el componente `BookingsPage`.
+Existen un tipo especial de componentes llamados `páginas`. La peculiaridad de estos componentes es que **estan asociados a una ruta de nuestra aplicación**. Por ejemplo si entramos en www.example.com/bookings se debería renderizar el componente `BookingsPage`.
 
 Recordemos que React nace como una librería de UI para generar componentes de forma declarativa. React no es un frámework y como tal no tiene una forma estándard de definir rutas. En la mayoría de los proyectos SPA se utiliza [React router](https://reactrouter.com/) y creo que el futuro [Tanstack router](https://tanstack.com/router) va a dar bastante que hablar. En última instancia, la función de ambas librerías es mapear una ruta (URL) del navegador a un componente especial que denominaremos "página".
 
@@ -294,7 +309,7 @@ De hecho [Remix.run](remix.run) promueve esta característica en su landing page
 ![](/img/8/remix_2.png)
 ![](/img/8/remix_3.png)
 
-Next.js por su parte, en su versión 13, sugiere usar lo que llaman _el directorio app_ donde cada carpeta se corresponde a un fragmento de la url y estas carpetas pueden contener a su vez otras carpetas que representan otros fragmentos. Se establece por tanto un sistema análogo, con la diferencia de que en el caso de Next.js la relación entre las rutas y los componentes es es implícita y se deduce a partir de una convención de nombres y estructuras de carpetas y en el caso de react router esta relación se define de forma explícita en el código.
+Next.js por su parte, en su versión 13, sugiere usar lo que llaman *el directorio app* donde cada carpeta se corresponde a un fragmento de la url y estas carpetas pueden contener a su vez otras carpetas que representan otros fragmentos. Se establece por tanto un sistema análogo, con la diferencia de que en el caso de Next.js la relación entre las rutas y los componentes es es implícita y se deduce a partir de una convención de nombres y estructuras de carpetas y en el caso de react router esta relación se define de forma explícita en el código.
 
 Sabiendo esto, y aunque no sea necesario, creo que es muy recomendable que las SPA escritas con diferentes tecnologías sigan una estructura similar a la establecida por Next.js que se puede resumir de la siguiente manera:
 
@@ -347,18 +362,20 @@ const user2 = { name: "bob", birthYear: 1995 };
 
 En esta carpeta se encontrarán agrupadas todas las constantes de negocio que se utilizan en la aplicación. Es importante no confundir estas constantes de negocio con variables constantes definidas utilizando la palabra reservada `const`.
 
-Las constantes de negocio son valores concretos que tienen algún tipo de significado en nuestra app y se suelen identificar porque están escritas con mayúsculas y separadas por guiones bajos.
+Las constantes son simplemnete variables que no cambian de valor, mientras que las constantes de negocio son valores concretos que tienen algún tipo de significado en nuestra app y se suelen identificar porque están escritas con mayúsculas y separadas por guiones bajos.
 
 ```ts
+// Constante de negocio.
 import { MIN_REQUIRED_PASSWORD_LENGTH } from "constants/passwords";
 
 function checkPasswordLength(value: string): boolean {
-  const length = value.length; // Esta constante no es una constante de negocio.
+  // Constante normal.
+  const length = value.length; 
   return length >= MIN_REQUIRED_PASSWORD_LENGTH;
 }
 ```
 
-#### Casos de uso: Servicios
+#### Reglas de negocio: Servicios
 
 En los servicios se encuentra toda la lógica de negocio de la aplicación. Los servicios son archivos que exportan funciones puras que sólamente dependen de los objetos de negocio. Pero en ningún caso del framework o de la vista (regla de la dependencia).
 
@@ -433,30 +450,29 @@ describe("passwordService", () => {
 });
 ```
 
-Otra ventaja de tener un export por defecto es que los servicios son muy fáciles de reemplazar por dobles de pruebas. Por ejemplo, si queremos probar una función que utiliza el servicio de contraseñas, podemos hacer que este devuelva siempre `true` y así poder probar la función sin tener que preocuparnos por la lógica del servicio:
+Por último, la gran ventaja de tener un export por defecto es que **los servicios son muy fáciles de reemplazar por dobles de pruebas**. Por ejemplo, si queremos probar una función que utiliza el servicio de contraseñas, podemos hacer que este devuelva siempre `true` y así poder probar la función sin tener que preocuparnos por la lógica del servicio:
 
 ```ts
 import passwordService from "password.service";
 
 test("some test that uses passwordService", () => {
-  // Podemos hacer que la función checkPasswordLength del passwordService devuelva siempre true
-  jest
-    .spyOn(passwordService, "checkPasswordLength")
+  // La función devolverá siempre true
+  spyOn(passwordService, "checkPasswordLength")
     .mockReturnValue(true);
 
   // ... el resto del test
 });
 ```
 
-Este es un ejemplo relativamente sencillo, pero hay casos en los que los servicios son más complicados y puede ser muy útil poder reemplazarlo por un doble de pruebas. En todo caso, tal y como se explica en el libro de `frontend-testing`, no conviene abusar de dobles de pruebas.
+Este es un ejemplo relativamente sencillo, pero hay casos en los que los servicios son más complicados y puede ser muy útil poder reemplazarlo por un doble de pruebas. En todo caso, tal y como se explica en el libro de [frontend-testing](wwww.frontend-testing.org), no conviene abusar de dobles de pruebas.
 
 ### Aplicación
 
-En estos archivos encontramos todos los _detalles de implementación_ necesarios para el correcto funcionamiento de la aplicación como la persistencia, la comunicación con el servidor y la interfaz de usuario.
+En estos archivos encontramos todos los *detalles de implementación* necesarios para el correcto funcionamiento de la aplicación como la persistencia, la comunicación con el servidor y la interfaz de usuario.
 
 La regla de la dependencia también se aplica en esta sección, de forma que las vistas y el framework se encuentran en la capa más externa y las capas de acceso a datos, como los repositorios, se encuentran en la capa más interna totalmente agnósticas del framework y de los detalles de implementación de la vista gracias a que los controladores actúan como una capa intermedia.
 
-#### Client
+#### Cliente
 
 El cliente es el objeto que se encarga de comunicarse con el servidor. Dado que frecuentemente tendremos que realizar algún tipo de autenticación, como por ejemplo añadir cabeceras a las peticiones, el cliente será uno de los pocos objetos que tendrá estado en nuestra aplicación.
 
@@ -494,9 +510,11 @@ export const client = new ApolloClient({
 });
 ```
 
+En ambos casos, el cliente actuará como capa que nos permite abstraernos de la implementación concreta de la comunicación con el servidor.
+
 #### Repositorios
 
-Los repositorios son una serie de servicios que se encargan de realizar operaciones CRUD sobre una fuente de datos. Por ejemplo, podríamos tener un repositorio `bookingsRepository` que nos permita crear, leer, actualizar y eliminar reservas.
+Los repositorios son una serie de servicios que se encargan de realizar operaciones sobre una fuente de datos. Por ejemplo, podríamos tener un repositorio `bookingsRepository` que nos permita crear, leer, actualizar y eliminar reservas.
 
 Los repositorios únicamente conocen al cliente dentro de la capa de aplicación y a los objetos de negocio y servicios dentro del core. Los repositorios son abstracciones que nos permiten desacoplar el resto de la aplicación de los detalles de implementación de la persistencia. Además pueden actuar como adaptadores transformando los objetos externos a la app devueltos por el servidor, en objetos de negocio conocidos por la aplicación.
 
@@ -542,13 +560,16 @@ Manejar correctamente todos estos estados puede suponer un gran esfuerzo y es mu
 
 Para el caso que nos ocupa, basta con decir que las queries y las mutaciones son funciones que permiten realizar tareas asíncronas de forma sencilla, manejando automáticamente los diferentes estados de la operación. Además tansctack-query nos permite definir un sistema de caché que nos permite recargar o invalidar datos según sea necesario.
 
-Por ejemplo, si tenemos una query para listar reservas `useListBookings` y una mutación para crear una reserva `useCreateBooking` puede ser interesante que cada vez que se genere una nueva reserva se vuelva a ejecutar la query para actualizar la lista de reservas.
+Por ejemplo, si tenemos una query para listar reservas `useListBookings` y una mutación para crear una reserva `useCreateBooking` puede ser interesante que cada vez que se genere una nueva reserva se invalide y se actualice la lista de reservas que ya teníamos.
 
 ```tsx
 // booking.queries.ts
 import { useQuery, useMutation } from "@tanstack/react-query";
 import bookingsRepository from "@/repositories/bookings.repository";
 
+/**
+ * query que nos permite obtener una lista de reservas
+ */
 export function useListBookings() {
   return useQuery({
     queryKey: ["bookings", 'list']
@@ -556,6 +577,11 @@ export function useListBookings() {
   });
 }
 
+/**
+ * Mutación para crear una reserva.
+ * Cuando se ejecuta correctamente se invalida
+ * la lista de reservas de forma que siempre estará actualizada.
+ */
 export function useCreateBookingMutation() {
   return useMutation({
     mutationFn: bookingsRepository.create,
@@ -574,7 +600,7 @@ Los controladores contarán con funciones privadas auxiliares destinadas a reali
 
 ```ts
 // change_password.page.ts
-function ChangePasswordComponent() {
+function ChangePasswordPage() {
   const { password, handleChange, passwordError } =
     useChangePasswordComponent();
   return (
@@ -585,7 +611,7 @@ function ChangePasswordComponent() {
         onChange={handleChange}
         isInvalid={!!passwordError}
       />
-      {passWordError ? <span>{passwordError}</span> : null}
+      {passwordError ? <span>{passwordError}</span> : null}
     </div>
   );
 }
@@ -617,13 +643,13 @@ export function useChangePasswordComponent() {
 }
 ```
 
-Vemos que el controlador no tiene conocimiento de lo que sucede en la vista y simplemente mantiene una variable reactiva `password` y proporciona una función `handleChange` que la vista puede utilizar para actualizar el valor de `password`. Es importante mencionar que `passwordError` no se almacena en un estado, sino que se calcula dinámicamente a partir del estado de `password` utilizando el servicio de contraseñas.
+Vemos que el controlador no tiene conocimiento de lo que sucede en la vista y simplemente mantiene una variable reactiva `password` y proporciona una función `handleChange` que la vista puede utilizar para actualizar el valor de `password`. Es importante mencionar que `passwordError` no se almacena en un estado, sino que se deriva dinámicamente a partir del estado de `password` utilizando el servicio de contraseñas.
 
 #### Vistas y componentes
 
 Por último, en la capa más externa de la arquitectura se encuentran las vistas. Las vistas son componentes cuya función principal es renderizar la UI. En el caso de React, las vistas son componentes funcionales que reciben los datos y las funciones que necesitan a través de sus propiedades.
 
-Idealmente la vista no debería tener ningún tipo de lógica y esta debería estar encapsulada en los controladores, sin embargo en la práctica las vistas tendrán lo que se conoce como `lógica de vista` para mostrar u ocultar elementos en función a ciertos datos o iterar sobre una lista de elementos para renderizarlos.
+Idealmente la vista no debería tener ningún tipo de lógica y esta debería estar encapsulada en los controladores, sin embargo en la práctica las vistas tendrán lo que se conoce como `lógica de vista` que generalmente se limitará a mostrar u ocultar elementos en función a ciertos datos o iterar sobre una lista de elementos para renderizarlos.
 
 ```tsx
 // calendar_events.page.tsx
@@ -772,3 +798,34 @@ test('Counter should render "123" when count is 123', async () => {
 ```
 
 De nuevo, y como ocurre en muchos aspectos de la ingeniería, no se debe aplicar una regla de manera ciega y convertir todos nuestros componentes en componentes puros con un contenedor. Incluso [Dan Abramov reniega parcialmente de esta práctica](https://medium.com/@dan_abramov/smart-and-dumb-components-7ca2f9a7c7d0) porque considera que la gente la aplica de forma dogmática y sin sentido.
+
+
+## Ejemplos
+
+### Autenticación
+
+Some text here
+
+#### _Auth0_
+
+Some text here
+
+#### _Firebase_
+
+Some text here
+
+#### _Oauth_
+
+Some text here
+
+### Enrutado
+
+Some text here
+
+### Formularios
+
+Some text here
+
+### _Modals_ y _tooltips_
+
+Some text here
