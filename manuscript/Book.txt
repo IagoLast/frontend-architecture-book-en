@@ -7,5 +7,5 @@
 6_tipos_de_arquitecturas.md
 7_gestion_de_estado.md
 8_arquitecturas_recursivas.md
-9_otros.md
+9_ejemplos.md
 references.md
