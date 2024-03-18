@@ -800,32 +800,3 @@ test('Counter should render "123" when count is 123', async () => {
 De nuevo, y como ocurre en muchos aspectos de la ingeniería, no se debe aplicar una regla de manera ciega y convertir todos nuestros componentes en componentes puros con un contenedor. Incluso [Dan Abramov reniega parcialmente de esta práctica](https://medium.com/@dan_abramov/smart-and-dumb-components-7ca2f9a7c7d0) porque considera que la gente la aplica de forma dogmática y sin sentido.
 
 
-## Ejemplos
-
-### Autenticación
-
-Some text here
-
-#### _Auth0_
-
-Some text here
-
-#### _Firebase_
-
-Some text here
-
-#### _Oauth_
-
-Some text here
-
-### Enrutado
-
-Some text here
-
-### Formularios
-
-Some text here
-
-### _Modals_ y _tooltips_
-
-Some text here
