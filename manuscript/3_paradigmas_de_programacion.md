@@ -238,8 +238,7 @@ context.setStrategy(strategyB);
 context.executeStrategy(array);
 ```
 
-Aunque todo esto pueda parecer muy verboso, hay que recordar que en muchos lenguajes las funciones no pueden almacenarse en variables ni pasarse como parámetro. Por lo que utilizar clases
-e interfaces es la única forma de conseguir este tipo de comportamientos.
+Aunque todo esto pueda parecer muy verboso, hay que recordar que en muchos lenguajes las funciones no pueden almacenarse en variables ni pasarse como parámetro. Por lo que utilizar clases e interfaces es la única forma de conseguir este tipo de comportamientos.
 
 Por suerte, en Typescript las funciones son objetos de primer orden, por lo que podemos simplificar el código anterior de la siguiente forma:
 
@@ -287,8 +286,7 @@ context.strategy = doblarForOf;
 context.executeStrategy([1, 2, 3, 4, 5]);
 ```
 
-Aunque este ejemplo es sencillo y puede parecer que ambas aproximaciones son similares. En la práctica, la segunda aproximación es mucho más flexible y permite crear código más limpio y mantenible.
-Por desgracia esta flexibilidad permite a los programadores tomar caminos que pueden llevar a un código inmantenible que algunos de los conceptos abordados en este texto tratan de evitar.
+Aunque este ejemplo es sencillo y puede parecer que ambas aproximaciones son similares. En la práctica, la segunda aproximación es mucho más flexible y permite crear código menos verboso. Por desgracia esta flexibilidad permite a los programadores tomar caminos que pueden llevar a un código inmantenible que algunos de los conceptos abordados en este texto tratan de evitar.
 
 ### Funciones puras y efectos secundarios
 
@@ -312,7 +310,7 @@ Si vemos esta linea, ¿es posible saber el valor de x?
 const x = incrementar(123);
 ```
 
-Es imposible saber el valor de `x` sin conocer el valor de `contador`. Hay una especie de *conacimiento de valor* implícito que hace que este código sea potencialmente difícil de mantener. La buena noticia es que cualquier función impura puede transformarse en una función pura pasando como parámetros todos los datos que necesita para realizar su trabajo.
+Es imposible saber el valor de `x` sin conocer el valor de `contador` y existe un *conacimiento de valor* que hace que este código sea potencialmente difícil de mantener. La buena noticia es que cualquier función impura puede transformarse en una función pura pasando como parámetros todos los datos que necesita para realizar su trabajo.
 
 ```ts
 function incrementarPura(contador: number, incremento: number) {
@@ -454,9 +452,11 @@ console.log(modeloAActualizado.detalles.garantia);
 console.log(modeloBActualizado.detalles.garantia);
 ```
 
+D> Sobre [el spread operator](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Operators/Spread_syntax). Este operador permite crear una copia **superficial** de un objeto. Esto quiere decir que únicamente se copian los valores de las claves de primer nivel. Otras funciones como [structuredClone](https://developer.mozilla.org/en-US/docs/Web/API/structuredClone) permiten crear copias profundas de los objetos de forma sencilla.
+
 A grandes rasgos, para tener inmutabilidad en nuestro código simplemente necesitamos asegurarnos de que, una vez que se ha creado un objeto o variable, su estado no pueda ser modificado posteriormente. Esto implica trabajar con copias de objetos o estructuras de datos cuando queremos realizar cambios, en lugar de modificar los originales. Al adoptar este enfoque, no solo protegemos nuestros datos de alteraciones inesperadas, sino que también facilitamos el razonamiento sobre nuestro código, ya que sabemos que, una vez establecido un valor, este permanecerá constante a lo largo de su vida útil.
 
-Esto puede conseguirse utilizando la palabras reservadas `const` y el tipo genérico [ReadOnly](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype). También podríamos utilizar la función `Object.freeze` que congela un objeto y lo hace inmutable o utilizar alguna librería específica.
+Esto puede llegar a conseguirse utilizando la palabra reservada `const` en combinación con el tipo de utilidad [ReadOnly](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype). También podríamos utilizar la función [Object.freeze](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze) que congela un objeto y lo hace inmutable o utilizar alguna librería específica.
 
 La inmutabilidad se presenta como una herramienta esencial en entornos paralelos, donde múltiples hilos de ejecución pueden intentar modificar simultáneamente un mismo objeto. En tales escenarios, si los datos son mutables, se corre el riesgo de que un hilo sobrescriba o altere la información que otro hilo está usando o modificando, lo que puede llevar a comportamientos inesperados y errores difíciles de rastrear. Al asegurarnos de que los datos son inmutables, eliminamos este riesgo, ya que cada hilo trabajará con su propia copia de los datos sin afectar a los demás. Esto no solo garantiza una mayor seguridad y estabilidad en la ejecución del programa, sino que también simplifica la lógica de programación y facilita el razonamiento sobre el comportamiento del sistema en contextos concurrentes.
 
