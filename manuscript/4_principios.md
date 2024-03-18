@@ -15,10 +15,10 @@ En primer lugar vamos a hablar de la diferencia entre coherencia y cohesión.
 **La coherencia por su parte se refiere al grado en el que múltiples conceptos diferentes pertenecen al mismo bloque de código.** Un código incoherente incluye múltiples conceptos entremezclados.
 
 
-El código puede estar no-cohesionado, es decir, un mismo concepto puede estar repartido en distintos lugares o puede ser incoherente, es decir, conceptos que no tienen nada que ver están mezclados en un mismo módulo. Esta confusión, explicada en el libro [SOLID IS NOT SOLID](https://solid-is-not-solid.com/), lleva a muchos programadores a luchar contra la falta de cohesión en lugar de luchar contra la falta de coherencia. Por lo general, antes de aplicar el principio de Responsabilidad Única (SPR) conviene preguntarse si un módulo tiene conceptos mezclados en lugar de preguntarse si un módulo hace una sola cosa o si es responsabilidad de un único actor.
+El código puede estar no-cohesionado, es decir, un mismo concepto puede estar repartido en distintos lugares o puede ser incoherente, es decir, conceptos que no tienen nada que ver están mezclados en un mismo módulo. Esta confusión, explicada en el libro [SOLID IS NOT SOLID](https://solid-is-not-solid.com/), lleva a muchos programadores a luchar contra la falta de cohesión en lugar de luchar contra la falta de coherencia. Por lo general, antes de aplicar el principio de Responsabilidad Única (SRP) conviene preguntarse si un módulo tiene conceptos mezclados en lugar de preguntarse si un módulo hace una sola cosa o si es responsabilidad de un único actor.
 
 
-## Single responsibility
+## Single Responsibility - SRP
 
 Este principio es uno de los más conocidos pero también de los menos comprendidos. La mayoría de las personas, e incluso Wikipedia, lo enumeran como:
 
@@ -143,7 +143,7 @@ Si necesitamos cambiar el campo fecha para enviar el mensaje de caducidad de las
 
 Esto significa que cuando alguien trabaje en la función `checkCards`, deberá tener en cuenta (carga cognitiva) que cualquier modificación puede afectar involuntariamente la creación de usuarios.
 
-## Open Closed
+## Open-Closed - OCP
 
 Para sorpresa de muchos, este principio no fue enunciado por Robert C. Martin, sino por Bertrand Meyer, quien lo expresó de la siguiente manera:
 
@@ -157,18 +157,18 @@ El propósito de este principio es evitar que un cambio aparentemente pequeño r
 
 Durante mi etapa en CARTO, formé parte del equipo encargado de desarrollar Reveal, una plataforma dedicada a generar informes geoespaciales sobre lugares físicos. Esta herramienta nos permitía estudiar diversas características tanto de los lugares en sí como de las zonas en las que se encontraban. Entre los datos analizados se incluían aspectos demográficos, puntos de interés, áreas accesibles a pie, tráfico peatonal, entre otros.
 
-El diseño del sistema se basó en una arquitectura limpia. Tuvimos un conjunto de entidades (lugares) y un servicio que, al recibir una entidad, generaba un informe. Este informe no era la página web final; se trataba de un objeto intermedio denominado «report», que contenía los datos de forma independiente de su representación visual. Posteriormente, los datos del informe eran enviados a un componente llamado «web-renderer, el cual se encargaba de generar la página final a partir del informe.
+El diseño del sistema se basó en una arquitectura limpia. Tuvimos un conjunto de entidades (lugares) y un servicio que, al recibir una entidad, generaba un informe. Este informe no era la página web final; se trataba de un objeto intermedio denominado «report», que contenía los datos de forma independiente de su representación visual. Posteriormente, los datos del informe eran enviados a un componente llamado «web-renderer», el cual se encargaba de generar la página final a partir del informe.
 
 ![Esquema de Reveal](resources/img/3/carto_reveal_scheme_0.png)
 
-Poco después, un cliente nos solicitó que generáramos los informes en formato .pdf. Afortunadamente, dado que habíamos diseñado el sistema siguiendo el principio de Open/Closed (OCP), pudimos añadir un nuevo componente llamado «pdf-renderer sin necesidad de modificar el código existente simplemente añadiendo un nuevo renderer para generar los informes en formato .pdf.
+Poco después, un cliente nos solicitó que generáramos los informes en formato .pdf. Afortunadamente, dado que habíamos diseñado el sistema siguiendo el principio de Open/Closed (OCP), pudimos añadir un nuevo componente llamado «pdf-renderer» sin necesidad de modificar el código existente simplemente añadiendo un nuevo renderer para generar los informes en formato .pdf.
 
 
 ### Conclusión
 
 Al aplicar el principio de Open/Closed (OCP) en el desarrollo de software, es importante evitar extremos y no volverse locos intentando aplicarlo a cada detalle. En lugar de eso, el enfoque adecuado consiste en diseñar módulos y componentes que en general sean abiertos a la extensión pero cerrados a la modificación. Esto permitirá evitar las costosas cascadas de cambios que surgen al realizar modificaciones en el código existente. Además, es crucial intentar anticiparse al cambio y prever posibles futuras funcionalidades, de manera que el sistema esté preparado para incorporarlas sin afectar su estabilidad ni requerir una reescritura significativa. Así, con un enfoque equilibrado y una arquitectura limpia, se puede lograr una mayor flexibilidad y eficiencia en el desarrollo de software.
 
-## LSP
+## Liskov Substitution - LSP
 
 En 1994, [Barbara Liskov](https://es.wikipedia.org/wiki/Barbara_Liskov) y [Jeannette Wing](https://es.wikipedia.org/wiki/Jeannette_Wing) publicaron un *paper* titulado [*A Behavioral Notion of Subtyping*](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf), en el cual redefinieron la noción de subtipo, haciendo hincapié en las relaciones semánticas que deben existir entre los tipos y los supertipos. Antes de este trabajo, las definiciones de tipo y subtipo tenían una visión basada únicamente herramientas como [la varianza y la contravarianza](<https://en.wikipedia.org/wiki/Covariance_and_contravariance_(computer_science)>). Sin embargo, Liskov y Wing se propusieron ir más allá y ofrecer una definición formal de la relación entre tipo y supertipo desde un punto de vista semántico y conductual.
 
@@ -179,7 +179,7 @@ Podemos entender el principio de sustitución de Liskov con un ejemplo:
 
 **Ejemplo: Pilas y Colas**
 
-Imaginemos que nos hemos vuelto locos y decidimos utilizar clases en Typescript. Imaginemos también que por algún motivo el arquitecto decide crear una interfaz llamada `DataStructure<T>`, que define dos métodos `get` y `put`.
+Imaginemos que decidimos utilizar clases en Typescript y que por algún motivo el arquitecto decide crear una interfaz llamada `DataStructure<T>`, que define dos métodos `get` y `put`.
 
 ```ts
 interface Datastructure<T> {
@@ -269,11 +269,11 @@ Esto es aplicable a cualquier nivel en el software. Desde una función, por ejem
 De nuevo, este principio nos lleva a crear software más sencillo de mantener porque separaremos las interfaces de las implementaciones concretas con la garantía de que podremos utilizar cualquier implementación de la interfaz sin preocuparnos por el detalle de la implementación.
 
 
-## ISP
+## Interface Segregation - ISP
 
 El principio de segregación de interfaces (Interface Segregation Principle) establece que las interfaces deben ser lo más pequeñas y específicas posibles, evitando definir métodos que no sean utilizados por todas las clases que la implementan. En otras palabras, este principio señala que es mejor tener varias interfaces pequeñas y específicas que una sola grande y genérica. El principio de segregación de interfaces (ISP) es quizá uno de los más sencillos de entender. En esencia, nos dice que por lo general es mala idea depender de cosas que no vamos a necesitar y que, por lo tanto, es una buena idea dividir los conceptos con los que trabajamos, tratando de maximizar la cohesión y minimizar el acoplamiento. De nuevo, este principio se puede aplicar a cualquier nivel, desde funciones hasta la arquitectura del sistema completo.
 
-## DIP
+## Dependency Inversion - DIP
 
 El principio de inversión de dependencias es, desde mi punto de vista, el más importante de todos. Este principio dice:
 
@@ -381,4 +381,4 @@ De esta forma si la dependencia inestable cambiara, únicamente tendríamos que 
 
 En este capítulo hemos visto los cinco principios SOLID. Estos principios han sido el ABC de las buenas prácticas de programación durante muchos años y aunque es cierto que existe un debate sobre la vigencia y utilidad de los mismos, creo que no está de más conocerlos y valorar la idea fundamental subyacente a todos ellos: **Definir interfaces claras que nos permitan trabajar en diferentes niveles de abstracción de forma que en cada nivel no sea necesario conocer los detalles de implementación de los niveles inferiores.** La **S** nos dice que no hagamos demasiadas cosas a la vez, la **O** nos dice que permitamos flexibilidad en el código, la **L** nos dice que las implementaciones de las interfaces deben respetar el comportamiento esperado, la **I** nos dice que no dependamos de cosas que no necesitamos y la **D** nos dice que no dependamos de detalles de implementación.
 
-En definitiva, estos principios nos ayudan a crear código donde los programadores pueden trabajar y razonar en un determinado nivel de forma aislada razonando sobre abstracciones e interfaces evitando la carga cognitiva extra que supondría conocer todos los detalles de implementación.
+En definitiva, estos principios nos ayudan a crear código donde los programadores pueden trabajar y razonar en un determinado nivel de forma aislada, razonando sobre abstracciones e interfaces evitando la carga cognitiva extra que supondría conocer todos los detalles de implementación.
