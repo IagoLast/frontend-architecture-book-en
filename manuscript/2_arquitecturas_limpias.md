@@ -12,7 +12,7 @@ A partir de estas entidades, los banqueros aplicarán diferentes reglas que dar�
 
 Obsérvese que las hipotecas y los bancos existían mucho antes de que existiese el primer ordenador. Todo lo anteriormente mencionado puede existir sin la necesidad de que existan ordenadores y es perfectamente posible anotar los datos de un cliente en un folio, calcular con papel y bolígrafo las condiciones de su hipoteca, firmarla y generar dinero con ello. Por ello, llamamos a este tipo de reglas **lógica de negocio**.
 
-Por otra parte, el medio por el cual se recolectan los datos del cliente, el medio para calcular las condiciones de la hipoteca y cómo se firma son **detalles** que la lógica de negocio no necesita conocer. 
+Por otra parte, el medio por el cual se recolectan los datos del cliente, el medio para calcular las condiciones de la hipoteca y cómo se firma son **detalles** que la lógica de negocio no necesita conocer.
 
 Simplificándolo, la lógica de negocio se limita a establecer reglas que podrán ser implementadas de diferentes formas. Por ejemplo, una regla de negocio sería:
 
@@ -35,7 +35,6 @@ En el marco de las Arquitecturas Limpias las entidades son los objetos de softwa
 
 Por lo general las entidades presentan las siguientes características:
 
-
 1. **Entidad intrínseca:** Como su propio nombre indica, las entidades son conceptos que pueden existir por sí mismos y no dependen de la informática para existir. El concepto *Cuenta bancaria* y *Historial de movimientos* existen aunque no existiesen los ordenadores. Decimos por tanto que tienen entidad por si mismos. Por otra parte un archivo que transforma datos a XML para que lo entienda otro sistema no se considera una entidad de negocio.
 2. **Independencia de detalles:** Las entidades son independientes de cualquier detalle de implementación.
    1. El framework: El framework elegido para desarrollar una aplicación se considera un un detalle de implementación por lo que las entidades no deben depender de él ni conocerlo de ninguna manera.
@@ -57,19 +56,17 @@ export interface IMortage {
 }
 ```
 
+D> Hay personas que recomiendan utilizar clases; sin embargo, a lo largo de este texto se verá que soy partidario de seguir un estilo de programación ampliamente influenciado por la programación funcional. Por lo tanto, prefiero utilizar [POJOs](https://es.wikipedia.org/wiki/Plain_Old_Java_Object) fuertemente tipados en su lugar. En el contexto de este texto, un POJO no es más que un objeto literal cuyo propósito es almacenar y transmitir datos.
 
-D> Hay personas que recomiendan utilizar clases; sin embargo, a lo largo de este texto se verá que soy partidario de seguir un estilo de programación ampliamente influenciado por la programación funcional. Por lo tanto, prefiero utilizar [POJOs](https://es.wikipedia.org/wiki/Plain_Old_Java_Object) fuertemente tipados en su lugar.
+## Reglas de negocio
 
+Aunque en el libro de clean architecture [Robert C Martin hace una distinción más precisa entre reglas de negocio, reglas de negocio críticas y casos de uso](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html), en este texto trataremos con una versión resumida de las mismas.
 
-## Casos de uso
+Consideraremos lógica de negocio a todas esas reglas que permiten que "el negocio funcione" y que **existen independientemente de la informática**. Por ejemplo, calcular el total de una hipoteca o mover dinero de una cuenta a otra serían ejemplos reglas de negocio porque tanto el concepto de hipoteca como el de movimiento bancario existían desde muchos años antes de que se construyera el primer computador y permitían a los bancos ganar dinero.
 
-Los casos de uso engloban toda la lógica y las reglas que podemos aplicar a nuestras entidades para que "el negocio funcione". Por esta razón, también se les conoce como "lógica de negocio". De forma similar a las entidades, los casos de uso suelen representar reglas de negocio que existen independientemente de la informática.
+De acuerdo con la regla de la dependencia la lógica de negocio estará limitada a conocer únicamente las entidades y nunca, bajo ninguna circunstancia, deben tener conocimiento de detalles como el framework, la interfaz de usuario o el origen de los datos.
 
-Calcular el total de una hipoteca o mover dinero de una cuenta a otra son ejemplos de casos de uso. Estas reglas de negocio existen independientemente de la informática y, por lo tanto, se consideran casos de uso.
-
-De acuerdo con la regla de la dependencia los casos de uso deben estar limitados a conocer únicamente las entidades y nunca, bajo ninguna circunstancia, deben tener conocimiento de detalles como el framework, la interfaz de usuario o el origen de los datos.
-
-Personalmente, me gusta agrupar los casos de uso en funciones puras dentro de archivos cohesionados a los que llamo `servicios`, por ejemplo, un archivo llamado `mortage.service.ts` contendrá los casos de uso relacionados con las hipotecas.
+Personalmente, me gusta agrupar la lógica de negocio en funciones puras dentro de archivos cohesionados a los que llamo `servicios`, por ejemplo, un archivo llamado `mortage.service.ts` contendrá la lógica de negocio relacionados con las hipotecas.
 
 ```ts
 // Importamos las entidades necesarias
@@ -115,7 +112,7 @@ describe("mortage.service", () => {
 });
 ```
 
-Una vez tenemos las entidades y los casos de uso definidos y probados, podemos empezar a hablar de los detalles de implementación. Entre estos detalles se encuentran la interfaz de usuario, la persistencia de datos, la comunicación con otros sistemas, etc.
+Una vez tenemos las entidades y los la lógiaca de negocio definidos y probados, podemos empezar a hablar de los detalles de implementación. Entre estos detalles se encuentran la interfaz de usuario, la persistencia de datos, la comunicación con otros sistemas, etc.
 
 La parte interesante de las arquitecturas limpias es que desacoplan la lógica de negocio de los detalles de implementación. Por lo tanto, podemos cambiar los detalles de implementación sin que la lógica de negocio se vea afectada reduciendo la carga cognitiva que soportan los programadores.
 
@@ -178,4 +175,4 @@ Estos tipos de *conacimiento* son prácticamente inevitables y son los más déb
 
 ## Resumen
 
-En este capítulo hemos visto que las arquitecturas limpias proponen separar la lógica de negocio de los detalles de implementación. A su vez la lógica de negocio se divide en dos grupos, las entidades y los casos de uso. Las entidades representan los conceptos de negocio y los casos de uso representan las reglas de negocio que se aplican a esas entidades. Por último, los detalles de implementación son los encargados de realizar todas las tareas restantes como mostrar la información al usuario, persistir los datos, gestionar una caché o comunicarse con otros sistemas.
+En este capítulo hemos visto que las arquitecturas limpias proponen separar la lógica de negocio de los detalles de implementación. A su vez la lógica de negocio se divide en dos grupos, las entidades y las reglas de negocio. Las entidades representan los conceptos clave del negocio y la lógica de negocio representan las reglas que se aplican a esas entidades. Por último, los detalles de implementación son los encargados de realizar todas las tareas restantes como mostrar la información al usuario, persistir los datos, gestionar una caché o comunicarse con otros sistemas.
