@@ -130,7 +130,7 @@ Una arquitectura bien planificada puede mitigar enormemente estos costos. Al div
 
 ### Mantener opciones abiertas
 
-Una arquitectura de software eficaz se caracteriza por mantener abiertas todas las opciones posibles durante el mayor tiempo posible. Este enfoque se alinea con el principio de []"Last Responsible Moment" del movimiento Lean](https://www.oreilly.com/library/view/software-architects-handbook/9781788624060/a844b94f-be9e-456d-8ef0-cd9b46b41c33.xhtml#:~:text=The%20last%20responsible%20moment%20(LRM,the%20cost%20of%20making%20it.), que aboga por retrasar las decisiones hasta el momento más oportuno, cuando se dispone de la máxima información posible enfatizando la importancia de la flexibilidad en el diseño del software para adaptarse a cambios futuros.
+Una arquitectura de software eficaz se caracteriza por mantener abiertas todas las opciones posibles durante el mayor tiempo posible. Este enfoque se alinea con el principio de ["Last Responsible Moment" del movimiento Lean](https://www.oreilly.com/library/view/software-architects-handbook/9781788624060/a844b94f-be9e-456d-8ef0-cd9b46b41c33.xhtml), que aboga por retrasar las decisiones hasta el momento más oportuno, cuando se dispone de la máxima información posible enfatizando la importancia de la flexibilidad en el diseño del software para adaptarse a cambios futuros.
 
 En la práctica, esto significa que algunas decisiones, como la elección de un framework específico, deben ser abordadas con cautela, ya que son difíciles de cambiar una vez implementadas. Por ejemplo, migrar un proyecto de React a Vue puede resultar complejo. Sin embargo, una arquitectura bien diseñada facilita la modificación de ciertas decisiones en el futuro.
 
