@@ -1,3 +1,4 @@
+{sample: true}
 # Introducción
 
 Existe una ley no escrita que establece que todo libro de programación que hable de arquitectura debe ofrecer su propia definición de dicho concepto. Como no quiero ser una excepción, mi definición será etimológica.
@@ -145,3 +146,4 @@ Un buen arquitecto maximiza el número de decisiones no tomadas, manteniendo la 
 En este primer capítulo hemos visto una definición de *arquitectura de software* y hemos reflexionado sobre los aspectos fundamentales de una buena arquitectura. En general, podemos decir que una arquitectura ayuda a reducir el esfuerzo cognitivo que soportan los programadores al trabajar en un proyecto, y una de sus características fundamentales es la organización de las dependencias. Las arquitecturas organizan las dependencias de un proyecto definiendo interfaces que permiten abstraer detalles de implementación.
 
 También hemos visto otros aspectos importantes de una buena arquitectura, como la facilidad de desarrollo, despliegue, operación y mantenimiento de un sistema de software, así como la capacidad de mantener todas las opciones abiertas tanto tiempo como sea posible.
+{sample: false}
