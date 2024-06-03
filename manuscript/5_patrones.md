@@ -15,9 +15,9 @@ Webs como [refactoring.guru](https://refactoring.guru/design-patterns) o [source
 
 ## Patrón Observador
 
-De todos los patrones clásicos mencionados anteriormente, el patrón observador es uno en el que creo que vale la pena detenerse. Por una parte porque hacer que la interfaz de usuario *(UI)* reacciones correctamente a cambios es [uno de los problemas históricos del desarrollo frontend](https://www.builder.io/blog/history-of-reactivity), y por otro porque ilustra perfectamente la aplicacion de los principios de diseño vistos anteriormente.
+De todos los patrones clásicos mencionados anteriormente, el patrón observador es uno en el que creo que vale la pena detenerse. Por una parte porque hacer que la interfaz de usuario *(UI)* reaccione correctamente a cambios es [uno de los problemas históricos del desarrollo frontend](https://www.builder.io/blog/history-of-reactivity), y por otro porque ilustra perfectamente la aplicacion de los principios de diseño vistos anteriormente.
 
-Para hablar sobre este patrón utilizaremos el típico ejemplo es una lista de tareas. Una aplicación que permite ver y añadir tareas a una lista de tareas.
+Para hablar sobre este patrón utilizaremos el típico ejemplo de una lista de tareas. Una aplicación que permite ver y añadir tareas a una lista de tareas.
 
 Simplificando, podemos imaginarnos que tenemos una variable `tareas` que contiene un array de strings que de alguna forma se mostrarán en la interfaz gráfica. Ademas si añadimos un elemento al array, la interfaz gráfica debería actualizarse automáticamente *reaccionando* a estos cambios.
 
@@ -53,7 +53,7 @@ Implementar un patrón observador no es una tarea trivial y tenemos que hacernos
 </ul>
 ```
 
-Una forma primitiva de sincronizar el estado de la lista de tareas (vista) con el array de tareas (vista) sería creando una función `addTask` que cada vez que se ejecuta, añaade un elemento al array y vuelve a renderizar la lista de tareas. Por ejemplo:
+Una forma primitiva de sincronizar el estado de la lista de tareas (vista) con el array de tareas (vista) sería creando una función `addTask` que cada vez que se ejecuta, añade un elemento al array y vuelve a renderizar la lista de tareas. Por ejemplo:
 
 ```ts
 const tareas = ["comprar leche", "comprar pan", "comprar huevos"];
@@ -78,7 +78,7 @@ function renderizarTareas() {
 }
 ```
 
-Sin embargo esta aproximación tiene varios problemas. Si alguien actualiza la lista de tareas directamente en el array, la interfaz gráfica no se actualizará. (la única forma es llamandoa `addTask`) Además, si queremos añadir más funcionalidad como por ejemplo un contador que muestre el número de tareas, tendremos que modificar la función `addTask` para que actualice el contador.
+Sin embargo, esta aproximación tiene varios problemas: si alguien actualiza la lista de tareas directamente en el array, la interfaz gráfica no se actualizará. (la única forma es llamandoa `addTask`) Además, si queremos añadir más funcionalidad, como por ejemplo un contador que muestre el número de tareas, tendremos que modificar la función `addTask` para que actualice el contador.
 
 ```html
 <h1>Todo list</h1>
@@ -124,7 +124,7 @@ class Tareas {
 }
 ```
 
-El problema ahora es que el método `add` de la clase `Tareas`) está acoplado a las funciones `renderizarTareas` y `renderizarContador`, es más, está acoplado a la interfaz gráfica de forma que por cada funcionalidad nueva que queramos añadir a la UI tendríamos que modificar la clase `Tareas` para que llame a las nuevas funciones. Esto es una clara violación del principio de Open/Closed visto anteriormente ya que el código no puede ser extendido (no podemos añadir nueva funcionalidad) sin modificar el código existente.
+El problema ahora es que el método `add` de la clase `Tareas` está acoplado a las funciones `renderizarTareas` y `renderizarContador`, es más, está acoplado a la interfaz gráfica de forma que por cada funcionalidad nueva que queramos añadir a la UI tendríamos que modificar la clase `Tareas` para que llame a las nuevas funciones. Esto es una clara violación del principio de Open/Closed visto anteriormente, ya que el código no puede ser extendido: no podemos añadir nueva funcionalidad sin modificar el código existente.
 
 En un mundo ideal, queremos que la clase `Tareas` tenga una única responsabilidad: *mantener una lista de tareas actualizada* y queremos que el código esté desacoplado de la interfaz gráfica y de cualquier funcionalidad derivada de cambios en la lista.
 
@@ -142,7 +142,7 @@ interface Sujeto {
 }
 ```
 
-La clase `Tareas` implementa la interfaz `Sujeto`. Esto quiere decir que expondrá una función `register` que se encargará de registrar un observador a una lista de observadores. Cada vez que se añada una tarea utilizando el método se llamará a la función `notify` de todos los observadores registrados. Esto permite desacoplar totalmente a la clase tareas de sus observadores. La clase tareas únicamente sabe que tendrá una lista de "observadores" que tienen un método notify y sabe que debe notificarlos cuando algo pase, pero no conoce la implementación concreta de estos observadores. Podríamos tener un observador que renderice la lista de tareas, otro que renderice un contador de tareas o incluso uno que envíe por correo electrónico la lista de tareas. Cualquiera de estos comportamientos es posible sin necesidad de cambiar el código. Por lo que decimos que está abierto a la extensión, se pueden añadir nuevas funcionalidades pero cerrado a la modificación, es decir, no es necesario modificar el código existente.
+La clase `Tareas` implementa la interfaz `Sujeto`. Esto quiere decir que expondrá una función `register` que se encargará de registrar un observador a una lista de observadores. Cada vez que se añada una tarea utilizando el método se llamará a la función `notify` de todos los observadores registrados. Esto permite desacoplar totalmente a la clase tareas de sus observadores: la clase tareas únicamente sabe que tendrá una lista de "observadores" que tienen un método notify y sabe que debe notificarlos cuando algo pase, pero no conoce la implementación concreta de estos observadores. Podríamos tener un observador que renderice la lista de tareas, otro que renderice un contador de tareas o incluso uno que envíe por correo electrónico la lista de tareas. Cualquiera de estos comportamientos es posible sin necesidad de cambiar el código. Por lo que decimos que está abierto a la extensión, se pueden añadir nuevas funcionalidades, pero cerrado a la modificación, es decir, no es necesario modificar el código existente.
 
 ```ts
 class Tareas implements Sujeto {
@@ -301,7 +301,7 @@ Otros frameworks como [Vue siguen una aproximación diferente para conseguir la 
 
 ## MVC
 
-Una circustancia que damos por supuesta cuando desarrollamos aplicaciones web es que los datos deben estar desacoplados de la interfaz gráfica. sin embargo ¿Por qué es esto así? ¿Por qué no podemos simplemente escribir código que actualice el DOM directamente y tener datos y vista centralizados en el mismo lugar? Volvamos al ejemplo de la lista de tareas:
+Una circustancia que damos por supuesta cuando desarrollamos aplicaciones web es que los datos deben estar desacoplados de la interfaz gráfica. Sin embargo ¿por qué es esto así? ¿Por qué no podemos simplemente escribir código que actualice el DOM directamente y tener datos y vista centralizados en el mismo lugar? Volvamos al ejemplo de la lista de tareas:
 
 ```html
 <h1>Todo list</h1>
@@ -336,7 +336,7 @@ function addTask(task: string) {
 }
 ```
 
-De este código, nos quedaremos con las dos últimas instrucciones. Para actualizar el contador, en lugar de obtener el número de tareas de un array de javascript, simplemente contamos el número de elementos `li` que hay dentro del elemento `ul`. Es decir, estamos utilizando el DOM como fuente de datos. Quizá se vea más claro si añadimos un atributo `isCompleted` a cada tarea que indique si la tarea está completada o no. Con la aproximación tradicional donde el objeto tareas está separado de la interfaz gráfica, el array `tareas` podría ser algo así:
+De este código, nos quedaremos con las dos últimas instrucciones: para actualizar el contador, en lugar de obtener el número de tareas de un array de javascript, simplemente contamos el número de elementos `li` que hay dentro del elemento `ul`. Es decir, estamos utilizando el DOM como fuente de datos. Quizá se vea más claro si añadimos un atributo `isCompleted` a cada tarea que indique si la tarea está completada o no. Con la aproximación tradicional donde el objeto tareas está separado de la interfaz gráfica, el array `tareas` podría ser algo así:
 
 ```ts
 const tareas = [
@@ -421,7 +421,7 @@ function addTask(task: { name: string; isCompleted: boolean }) {
 }
 ```
 
-Esta aproximación funciona y quiza incluso desde un punto de vista de rendimiento sea la óptima sin embargo aunque a priori puede parecer la más sencilla, la experiencia acumulada en la época de JQuery parece indicar que mezclar vista y datos a la larga se convierte en un código tremendamente difícil de mantener.
+Esta aproximación funciona y quizá incluso desde un punto de vista de rendimiento sea la óptima, sin embargo, aunque a priori puede parecer la más sencilla, la experiencia acumulada en la época de JQuery parece indicar que mezclar vista y datos a la larga se convierte en un código tremendamente difícil de mantener.
 
 ¿Que pasaría si queremos añadir un contador de tareas completadas?
 
@@ -453,7 +453,7 @@ Como solución a estos problemas, la industria del software ha adoptado y práct
 - **Vista:** Muestra los datos al usuario.
 - **Controlador:** Maneja las entradas del usuario y actualiza el modelo y la vista.
 
-El modelo suele ser una variable en memoria que representa los datos de la aplicación. Los datos del modelo pueden ser de cualquier tipo y podemos hacer uso del poder de Typescript para definir tipos complejos. La vista es la parte de la aplicación que muestra los datos al usuario. En el contexto de las apliaciones web la vista es el código HTML que se muestra en el navegador web del usuario. El controlador es el pegamento que conecta el modelo con la vista. El controlador es el encargado de actualizar el modelo cuando el usuario interactúa con la vista y de actualizar la vista cuando el modelo cambia. Siendo formales, frameworks como Angular.js Vue o React utilizan [una variación del MVC conocida como MVVM (Model-View-ViewModel)](https://www.guru99.com/mvc-vs-mvvm.html) que se adapta mejor a las aplicaciones web porque a diferencia del MVC, en el MVVM el modelo no sabe nada de la vista consiguiendo un esquema parecido al definido por las arquiecturas limpias.
+El modelo suele ser una variable en memoria que representa los datos de la aplicación. Los datos del modelo pueden ser de cualquier tipo y podemos hacer uso del poder de Typescript para definir tipos complejos. La vista es la parte de la aplicación que muestra los datos al usuario, en el contexto de las aplicaciones web la vista es el código HTML que se muestra en el navegador web del usuario. El controlador es el pegamento que conecta el modelo con la vista, es el encargado de actualizar el modelo cuando el usuario interactúa con la vista y de actualizar la vista cuando el modelo cambia. Siendo formales, frameworks como Angular.js, Vue o React utilizan [una variación del MVC conocida como MVVM (Model-View-ViewModel)](https://www.guru99.com/mvc-vs-mvvm.html) que se adapta mejor a las aplicaciones web porque a diferencia del MVC, en el MVVM el modelo no sabe nada de la vista consiguiendo un esquema parecido al definido por las arquiecturas limpias.
 
 En el caso concrto de React podemos ver la vista como un componente puro:
 
@@ -524,7 +524,7 @@ interface ITodo {
 }
 ```
 
-Nuestro repositorio será un archivo typescript `todo-repository.ts` con una serie de funciones que permiten realizar operaciones con los todos, por ejemplo:
+Nuestro repositorio será un archivo typescript `todo.repository.ts` con una serie de funciones que permiten realizar operaciones con los todos, por ejemplo:
 
 ```ts
 // todo.repository.ts
@@ -549,7 +549,7 @@ export function create(args: ITodo): Promise<ITodo> {
 export default { list, markAsCompleted, create }
 ```
 
-En el ejemplo vemos dos operaciones `list` que permite obtener una lista de tareas dado un criterio de búsqueda y `markAsCompleted` que permite marcar una tarea como completada dado su `id`.
+En el ejemplo vemos dos operaciones: `list` que permite obtener una lista de tareas dado un criterio de búsqueda y `markAsCompleted` que permite marcar una tarea como completada dado su `id`.
 
 De esta forma, la comunicación con el servior estará abstraida en nuestra aplicación y esta únicamente tiene que conocer la interfaz del repositorio formada por los nombres, argumentos y valores de retorno de los métodos. Pero no tiene que conocer los detalles de implementación del servidor que podría ser una API REST, GraphQL o cambiar los nombres de los campos.
 
@@ -603,7 +603,7 @@ spyOn(todoRepository, 'list').mockResolveValue([]);
 
 ## Patrón singleton
 
-El Patrón Singleton es un concepto fundamental en el mundo del desarrollo de software, especialmente valorado en la programación orientada a objetos. Su idea central es bastante sencilla: asegurar que una clase tenga solo una única instancia y proporcionar un punto de acceso global a esa instancia. En esencia, es como tener un recurso exclusivo que todos en una aplicación pueden compartir, pero que no se duplica ni se crea nuevamente.
+El Patrón Singleton es un concepto fundamental en el mundo del desarrollo de software, especialmente extendido en la programación orientada a objetos. Su idea central es bastante sencilla: asegurar que una clase tenga solo una única instancia y proporcionar un punto de acceso global a esa instancia. En esencia, es como tener un recurso exclusivo que todos en una aplicación pueden compartir, pero que no se duplica ni se crea nuevamente.
 
 ¿Por qué es importante esto? Imagina que estás construyendo un sistema complejo, como un sitio web grande o una aplicación. En este sistema, hay ciertos componentes, como una configuración global, una conexión a una base de datos o un manejador de logs, que realmente solo necesitas crear una vez. Tener múltiples instancias de estos componentes no solo es innecesario, sino que también puede causar problemas de consistencia y rendimiento. Aquí es donde el Singleton se vuelve valioso: garantiza que solo exista una instancia de un componente, accesible desde cualquier parte de la aplicación.
 
@@ -655,7 +655,7 @@ function getTodo(id: string, token: string) {
 }
 ```
 
-En lugar de en cada petición tener que añadir todas las cabeceras ( y en especial la de autenticación), parece una buena idea tener un objeto `client` donde de alguna forma guardemos todos estos datos para no tener que reescribirlos de cada vez:
+En lugar de en cada petición tener que añadir todas las cabeceras (y en especial la de autenticación), parece una buena idea tener un objeto `client` donde de alguna forma guardemos todos estos datos para no tener que reescribirlos de cada vez:
 
 ```ts
 const state = {
@@ -711,7 +711,7 @@ function getTodo(id: string) {
 }
 ```
 
-De esta forma client abstrae al repositorio de todos de toda la lógica relacionada con los headers o la autenticación. De hecho, si el token caduca, simplemente tenemos que manejar su renovación en un único lugar y al tratarse de una única instancia, todos los repositorios estarán actualizados.
+De esta forma client abstrae a todos los repositorios de la lógica relacionada con los headers o la autenticación. De hecho, si el token caduca, simplemente tenemos que manejar su renovación en un único lugar y al tratarse de una única instancia, todos los repositorios estarán actualizados.
 
 ## Patrón CQRS
 
