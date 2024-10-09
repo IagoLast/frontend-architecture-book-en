@@ -41,14 +41,9 @@ Cuando aplicamos esta definición al mundo del *frontend*, podemos decir que un 
 
 Robert C. Martin define una responsabilidad como *un motivo para cambiar*. Los motivos más habituales para cambiar el software son arreglar errores, añadir nuevas funcionalidades o mejorar su calidad.
 
-
-
 ### ¿Qué es un actor?
 
-Esta pregunta es bastante compleja. Existe un consenso acerca de que un actor puede definirse como *"un agente del cambio"*. Por ejemplo, el *product manager* puede ser un actor, al igual que el desarrollador encargado de esa parte del software u otros involucrados.
-
-Es importante comprender que existen diferentes niveles de abstracción que afectarán a distintos actores. Al *product manager*, por ejemplo, no le importarán los detalles de implementación, sino que se centrará en el comportamiento general del software. En cambio, los programadores conocerán los nombres de las funciones y cómo interactúan entre ellas.
-
+Esta pregunta es bastante compleja. Existe un consenso acerca de que un actor puede definirse como *"un agente del cambio"*. Por ejemplo, el *product manager* o el *cliente* suelen ser los actores habituales.
 
 ### Conclusión
 
@@ -159,7 +154,7 @@ Durante mi etapa en CARTO, formé parte del equipo encargado de desarrollar Reve
 
 El diseño del sistema se basó en una arquitectura limpia. Tuvimos un conjunto de entidades (lugares) y un servicio que, al recibir una entidad, generaba un informe. Este informe no era la página web final; se trataba de un objeto intermedio denominado «report», que contenía los datos de forma independiente de su representación visual. Posteriormente, los datos del informe eran enviados a un componente llamado «web-renderer», el cual se encargaba de generar la página final a partir del informe.
 
-![Esquema de Reveal](resources/img/3/carto_reveal_scheme_0.png)
+![Esquema de Reveal](resources/img/3/reveal.png)
 
 Poco después, un cliente nos solicitó que generáramos los informes en formato .pdf. Afortunadamente, dado que habíamos diseñado el sistema siguiendo el principio de Open/Closed (OCP), pudimos añadir un nuevo componente llamado «pdf-renderer» sin necesidad de modificar el código existente simplemente añadiendo un nuevo renderer para generar los informes en formato .pdf.
 
@@ -179,7 +174,7 @@ Podemos entender el principio de sustitución de Liskov con un ejemplo:
 
 **Ejemplo: Pilas y Colas**
 
-Imaginemos que decidimos utilizar clases en Typescript y que por algún motivo el arquitecto decide crear una interfaz llamada `DataStructure<T>`, que define dos métodos `get` y `put`.
+Imaginemos que decidimos utilizar clases en Typescript y que por algún motivo se decide crear una interfaz llamada `DataStructure<T>`, que define dos métodos `get` y `put`.
 
 ```ts
 interface Datastructure<T> {
@@ -271,7 +266,97 @@ De nuevo, este principio nos lleva a crear software más sencillo de mantener po
 
 ## Interface Segregation - ISP
 
-El principio de segregación de interfaces (Interface Segregation Principle) establece que las interfaces deben ser lo más pequeñas y específicas posibles, evitando definir métodos que no sean utilizados por todas las clases que la implementan. En otras palabras, este principio señala que es mejor tener varias interfaces pequeñas y específicas que una sola grande y genérica. El principio de segregación de interfaces (ISP) es quizá uno de los más sencillos de entender. En esencia, nos dice que por lo general es mala idea depender de cosas que no vamos a necesitar y que, por lo tanto, es una buena idea dividir los conceptos con los que trabajamos, tratando de maximizar la cohesión y minimizar el acoplamiento. De nuevo, este principio se puede aplicar a cualquier nivel, desde funciones hasta la arquitectura del sistema completo.
+El principio de segregación de interfaces (Interface Segregation Principle) tiene su origen en la orientación a objetos y, a grandes rasgos, establece que las interfaces que implementan las clases deben ser lo más pequeñas y específicas posible, evitando incluir funcionalidades que no sean relevantes para todas las partes que las utilizan. En el mundo de TypeScript, podemos hacer una doble interpretación de este principio: cuando hablamos de clases e interfaces, debemos recordar que una interfaz debe ser concisa, pero en contextos no orientados a objetos también podemos interpretar que el código no debe depender de piezas que no necesita. Esto implica que debemos estructurar nuestras interfaces de manera específica y que nuestros módulos o funciones deben ser cohesionados y no forzar dependencias innecesarias.
+
+En otras palabras, este principio señala que es mejor tener varias interfaces pequeñas y específicas que una sola grande y genérica. El principio de segregación de interfaces (ISP) es quizá uno de los más sencillos de entender. En esencia, nos dice que por lo general es mala idea depender de cosas que no vamos a necesitar y que, por lo tanto, es una buena idea dividir los conceptos con los que trabajamos, tratando de maximizar la cohesión y minimizar el acoplamiento. De nuevo, este principio se podría aplicar a cualquier nivel, desde funciones hasta la arquitectura del sistema completo.
+
+Para ilustrar mejor este principio, pensemos en un sistema de webhooks para gestionar acciones cuando se produce una reserva. Supongamos que tenemos una clase que necesita ejecutar distintas acciones como enviar un email, enviar un mensaje de WhatsApp o llamar a un endpoint externo. Si creamos una interfaz grande que abarque todas estas posibles acciones, podríamos terminar con implementaciones que no necesitan todas las funcionalidades, lo cual violaría el ISP.
+
+En lugar de crear una sola interfaz genérica, podríamos dividir las acciones en varias interfaces más pequeñas y específicas:
+
+```ts
+interface IEmailNotifier {
+  sendEmail(reservationId: string): void;
+}
+
+interface IWhatsappNotifier {
+  sendWhatsapp(reservationId: string): void;
+}
+
+interface IEndpointNotifier {
+  callEndpoint(reservationId: string): void;
+}
+
+class ReservationHandler
+  implements IEmailNotifier, IWhatsappNotifier
+{
+  sendEmail(reservationId: string): void {
+    console.log(`Sending email for reservation ${reservationId}`);
+  }
+
+  sendWhatsapp(reservationId: string): void {
+    console.log(
+      `Sending WhatsApp message for reservation ${reservationId}`
+    );
+  }
+}
+
+class ExternalNotifier implements IEndpointNotifier {
+  callEndpoint(reservationId: string): void {
+    console.log(
+      `Calling external endpoint for reservation ${reservationId}`
+    );
+  }
+}
+```
+
+En este ejemplo, cada clase implementa solo las interfaces que necesita. ReservationHandler se encarga de enviar correos electrónicos y mensajes de WhatsApp, mientras que ExternalNotifier solo se encarga de llamar a un endpoint externo. De esta manera, seguimos el principio de segregación de interfaces, manteniendo el código limpio, cohesionado y sin dependencias innecesarias.
+
+De forma similar, podemos aplicar este principio a los atributos o propiedades que reciben los componentes en una aplicación React. Podemos considerar que los componentes exponen una interfaz compuesta por las propiedades (props) que reciben. En muchas ocasiones, por simplicidad, un componente depende de un objeto grande cuando realmente solo necesita algunas de sus propiedades, lo cual puede hacer que el componente sea más complejo de lo necesario y menos reutilizable.
+
+Por ejemplo, imaginemos que tenemos un componente UserCard que muestra información del usuario:
+
+```ts
+interface IUser {
+  id: string;
+  name: string;
+  email: string;
+  address: string;
+  phone: string;
+}
+
+// Este componente depende de todo el objeto usuario
+function UserCard({ user }: { user: IUser }) {
+  return (
+    <div>
+      <h2>{user.name}</h2>
+      <p>{user.email}</p>
+    </div>
+  );
+}
+```
+
+En este caso, UserCard depende de toda la interfaz IUser, aunque solo necesita las propiedades name y email. Esto viola el principio de segregación de interfaces, ya que el componente depende de más información de la necesaria. Una mejor manera de implementar esto sería desestructurar solo las propiedades requeridas:
+
+```tsx
+interface IUserCardProps {
+  name: string;
+  email: string;
+}
+
+function UserCard({ name, email }: IUserCardProps) {
+  return (
+    <div>
+      <h2>{name}</h2>
+      <p>{email}</p>
+    </div>
+  );
+}
+```
+
+De esta manera, UserCard depende únicamente de las propiedades que necesita, haciendo que el componente sea más simple y fácil de reutilizar.
+
+Sin embargo, cabe destacar que, aunque estrictamente hablando un componente no debería depender de más cosas de las necesarias, en la práctica a veces puede ser tedioso añadir y quitar parámetros constantemente. Como programadores, puede ser tentador compartir un objeto completo, como user, para ahorrar líneas de código y simplificar el desarrollo. Esto plantea un debate sobre el balance entre la simplicidad del código y la adherencia a los principios de diseño, y cada situación debe evaluarse en función de las necesidades específicas del proyecto.
 
 ## Dependency Inversion - DIP
 
@@ -279,7 +364,7 @@ El principio de inversión de dependencias es, desde mi punto de vista, el más 
 
 > *Un sistema es más flexible si depende de abstracciones en lugar de depender de detalles.*
 
-En lenguajes tipados estáticamente como Java o Kotlin aplicar este principio es tan sencillo como hacer que *imports* hagan referencia únicamente a interfaces o clases abstractas en lugar de a clases concretas. Sin embargo, en el mundo de Javascript / Typescript es más difícil implementar este principio, y diremos que solo deberíamos depender de *"abstracciones estables"*.
+En lenguajes tipados estáticamente como Java o Kotlin aplicar este principio es tan "sencillo" como hacer que *imports* hagan referencia únicamente a interfaces o clases abstractas en lugar de a implementaciones concretas. Sin embargo, En el mundo de Javascript / Typescript es más difícil implementar este principio, y diremos que solo deberíamos depender de *"abstracciones estables"*.
 
 El concepto de *abstracción estable* es bastante subjetivo, pero podemos decir que una abstracción es estable si es poco probable que cambie. Por ejemplo en un sistema bancario, el concepto `Tarjeta` probablemente sea estable y siempre tendrá un número PAN, una fecha de caducidad, un nombre y un código de seguridad. En comparación, la librería que utilizamos para analizar el tráfico puede considerarse una abstracción mucho menos estable, ya que es probable que cambie en el futuro, bien porque se actualice o porque decidamos cambiar de proveedor. Por ejemplo, imaginemos que nuestro *product manager* quiere enviar analíticas a Google Analytics cada vez que un usuario haga clic en un botón.
 
