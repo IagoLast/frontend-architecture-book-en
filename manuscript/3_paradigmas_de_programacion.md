@@ -768,7 +768,7 @@ La Inyección de Dependencias es un patrón de diseño y un concepto fundamental
 
 Pongamos un ejemplo, supongamos que tenemos una aplicación que tiene dos dependencias, un objeto `Logger` utilizado para guardar logs y un objeto `Repository` que encapsula la capa de acceso a datos.
 
-En este ejemplo la función createApp conoce directamente `Logger` y `Repository` dado que los importa y tiene una dependencia explícita con ellos.
+En este ejemplo la función `createApp` conoce directamente `Logger` y `Repository` dado que los importa y tiene una dependencia explícita con ellos.
 
 ```ts
 import { Logger } from '@/services/logger.ts'

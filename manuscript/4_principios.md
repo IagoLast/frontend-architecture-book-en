@@ -366,8 +366,7 @@ El principio de inversión de dependencias es, desde mi punto de vista, el más 
 
 En lenguajes tipados estáticamente como Java o Kotlin aplicar este principio es tan "sencillo" como hacer que *imports* hagan referencia únicamente a interfaces o clases abstractas en lugar de a implementaciones concretas. Sin embargo, En el mundo de Javascript / Typescript es más difícil implementar este principio, y diremos que solo deberíamos depender de *"abstracciones estables"*.
 
-El concepto de *abstracción estable* es bastante subjetivo, pero podemos decir que una abstracción es estable si es poco probable que cambie. Por ejemplo en un sistema bancario, el concepto `Tarjeta` probablemente sea estable y siempre tendrá un número PAN, una fecha de caducidad, un nombre y un código de seguridad. En comparación, la librería que utilizamos para analizar el tráfico puede considerarse una abstracción mucho menos estable, ya que es probable que cambie en el futuro, bien porque se actualice o porque decidamos cambiar de proveedor. Por ejemplo, imaginemos que nuestro *product manager* quiere enviar analíticas a Google Analytics cada vez que un usuario haga clic en un botón.
-
+El concepto de *abstracción estable* es bastante subjetivo, pero podemos decir que una abstracción es estable si es poco probable que cambie. Por ejemplo, en un sistema bancario, el concepto `Tarjeta` probablemente sea estable y siempre tendrá un número PAN, una fecha de caducidad, un nombre y un código de seguridad. En comparación, la librería que utilizamos para analizar el tráfico puede considerarse una abstracción mucho menos estable, ya que es probable que cambie en el futuro, bien porque se actualice o porque decidamos cambiar de proveedor. Por ejemplo, imaginemos que nuestro *product manager* quiere enviar analíticas a Google Analytics cada vez que un usuario haga clic en un botón.
 
 ```tsx
 function FooComponent() {
@@ -381,11 +380,13 @@ function FooComponent() {
 }
 ```
 
-En este caso estamos acoplando nuestro componente a Google Analytics, lo que significa cambios en la librería nos obligarán a realizar cambios en el componente.
+En este caso estamos acoplando nuestro componente a Google Analytics, lo que significa que cambios en la librería nos obligarán a realizar cambios en el componente.
 
 Imaginemos que en la nueva versión en lugar de `googleAnalytics.send` se genera un método `googleAnalytics.track`. Esto significa que tendremos que modificar todos los componentes que envían analíticas a Google Analytics.
 
 ```tsx
+import  googleAnalytics from '@/analytics/google';
+
 function FooComponent() {
   return (
     <button
@@ -420,7 +421,7 @@ interface IProps {
 function FooComponent(props: IProps) {
   return (
     <button
-      onClick={() => analytics.send("foo-button-clicked")}
+      onClick={() => props.analytics.send("foo-button-clicked")}
     >
       click me
     </button>
@@ -428,17 +429,17 @@ function FooComponent(props: IProps) {
 }
 ```
 
-Vemos que el componente `FooComponent` no depende de Google Analytics, sino de una interfaz que representa el comportamiento que necesitamos. Esto significa que podemos cambiar la implementación de la interfaz sin necesidad de modificar el componente. Otra opción mas sencilla para desacoplar el componente de la implementación concreta es crear un servicio intermedio que encapsule la lógica de envío de analíticas detrás de una interfaz estable y que los componentes dependan únicamente de este servicio. 
+Vemos que el componente `FooComponent` no depende de Google Analytics, sino de una interfaz que representa el comportamiento que necesitamos. Esto significa que podemos cambiar la implementación de la interfaz sin necesidad de modificar el componente. Otra opción más sencilla para desacoplar el componente de la implementación concreta es crear un servicio intermedio que encapsule la lógica de envío de analíticas detrás de una interfaz estable y que los componentes dependan únicamente de este servicio.
 
-Por un lado creamos una archivo `analytics.service.ts` que encapsula la lógica de envío de analíticas y que internamente utiliza Google analytics:
+Por un lado, creamos un archivo `analytics.service.ts` que encapsula la lógica de envío de analíticas y que internamente utiliza Google Analytics:
 
 ```tsx
 // analytics.service.ts
 
-export function send(event: IEvent) {
+export function send(event: string) {
   // Transformamos el evento a un formato que entienda Google Analytics
   const googleEvent = mapToGoogleEvent(event);
-  googleAnalytics.send(event);
+  googleAnalytics.send(googleEvent);
 }
 ```
 
@@ -459,7 +460,88 @@ function FooComponent() {
 }
 ```
 
-De esta forma si la dependencia inestable cambiara, únicamente tendríamos que modificar el servicio `analytics.service.ts` y no todos los componentes que envían analíticas.
+De esta forma, si la dependencia inestable cambiara, únicamente tendríamos que modificar el servicio `analytics.service.ts` y no todos los componentes que envían analíticas.
+
+### Cómo usar `FooComponent` con inyección de dependencias
+
+Para aclarar cómo se usaría el componente `FooComponent` con la inyección de dependencias, es importante mostrar cómo se proporciona una implementación concreta de la interfaz `IAnalytics` y cómo se pasa al componente durante la ejecución. Aquí te muestro una implementación completa:
+
+```tsx
+/**
+ * Definimos la interfaz estable IAnalytics.
+ */
+interface IAnalytics {
+  send: (event: string) => void;
+}
+
+/**
+ * Creamos una implementación concreta de la interfaz IAnalytics.
+ * En este caso, GoogleAnalytics sería la clase que implementa la interfaz.
+ */
+class GoogleAnalytics implements IAnalytics {
+  send(event: string) {
+    console.log(`Enviando evento a Google Analytics: ${event}`);
+    // Aquí iría la lógica específica de Google Analytics
+  }
+}
+
+/**
+ * Implementamos otro servicio de analíticas como ejemplo.
+ */
+class AnotherAnalyticsProvider implements IAnalytics {
+  send(event: string) {
+    console.log(`Enviando evento a Another Analytics Provider: ${event}`);
+    // Lógica para el otro proveedor de analíticas.
+  }
+}
+
+/**
+ * Definimos el componente `FooComponent` que recibe una instancia de IAnalytics
+ * a través de sus props.
+ */
+interface IProps {
+  analytics: IAnalytics;
+}
+
+function FooComponent(props: IProps) {
+  return (
+    <button
+      onClick={() => props.analytics.send("foo-button-clicked")}
+    >
+      click me
+    </button>
+  );
+}
+
+/**
+ * En algún lugar de la aplicación, se decide cuál implementación utilizar
+ * y se pasa al componente `FooComponent`.
+ */
+function App() {
+  // Podemos crear una instancia de GoogleAnalytics y pasársela al componente.
+  const analyticsInstance = new GoogleAnalytics();
+
+  return (
+    <div>
+      <h1>Aplicación Principal</h1>
+      {/* Inyectamos la dependencia concreta */}
+      <FooComponent analytics={analyticsInstance} />
+    </div>
+  );
+}
+
+export default App;
+```
+
+En este ejemplo:
+
+1. **Implementación de la Interfaz `IAnalytics`**: Creamos dos clases que implementan la interfaz `IAnalytics`: `GoogleAnalytics` y `AnotherAnalyticsProvider`. De esta manera, tenemos dos implementaciones posibles que podrían ser inyectadas en el componente `FooComponent`.
+
+2. **Uso de `FooComponent`**: En la función `App`, se crea una instancia de `GoogleAnalytics` (o cualquier otra implementación que tengamos). Luego, esa instancia se pasa como una prop al componente `FooComponent`.
+
+3. **Inyección Manual**: En este caso, la inyección de la dependencia ocurre de forma explícita al pasar la implementación concreta (`analyticsInstance`) al componente `FooComponent` a través de sus props. Esto es una forma clara y sencilla de realizar la inyección sin requerir contenedores de dependencias.
+
+Este ejemplo muestra cómo puedes decidir en tiempo de ejecución cuál implementación concreta utilizar y se la proporcionas al componente. Al hacerlo de esta manera, `FooComponent` está desacoplado de la implementación concreta y es mucho más fácil cambiar la lógica de envío de analíticas sin tener que modificar el componente mismo.
 
 
 ## Conclusión
