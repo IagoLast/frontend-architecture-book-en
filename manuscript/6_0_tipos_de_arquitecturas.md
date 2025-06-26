@@ -125,7 +125,13 @@ Cuando en lugar de solicitar datos al servidor, el usuario quiere enviar informa
 
 Recordemos que el comportamiento por defecto de un `form` es hacer una petición HTTP a la url indicada en el atributo `action` del formulario. En este caso, el navegador haría una petición "POST" a `www.ejemplo-todo-list.com/tasks` con los datos del formulario como parámetros de la url.
 
-Por lo tanto, cuando un usuario rellena los datos y hace click en el botón de enviar, el navegador automáticamente hace una petición `POST` al servidor en la URL indicada en el atributo `action` del formulario, añadiendo los campos a petición como parámetros de la url, por ejemplo: `POST www.ejemplo-todo-list.com/tasks?title=Mi%20tarea&description=Descripción%20de%20la%20tarea`
+Por lo tanto, cuando un usuario rellena los datos y hace click en el botón de enviar, el navegador automáticamente hace una petición `POST` al servidor en la URL indicada en el atributo `action` del formulario, añadiendo los campos a petición como parámetros de la url, por ejemplo:
+
+```
+POST
+
+www.example.com/tasks?title=Mi%20tarea&description=Descripción%20de%20la%20tarea`
+```
 
 En este caso, el servidor recibe la petición, procesa los datos del formulario, los almacena en la base de datos y redirige al usuario a la página de la lista de tareas actualizada, utilizando el código de respuesta HTTP apropiado. El servidor puede aceptar la solicitud y responder redirigiendo al usuario a la página de la lista de tareas, utilizando [el código de respuesta HTTP correspondiente](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/303). También puede redirigir al usuario a una página de error si los datos no son válidos.
 
