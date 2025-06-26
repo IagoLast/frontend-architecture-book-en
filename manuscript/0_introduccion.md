@@ -3,7 +3,7 @@
 
 Existe una ley no escrita que establece que todo libro de programación que hable de arquitectura debe ofrecer su propia definición de dicho concepto. Como no quiero ser una excepción, mi definición será etimológica.
 
-La palabra arquitectura proviene de añadir el sufijo *"-ura"*, que indica una actividad, a la palabra griega ἀρχιτέκτων compuesta a su vez por dos partes: ἀρχι que significa algo así como el que guía, el que manda y τέκτων que significa el que construye" o, en este caso, el que programa.
+La palabra arquitectura proviene de añadir el sufijo *"-ura"*, que indica una actividad, a la palabra griega ἀρχιτέκτων, compuesta a su vez por dos partes: ἀρχι, que significa algo así como el que guía, el que manda, y τέκτων, que significa el que construye o, en este caso, el que programa.
 
 Por ello, me gustaría proponer la siguiente definición de arquitectura de software:
 
@@ -75,7 +75,7 @@ function convertirAMayusculas(array) {
 }
 ```
 
-Otra posible implementación podría utilizar la funcion `foreach``
+Otra posible implementación podría utilizar la función `forEach`:
 
 ```js
 function convertirAMayusculas(array) {
@@ -111,7 +111,7 @@ Relacionado con los aspectos previamente mencionados, una buena arquitectura gar
 
 La efectividad de un sistema de software está intrínsecamente ligada a su capacidad de ser desplegado fácilmente. Cuanto más alto es el costo de despliegue, menos útil resulta el sistema. Por tanto, un objetivo clave de la arquitectura de software debe ser facilitar un despliegue que pueda realizarse sin esfuerzo, idealmente en un único paso.
 
-Desafortunadamente, la estrategia de despliegue rara vez se considera durante el desarrollo inicial. Esto conduce a arquitecturas que pueden facilitar el desarrollo, pero complican significativamente el despliegue. Un ejemplo clásico es el uso de una arquitectura de microservicios en las etapas iniciales. Aunque esta arquitectura puede simplificar el desarrollo gracias a límites de componente claros y interfaces estables, el despliegue puede volverse un desafío debido al gran número de microservicios y la complejidad en configurar sus conexiones e iniciación.
+Desafortunadamente, la estrategia de despliegue rara vez se considera durante el desarrollo inicial. Esto conduce a arquitecturas que pueden facilitar el desarrollo, pero que complican significativamente el despliegue. Un ejemplo clásico es el uso de una arquitectura de microservicios en las etapas iniciales. Aunque esta arquitectura puede simplificar el desarrollo gracias a límites de componente claros y interfaces estables, el despliegue puede volverse un desafío debido al gran número de microservicios y la complejidad en configurar sus conexiones e iniciación.
 
 Si los arquitectos hubieran considerado los problemas de despliegue desde el principio, podrían haber optado por menos servicios, una combinación de servicios y componentes en proceso, y métodos más integrados para gestionar las interconexiones. Por lo tanto, es esencial que la facilidad de despliegue sea una prioridad desde el inicio de cualquier proyecto de software, asegurando que la arquitectura no solo sea favorable para el desarrollo, sino también para una implementación eficiente y libre de errores.
 
@@ -131,7 +131,7 @@ Una arquitectura bien planificada puede mitigar enormemente estos costos. Al div
 
 ### Mantener opciones abiertas
 
-Una arquitectura de software eficaz se caracteriza por mantener abiertas todas las opciones posibles durante el mayor tiempo posible. Este enfoque se alinea con el principio de ["Last Responsible Moment" del movimiento Lean](https://www.oreilly.com/library/view/software-architects-handbook/9781788624060/a844b94f-be9e-456d-8ef0-cd9b46b41c33.xhtml), que aboga por retrasar las decisiones hasta el momento más oportuno, cuando se dispone de la máxima información posible enfatizando la importancia de la flexibilidad en el diseño del software para adaptarse a cambios futuros.
+Una arquitectura de software eficaz se caracteriza por mantener abiertas todas las opciones posibles durante el mayor tiempo posible. Este enfoque se alinea con el principio de ["Last Responsible Moment" del movimiento Lean](https://www.oreilly.com/library/view/software-architects-handbook/9781788624060/a844b94f-be9e-456d-8ef0-cd9b46b41c33.xhtml), que aboga por retrasar las decisiones hasta el momento más oportuno, cuando se dispone de la máxima información posible, enfatizando la importancia de la flexibilidad en el diseño del software para adaptarse a cambios futuros.
 
 En la práctica, esto significa que algunas decisiones, como la elección de un framework específico, deben ser abordadas con cautela, ya que son difíciles de cambiar una vez implementadas. Por ejemplo, migrar un proyecto de React a Vue puede resultar complejo. Sin embargo, una arquitectura bien diseñada facilita la modificación de ciertas decisiones en el futuro.
 
@@ -139,7 +139,7 @@ Tomemos, por ejemplo, un sistema de análisis: la elección entre Google Analyti
 
 Al priorizar la política (reglas y procedimientos del negocio) sobre los detalles técnicos (como dispositivos de IO, bases de datos, servidores y protocolos de comunicación), la arquitectura del software se vuelve más resistente a los cambios en estos últimos. La clave está en reconocer que los detalles son facilitadores necesarios, pero no deben influir ni limitar la política central del sistema. De esta manera, se pueden posponer las decisiones sobre detalles específicos, como la persistencia de datos o el proveedor de autenticación, hasta que sea absolutamente necesario hacerlas, maximizando así la flexibilidad y la capacidad de respuesta del software a las necesidades cambiantes.
 
-Un buen arquitecto maximiza el número de decisiones no tomadas, manteniendo la arquitectura abierta a cambios y adaptaciones futuras. Esto no solo facilita el desarrollo inicial, sino que también asegura una mayor longevidad y relevancia del software en un entorno tecnológico en constante evolución.
+Un buen arquitecto maximiza el número de decisiones no tomadas, manteniendo la arquitectura abierta a cambios y adaptaciones futuras. Esto no solo facilita el desarrollo inicial, sino que también garantiza una mayor longevidad y relevancia del software en un entorno tecnológico en constante evolución.
 
 ## Resumen
 

@@ -4,7 +4,8 @@
 3_paradigmas_de_programacion.md
 4_principios.md
 5_patrones.md
-6_tipos_de_arquitecturas.md
+6_0_tipos_de_arquitecturas.md
+6_1_SCA.md
 7_gestion_de_estado.md
 8_arquitecturas_recursivas.md
 9_ejemplos.md

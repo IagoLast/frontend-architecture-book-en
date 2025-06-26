@@ -1,6 +1,6 @@
 # Gestión de Estado
 
-La gestión del estado es uno de los desafíos más significativos a los que se enfrentan los desarrolladores frontend. La falta de directrices claras en este aspecto pueden hacer que un proyecto fracase y generar frustración y desmotivación entre quienes trabajan en él, ya que cada tarea pequeña puede convertirse en un problema de gran magnitud.
+La gestión del estado es uno de los desafíos más significativos a los que se enfrentan los desarrolladores frontend. La falta de directrices claras en este aspecto puede hacer que un proyecto fracase y generar frustración y desmotivación entre quienes trabajan en él, ya que cada tarea pequeña puede convertirse en un problema de gran magnitud.
 
 Entre las consecuencias más habituales de una mala gestión del estado se incluyen una experiencia de usuario deficiente, problemas para mantener el código y un rendimiento deficiente de la aplicación.
 
@@ -10,11 +10,11 @@ En este capítulo, vamos a comenzar analizando el concepto de estado desde una p
 
 En el contexto de una aplicación web, el estado puede definirse como *los valores de un conjunto de variables en un instante determinado.* Estos valores representan la situación exacta en la que se encuentra una aplicación en un momento específico.
 
-Desde un punto de vista puramente teórico podríamos considerar que todas estas variables no son más que valores binarios almacenados en computadoras y dado que estos valores binarios son difíciles de interpretar y generar por las personas, surgen las llamadas *interfaces humano-máquina* para facilitar esta interacción.
+Desde un punto de vista puramente teórico podríamos considerar que todas estas variables no son más que valores binarios almacenados en computadoras y, dado que estos valores binarios son difíciles de interpretar y generar por las personas, surgen las llamadas *interfaces humano-máquina* para facilitar esta interacción.
 
-Por ejemplo, el dinero en una cuenta bancaria sería una variable válida dentro del estado de una aplicación bancaria. Es probable que el valor del saldo de un cliente termine almacenado en formato binario en la base de datos del banco. Cuando una persona desea conocer su saldo, no accede directamente a ese valor; en su lugar, puede hacerlo a través de diversas interfaces. Puede llamar por teléfono al banco, utilizar un asistente de voz conectado a su cuenta, solicitar que le envíen un fax o consultar el saldo en la página web del banco. En todos estos casos, estas interfaces cumplen una función similar: transformar ese valor binario que representa el saldo en información interpretable por el usuario.
+Por ejemplo, el dinero en una cuenta bancaria sería una variable válida dentro del estado de una aplicación bancaria. Es probable que el valor del saldo de un cliente termine almacenado en formato binario en la base de datos del banco. Cuando una persona desea conocer su saldo, no accede directamente a ese valor; en su lugar, podrá hacerlo a través de diversas interfaces. Puede llamar por teléfono al banco, utilizar un asistente de voz conectado a su cuenta, solicitar que le envíen un fax o consultar el saldo en la página web del banco. En todos estos casos, estas interfaces cumplen una función similar: transformar ese valor binario que representa el saldo en información interpretable por el usuario.
 
-Podemos en base a todo lo anterior decir que una de las funciones del frontend es actuar como intermediario y traductor. El frontend desempeña la función mágica de transformar un conjunto de valores de variables `v_{1}, v_{2}...v_{n}`$ o estado, `S`$ en una web con la que el usuario puede interactuar de manera sencilla `UI`$
+Podemos, en base a todo lo anterior, decir que una de las funciones del frontend es actuar como intermediario y traductor. El frontend desempeña la función mágica de transformar un conjunto de valores de variables `v_{1}, v_{2}...v_{n}`$ o estado, `S`$ en una web con la que el usuario puede interactuar de manera sencilla `UI`$
 
 ```$
 f(S) = UI
@@ -38,11 +38,11 @@ Una de las tareas de la arquitectura del software es entender cómo representar 
 
 En el apartado anterior hemos definido el estado de una aplicación como el conjunto de valores de un conjunto de variables en un instante determinado. Ahora vamos a profundizar en este concepto y vamos a clasificar las variables de estado en dos grandes grupos: valores estáticos y valores dinámicos.
 
-Los valores estáticos se llaman así porque no cambian durante la ejecución del programa y es necesario publicar una nueva versión del software para modificarlos. Por otra parte, los valores dinámicos son aquellos que cambian durante la ejecución del programa y que pueden ser modificados por el usuario o por el propio programa en cualquier momento.
+Los valores estáticos se llaman así porque no cambian durante la ejecución del programa y es necesario publicar una nueva versión del software para modificarlos. Por otra parte, los valores dinámicos son aquellos que cambian durante la ejecución del programa y pueden ser modificados por el usuario o por el propio programa en cualquier momento.
 
 ### Valores estáticos
 
-En primer lugar, tenemos los valores estáticos o valores *"hard-coded"*. Estos valores no son variables en el sentido tradicional de la palabra, ya que no cambian durante la ejecución del programa. No obstante han de ser tenidos en cuenta como parte del estado según la definición anterior. Dentro de los valores *"hard-coded"* o estáticos, distinguimos a su vez dos categorías: Las **constantes de dominio** y **el código**.
+En primer lugar, tenemos los valores estáticos o valores "hard-coded". Estos valores no son variables en el sentido tradicional de la palabra, ya que no cambian durante la ejecución del programa. No obstante, deben ser tenidos en cuenta como parte del estado según la definición anterior. Dentro de los valores *"hard-coded"* o estáticos, distinguimos a su vez dos categorías: Las **constantes de dominio** y **el código**.
 
 ```ts
 const BASE_URL = process.env.BASE_URL || "https://api.example.com";
@@ -80,7 +80,7 @@ function hello2(name: string): string {
 }
 ```
 
-Como podemos ver en ambos componentes el saludo es diferente. En el primer caso se utiliza la palabra "Hola" y en el segundo caso se utiliza la palabra "Bienvenido". Si el programador desea cambiar el saludo, tendrá que modificar el código fuente de la aplicación.
+Como podemos ver, en ambos componentes el saludo es diferente. En el primer caso se utiliza la palabra "Hola" y en el segundo caso se utiliza la palabra "Bienvenido". Si el programador desea cambiar el saludo, tendrá que modificar el código fuente de la aplicación.
 
 ### Valores Dinámicos
 
@@ -88,11 +88,11 @@ Además de los valores estáticos o *hard-coded*, identificamos las variables di
 
 #### Variables de sistema
 
-Incluyen todas aquellos *valores que dependen del sistema en el que se ejecute el programa*. Por ejemplo el idioma, la fecha y hora, la versión del navegador y del sistema operativo, o el tamaño de pantalla. Dentro de este grupo incluimos tambien a todas aquellas variables presentes en el navegador como `cookies` o `localStorage`
+Incluyen todos aquellos *valores que dependen del sistema en el que se ejecute el programa*. Por ejemplo, el idioma, la fecha y hora, la versión del navegador y del sistema operativo, o el tamaño de pantalla. Dentro de este grupo incluimos también a todas aquellas variables presentes en el navegador como `cookies` o `localStorage`
 
 #### Variables de servidor
 
-Se refiere a todos los valores que se almacenan en servidores externos y se transfieren dinámicamente al cliente utilizando tecnologías como apis REST, GraphQL, RPC, WebSockets o Server-Sent Events.
+Se refiere a todos los valores que se almacenan en servidores externos y se transfieren dinámicamente al cliente utilizando tecnologías como APIs REST, GraphQL, RPC, WebSockets o Server-Sent Events.
 
 #### Variables de usuario
 
@@ -100,7 +100,7 @@ Son los valores que el usuario introduce en la aplicación, como texto en formul
 
 ## ¿Por qué analizar el estado?
 
-LLegados a este punto es probable que el lector se este preguntando a donde nos lleva este apartado tan teórico.
+Llegados a este punto es probable que el lector se esté preguntando a dónde nos lleva este apartado tan teórico.
 
 Como se ha mencionado, la tarea del frontend es transformar un estado en una interfaz de usuario `UI`$ . Por lo tanto, verificar el comportamiento de un frontend es tan "simple" como comprobar que, dado un estado `S`$ formado por un conjunto de variables `{v1,v2,v3...vn}`$ el resultado `UI`$ es el esperado.
 
@@ -120,7 +120,7 @@ Para demostrar que el software es correcto y que funciona perfectamente en todos
 
 Veámoslo con un ejemplo sencillo: Imaginemos que tenemos que escribir un programa que muestre por pantalla un encabezado `h1` con el texto `"SEGURO"` si el navegador usa HTTPS y `"INSEGURO"` en cualquier otro caso.
 
-Cómo podemos ver, en la propia definición del problema ya tenemos una pista de que variables de estado son relevantes para este programa. En este caso, la única variable de estado que afecta al resultado es el protocolo de la url del navegador.
+Como podemos ver, en la propia definición del problema ya tenemos una pista de qué variables de estado son relevantes para este programa. En este caso, la única variable de estado que afecta al resultado es el protocolo de la url del navegador.
 
 ```ts
 function App1() {
@@ -159,9 +159,9 @@ El programador debe poder abstraerse de cuantas más variables mejor para poder 
 
 Cuando hablamos de abstracción o encapsulación hablamos de reducir el número de variables que tenemos que tener en cuenta a la hora de realizar una tarea, cuando hablamos de cohesión hablamos de "poner encima de la mesa" todas esas variables y cuando hablamos de acoplamiento hablamos de la necesidad de conocer variables de otras partes de la aplicación cuando realizamos una tarea.
 
-Imaginemos una app que decide si conceder o no un crédito a un cliente. Esta app tiene 3 variables binarias: Estado civil (soltero o casado), Ingresos estables (si o no) y Edad (mayor o menor de 30 años). El crédito se concede si es mayor de 30 años o tiene ingresos estables.
+Imaginemos una app que decide si conceder o no un crédito a un cliente. Esta app tiene 3 variables binarias: Estado civil (soltero o casado), Ingresos estables (sí o no) y Edad (mayor o menor de 30 años). El crédito se concede si es mayor de 30 años o tiene ingresos estables.
 
-Si repesentamos todas las combinaciones posibles de estas variables en una tabla de verdad podemos ver las relaciones entre las variables y el resultado:
+Si representamos todas las combinaciones posibles de estas variables en una tabla de verdad podemos ver las relaciones entre las variables y el resultado:
 
 
 | Casado | >30 | Ingresos Estables | Conceder Crédito |
@@ -218,7 +218,7 @@ function App() {
 
 En problema es que el estado de esta aplicación no es explícito y razonar sobre el comportamiento de la app ante todas las combinaciones posibles del estado es un problema totalmente inabarcable si no disponemos de la ayuda de una buena arquitectura.
 
-En React (o Vue o Angular), el estado está repartido en diferentes lugares. En parámentros, en la URL, en hooks, en variables globales, en providers, en elementos del DOM, en el código fuente, en peticiones al servidor... Ordenar y clasificar todas estas variables de estado es una tarea compleja y es precisamente una de las tareas fundamentales de la arquitectura de software.
+En React (o Vue o Angular), el estado está repartido en diferentes lugares. En parámetros, en la URL, en hooks, en variables globales, en providers, en elementos del DOM, en el código fuente, en peticiones al servidor... Ordenar y clasificar todas estas variables de estado es una tarea compleja y es precisamente una de las tareas fundamentales de la arquitectura de software.
 
 ## Ejemplos de Gestión de Estado
 
@@ -446,7 +446,7 @@ export default function App() {
     const locale = e.target.value;
     /*
      * Al actualizar el estado la aplicación se vuelve a renderizar.
-     * Si el locale no es válido. dará un error.
+     * Si el locale no es válido, dará un error.
      */
     setState({ ...state, locale });
   }
@@ -504,7 +504,7 @@ export default function App() {
     const input = e.target.value;
     /*
      * Al actualizar el estado la aplicación se vuelve a renderizar.
-     * Si el locale no es válido. dará un error.
+     * Si el locale no es válido, dará un error.
      */
     setState({ ...state, input });
   }
@@ -607,9 +607,9 @@ Este componente tiene un estado interno que no es visible desde fuera y que no s
 const date = new Date();
 ```
 
-La respuesta a esta pregunta es que si guardamos la fecha en una constante, esta se reasignará cada vez que se renderice el componente. Por lo tanto, cada vez que el usuario cambie el locale, el componente se volverá a renderizar y la fecha se actualizará. En cambio, si guardamos la fecha utilizando `useState` la fecha se incializará únicamente la primera vez que se renderice el componente y no se volverá a actualizar. Además recibe un parámetro `locale` que representa el idioma en el que se desea mostrar la fecha.
+La respuesta a esta pregunta es que si guardamos la fecha en una constante, esta se reasignará cada vez que se renderice el componente. Por lo tanto, cada vez que el usuario cambie el locale, el componente se volverá a renderizar y la fecha se actualizará. En cambio, si guardamos la fecha utilizando `useState` la fecha se inicializará únicamente la primera vez que se renderice el componente y no se volverá a actualizar. Además recibe un parámetro `locale` que representa el idioma en el que se desea mostrar la fecha.
 
-Por otra parte tenemos el componente `Aside`. Cuyá función será la recibir el input del usuario y emitir un evento cuando este elija un locale válido. Este `Aside` puede ser visto desde fuera como un componente no controlado. Una caja negra que emitirá un evento cada vez que el usuario cambie el valor del locale.
+Por otra parte tenemos el componente `Aside`. Cuya función será recibir el input del usuario y emitir un evento cuando este elija un locale válido. Este `Aside` puede ser visto desde fuera como un componente no controlado. Una caja negra que emitirá un evento cada vez que el usuario cambie el valor del locale.
 
 ```ts
 /**
@@ -640,7 +640,7 @@ function Sidebar(props: ISidebarProps) {
 
   /**
    * Cada vez que el usuario envíe el formulario
-   * se emitiá un evento con el valor del input
+   * se emitirá un evento con el valor del input
    */
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -665,7 +665,7 @@ function Sidebar(props: ISidebarProps) {
 }
 ```
 
-Finalmente el componente padre `App` queda de la siguiente forma:
+Finalmente, el componente padre `App` queda de la siguiente forma:
 
 ```ts
 export default function App() {
@@ -699,7 +699,7 @@ En su lugar, la norma básica de gestión de estado dice que **el estado debe es
 ![Ejemplo 2](resources/img/7_gestion_de_estado/gestion_estado_2.png)
 
 
-En nuestro caso, el `Sidebar` necesita un estado para almacenar el valor del input y el `MainContent` necesita un estado para almacenar el locale. Sin embargo como queremos que el `locale` cambie en función de lo que el usuario escriba, necesitamos que ambos componentes compartan el mismo estado por lo debemos de mover el `locale` a su primer ancestro común, que en este caso es el componente `App`.
+En nuestro caso, el `Sidebar` necesita un estado para almacenar el valor del input y el `MainContent` necesita un estado para almacenar el locale. Sin embargo, como queremos que el `locale` cambie en función de lo que el usuario escriba, necesitamos que ambos componentes compartan el mismo estado por lo que debemos mover el `locale` a su primer ancestro común, que en este caso es el componente `App`.
 
 De esta forma conseguimos abstraer los componentes entre sí (bajo acoplamiento) evitando que tengan que conocer sus detalles de implementación y se limiten a interactuar con una interfaz formada por los atributos/propiedades de cada uno de ellos. De hecho, el lector observador se habrá percatado de que no es necesario que `Sidebar` tenga un estado y que es suficiente con que ejecute el callback que se le inyecta como propiedad con el valor del input introducido por el usuario cada vez que el formulario se *envía*.
 
@@ -733,9 +733,9 @@ function Sidebar(props: ISidebarProps) {
 }
 ```
 
-Mágicamente hemos conseguido uno de los objetivos de la arquitectura: Desacoplar cada una de las piezas que forman nuestro software para que únicamente conozcan sus interfaces e ignoren los detalles de implementación. En el caso de `Sidebar` su interfaz es algo asi como *"tú pasame una función y la voy a ejecutar cada vez que el usuario cambie el locale, del resto me encargo yo"* Cómo desarrollador lo único que tienes que saber es que existe un componente `<Sidebar />` que recibe una propiedad `onLocaleChange` que contiene una función que se va a ejecutar con el `locale` nuevo cada vez que el usuario cambie el valor del input.
+Mágicamente hemos conseguido uno de los objetivos de la arquitectura: Desacoplar cada una de las piezas que forman nuestro software para que únicamente conozcan sus interfaces e ignoren los detalles de implementación. En el caso de `Sidebar` su interfaz es algo así como *"tú pásame una función y la voy a ejecutar cada vez que el usuario cambie el locale, del resto me encargo yo"* Como desarrollador lo único que tienes que saber es que existe un componente `<Sidebar />` que recibe una propiedad `onLocaleChange` que contiene una función que se va a ejecutar con el `locale` nuevo cada vez que el usuario cambie el valor del input.
 
-En el caso de `MainContent` la interfaz dice algo así como: *"Tu pasame un locale y yo te lo renderizo"* Lo realmente importante es que mientras mantengamos estas intefaces estables, podremos realizar cambios en las diferentes piezas sin miedo a romper nada y sin necesidad de los temidos "cambios en cascada" por el cual para realizar un pequeño cambio en un componente tenemos que hacer cambios que se propagan inesperadamente por toda nuestra aplicación.
+En el caso de `MainContent` la interfaz dice algo así como: *"Tú pásame un locale y yo te lo renderizo"* Lo realmente importante es que mientras mantengamos estas interfaces estables, podremos realizar cambios en las diferentes piezas sin miedo a romper nada y sin necesidad de los temidos "cambios en cascada" por el cual para realizar un pequeño cambio en un componente tenemos que hacer cambios que se propagan inesperadamente por toda nuestra aplicación.
 
 ### Ejemplo 3: Añadiendo persistencia en el navegador (localstorage)
 
@@ -781,9 +781,9 @@ export default function App() {
 
 Lo único que tenemos que tener en cuenta es que aunque el origen de los datos es localstorage, seguimos necesitando utilizar `useState`. 
 
-Esto es porque aunque el valor de `locale` se obtiene de localstorage, el estado reactivo no se actualiza automáticamente cuando el valor de `locale` cambia en localstorage y por tanto no se va a volver a renderizar el componente. Si queremos mantener la reactividad, tendremos que sicronizar manualmente el localstorage con un estado reactivo (`useState`), de forma que cada vez que se modifica el localstorage, se modifica también el estado reactivo forzando a que se vuelva a renderizar el componente.
+Esto es porque aunque el valor de `locale` se obtiene de localStorage, el estado reactivo no se actualiza automáticamente cuando el valor de `locale` cambia en localStorage y por tanto no se va a volver a renderizar el componente. Si queremos mantener la reactividad, tendremos que sincronizar manualmente el localStorage con un estado reactivo (`useState`), de forma que cada vez que se modifica el localStorage, se modifica también el estado reactivo forzando a que se vuelva a renderizar el componente.
 
-En el fragmento de código siguiente cada vez que hacemos un `localStorage.setItem('locale', x)` React no es consciente de que el valor del locale ha cambiado y no re-rendizara el componente. Esta es precisamente la función principal de `useState`, dar al programador un getter y un setter reactivos asociados al componente donde se declaran de forma que cada vez que se modifica el valor de una variable de estado, React vuelve a renderizar el componente:
+En el fragmento de código siguiente cada vez que hacemos un `localStorage.setItem('locale', x)` React no es consciente de que el valor del locale ha cambiado y no re-renderizará el componente. Esta es precisamente la función principal de `useState`, dar al programador un getter y un setter reactivos asociados al componente donde se declaran de forma que cada vez que se modifica el valor de una variable de estado, React vuelve a renderizar el componente:
 
 ```ts
 export default function App() {
@@ -984,13 +984,13 @@ Si recibiesemos un informe de error del tipo: *El usuario se queja de que la apl
 
 Tradicionalmente en la URL simplemente indicamos la *página* en la que se encuentra el usuario, `/dashboard`, `/ticket-details`, `/confirm-booking` pero rara vez la utilizamos para reflejar si un menú está desplegado, si un modal está abierto o incluso el texto introducido en un campo concreto. Esto hace que los desarrolladores almacenen en el estado muchas más variables de las estrictamente necesarias y que se pierda simplicidad, facilidad de desarrollo y usabilidad.
 
-Un ejemplo de deep linking donde gran parte del estado de la aplicación se refleja en la URL es Google Maps. Google maps almacena muchísima información en la URL, la latitud, la longitud, el zoom, o incluso un identificador de un restaurante concreto.
+Un ejemplo de deep linking donde gran parte del estado de la aplicación se refleja en la URL es Google Maps. Google Maps almacena muchísima información en la URL: la latitud, la longitud, el zoom, o incluso un identificador de un restaurante concreto.
 
-Por ejemplo si buscamos restaurantes cerca de `pontevedra` tendremos la siguiente URL:
+Por ejemplo, si buscamos restaurantes cerca de `pontevedra` tendremos la siguiente URL:
 
 https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z
 
-Si hago click en uno de ellos, hago click en la primera reseña y expando la primera foto de la misma la url cambia a [esta](https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm) y si alguien la abre debería ver exáctamente la misma foto de una pizza que yo estoy viendo.
+Si hago clic en uno de ellos, hago clic en la primera reseña y expando la primera foto de la misma, la URL cambia a [esta](https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm) y si alguien la abre debería ver exactamente la misma foto de una pizza que yo estoy viendo.
 
 #### Entonces, ¿debemos persistir todo el estado en la URL?
 
@@ -1027,7 +1027,7 @@ La aplicación funcionará de la siguiente forma:
 
 La previsión meteorológica se representa mediante un [código de dos dígitos cuyo significado viene dado por la WMO](https://www.nodc.noaa.gov/archive/arc0021/0002199/1.1/data/0-data/HTML/WMO-CODE/WMO4677.HTM). Donde por ejemplo `00` significa "día despejado" y `21` significa "lluvisoso".
 
-Siguiento los principios de las arquitecturas limpias, podríamos considerar que nuestros objetos de negocio serán las previsiones `IForecast` y podemos empezar por generar un servicio que se encargue de acceder a los datos en el servidor. Este servicio será un repositorio. En primer lugar necesitaremos un servicio que se encargue de acceder a los datos en el servidor. Y unos objetos de negocio.
+Siguiendo los principios de las arquitecturas limpias, podríamos considerar que nuestros objetos de negocio serán las previsiones `IForecast` y podemos empezar por generar un servicio que se encargue de acceder a los datos en el servidor. Este servicio será un repositorio. En primer lugar necesitaremos un servicio que se encargue de acceder a los datos en el servidor. Y unos objetos de negocio.
 
 Como hemos dicho, representaremos los objetos de negocio mediante tipos:
 
@@ -1260,9 +1260,9 @@ Este problema en concreto se puede solucionar [abortando la petición inicial cu
 
 Finalmente, discutiremos otro tema importante en la gestión de estado: la autenticación. Básicamente, la autenticación en el frontend implica guardar credenciales. Estas credenciales, adjuntas a cada petición, aseguran que el usuario real es quien hace la petición, ya que solo él debería tener acceso a ellas.
 
-Por lo general, queremos que se pueda recargar la página sin necesidad de volver a iniciar sesión y es una mala idea guardar estas crendenciales públicamente en la URL por lo que únicamente nos queda el localstorage o las cookies.
+Por lo general, queremos que se pueda recargar la página sin necesidad de volver a iniciar sesión y es una mala idea guardar estas credenciales públicamente en la URL, por lo que únicamente nos queda el localStorage o las cookies.
 
-Cuando el usuario inicie sesión utilizando su usuario y su contraseña, o mediante [OIDC](https://es.wikipedia.org/wiki/OpenID_Connect) de alguna forma obtendrá un `token` que posteriormente deberá adjuntarse a las peticiones. 
+Cuando el usuario inicie sesión utilizando su usuario y su contraseña, o mediante [OIDC](https://es.wikipedia.org/wiki/OpenID_Connect), de alguna forma obtendrá un `token` que posteriormente deberá adjuntarse a las peticiones. 
 
 ```ts
 function login(username, password) {
@@ -1290,7 +1290,7 @@ apiClient.token = token;
 apiClient.getTodos()
 ```
 
-Por lo general no generaremos nuestros clientes de API y utilizaremos librerias como [Axios](https://axios-http.com/es/docs/intro).
+Por lo general no generaremos nuestros clientes de API y utilizaremos librerías como [Axios](https://axios-http.com/es/docs/intro).
 
 Axios nos permite [crear una instancia](https://axios-http.com/es/docs/instance) (un singleton) con el que centralizar las llamadas al backend:
 
@@ -1304,7 +1304,7 @@ const client = axios.create({
 });
 ```
 
-Como por lo general no conoceremos el valor del token en el momento de crear el `cliente` es frecuente que se utilicen [interceptores](https://axios-http.com/es/docs/interceptors). Los interceptores son funciones que se ejecutan cada vez que se realiza una petición y que la modifican, por ejemplo añadiendo headers de autenticación.
+Como por lo general no conoceremos el valor del token en el momento de crear el `cliente`, es frecuente que se utilicen [interceptores](https://axios-http.com/es/docs/interceptors). Los interceptores son funciones que se ejecutan cada vez que se realiza una petición y que la modifican, por ejemplo añadiendo headers de autenticación.
 
 ```ts
 client.interceptors.request.use(
@@ -1320,7 +1320,7 @@ client.interceptors.request.use(
 );
 ```
 
-De esta forma conseguimos que en cada petición se evalua dinámicamente si el token existe y en caso afirmativo se añadirá la cabecera correspondiente.
+De esta forma conseguimos que en cada petición se evalúe dinámicamente si el token existe y en caso afirmativo se añadirá la cabecera correspondiente.
 
 
 ## Flotación de estado
@@ -1332,7 +1332,7 @@ Hasta este punto, hemos explorado diversas formas de persistir el estado:
 - La URL
 - Almacenamiento en el navegador
 
-Entre todas estas alternativas, la URL y las variables de navegador actúan como variables globales, es decir, su valor es accesible desde cualquier punto de la aplicación.
+Entre todas estas alternativas, la URL y las variables del navegador actúan como variables globales, es decir, su valor es accesible desde cualquier punto de la aplicación.
 
 Recordemos que los frameworks no reaccionan a cambios en estas variables globales y que solamente el estado reactivo (creado mediante `useState` o `reactive`) provocará un nuevo renderizado de los componentes al cambiar su valor. En los ejemplos anteriores, solo hemos utilizado unos pocos componentes, lo que hace que sea relativamente sencillo entender cómo se comunica el estado entre ellos. No obstante, en una aplicación real, habrá numerosos componentes, lo que complicará la gestión y la comunicación del estado, convirtiéndola en una tarea compleja. A lo largo del tiempo se han propuesto diversas soluciones como [Redux](https://es.redux.js.org/) o [Pinia](https://pinia.vuejs.org/) y más recientemente [XState](https://stately.ai/docs/xstate).
 
@@ -1346,9 +1346,9 @@ Antes de adentrarnos en detalles, es importante comprender un concepto fundament
 
 El flujo de datos unidireccional es un principio fundamental presente en varios de los principales frameworks modernos y como programadores debemos tenerlo presente en todo momento.
 
-Los datos que fluyen desde un componente padre a sus componentes hijos se denominan "props" (propiedades) o atributos y por lo general los componentes hijos no pueden alterar su valor. En otras palabras, los componentes hijos no pueden actualizar directamente el estado de su componente padre y deben utilizar eventos o `callbacks`. Esta limitación asegura una arquitectura predecible en cuanto al flujo de datos que la siguiente forma:
+Los datos que fluyen desde un componente padre a sus componentes hijos se denominan "props" (propiedades) o atributos y, por lo general, los componentes hijos no pueden alterar su valor. En otras palabras, los componentes hijos no pueden actualizar directamente el estado de su componente padre y deben utilizar eventos o `callbacks`. Esta limitación asegura una arquitectura predecible en cuanto al flujo de datos de la siguiente forma:
 
-1. El componente padre mantiene un estado y lo comparte entre sus diversos hijos a traves de propiedades.
+1. El componente padre mantiene un estado y lo comparte entre sus diversos hijos a través de propiedades.
 2. El componente padre proporciona *"callbacks"* a los hijos a través de las propiedades.
 3. Estos *callbacks* son funciones que los hijos pueden ejecutar cuando ocurren eventos específicos.
 4. Los componentes hijos pueden ejecutar las funciones suministradas por el padre.

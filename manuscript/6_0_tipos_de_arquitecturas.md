@@ -266,7 +266,7 @@ function simularNavegacionAlLogin() {
 }
 ```
 
-Este código hace una petición al servidor para obtener el fragmento de HTML correspondiente a la página de login y lo inserta en el DOM dentro del elemento `main`. De esta forma, podemos "navegar" a la página de login sin tener que recargar la página por completo, dado que el encabezado y el menú lateral se mantienen intactos y solo cambia el contenido principal. Esta metodología se conoce como “AJAX” por las siglas en inglés de "JavaScript asíncrono y XML".
+Este código hace una petición al servidor para obtener el fragmento de HTML correspondiente a la página de login y lo inserta en el DOM dentro del elemento `main`. De esta forma, podemos "navegar" a la página de login sin tener que recargar la página por completo, dado que el encabezado y el menú lateral se mantienen intactos y solo cambia el contenido principal. Esta metodología se conoce como "AJAX" por las siglas en inglés de "JavaScript asíncrono y XML".
 
 AJAX consiste en una serie de técnicas que permiten realizar peticiones HTTP desde el navegador con el fin de cargar fragmentos de HTML. Esto posibilita reemplazar partes del contenido de la página sin tener que recargarla íntegramente. En el ejemplo mencionado, observamos cómo la función `simularNavegacionAlLogin` realiza una petición al servidor para obtener el fragmento de HTML pertinente a la página de inicio de sesión (login) y, posteriormente, lo inserta en el DOM dentro del elemento `main`.
 
@@ -447,7 +447,7 @@ function renderTodosAsList(todos: Todo[]) {
 }
 ```
 
-Este proceso, de dado un modelo generar una vista, se conoce como “renderizado” y es una de las principales responsabilidades de los frameworks de frontend modernos.
+Este proceso, de dado un modelo generar una vista, se conoce como "renderizado" y es una de las principales responsabilidades de los frameworks de frontend modernos.
 
 Aunque esta aproximación tiene muchas ventajas desde el punto de vista del desarrollador, también presenta algunos inconvenientes claros, principalmente relacionados con el rendimiento.
 
@@ -596,17 +596,3 @@ Personalmente soy un poco reticente a este tipo de soluciones. Por un lado porqu
 Las SPA hidratadas en el servidor (HSPA) requieren de un servidor para funcionar, lo que implica que el equipo de desarrollo debe tener conocimientos de backend para hacer que la aplicación debe ser capaz de ejecutarse en el servidor en un entorno Node.js. Además, el equipo debe ser capaz de mantener un servidor en producción con todas las implicaciones que esto conlleva.
 
 Dado que no se puede considerar programación frontend y únicamente supone una ventaja en las aplicaciones donde el tiempo de carga inicial es un requisito crítico, no vamos a profundizar en este tipo de arquitecturas.
-
-## SCA
-
-Durante los años 2022 y 2023, la comunidad del desarrollo frontend ha experimentado el último gran cambio de paradigma con la llegada de los llamados [server side components](https://vercel.com/blog/understanding-react-server-components) (componentes del lado del servidor).
-
-Los server side components (SSC) están siendo impulsados por Vercel, la empresa detrás de Next.js, y son objeto de controversia debido a que requieren de una infraestructura específica para operar y se corre el riesgo de sufrir un [vendor lock-in](https://es.wikipedia.org/wiki/Dependencia_del_proveedor).
-
-No estoy seguro de si los SSC representan el futuro o si finalmente prevalecerán en la industria, ya que no soy un experto en el tema y no me considero capacitado para tratarlos con profundidad. Quizás en una próxima edición de este texto, deba modificar el contenido para centrarme exclusivamente en los SSC o tal vez pasen a la historia como una tecnología más que no llegó a consolidarse.
-
-## Conclusión
-
-A lo largo de la historia de la web han existido diferentes paradigmas de desarrollo. En su origen las webs eran documentos estáticos que se servían desde un servidor y el cliente únicamente se encargaba de mostrarlos. Con el tiempo, los desarrolladores comenzaron a utilizar JavaScript para añadir interactividad a las páginas web lo que acabó desembocando en lo que ahora se conoce como AJAX. Este javascript asumió cada vez más resonsabilidades hasta que el modelo se invirtió por completo y el servidor pasó a ser un mero proveedor de datos en las llamadas Single Page Applications (SPA).
-
-Las SPAs tienen ciertos problemas de rendimiento que se han intentado solucionar con diferentes técnicas de hidratación y más recientemente con los Server Side Components (SSC) que representan el último cambio de paradigma en el desarrollo frontend.
