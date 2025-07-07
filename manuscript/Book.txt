@@ -8,5 +8,4 @@
 6_1_SCA.md
 7_gestion_de_estado.md
 8_arquitecturas_recursivas.md
-9_ejemplos.md
-references.md
+10_conclusión.md

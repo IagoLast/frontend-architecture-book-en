@@ -1747,3 +1747,6 @@ En conclusión, antes de almacenar variables en el estado reactivo, es esencial 
 
 ## Conclusión
 
+En este capítulo hemos realizado una reflexión teórica sobre cómo una app puede verse como una función que transforma un estado en una interfaz gráfica. Este punto de vista nos ayuda a razonar y, por lo tanto, a organizar nuestro código de una forma que facilitará las tareas de desarrollo.
+
+Hemos visto los tipos de variables de estado que se pueden considerar y cómo gestionarlas en diferentes escenarios. Por último, hemos visto la técnica de flotación de estado y cómo evitar guardar información redundante a través del estado derivado.
