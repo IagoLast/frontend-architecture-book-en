@@ -304,10 +304,10 @@ Este sistema se está imponiendo en el desarrollo de aplicaciones web y los dos 
 
 De hecho [Remix.run](remix.run) promueve esta característica en su landing page y aunque se centra en las ventajas que ofrece desde un punto de vista de performance y SEO, también es muy interesante desde un punto de vista de desarrollo de software.
 
-![](/img/8/remix_0.png)
-![](/img/8/remix_1.png)
-![](/img/8/remix_2.png)
-![](/img/8/remix_3.png)
+![](resources/img/8/remix_0.png)
+![](resources/img/8/remix_1.png)
+![](resources/img/8/remix_2.png)
+![](resources/img/8/remix_3.png)
 
 Next.js por su parte, en su versión 13, sugiere usar lo que llaman *el directorio app* donde cada carpeta se corresponde a un fragmento de la url y estas carpetas pueden contener a su vez otras carpetas que representan otros fragmentos. Se establece por tanto un sistema análogo, con la diferencia de que en el caso de Next.js la relación entre las rutas y los componentes es es implícita y se deduce a partir de una convención de nombres y estructuras de carpetas y en el caso de react router esta relación se define de forma explícita en el código.
 
