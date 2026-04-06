@@ -1,26 +1,26 @@
 ## SSC
 
-> _Durante los años 2022 y 2023, la comunidad del desarrollo frontend ha experimentado el último gran cambio de paradigma con la llegada de los llamados [Server components](https://react.dev/reference/rsc/server-components) (componentes del lado del servidor).
-> Los server side components (SSC) están siendo impulsados por Vercel, la empresa detrás de Next.js, y son objeto de controversia debido a que requieren de una infraestructura específica para operar y se corre el riesgo de sufrir un [vendor lock-in](https://es.wikipedia.org/wiki/Dependencia_del_proveedor).
-> No estoy seguro de si los SSC representan el futuro o si finalmente prevalecerán en la industria, ya que no soy un experto en el tema y no me considero capacitado para tratarlos con profundidad. Quizás en una próxima edición de este texto deba modificar el contenido para centrarme exclusivamente en los SSC, o tal vez pasen a la historia como una tecnología más que no llegó a consolidarse._
+> _During 2022 and 2023, the frontend development community has experienced the latest major paradigm shift with the arrival of so-called [Server components](https://react.dev/reference/rsc/server-components) (server-side components).
+> Server side components (SSC) are being promoted by Vercel, the company behind Next.js, and are controversial because they require specific infrastructure to operate and run the risk of [vendor lock-in](https://en.wikipedia.org/wiki/Vendor_lock-in).
+> I'm not sure if SSCs represent the future or if they will eventually prevail in the industry, as I'm not an expert on the subject and don't consider myself qualified to address them in depth. Perhaps in a future edition of this text I should modify the content to focus exclusively on SSCs, or maybe they'll become history as another technology that failed to consolidate._
 
-Las líneas previas las escribí a finales de 2023, mientras redactaba este libro. Personalmente, no tenía demasiada experiencia con los SSC y creía que no tendría mucho sentido escribir un capítulo sobre una tecnología que desconocía.
+I wrote the previous lines at the end of 2023, while writing this book. Personally, I didn't have much experience with SSCs and believed it wouldn't make much sense to write a chapter about a technology I didn't know.
 
-Dos años más tarde, les he dado bastantes oportunidades a los SSC, he intentado escribir aplicaciones y mi conclusión es clara: **son demasiado complicados**. Muchas veces he dicho que una de las claves de una buena arquitectura es que sea sencilla de entender. Que cualquier programador pueda ser productivo lo antes posible porque el modelo mental apenas requiere esfuerzo. Con los server side components me pasa todo lo contrario. Añaden una serie de directivas, posibilidades, limitaciones y condiciones que me hacen ser muy escéptico al respecto.
+Two years later, I've given SSCs plenty of opportunities, I've tried to write applications and my conclusion is clear: **they are too complicated**. I've often said that one of the keys to good architecture is that it's simple to understand. That any programmer can be productive as soon as possible because the mental model requires minimal effort. With server-side components, the opposite happens to me. They add a series of directives, possibilities, limitations, and conditions that make me very skeptical about them.
 
-No digo que no sean una buena tecnología, al contrario, me parece que la idea es muy buena. Pero construir aplicaciones es mucho más que tecnologías sueltas; de nada sirve tener server side components si no tenemos claro cómo podemos hacer test unitarios o cómo podemos realizar una gestión de estado (cosas que están resueltas de forma elegante para single page apps). De nuevo, no digo que no se pueda, simplemente digo que yo personalmente no he podido encontrar un camino sencillo en el que las ventajas compensen toda la inversión requerida. Quizá me he quedado anticuado...
+I'm not saying they're not good technology, on the contrary, I think the idea is very good. But building applications is much more than individual technologies; server-side components are useless if we're not clear about how we can do unit tests or how we can manage state (things that are elegantly solved for single page apps). Again, I'm not saying it can't be done, I'm simply saying that I personally haven't been able to find a simple path where the advantages compensate for all the required investment. Maybe I've become outdated...
 
-Desde luego, para landing pages donde la lógica es casi inexistente y los tiempos de carga son relevantes, sin duda recomiendo echar un ojo a Next y a los SSC. Pero en cuanto la cosa se complica y tenemos una aplicación tipo dashboard que requiere autenticación y los tiempos de carga no son tan relevantes, creo que mi elección es un modelo mental más simple como el de las SPA.
+Certainly, for landing pages where logic is almost non-existent and load times are relevant, I definitely recommend taking a look at Next and SSCs. But as soon as things get complicated and we have a dashboard-type application that requires authentication and load times aren't as relevant, I think my choice is a simpler mental model like that of SPAs.
 
-### ¿Qué son exactamente los Server Side Components?
+### What exactly are Server Side Components?
 
-Antes de profundizar en mi escepticismo, creo que es justo explicar qué son realmente los Server Side Components y por qué han generado tanto ruido en la comunidad.
+Before diving into my skepticism, I think it's fair to explain what Server Side Components really are and why they've generated so much noise in the community.
 
-Los SSC proponen un enfoque híbrido entre las aplicaciones tradicionales de página múltiple (MPA) y las aplicaciones de página única (SPA). En una SPA tradicional, todo el código JavaScript se envía al cliente, quien se encarga de construir la interfaz de usuario. Los SSC plantean un modelo diferente: algunos componentes se ejecutan y renderizan en el servidor, mientras que otros mantienen la interactividad del lado del cliente.
+SSCs propose a hybrid approach between traditional multi-page applications (MPA) and single-page applications (SPA). In a traditional SPA, all JavaScript code is sent to the client, who is responsible for building the user interface. SSCs propose a different model: some components are executed and rendered on the server, while others maintain client-side interactivity.
 
-En términos técnicos, los SSC permiten que ciertos componentes de React se ejecuten exclusivamente en el servidor, generando HTML que se envía al cliente ya listo, sin necesidad de incluir el código JavaScript de esos componentes en el bundle. Los componentes que sí necesitan interactividad se marcan con `"use client"` y se comportan como siempre hemos conocido en React.
+In technical terms, SSCs allow certain React components to run exclusively on the server, generating HTML that is sent to the client ready-made, without needing to include the JavaScript code of those components in the bundle. Components that do need interactivity are marked with `"use client"` and behave as we've always known in React.
 
-Veamos un ejemplo sencillo. Tradicionalmente, para mostrar una lista de productos en una SPA, harías algo así:
+Let's see a simple example. Traditionally, to show a list of products in a SPA, you would do something like this:
 
 ```jsx
 function ProductList() {
@@ -36,7 +36,7 @@ function ProductList() {
       });
   }, []);
 
-  if (loading) return <div>Cargando...</div>;
+  if (loading) return <div>Loading...</div>;
 
   return (
     <ul>
@@ -48,12 +48,12 @@ function ProductList() {
 }
 ```
 
-Con Server Components, podrías hacer esto:
+With Server Components, you could do this:
 
 ```jsx
-// Este componente se ejecuta en el servidor
+// This component runs on the server
 async function ProductList() {
-  const products = await db.getProducts(); // Consulta directa
+  const products = await db.getProducts(); // Direct query
   return (
     <ul>
       {products.map(product => (
@@ -64,95 +64,94 @@ async function ProductList() {
 }
 ```
 
-El usuario recibe directamente el HTML con la lista de productos, sin estados de carga ni peticiones adicionales. Suena sensato, ¿verdad? En papel, es una idea brillante.
+The user directly receives the HTML with the product list, without loading states or additional requests. Sounds sensible, right? On paper, it's a brilliant idea.
 
-### El problema de la complejidad cognitiva
+### The problem of cognitive complexity
 
-Aquí es donde empiezan mis reservas. En la introducción de este libro hablé sobre cómo una buena arquitectura debe reducir la carga cognitiva de los desarrolladores. Los SSC hacen exactamente lo contrario.
+This is where my reservations begin. In the introduction to this book, I talked about how good architecture should reduce the cognitive load on developers. SSCs do exactly the opposite.
 
-Con una SPA tradicional, el modelo mental es sencillo: todo tu código se ejecuta en el cliente. Sabes que puedes usar `useState`, `useEffect`, manejar eventos, y todas las herramientas de React funcionan como esperas. Tienes un entorno de ejecución consistente y predecible.
+With a traditional SPA, the mental model is simple: all your code runs on the client. You know you can use `useState`, `useEffect`, handle events, and all React tools work as you expect. You have a consistent and predictable execution environment.
 
-Con los SSC, de repente tienes que mantener en tu cabeza dos contextos completamente diferentes. ¿Este componente se ejecuta en el servidor o en el cliente? ¿Puedo usar este hook aquí? ¿Cómo paso datos entre un componente de servidor y uno de cliente? Constantemente tienes que cambiar entre dos modelos mentales diferentes y recordar las limitaciones específicas de cada entorno.
+With SSCs, suddenly you have to keep two completely different contexts in your head. Does this component run on the server or client? Can I use this hook here? How do I pass data between a server component and a client component? You constantly have to switch between two different mental models and remember the specific limitations of each environment.
 
-He visto desarrolladores experimentados en React —personas que llevan años trabajando con la librería— quedarse bloqueados durante horas porque intentaban usar `useState` en un Server Component, o porque no entendían por qué cierta librería no funcionaba en el servidor.
+I've seen experienced React developers—people who have been working with the library for years—get stuck for hours because they tried to use `useState` in a Server Component, or because they didn't understand why a certain library didn't work on the server.
 
-Esta división artificial entre "server" y "client" components añade una barrera mental que no existía antes. En lugar de pensar en componentes como abstracciones que encapsulan lógica y presentación, ahora tienes que pensar en dónde se ejecutan, qué pueden y no pueden hacer, y cómo se comunican entre sí.
+This artificial division between "server" and "client" components adds a mental barrier that didn't exist before. Instead of thinking about components as abstractions that encapsulate logic and presentation, now you have to think about where they execute, what they can and can't do, and how they communicate with each other.
 
-### Un ejemplo que me hizo reflexionar
+### An example that made me reflect
 
-Hace unos meses estaba trabajando en un proyecto donde intentamos usar SSC para una aplicación de gestión interna. Nada muy complejo: una lista de usuarios, formularios para editarlos, un dashboard con algunas métricas básicas.
+A few months ago I was working on a project where we tried to use SSCs for an internal management application. Nothing very complex: a list of users, forms to edit them, a dashboard with some basic metrics.
 
-En teoría, la lista de usuarios era perfecta para un Server Component: datos que vienen de la base de datos, se muestran en una tabla, no hay mucha interactividad. Pero cuando intentamos añadir funcionalidades aparentemente sencillas como filtros, ordenamiento, o paginación, todo se complicó exponencialmente.
+In theory, the user list was perfect for a Server Component: data that comes from the database, displayed in a table, not much interactivity. But when we tried to add apparently simple functionalities like filters, sorting, or pagination, everything became exponentially complicated.
 
-¿Los filtros deberían ser un Client Component que comunique con el Server Component de la lista? ¿Cómo gestionamos el estado de los filtros? ¿Hacemos que toda la página sea un Client Component y perdemos las ventajas de los SSC? ¿Usamos URL parameters y Server Actions?
+Should the filters be a Client Component that communicates with the list's Server Component? How do we manage the filter state? Do we make the entire page a Client Component and lose the advantages of SSCs? Do we use URL parameters and Server Actions?
 
-Problemas que en una SPA se resuelven en minutos con un `useState` y un `filter`, de repente requerían decisiones arquitectónicas complejas. Tareas simples se convertían en problemas de diseño que requerían repensar toda la estructura de la aplicación.
+Problems that in a SPA are solved in minutes with a `useState` and a `filter`, suddenly required complex architectural decisions. Simple tasks became design problems that required rethinking the entire application structure.
 
-Al final, la mayoría de componentes terminaron siendo Client Components porque necesitaban algún tipo de interactividad. Y cuando la mayoría de tu aplicación son Client Components, ¿cuál es realmente el beneficio de toda esa complejidad adicional?
+In the end, most components ended up being Client Components because they needed some type of interactivity. And when most of your application is Client Components, what's really the benefit of all that additional complexity?
 
-### El problema del testing y las herramientas
+### The testing and tooling problem
 
-Otro aspecto que me frustró enormemente fue el testing. En una SPA, tengo herramientas maduras y patrones establecidos. Jest funciona perfectamente, React Testing Library es predecible, y puedo mockear APIs de manera sencilla.
+Another aspect that frustrated me enormously was testing. In a SPA, I have mature tools and established patterns. Jest works perfectly, React Testing Library is predictable, and I can mock APIs in a simple way.
 
-Con SSC, de repente tienes que testear componentes que hacen llamadas directas a base de datos. ¿Cómo mockeas una llamada a `db.getProducts()`? ¿Cómo simulas errores de base de datos? ¿Cómo testeas la interacción entre Server y Client Components?
+With SSCs, suddenly you have to test components that make direct database calls. How do you mock a call to `db.getProducts()`? How do you simulate database errors? How do you test the interaction between Server and Client Components?
 
-El ecosistema de herramientas no ha evolucionado al mismo ritmo que la tecnología. Muchas de las herramientas y prácticas que dábamos por sentado simplemente no funcionan, o requieren configuraciones complejas y específicas del framework.
+The tooling ecosystem hasn't evolved at the same pace as the technology. Many of the tools and practices we took for granted simply don't work, or require complex and framework-specific configurations.
 
-### Cuando los SSC sí funcionan
+### When SSCs do work
 
-No quiero ser completamente injusto. He visto casos donde los SSC brillan de verdad.
+I don't want to be completely unfair. I've seen cases where SSCs really shine.
 
-Las landing pages son el ejemplo perfecto. Tienes contenido mayormente estático: testimonios que vienen de tu base de datos, precios que se calculan en tiempo real, artículos de blog. La única interactividad real es quizás un formulario de contacto o un botón de suscripción. En este contexto, los SSC son la solución más eficiente para el problema específico.
+Landing pages are the perfect example. You have mostly static content: testimonials coming from your database, prices calculated in real time, blog articles. The only real interactivity is perhaps a contact form or a subscription button. In this context, SSCs are the most efficient solution for the specific problem.
 
-También funcionan bien en sitios de e-commerce tradicionales. La página de un producto puede mostrar información, imágenes, reseñas, todo renderizado en el servidor. Solo necesitas Client Components para añadir al carrito o seleccionar variantes. El resultado es una página que carga rápido, tiene buen SEO, y convierte mejor.
+They also work well on traditional e-commerce sites. A product page can show information, images, reviews, all rendered on the server. You only need Client Components to add to cart or select variants. The result is a page that loads fast, has good SEO, and converts better.
 
-Pero nota que estos casos tienen algo en común: son aplicaciones donde la mayoría del contenido es informativo y la interactividad es mínima y muy específica. Es decir, casos donde la división entre servidor y cliente tiene sentido naturalmente.
+But notice that these cases have something in common: they are applications where most of the content is informational and interactivity is minimal and very specific. That is, cases where the division between server and client makes sense naturally.
 
-### El problema de las aplicaciones "reales"
+### The problem with "real" applications
 
-Cuando intentas aplicar SSC a aplicaciones más complejas —dashboards, aplicaciones de gestión, herramientas internas— es donde la cosa se tuerce.
+When you try to apply SSCs to more complex applications—dashboards, management applications, internal tools—that's where things go wrong.
 
-Piensa en un dashboard típico de una empresa: gráficos que se actualizan, formularios con validación dinámica, tablas con filtros, modales para editar información, notificaciones en tiempo real. En este contexto, prácticamente todo necesita ser un Client Component porque todo requiere interactividad.
+Think about a typical company dashboard: updating charts, forms with dynamic validation, tables with filters, modals for editing information, real-time notifications. In this context, practically everything needs to be a Client Component because everything requires interactivity.
 
-¿Cuál es el sentido de tener Server Components si el 80% de tu aplicación va a ser Client Components? Adoptas toda la complejidad de un modelo híbrido sin obtener los beneficios principales.
+What's the point of having Server Components if 80% of your application is going to be Client Components? You adopt all the complexity of a hybrid model without getting the main benefits.
 
-Además, en aplicaciones complejas, la gestión de estado se vuelve crucial. Necesitas compartir información entre componentes, manejar caché de datos, sincronizar actualizaciones. Los patrones que conocemos y funcionan bien en SPAs (Context API, Redux, Zustand) no se trasladan fácilmente al mundo híbrido de los SSC.
+Additionally, in complex applications, state management becomes crucial. You need to share information between components, handle data caching, synchronize updates. The patterns we know and work well in SPAs (Context API, Redux, Zustand) don't easily translate to the hybrid world of SSCs.
 
-He trabajado en dashboards SPA que, después de la carga inicial, se sienten instantáneos en su respuesta. Los usuarios prefieren esperar 3-4 segundos al inicio y luego tener una experiencia completamente fluida, que tener una carga inicial rápida seguida de delays constantes mientras navegan por la aplicación.
+I've worked on SPA dashboards that, after the initial load, feel instantaneous in their response. Users prefer to wait 3-4 seconds at the beginning and then have a completely smooth experience, rather than have a fast initial load followed by constant delays while navigating through the application.
 
-### La cuestión del vendor lock-in
+### The vendor lock-in issue
 
-Aquí hay algo que me preocupa especialmente. Los SSC no son algo que puedas añadir gradualmente a tu aplicación React existente. Necesitas Next.js 13+ y, en la práctica, probablemente desplegarás en Vercel para que todo funcione sin dolores de cabeza.
+Here's something that especially concerns me. SSCs aren't something you can gradually add to your existing React application. You need Next.js 13+ and, in practice, you'll probably deploy on Vercel for everything to work without headaches.
 
-Esto crea una dependencia tecnológica considerable. Para implementar SSC, debes comprometerte con un stack específico y una infraestructura particular.
+This creates considerable technological dependency. To implement SSCs, you must commit to a specific stack and particular infrastructure.
 
-He visto equipos que empezaron con SSC y luego se dieron cuenta de que necesitaban funcionalidades que no estaban disponibles o eran muy complejas de implementar. Migrar hacia atrás no es sencillo: has estructurado toda tu aplicación pensando en la división servidor/cliente, has usado Server Actions, tu deployment está configurado para SSC. Es una inversión considerable que no se puede deshacer fácilmente.
+I've seen teams that started with SSCs and then realized they needed functionalities that weren't available or were very complex to implement. Migrating backward isn't simple: you've structured your entire application thinking about the server/client division, you've used Server Actions, your deployment is configured for SSCs. It's a considerable investment that can't be easily undone.
 
-### ¿Es solo resistencia al cambio?
+### Is it just resistance to change?
 
-Me he preguntado varias veces si mi escepticismo es simplemente resistencia al cambio. Como desarrolladores, a veces nos aferramos a lo conocido porque funciona y no queremos lidiar con la curva de aprendizaje de algo nuevo.
+I've asked myself several times if my skepticism is simply resistance to change. As developers, sometimes we cling to the familiar because it works and we don't want to deal with the learning curve of something new.
 
-Pero después de reflexionar, creo que mi crítica va más allá. No se trata de que los SSC sean "diferentes", sino de que añaden complejidad sin resolver problemas fundamentales en muchos casos de uso.
+But after reflecting, I think my criticism goes beyond that. It's not that SSCs are "different," but that they add complexity without solving fundamental problems in many use cases.
 
-Si comparo mi experiencia desarrollando con SSC versus desarrollando SPAs tradicionales, la productividad del equipo es claramente menor con SSC. Tardamos más en implementar features, tenemos más bugs inesperados, y el debugging es más complejo. Puede que esto mejore con el tiempo y la experiencia, pero por ahora, el costo/beneficio no me convence.
+If I compare my experience developing with SSCs versus developing traditional SPAs, team productivity is clearly lower with SSCs. We take longer to implement features, we have more unexpected bugs, and debugging is more complex. This might improve with time and experience, but for now, the cost/benefit doesn't convince me.
 
-### Mi recomendación personal
+### My personal recommendation
 
-Después de esta experiencia, mi recomendación es pragmática:
+After this experience, my recommendation is pragmatic:
 
-**Si estás construyendo una landing page, un blog, un sitio de documentación, o una aplicación principalmente informativa con poca interactividad**, los SSC pueden ser una excelente opción. Los beneficios en rendimiento, SEO y experiencia de usuario están claros.
+**If you're building a landing page, a blog, a documentation site, or a primarily informational application with little interactivity**, SSCs can be an excellent option. The benefits in performance, SEO, and user experience are clear.
 
-**Si estás construyendo una aplicación compleja con mucha interactividad, gestión de estado, formularios dinámicos, y lógica de negocio compleja**, probablemente una SPA bien arquitecturada te dé mejor resultado a largo plazo. Será más fácil de mantener, el equipo será más productivo, y tendrás más flexibilidad tecnológica.
+**If you're building a complex application with lots of interactivity, state management, dynamic forms, and complex business logic**, probably a well-architected SPA will give you better long-term results. It will be easier to maintain, the team will be more productive, and you'll have more technological flexibility.
 
-**Y si no estás seguro en qué categoría cae tu proyecto**, empieza con una SPA. Es más fácil migrar de SPA a SSC en el futuro que al revés, y tendrás la ventaja de un ecosistema de herramientas maduro y bien entendido.
+**And if you're not sure which category your project falls into**, start with a SPA. It's easier to migrate from SPA to SSCs in the future than the other way around, and you'll have the advantage of a mature and well-understood tooling ecosystem.
 
-### ¿Qué nos depara el futuro?
+### What does the future hold?
 
-Los SSC son una tecnología joven. Es posible que en unos años veamos herramientas que abstraigan mejor la complejidad, librerías que faciliten la gestión de estado híbrido, y frameworks que hagan la transición entre servidor y cliente más transparente.
+SSCs are a young technology. It's possible that in a few years we'll see tools that better abstract complexity, libraries that facilitate hybrid state management, and frameworks that make the transition between server and client more transparent.
 
-También es posible que descubramos nuevos patrones y mejores prácticas que hagan los SSC más atractivos para aplicaciones complejas. O quizás nos demos cuenta de que, como muchas otras tecnologías en nuestro campo, tienen un nicho específico pero no son la solución universal que algunos prometían.
+It's also possible that we'll discover new patterns and better practices that make SSCs more attractive for complex applications. Or maybe we'll realize that, like many other technologies in our field, they have a specific niche but aren't the universal solution some promised.
 
-Lo que sí tengo claro es que, como arquitectos de software, nuestra responsabilidad es elegir las herramientas adecuadas para cada problema específico, no dejarnos llevar por las modas tecnológicas del momento. Los SSC pueden ser una herramienta útil para casos específicos, pero no necesariamente la única ni la más importante.
+What I am clear about is that, as software architects, our responsibility is to choose the right tools for each specific problem, not get carried away by the technological trends of the moment. SSCs can be a useful tool for specific cases, but not necessarily the only or most important one.
 
-Como siempre digo a mi equipo: la mejor arquitectura es la que resuelve tus problemas específicos con la menor complejidad posible. Y por ahora, para la mayoría de aplicaciones que he construido, las SPAs siguen ganando esa batalla.
-
+As I always tell my team: the best architecture is the one that solves your specific problems with the least possible complexity. And for now, for most applications I've built, SPAs still win that battle.

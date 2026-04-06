@@ -1,68 +1,67 @@
-# Patrones
+# Patterns
 
-Los patrones de diseño son soluciones a problemas comunes que surgen en el desarrollo de software. Se describen como un conjunto de soluciones a problemas de diseño que se han probado y se sabe que funcionan. Los patrones de diseño se pueden utilizar para mejorar la calidad del software, haciéndolo más fácil de entender, más fácil de mantener y más fácil de escalar. Los patrones de diseño son simplemente un catálogo de soluciones probadas a problemas comunes. No son una solución mágica que se pueda aplicar a cualquier problema y pretenden:
+Design patterns are solutions to common problems that arise in software development. They are described as a set of solutions to design problems that have been tested and are known to work. Design patterns can be used to improve software quality, making it easier to understand, easier to maintain, and easier to scale. Design patterns are simply a catalog of proven solutions to common problems. They are not a magic solution that can be applied to any problem and they aim to:
 
-- Ofrecer a los programadores herramientas con las que enfrentarse a problemas conocidos.
-- Evitar que los programadores tengan que reinventar la rueda cada vez que se enfrentan a un problema ya resuelto.
-- Establecer un lenguaje común entre los programadores para que puedan comunicarse de forma más eficiente.
-- Estandarizar en la medida de lo posible el diseño de software.
-- Facilitar el aprendizaje de nuevos programadores.
+- Provide programmers with tools to face known problems.
+- Prevent programmers from having to reinvent the wheel every time they face a problem that has already been solved.
+- Establish a common language among programmers so they can communicate more efficiently.
+- Standardize software design as much as possible.
+- Facilitate the learning of new programmers.
 
+In 1994, a group of 4 authors known in English as the *gang of four* (GoF) published a book titled [Design Patterns: Elements of Reusable Object-Oriented Software](https://www.amazon.com/Design-Patterns-Elements-Reusable-Object-Oriented/dp/0201633612) in which they described the original 23 design patterns. However, over time, new patterns have been proposed in other books and contexts, adapted to more specific needs. For example, the *Repository* pattern comes from Eric Evans' book [Domain-Driven Design](https://www.amazon.com/Domain-Driven-Design-Tackling-Complexity-Software/dp/0321125215). These additional patterns enrich the repertoire available to developers and adapt to different contexts and software domains.
 
-En 1994 un grupo de 4 autores conocidos en inglés como *gang of four* (GoF) publicaron un libro titulado [Design Patterns: Elements of Reusable Object-Oriented Software](https://www.amazon.com/Design-Patterns-Elements-Reusable-Object-Oriented/dp/0201633612) en el que describían los 23 patrones de diseño originales. Sin embargo, a lo largo del tiempo se han propuesto nuevos patrones en otros libros y contextos, adaptados a necesidades más específicas. Por ejemplo, el patrón *Repository* proviene del libro [Domain-Driven Design](https://www.amazon.com/Domain-Driven-Design-Tackling-Complexity-Software/dp/0321125215) de Eric Evans. Estos patrones adicionales enriquecen el repertorio disponible para los desarrolladores y se adaptan a diferentes contextos y dominios del software.
+Initially, I thought about dedicating part of this book to commenting on all these patterns; however, there is so much quality information on the internet that I don't think it's worth repeating it here.
 
-En un principio pensé en dedicar parte de este libro a comentar todos estos patrones, sin embargo, hay tanta información de calidad en internet que no creo que valga la pena repetirlo aquí.
+Websites like [refactoring.guru](https://refactoring.guru/design-patterns) or [sourcemaking](https://sourcemaking.com/design_patterns) are a source of free, quality information about different design patterns, so in this text we will limit ourselves to some patterns that are relevant in the context of web development.
 
-Webs como [refactoring.guru](https://refactoring.guru/design-patterns) o [sourcemaking](https://sourcemaking.com/design_patterns) son una fuente de información gratuita y de calidad sobre diferentes patrones de diseño, por lo que en este texto nos vamos a limitar a algunos patrones que resultan relevantes en el contexto del desarrollo web.
+## Observer Pattern
 
-## Patrón Observador
+Of all the classic patterns mentioned above, the observer pattern is one worth stopping on. On one hand, because making the user interface *(UI)* react correctly to changes is [one of the historical problems of frontend development](https://www.builder.io/blog/history-of-reactivity), and on the other hand, because it perfectly illustrates the application of the design principles seen earlier.
 
-De todos los patrones clásicos mencionados anteriormente, el patrón observador es uno en el que creo que vale la pena detenerse. Por una parte porque hacer que la interfaz de usuario *(UI)* reaccione correctamente a cambios es [uno de los problemas históricos del desarrollo frontend](https://www.builder.io/blog/history-of-reactivity), y por otro porque ilustra perfectamente la aplicacion de los principios de diseño vistos anteriormente.
+To discuss this pattern, we will use the typical example of a task list. An application that allows you to view and add tasks to a task list.
 
-Para hablar sobre este patrón utilizaremos el típico ejemplo de una lista de tareas. Una aplicación que permite ver y añadir tareas a una lista de tareas.
-
-Simplificando, podemos imaginarnos que tenemos una variable `tasks` que contiene un array de strings que de alguna forma se mostrarán en la interfaz gráfica. Ademas si añadimos un elemento al array, la interfaz gráfica debería actualizarse automáticamente *reaccionando* a estos cambios.
+Simplifying, we can imagine that we have a `tasks` variable that contains an array of strings that will somehow be displayed in the graphical interface. Additionally, if we add an element to the array, the graphical interface should automatically update by *reacting* to these changes.
 
 ```ts
-// DATOS
-const tasks = ["comprar leche", "comprar pan", "comprar huevos"];
+// DATA
+const tasks = ["buy milk", "buy bread", "buy eggs"];
 ```
 
 ```html
-<!-- VISTA -->
+<!-- VIEW -->
 <ul>
-  <li>comprar leche</li>
-  <li>comprar pan</li>
-  <li>comprar huevos</li>
+  <li>buy milk</li>
+  <li>buy bread</li>
+  <li>buy eggs</li>
 </ul>
 ```
 
-Uno de los retos del frontend es conectar los datos con la interfaz gráfica. ¿Cómo podemos hacer para que la interfaz gráfica se actualice automáticamente cuando los datos cambian? En este caso concreto ¿Cómo podríamos hacer para que la lista de tareas se actualice automáticamente cuando añadimos un elemento al array?
+One of the challenges of frontend development is connecting data with the graphical interface. How can we make the graphical interface automatically update when the data changes? In this specific case, how could we make the task list automatically update when we add an element to the array?
 
-El patrón observador es un patrón de comportamiento que da una solución elegante a este problema. El objetivo fundamental del patrón observador es definir una dependencia entre objetos de forma que cuando un objeto cambie su estado, todos los objetos que dependen de él sean notificados y actualicen su estado automáticamente.
+The observer pattern is a behavioral pattern that provides an elegant solution to this problem. The fundamental objective of the observer pattern is to define a dependency between objects so that when one object changes its state, all objects that depend on it are notified and update their state automatically.
 
-El patrón observador define dos entidades, los `sujetos` y los `observadores`. Los sujetos son los objetos que cambian su estado y los observadores son los objetos que dependen de los sujetos y que deben ser notificados cuando el estado de los sujetos cambia. Esta interacción se conoce en ocasiones como `publicar-suscribir` o pubsub.
+The observer pattern defines two entities, the `subjects` and the `observers`. Subjects are objects that change their state, and observers are objects that depend on subjects and must be notified when the subjects' state changes. This interaction is sometimes known as `publish-subscribe` or pubsub.
 
-Implementar un patrón observador no es una tarea trivial y tenemos que hacernos muchas preguntas antes. Vamos a seguir con el ejemplo anterior sin utilizar ningún tipo de framework. Supongamos el siguiente HTML:
+Implementing an observer pattern is not a trivial task and we have to ask ourselves many questions beforehand. Let's continue with the previous example without using any type of framework. Suppose the following HTML:
 
 ```html
 <h1>Todo list</h1>
 
 <ul id="tasks">
-  <li>comprar leche</li>
-  <li>comprar pan</li>
-  <li>comprar huevos</li>
+  <li>buy milk</li>
+  <li>buy bread</li>
+  <li>buy eggs</li>
 </ul>
 ```
 
-Una forma primitiva de sincronizar el estado de la lista de tareas (vista) con el array de tareas (vista) sería creando una función `addTask` que cada vez que se ejecuta, añade un elemento al array y vuelve a renderizar la lista de tareas. Por ejemplo:
+A primitive way to synchronize the state of the task list (view) with the task array (data) would be to create an `addTask` function that every time it executes, adds an element to the array and re-renders the task list. For example:
 
 ```ts
-const tasks = ["comprar leche", "comprar pan", "comprar huevos"];
+const tasks = ["buy milk", "buy bread", "buy eggs"];
 
 /**
- * Add task añade una tarea a la lista y vuelve a renderizar
- * la lista de tareas.
+ * addTask adds a task to the list and re-renders
+ * the task list.
  */
 function addTask(name: string) {
   tasks.push(name);
@@ -70,49 +69,47 @@ function addTask(name: string) {
 }
 
 /**
- * Renderiza la lista de tareas.
- * Por simplicidad esta función 
- * borra la lista  y la vuelve a crear desde cero.
+ * Renders the task list.
+ * For simplicity, this function 
+ * clears the list and recreates it from scratch.
  */
 function renderTasks() {
   const ul = document.getElementById("tasks");
   
   ul.innerHTML = "";
   
-  tasks.forEach((tarea) => {
+  tasks.forEach((task) => {
     const li = document.createElement("li");
-    li.innerText = tarea;
+    li.innerText = task;
     ul.appendChild(li);
   });
 }
 ```
 
-Sin embargo, esta aproximación tiene varios problemas: si alguien actualiza la lista de tareas directamente en el array, la interfaz gráfica no se actualizará. (la única forma es llamandoa `addTask`) Además, si queremos añadir más funcionalidad, como por ejemplo un contador que muestre el número de tareas, tendremos que modificar la función `addTask` para que actualice el contador.
+However, this approach has several problems: if someone updates the task list directly in the array, the graphical interface will not be updated. (the only way is by calling `addTask`) Additionally, if we want to add more functionality, such as a counter that shows the number of tasks, we will have to modify the `addTask` function so that it updates the counter.
 
 ```html
 <h1>Todo list</h1>
 
 <ul id="tasks">
-  <li>comprar leche</li>
-  <li>comprar pan</li>
-  <li>comprar huevos</li>
+  <li>buy milk</li>
+  <li>buy bread</li>
+  <li>buy eggs</li>
 </ul>
-<!-- Añadimos un contador de tareas -->
-<p id="counter">Hay 3 tareas</p>
+<!-- We add a task counter -->
+<p id="counter">There are 3 tasks</p>
 ```
 
-
-
-Para solucionar el primer problema podríamos encapsular el objeto array de alguna forma que impida que se modifique directamente el array. Por ejemplo podríamos crear una clase `Tasks` que tenga un método `add` que añada una tarea al array y que llame a las funciones `renderTasks` y `renderCounter`. La función `renderCounter` se encarga de actualizar el contador. Simplemente accede a la longitud del array de tareas y lo muestra en el DOM:
+To solve the first problem, we could encapsulate the array object in some way that prevents the array from being modified directly. For example, we could create a `Tasks` class that has an `add` method that adds a task to the array and calls the `renderTasks` and `renderCounter` functions. The `renderCounter` function is responsible for updating the counter. It simply accesses the length of the task array and displays it in the DOM:
 
 ```ts
 function renderCounter() {
   const counter = document.getElementById("counter");
-  counter.innerText = `Hay ${this.tasks.length} tareas`;
+  counter.innerText = `There are ${this.tasks.length} tasks`;
 }
 ```
 
-La clase `Tasks` encapsula el array de tareas y expone una función `add` que se encarga de añadir una tarea al array y de llamar a las funciones `renderTasks` y `renderCounter`. También expone una propiedad `length` que devuelve la longitud del array de tareas:
+The `Tasks` class encapsulates the task array and exposes an `add` function that is responsible for adding a task to the array and calling the `renderTasks` and `renderCounter` functions. It also exposes a `length` property that returns the length of the task array:
 
 ```ts
 class Tasks {
@@ -130,13 +127,11 @@ class Tasks {
 }
 ```
 
-El problema ahora es que el método `add` de la clase `tasks` está acoplado a la interfaz gráfica de forma que por cada funcionalidad nueva que queramos añadir a la UI tendríamos que modificar la clase `tasks` para que llame a las nuevas funciones. Esto es una clara violación del principio de Open/Closed visto anteriormente, ya que rara vez podremos podemos añadir nuevas funcionalidades sin modificar el código existente.
+The problem now is that the `add` method of the `tasks` class is coupled to the graphical interface so that for each new functionality we want to add to the UI, we would have to modify the `tasks` class to call the new functions. This is a clear violation of the Open/Closed principle seen earlier, since we can rarely add new functionalities without modifying existing code.
 
-En un mundo ideal, queremos que la clase `Tasks` tenga una única responsabilidad: *mantener una lista de tareas actualizada* y queremos que el código esté desacoplado de la interfaz gráfica y de cualquier funcionalidad derivada de cambios en la lista.
+In an ideal world, we want the `Tasks` class to have a single responsibility: *maintaining an updated task list* and we want the code to be decoupled from the graphical interface and from any functionality derived from changes in the list.
 
-
-El patrón observador nos permite solucionar este problema de forma elegante, desacoplando los sujetos de los observadores y preservando el principio de Open/Closed. Por un lado definiremos una interfaz `IObserver` que define una función `notify` que se llamará cada vez que el sujeto cambie su estado. Por otro lado definiremos una interfaz `ISubject` que define una función `register` que se encarga de añadir un observador a la lista de observadores. De esta forma, cada vez que el sujeto cambie su estado, llamará a la función `notify` de todos los observadores registrados automáticamente.
-
+The observer pattern allows us to solve this problem elegantly, decoupling subjects from observers and preserving the Open/Closed principle. On one hand, we will define an `IObserver` interface that defines a `notify` function that will be called every time the subject changes its state. On the other hand, we will define an `ISubject` interface that defines a `register` function that is responsible for adding an observer to the list of observers. This way, every time the subject changes its state, it will automatically call the `notify` function of all registered observers.
 
 ```ts
 interface IObserver {
@@ -148,28 +143,28 @@ interface ISubject {
 }
 ```
 
-La clase `Tasks` implementa la interfaz `ISubject`. Esto quiere decir que expondrá una función `register` que se encargará de registrar un observador a una lista de observadores. Cada vez que se añada una tarea utilizando el método se llamará a la función `notify` de todos los observadores registrados. Esto permite desacoplar totalmente a la clase tareas de sus observadores: la clase tareas únicamente sabe que tendrá una lista de "observadores" que tienen un método notify y sabe que debe notificarlos cuando algo pase, pero **no conoce la implementación concreta de estos observadores**. Podríamos tener un observador que renderice la lista de tareas, otro que renderice un contador de tareas o incluso uno que envíe por correo electrónico la lista de tareas. Cualquiera de estos comportamientos es posible sin necesidad de cambiar el código de la clase `Tasks`. Por lo que decimos que está abierto a la extensión, se pueden añadir nuevas funcionalidades, pero cerrado a la modificación, es decir, no es necesario modificar el código existente.
+The `Tasks` class implements the `ISubject` interface. This means it will expose a `register` function that will be responsible for registering an observer to a list of observers. Every time a task is added using the method, the `notify` function of all registered observers will be called. This allows us to completely decouple the tasks class from its observers: the tasks class only knows that it will have a list of "observers" that have a notify method and knows that it must notify them when something happens, but **it does not know the concrete implementation of these observers**. We could have an observer that renders the task list, another that renders a task counter, or even one that emails the task list. Any of these behaviors is possible without needing to change the code of the `Tasks` class. Therefore, we say it is open to extension, new functionalities can be added, but closed to modification, that is, it is not necessary to modify existing code.
 
 ```ts
 class Tasks implements ISubject {
   private tasks: string[] = [];
-  private observer: IObserver[] = [];
+  private observers: IObserver[] = [];
 
   add(name: string) {
     /**
-     * Se añade una tarea a la lista.
+     * A task is added to the list.
      */
     this.tasks.push(name);
     /**
-     * Cada vez que se añade una tarea se llama a la función notify de
-     * cada observador.
+     * Every time a task is added, the notify function of
+     * each observer is called.
      */
     this.observers.forEach((observer) => {
       observer.notify(this.tasks);
     });
   }
   /**
-   * Se expone una funcion register para registrar observadores.
+   * A register function is exposed to register observers.
    */
   register(value: IObserver) {
     this.observers.push(value);
@@ -177,33 +172,32 @@ class Tasks implements ISubject {
 }
 ```
 
-Por otro lado tendremos nuestros observadores, que implementarán los comportamientos concretos que queremos que ocurran cuando se añada una tarea. 
+On the other hand, we will have our observers, which will implement the concrete behaviors we want to occur when a task is added.
 
-Por ejemplo, podríamos tener una clase `TasksUI` que implementa la interfaz `IObserver`. Esto quiere decir que tendrá una función `notify` que se ejecutará cada vez que un sujeto lo requeira. En este caso, la función `notify` simplemente llamará a la función `render` que se encarga de renderizar la lista de tareas.
-
+For example, we could have a `TasksUI` class that implements the `IObserver` interface. This means it will have a `notify` function that will execute every time a subject requires it. In this case, the `notify` function simply calls the `render` function that is responsible for rendering the task list.
 
 ```ts
 /**
  *
- * Este componente implementa la interfaz Observador. 
+ * This component implements the Observer interface. 
  */
 class TasksUI implements IObserver {
   /**
-   * Cuando se crea una instancia de TasksUI se registra automáticamente
+   * When a TasksUI instance is created, it automatically registers
    */
   constructor(private tasks: Tasks) {
     this.tasks.register(this);
   }
 
   /**
-   * Cuando se añade una tarea se llama a esta función
+   * When a task is added, this function is called
    */
   notify(tasks: Array<string>) {
     this.render(tasks);
   }
 
   /**
-   * Renderiza la lista de tareas.
+   * Renders the task list.
    */
   render(tasks: Array<string>) {
     const ul = document.getElementById("tasks");
@@ -217,7 +211,7 @@ class TasksUI implements IObserver {
 }
 ```
 
-Si ahora queremos añadir un contador, simplemente tenemos que añadir un nuevo observador `CounterUI` que funcione de forma similar:
+If we now want to add a counter, we simply have to add a new `CounterUI` observer that works similarly:
 
 ```ts
 class CounterUI implements IObserver {
@@ -232,12 +226,12 @@ class CounterUI implements IObserver {
 
   render(tasks: Array<string>) {
     const counter = document.getElementById("counter");
-    counter.innerText = `Hay ${tareas.length} tareas`;
+    counter.innerText = `There are ${tasks.length} tasks`;
   }
 }
 ```
 
-O incluso podríamos tener un observador que envíe un correo electrónico cada vez que se añada una tarea:
+Or we could even have an observer that sends an email every time a task is added:
 
 ```ts
 class EmailNotifier implements IObserver {
@@ -245,54 +239,53 @@ class EmailNotifier implements IObserver {
     this.tasks.register(this);
   }
 
-  notify(tareas: Array<string>) {
+  notify(tasks: Array<string>) {
     this.sendEmail(this.tasks);
   }
 
   sendEmail(tasks: Array<string>) {
-    // ... implementación de envío de email
+    // ... email sending implementation
   }
 }
 ```
 
-La forma de conectarlo todo sería algo así:
+The way to connect everything would be something like this:
 
 ```ts
-// Creamos una instancia de Tasks para guardar nuestros datos.
+// We create a Tasks instance to store our data.
 const tasks = new Tasks();
 /**
- * Creamos una instancia de TasksUI 
- * conectada a la instancia de Tareas
+ * We create a TasksUI instance 
+ * connected to the Tasks instance
  */
-const TasksUI = new TasksUI(tasks);
+const tasksUI = new TasksUI(tasks);
 /**
- * Creamos una instancia de CounterUI 
- * conectada a la instancia de Tareas
+ * We create a CounterUI instance 
+ * connected to the Tasks instance
  */
 const counterUI = new CounterUI(tasks);
 /**
- * Creamos una instancia de EmailNotifier 
- * conectada a la instancia de Tareas
+ * We create an EmailNotifier instance 
+ * connected to the Tasks instance
  */
 const emailNotifier = new EmailNotifier(tasks);
 ```
 
-De esta forma hemos desacoplado el código de la lista de tareas `Tasks` de los comportamientos concretos que queremos que ocurran cuando se añada una tarea. 
+This way, we have decoupled the task list code `Tasks` from the concrete behaviors we want to occur when a task is added.
 
-
-Este código es bastante verboso y repetitivo, y crear observadores y conectarlos a los sujetos es una tarea que se repite constantemente en el desarrollo web. Por este motivo, la mayoría de frameworks modernos de desarrollo web implementan este patrón de forma transparente para el desarrollador. Por ejemplo, React conecta mágicamente los componentes con el estado utilizando el hook `useState`. Esta función nos devuelve un array con dos elementos: el estado y una función que se encarga de actualizar el estado. Cada vez que la función `setTareas` se ejecuta, React notifica a los componentes que dependen del estado y los re-renderiza automáticamente.
+This code is quite verbose and repetitive, and creating observers and connecting them to subjects is a task that is constantly repeated in web development. For this reason, most modern web development frameworks implement this pattern transparently for the developer. For example, React magically connects components with state using the `useState` hook. This function returns an array with two elements: the state and a function that handles updating the state. Every time the `setTasks` function is executed, React notifies the components that depend on the state and re-renders them automatically.
 
 ```tsx
 function TaskListReact() {
   /**
-   * El hook useState conecta mágicamente el componente TaskListReact con el
-   * estado (tasks) de forma que cada vez que se modifique el estado
-   * utilizando la función setTasks, el componente se re-renderiza.
+   * The useState hook magically connects the TaskListReact component with the
+   * state (tasks) so that every time the state is modified
+   * using the setTasks function, the component re-renders.
    */
   const [tasks, setTasks] = useState([
-    "comprar leche",
-    "comprar pan",
-    "comprar huevos",
+    "buy milk",
+    "buy bread",
+    "buy eggs",
   ]);
 
   return (
@@ -303,120 +296,119 @@ function TaskListReact() {
           <li key={task}>{task}</li>
         ))}
       </ul>
-      <p> Hay {tasks.length} tareas </p>
+      <p> There are {tasks.length} tasks </p>
     </div>
   );
 }
 ```
 
-Otros frameworks como [Vue siguen una aproximación diferente para conseguir la reactividad](https://vuejs.org/guide/extras/reactivity-in-depth.html#how-reactivity-works-in-vue). En el caso concreto de Vue se implementa un [patrón llamado Proxy](https://refactoring.guru/design-patterns/proxy) que se encarga de notificar a los componentes que dependen del estado cuando este cambia.
-
+Other frameworks like [Vue follow a different approach to achieve reactivity](https://vuejs.org/guide/extras/reactivity-in-depth.html#how-reactivity-works-in-vue). In Vue's specific case, a [pattern called Proxy](https://refactoring.guru/design-patterns/proxy) is implemented that is responsible for notifying components that depend on the state when it changes.
 
 ## MVC & MVVM
 
-Una circustancia que damos por supuesta cuando desarrollamos aplicaciones web es que los datos deben estar desacoplados de la interfaz gráfica. Sin embargo ¿por qué es esto así? ¿Por qué no podemos simplemente escribir código que actualice el DOM directamente y tener datos y vista centralizados en el mismo lugar? Volvamos al ejemplo de la lista de tareas:
+A circumstance we take for granted when developing web applications is that data should be decoupled from the graphical interface. However, why is this so? Why can't we simply write code that updates the DOM directly and have data and view centralized in the same place? Let's return to the task list example:
 
 ```html
 <h1>Todo list</h1>
 <ul id="tasks">
-  <li class="task">comprar leche</li>
-  <li class="task">comprar pan</li>
-  <li class="task">comprar huevos</li>
+  <li class="task">buy milk</li>
+  <li class="task">buy bread</li>
+  <li class="task">buy eggs</li>
 </ul>
-<p id="counter">Hay 3 tareas</p>
+<p id="counter">There are 3 tasks</p>
 ```
 
-En este ejemplo vamos a utilizar únicamente Typescript (sin frameworks) y vamos a almacenar los datos directamente en el DOM en lugar de tener una variable `tasks`. Con estos requisitos, imaginemos la función `addTask` que se encargaría de añadir una tarea al DOM y de actualizar el contador:
+In this example, we will use only TypeScript (without frameworks) and we will store the data directly in the DOM instead of having a `tasks` variable. With these requirements, let's imagine the `addTask` function that would be responsible for adding a task to the DOM and updating the counter:
 
 ```ts
 function addTask(task: string) {
-  // Obtenemos el elemento ul del DOM
+  // We get the ul element from the DOM
   const ul = document.getElementById("tasks");
-  // Creamos un elemento li
+  // We create an li element
   const li = document.createElement("li");
-  // Le añadimos el texto de la tarea
+  // We add the task text to it
   li.innerText = task;
-  // Le añadimos la clase tarea al elemento li
+  // We add the task class to the li element
   li.classList.add("task");
-  // Añadimos el elemento li al elemento ul
+  // We add the li element to the ul element
   ul.appendChild(li);
-  // Obtenemos el elemento contador del DOM
+  // We get the counter element from the DOM
   const counter = document.getElementById("counter");
-  // Obtenemos la longitud de la lista de tareas /!\
+  // We get the length of the task list /!\
   const taskLength = ul.children.length;
-  // Actualizamos el contador
-  counter.innerText = `Hay ${taskLength} tareas`;
+  // We update the counter
+  counter.innerText = `There are ${taskLength} tasks`;
 }
 ```
 
-De este código, nos quedaremos con las dos últimas instrucciones: para actualizar el contador, en lugar de obtener el número de tareas de un array de javascript, simplemente contamos el número de elementos `li` que hay dentro del elemento `ul`. Es decir, estamos utilizando el DOM como fuente de datos. Quizá se vea más claro si añadimos un atributo `isCompleted` a cada tarea que indique si la tarea está completada o no. Con la aproximación tradicional donde el objeto tareas está separado de la interfaz gráfica, el array `tasks` podría ser algo así:
+From this code, we will focus on the last two instructions: to update the counter, instead of getting the number of tasks from a JavaScript array, we simply count the number of `li` elements inside the `ul` element. That is, we are using the DOM as a data source. This might be clearer if we add an `isCompleted` attribute to each task indicating whether the task is completed or not. With the traditional approach where the tasks object is separated from the graphical interface, the `tasks` array could be something like this:
 
 ```ts
 const tasks = [
-  { name: "comprar leche", isCompleted: false },
-  { name: "comprar pan", isCompleted: false },
-  { name: "comprar huevos", isCompleted: true },
+  { name: "buy milk", isCompleted: false },
+  { name: "buy bread", isCompleted: false },
+  { name: "buy eggs", isCompleted: true },
 ];
 ```
 
-Este objeto es un array de javascript puro, que no sabe nada de la interfaz gráfica. Y por lo tanto nos hace falta una función que se encargue de transformar este objeto en HTML válido:
+This object is a pure JavaScript array that knows nothing about the graphical interface. Therefore, we need a function that is responsible for transforming this object into valid HTML:
 
 ```ts
-// Aqui viven los datos.
+// This is where the data lives.
 const tasks = [];
 
 /**
- * La función add task recibe una tarea y se encarga de añadirla al modelo
- * y de volver a pintar la vista.
+ * The addTask function receives a task and is responsible for adding it to the model
+ * and re-rendering the view.
  */
 function addTask(task: { name: string; isCompleted: boolean }) {
-  // Añade una tarea al array de tareas
+  // Add a task to the task array
   tasks.push(task);
-  // por simplicidad llamamos a la función render
+  // for simplicity we call the render function
   render(tasks);
 }
 
 /**
- * La función render se encarga de pintar la vista a partir de los datos dados.
+ * The render function is responsible for rendering the view from the given data.
  */
 function render(tasks: Array<{ name: string; isCompleted: boolean }>) {
   const ul = document.getElementById("tasks");
   ul.innerHTML = "";
-  // Por cada tarea del modelo, creamos un elemento li y lo añadimos al DOM
+  // For each task in the model, we create an li element and add it to the DOM
   tasks.forEach((task) => {
     const li = document.createElement("li");
-    li.innerText = tarea.name;
+    li.innerText = task.name;
     li.classList.add("task");
     if (task.isCompleted) {
       li.classList.add("task--completed");
     }
     ul.appendChild(li);
   });
-  // Finalmente actualizamos el contador
+  // Finally we update the counter
   const counter = document.getElementById("counter");
-  // La fuente de datos es el modelo
-  counter.innerText = `Hay ${tareas.length} tareas`;
+  // The data source is the model
+  counter.innerText = `There are ${tasks.length} tasks`;
 }
 ```
 
-Por ejemplo esta funcion `render` que recibe como parámetro un array de tareas (modelo) y generaría el HTML correspondiente (vista):
+For example, this `render` function that receives an array of tasks (model) as a parameter would generate the corresponding HTML (view):
 
 ```html
 <ul id="tasks">
-  <li class="task">comprar leche</li>
-  <li class="task">comprar pan</li>
-  <li class="task task--completed">comprar huevos</li>
+  <li class="task">buy milk</li>
+  <li class="task">buy bread</li>
+  <li class="task task--completed">buy eggs</li>
 </ul>
-<p id="counter">Hay 3 tareas</p>
+<p id="counter">There are 3 tasks</p>
 ```
 
-Ahora veamos el mismo código pero utilizando el DOM como fuente de datos:
+Now let's see the same code but using the DOM as a data source:
 
 ```ts
-// No tenemos ningún modelo.
+// We have no model.
 
 /**
- * La propia función addTask se encarga de añadir directamente la tarea al DOM.
+ * The addTask function itself is responsible for adding the task directly to the DOM.
  */
 function addTask(task: { name: string; isCompleted: boolean }) {
   const ul = document.getElementById("tasks");
@@ -428,15 +420,15 @@ function addTask(task: { name: string; isCompleted: boolean }) {
   }
   ul.appendChild(li);
   const counter = document.getElementById("counter");
-  counter.innerText = `Hay ${ul.children.length} tareas`;
+  counter.innerText = `There are ${ul.children.length} tasks`;
 }
 ```
 
-Esta aproximación funciona y quizá incluso desde un punto de vista de rendimiento sea la óptima, sin embargo, aunque a priori puede parecer la más sencilla, la experiencia acumulada en la época de [JQuery](https://es.wikipedia.org/wiki/JQuery) parece indicar que mezclar vista y datos a la larga se convierte en un código tremendamente difícil de mantener.
+This approach works and might even be optimal from a performance standpoint; however, although it may initially seem simpler, experience accumulated during the [jQuery](https://en.wikipedia.org/wiki/JQuery) era seems to indicate that mixing view and data in the long run becomes tremendously difficult to maintain code.
 
-¿Que pasaría si queremos añadir un contador de tareas completadas?
+What would happen if we wanted to add a counter of completed tasks?
 
-Si tenemos datos y vista separados, simplemente tendríamos que añadir una función que cuente el número de tareas completadas y que actualice el contador:
+If we have data and view separated, we would simply have to add a function that counts the number of completed tasks and updates the counter:
 
 ```ts
 function countCompletedTasks(tasks: Array<{ name: string; isCompleted: boolean }>) {
@@ -444,7 +436,7 @@ function countCompletedTasks(tasks: Array<{ name: string; isCompleted: boolean }
 }
 ```
 
-En la versión donde los datos viven en el DOM esta función es más complicada, ya que tiene que acceder a los elementos del DOM y contar el número de elementos que tengan la clase `task--completed`:
+In the version where data lives in the DOM, this function is more complicated, as it has to access DOM elements and count the number of elements that have the `task--completed` class:
 
 ```ts
 function countCompletedTasks() {
@@ -454,39 +446,37 @@ function countCompletedTasks() {
 }
 ```
 
-Aunque en este ejemplo concreto la diferencia parece pequeña, en aplicaciones más complejas, el impacto de no tener una separación clara entre las responsabilidades puede ser enorme. 
-Para algo tan simple como contar cuántas tareas se han completado, estamos mezclando el código que se encarga de la presentación (la vista) y los detalles de cómo están estructurados 
-los elementos HTML (con sus clases CSS) con la lógica que debería gestionar el estado de la aplicación.
+Although in this specific example the difference seems small, in more complex applications, the impact of not having a clear separation between responsibilities can be enormous. For something as simple as counting how many tasks have been completed, we are mixing the code that handles presentation (the view) and the details of how HTML elements are structured (with their CSS classes) with the logic that should manage the application state.
 
-Imagina que necesitas añadir un botón para eliminar una tarea. Tendrías que escribir el código que borra el elemento del DOM, además de actualizar el contador de tareas completadas manualmente. Luego, si decides añadir otro botón que elimina varias tareas a la vez, tendrías que recordar volver a escribir todo el código que actualiza el contador. Cada nueva funcionalidad haría que el código sea más difícil de mantener y razonar, porque todo estaría disperso y no habría un lugar centralizado (una "fuente de verdad") donde puedas ver cómo deberían gestionarse los datos de la aplicación.
+Imagine you need to add a button to delete a task. You would have to write the code that deletes the element from the DOM, in addition to manually updating the completed tasks counter. Then, if you decide to add another button that deletes several tasks at once, you would have to remember to write all the code that updates the counter again. Each new functionality would make the code harder to maintain and reason about, because everything would be scattered and there would be no centralized place (a "source of truth") where you can see how the application data should be managed.
 
-Para solucionar estos problemas, la industria del software adoptó el patrón de diseño **MVC** (Modelo-Vista-Controlador), que prácticamente se ha convertido en un estándar en muchas aplicaciones web. MVC divide una aplicación en tres componentes principales:
+To solve these problems, the software industry adopted the **MVC** (Model-View-Controller) design pattern, which has practically become a standard in many web applications. MVC divides an application into three main components:
 
-- **Modelo**: Es responsable de los datos y la lógica de negocio.
-- **Vista**: Se encarga de presentar esos datos al usuario.
-- **Controlador**: Actúa como intermediario entre la vista y el modelo, procesando las entradas del usuario y actualizando tanto el modelo como la vista.
+- **Model**: Responsible for data and business logic.
+- **View**: Responsible for presenting that data to the user.
+- **Controller**: Acts as an intermediary between the view and the model, processing user input and updating both the model and the view.
 
-Esto permite que cada parte tenga una responsabilidad clara. Por ejemplo, si quieres agregar un botón para eliminar una tarea, el controlador es el encargado de recibir el evento de clic, actualizar el modelo (eliminando la tarea) y luego notificar a la vista para que se actualice automáticamente. Así, la lógica de contar las tareas completadas está en el modelo, y no tienes que duplicar el código cada vez que agregas un nuevo botón o funcionalidad.
+This allows each part to have a clear responsibility. For example, if you want to add a button to delete a task, the controller is responsible for receiving the click event, updating the model (removing the task), and then notifying the view to update automatically. This way, the logic for counting completed tasks is in the model, and you don't have to duplicate code every time you add a new button or functionality.
 
-Un ejemplo concreto de cómo esto resuelve problemas: Si antes tenías que escribir código repetido para actualizar el contador en varios lugares de la aplicación, ahora solo tendrías que actualizar el modelo de tareas en un solo lugar. La vista se ajustaría automáticamente según los cambios en el modelo. Esto hace que el código sea más fácil de mantener, entender y extender.
+A concrete example of how this solves problems: If you previously had to write repetitive code to update the counter in various places in the application, now you would only have to update the task model in one place. The view would automatically adjust according to changes in the model. This makes the code easier to maintain, understand, and extend.
 
-Frameworks modernos como [Angular](https://docs.angularjs.org/api/ng/directive/ngController#overview), [Vue](https://012.vuejs.org/guide/#Introduction) o React utilizan **variaciones** de MVC como [MVVM](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93viewmodel).
+Modern frameworks like [Angular](https://docs.angularjs.org/api/ng/directive/ngController#overview), [Vue](https://012.vuejs.org/guide/#Introduction), or React use **variations** of MVC like [MVVM](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93viewmodel).
 
-La principal diferencia entre **MVC (Model-View-Controller)** y **MVVM (Model-View-ViewModel)** está en cómo se manejan las responsabilidades entre los componentes, especialmente en la relación entre la vista y el modelo.
+The main difference between **MVC (Model-View-Controller)** and **MVVM (Model-View-ViewModel)** is in how responsibilities are handled between components, especially in the relationship between the view and the model.
 
 ### **MVC (Model-View-Controller)**
 
-- **Modelo (Model):** Representa los datos y la lógica de negocio. Gestiona el acceso a los datos, las reglas de negocio, y puede emitir eventos cuando cambian los datos.
-- **Vista (View):** Es la parte de la aplicación que muestra los datos al usuario. Generalmente es responsable de la interfaz gráfica y está "vinculada" al modelo para mostrar los datos.
-- **Controlador (Controller):** Actúa como intermediario entre la vista y el modelo. Responde a las interacciones del usuario, actualiza el modelo, y decide qué parte de la vista mostrar.
+- **Model:** Represents data and business logic. It manages data access, business rules, and can emit events when data changes.
+- **View:** The part of the application that displays data to the user. It is generally responsible for the graphical interface and is "linked" to the model to display data.
+- **Controller:** Acts as an intermediary between the view and the model. It responds to user interactions, updates the model, and decides which part of the view to display.
 
-**En MVC**, el controlador tiene un papel clave. Maneja las entradas del usuario (como clics o teclados), actualiza el modelo, y luego selecciona la vista correcta que debería actualizarse. Es decir, hay un flujo donde el controlador hace el trabajo de coordinar entre la vista y el modelo.
+**In MVC**, the controller has a key role. It handles user input (like clicks or keyboard), updates the model, and then selects the correct view that should be updated. That is, there is a flow where the controller does the work of coordinating between the view and the model.
 
 ### **MVVM (Model-View-ViewModel)**
 
-- **Modelo (Model):** Igual que en MVC, representa los datos y la lógica de negocio.
-- **Vista (View):** Igual que en MVC, es la interfaz de usuario. Sin embargo, en MVVM, la vista no se comunica directamente con el modelo, sino que interactúa con el ViewModel.
-- **ViewModel (VM):** Es un intermediario entre el modelo y la vista. El ViewModel contiene la lógica de presentación (cómo los datos del modelo deben ser transformados o mostrados en la vista). También expone los datos del modelo en un formato adecuado para la vista. En MVVM, la vista está "enlazada" directamente al ViewModel, lo que significa que cuando los datos en el ViewModel cambian, la vista se actualiza automáticamente.
+- **Model:** Same as in MVC, represents data and business logic.
+- **View:** Same as in MVC, it's the user interface. However, in MVVM, the view doesn't communicate directly with the model, but interacts with the ViewModel.
+- **ViewModel (VM):** It's an intermediary between the model and the view. The ViewModel contains presentation logic (how model data should be transformed or displayed in the view). It also exposes model data in a format suitable for the view. In MVVM, the view is "bound" directly to the ViewModel, which means that when data in the ViewModel changes, the view updates automatically.
 
 ```tsx
 function TodoList() {
@@ -500,32 +490,32 @@ function TodoList() {
           <li key={task.id}>{task.name}</li>
         ))}
       </ul>
-      <p>Hay {tasks.length} tareas</p>
-      <button onClick={handleTaskAddClick}>Añadir tarea</button>
+      <p>There are {tasks.length} tasks</p>
+      <button onClick={handleTaskAddClick}>Add task</button>
     </div>
   );
 }
 ```
 
-En este ejemplo en React, podemos considerar como VM el hook `useTodoList` y el modelo el hook de estado `useState` que se encargará de exponer los datos del modelo a la vista y de notificar al modelo cuando algún evento ocurra en la vista como consecuecia de la interacción del usuario.
+In this React example, we can consider the `useTodoList` hook as the VM and the `useState` hook as the model that will be responsible for exposing model data to the view and notifying the model when some event occurs in the view as a result of user interaction.
 
 ```ts
 export function useTodoList() {
   /**
-   * En este caso el modelo es simplemente un state de react.
-   * Podrían ser datos obtenidos del servidor.
+   * In this case, the model is simply a React state.
+   * It could be data obtained from the server.
    */
   const [tasks, setTasks] = useState([]);
 
   /**
-   * Podría exponer un handler para añadir tareas.
+   * Could expose a handler to add tasks.
    */
   function handleTaskAddClick() {
     setTasks([...tasks, {name: 'new task'}]);
   }
 
   /**
-   * El viewModel expone los datos del modelo a la vista
+   * The viewModel exposes model data to the view
    */
   return {
     tasks,
@@ -534,21 +524,21 @@ export function useTodoList() {
 }
 ```
 
-El VM también ofrece funciones que se encargan de actualizar el modelo cuando la vista emita eventos como consecuencia de la interacción del usuario. En este caso la función `handleTaskAddClick` se encarga de añadir una tarea al modelo cuando el usuario añada una tarea. *(Nota: en el ejemplo se omite toda esta parte por simpliciadad)*
+The VM also offers functions that are responsible for updating the model when the view emits events as a result of user interaction. In this case, the `handleTaskAddClick` function is responsible for adding a task to the model when the user adds a task. *(Note: in the example, all this part is omitted for simplicity)*
 
-## Patrón repositorio
+## Repository Pattern
 
-El [Patrón Repositorio](https://martinfowler.com/eaaCatalog/repository.html) es un patrón de diseño estructural utilizado en la programación para abstraer **la lógica que maneja el acceso a los datos del resto de la aplicación**. En el contexto de la arquitectura frontend, este patrón es una pequeña capa que actúa como un intermediario entre la lógica de la aplicación y la comunicación con el servidor.
+The [Repository Pattern](https://martinfowler.com/eaaCatalog/repository.html) is a structural design pattern used in programming to abstract **the logic that handles data access from the rest of the application**. In the context of frontend architecture, this pattern is a small layer that acts as an intermediary between the application logic and communication with the server.
 
-### Objetivos Principales:
+### Main Objectives:
 
-1. **Abstracción de la Fuente de Datos**: Encapsula la lógica de acceso a los datos, separándola de la lógica de negocio de la aplicación frontend.
-2. **Desacoplamiento**: Reduce la dependencia directa del frontend sobre la fuente de datos específica (como APIs de servidor), facilitando la mantenibilidad y escalabilidad.
-3. **Consistencia**: Provee un mecanismo centralizado para manejar operaciones de datos, asegurando una forma consistente de acceso y manipulación de los mismos.
+1. **Data Source Abstraction**: Encapsulates data access logic, separating it from the frontend application's business logic.
+2. **Decoupling**: Reduces direct dependency of the frontend on the specific data source (like server APIs), facilitating maintainability and scalability.
+3. **Consistency**: Provides a centralized mechanism for handling data operations, ensuring a consistent way of accessing and manipulating data.
 
-En última instancia el patrón repositorio se reduce a exponer una serie de funciones para realizar operaciones sobre los datos. Por lo general estas funciones estarán agrupadas en un archivo con el nombre del recurso `<nombre-del-recurso>.repository.ts` dentro de una carpeta `repositories`.
+Ultimately, the repository pattern comes down to exposing a series of functions to perform operations on data. Generally, these functions will be grouped in a file named after the resource `<resource-name>.repository.ts` within a `repositories` folder.
 
-Imaginemos que tenemos una aplicación en Typescript para gestionar una lista de tareas en el servidor. Nuestro objeto de dominio en la aplicación es la tarea `ITodo` que tendrá los siguientes campos:
+Let's imagine we have a TypeScript application to manage a task list on the server. Our domain object in the application is the `ITodo` task that will have the following fields:
 
 ```ts
 interface ITodo {
@@ -559,7 +549,7 @@ interface ITodo {
 }
 ```
 
-Nuestro repositorio será un archivo typescript `todo.repository.ts` con una serie de funciones que permiten realizar operaciones con los todos, por ejemplo:
+Our repository will be a TypeScript file `todo.repository.ts` with a series of functions that allow operations with todos, for example:
 
 ```ts
 // todo.repository.ts
@@ -570,11 +560,11 @@ interface IListArgs {
 }
 
 export function list(args: IListArgs): Promise<Array<ITodo>> {
-  // Implementación concreta
+  // Concrete implementation
 }
 
 export function markAsCompleted(id: string): Promise<void> {
-  // Implementación concreta
+  // Concrete implementation
 }
 
 export function create(args: ITodo): Promise<ITodo> {
@@ -584,14 +574,13 @@ export function create(args: ITodo): Promise<ITodo> {
 export default { list, markAsCompleted, create }
 ```
 
-En el ejemplo vemos dos operaciones: `list` que permite obtener una lista de tareas dado un criterio de búsqueda y `markAsCompleted` que permite marcar una tarea como completada dado su `id`.
+In the example, we see two operations: `list` that allows obtaining a list of tasks given a search criteria and `markAsCompleted` that allows marking a task as completed given its `id`.
 
-De esta forma, la comunicación con el servior estará abstraida en nuestra aplicación y esta únicamente tiene que conocer la interfaz del repositorio formada por los nombres, argumentos y valores de retorno de los métodos. Pero no tiene que conocer los detalles de implementación del servidor que podría ser una API REST, GraphQL o cambiar los nombres de los campos.
+This way, communication with the server will be abstracted in our application and it only has to know the repository interface formed by the names, arguments, and return values of the methods. But it doesn't have to know the server implementation details, which could be a REST API, GraphQL, or change field names.
 
-Por lo general es buena idea tener un [default export](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/export) que agrupe todas las funciones en un único namespace. Esto es bueno por dos razones: legibilidad y *testabilidad*.
+Generally, it's a good idea to have a [default export](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/export) that groups all functions in a single namespace. This is good for two reasons: readability and *testability*.
 
-En cuanto a legibilidad, me resulta más sencillo esto: 
-
+Regarding readability, I find this simpler:
 
 ```ts
 import todoRepository from '@/repositories/todo.repository.ts';
@@ -601,25 +590,25 @@ const todos = await todoRepository.list();
 const users = await userRepository.list();
 ```
 
-Que esto:
+Than this:
 
 ```ts
 import { listTodos } from '@/repositories/todo.repository.ts';
-// El nombre de la funcion no indica claramente el recurso.
+// The function name doesn't clearly indicate the resource.
 import { list } from '@/repositories/user.repository.ts';
 
 const todos = await listTodos();
 const users = await list(); 
 ```
 
-Además, es mucho mas sencillo [añadir test dobles en el namespace por defecto](https://vitest.dev/api/vi.html#vi-spyon) que en [funciones exportadas de forma independiente](https://vitest.dev/api/vi.html#vi-mock).
+Additionally, it's much easier to [add test doubles in the default namespace](https://vitest.dev/api/vi.html#vi-spyon) than in [independently exported functions](https://vitest.dev/api/vi.html#vi-mock).
 
 ```ts
 import todoRepository from '@/repositories/todo.repository.ts';
 
 /**
- * En un entorno de pruebas podemos hacer que el repositorio
- * devuelva datos controlados de forma sencilla.
+ * In a test environment, we can make the repository
+ * return controlled data in a simple way.
  */
 spyOn(todoRepository, 'list').mockResolveValue([]);
 ```
@@ -635,22 +624,21 @@ spyOn(todoRepository, 'list').mockResolveValue([]);
 })
 ```
 
+## Singleton Pattern
 
-## Patrón singleton
+The Singleton Pattern is a fundamental concept in the software development world, especially widespread in object-oriented programming. Its central idea is quite simple: ensure that a class has only one unique instance and provide a global access point to that instance. In essence, it's like having an exclusive resource that everyone in an application can share, but that is not duplicated or created again.
 
-El Patrón Singleton es un concepto fundamental en el mundo del desarrollo de software, especialmente extendido en la programación orientada a objetos. Su idea central es bastante sencilla: asegurar que una clase tenga solo una única instancia y proporcionar un punto de acceso global a esa instancia. En esencia, es como tener un recurso exclusivo que todos en una aplicación pueden compartir, pero que no se duplica ni se crea nuevamente.
+Why is this important? Imagine you're building a complex system, like a large website or application. In this system, there are certain components, like a global configuration, a database connection, or a log handler, that you really only need to create once. Having multiple instances of these components could be unnecessary. This is where the Singleton becomes valuable: it guarantees that only one instance of a component exists, accessible from anywhere in the application.
 
-¿Por qué es importante esto? Imagina que estás construyendo un sistema complejo, como un sitio web grande o una aplicación. En este sistema, hay ciertos componentes, como una configuración global, una conexión a una base de datos o un manejador de logs, que realmente solo necesitas crear una vez. Tener múltiples instancias de estos componentes podría ser innecesario. Aquí es donde el Singleton se vuelve valioso: garantiza que solo exista una instancia de un componente, accesible desde cualquier parte de la aplicación.
+The Singleton achieves this by controlling the object creation process. Instead of allowing client code to generate new instances every time it needs them, the Singleton restricts object creation to a single occasion. This is typically done through a special function within the class that returns the unique instance. If the instance doesn't exist, the function creates it; if it already exists, it simply returns it. This way, regardless of how many times the resource is requested, you always receive the same instance.
 
-El Singleton logra esto controlando el proceso de creación de objetos. En lugar de permitir que el código cliente genere nuevas instancias cada vez que lo necesita, el Singleton restringe la creación de objetos a una sola ocasión. Esto se realiza típicamente mediante una función especial dentro de la clase que devuelve la instancia única. Si la instancia no existe, la función la crea; si ya existe, simplemente la devuelve. De esta manera, independientemente de cuántas veces se solicite el recurso, siempre se recibe la misma instancia.
+Although the Singleton Pattern has its roots in object-oriented languages, like Java or C++, its application in TypeScript, a more modern language adapted to web programming paradigms, presents notable simplicity. TypeScript, being a superset of JavaScript, offers a different and more flexible approach to implementing design patterns, including the Singleton.
 
-Aunque el Patrón Singleton tiene sus raíces en los lenguajes orientados a objetos, como Java o C++, su aplicación en TypeScript, un lenguaje más moderno y adaptado a los paradigmas de la programación web, presenta una simplicidad notable. TypeScript, siendo un superconjunto de JavaScript, ofrece un enfoque diferente y más flexible para implementar patrones de diseño, incluyendo el Singleton.
+In traditional object-oriented languages, implementing the Singleton Pattern involves creating a class with a private constructor and a static method that handles the creation and access to the unique instance of the class. This approach ensures that multiple instances cannot be created, maintaining centralized control over access to the unique instance.
 
-En los lenguajes orientados a objetos tradicionales, implementar el Patrón Singleton implica crear una clase con un constructor privado y un método estático que maneja la creación y el acceso a la única instancia de la clase. Este enfoque garantiza que no se puedan crear múltiples instancias, manteniendo el control centralizado sobre el acceso a la instancia única.
+However, in TypeScript, the Singleton concept is simplified due to how the language handles modules. Each file in TypeScript is treated as a module and is evaluated only once, which means that any variable or instance exported from a module is, by default, a unique instance. This characteristic of TypeScript's module system reduces the need for the traditional class structure to implement a Singleton.
 
-Sin embargo, en TypeScript, el concepto de Singleton se simplifica debido a cómo el lenguaje maneja los módulos. Cada archivo en TypeScript es tratado como un módulo y se evalúa una sola vez, lo que significa que cualquier variable o instancia exportada desde un módulo es, por defecto, una instancia única. Esta característica del sistema de módulos de TypeScript reduce la necesidad de la estructura de clase tradicional para implementar un Singleton.
-
-Un ejemplo típico donde tener una instancia única es una buena idea es en el cliente de una API. En muchas aplicaciones frontend es común hacer llamadas al servidor reutilizando una serie de cabeceras autenticación, content type:
+A typical example where having a unique instance is a good idea is in an API client. In many frontend applications, it's common to make calls to the server reusing a series of headers for authentication, content type:
 
 ```ts
 function listTodos(token: string) {
@@ -690,7 +678,7 @@ function getTodo(id: string, token: string) {
 }
 ```
 
-En lugar de en cada petición tener que añadir todas las cabeceras (y en especial la de autenticación), parece una buena idea tener un objeto `client` donde de alguna forma guardemos todos estos datos para no tener que reescribirlos de cada vez:
+Instead of having to add all headers in each request (and especially the authentication header), it seems like a good idea to have a `client` object where we somehow store all this data so we don't have to rewrite it every time:
 
 ```ts
 const state = {
@@ -715,12 +703,12 @@ export function initClient(token: string) {
 }
 ```
 
-De esta forma en nuestra aplicación simplemente tendremos que importar el cliente, inicializarlo con los datos necesarios:
+This way, in our application we simply have to import the client, initialize it with the necessary data:
 
 ```ts
 initClient('dummy_token');
 ```
-y a continuación utilizarlo:
+and then use it:
 
 ```ts
 import { client } from '@/api-client';
@@ -746,36 +734,36 @@ function getTodo(id: string) {
 }
 ```
 
-De esta forma client abstrae a todos los repositorios de la lógica relacionada con los headers o la autenticación. De hecho, si el token caduca, simplemente tenemos que manejar su renovación en un único lugar y al tratarse de una única instancia, todos los repositorios estarán actualizados.
+This way, `client` abstracts all repositories from the logic related to headers or authentication. In fact, if the token expires, we simply have to handle its renewal in a single place and since it's a single instance, all repositories will be updated.
 
-## Patrón CQRS
+## CQRS Pattern
 
-**CQRS** (Command Query Responsibility Segregation) es un patrón que propone separar los modelos que gestionan las operaciones de lectura y escritura en una aplicación. Este concepto, introducido por Greg Young y popularizado por autores como [Martin Fowler](https://martinfowler.com/bliki/CQRS.html), sugiere que es más eficiente usar un modelo diferente para actualizar información (comandos) que para leerla (consultas).
-Aunque esto puede añadir complejidad, en ciertos casos esta separación puede simplificar el desarrollo y mejorar la escalabilidad.
+**CQRS** (Command Query Responsibility Segregation) is a pattern that proposes separating models that manage read and write operations in an application. This concept, introduced by Greg Young and popularized by authors like [Martin Fowler](https://martinfowler.com/bliki/CQRS.html), suggests that it's more efficient to use a different model for updating information (commands) than for reading it (queries).
+Although this can add complexity, in certain cases this separation can simplify development and improve scalability.
 
-En lugar de tratar las operaciones de lectura y escritura como si fueran lo mismo, **CQRS propone crear dos modelos separados**:
+Instead of treating read and write operations as if they were the same, **CQRS proposes creating two separate models**:
 
-- **El modelo de comandos**, que se encarga de manejar las operaciones de actualización o mutaciones.
-- **El modelo de consultas**, que se utiliza para recuperar los datos y mostrarlos en la interfaz.
+- **The command model**, which handles update operations or mutations.
+- **The query model**, which is used to retrieve data and display it in the interface.
 
-### CQRS en el Contexto de React con Tanstack Query
+### CQRS in the Context of React with Tanstack Query
 
-Una librería llamada [Tanstack Query](https://tanstack.com/query/latest) ha cogido mucha popularidad recientemente y tiene una similitud importante con el patrón CQRS.
+A library called [Tanstack Query](https://tanstack.com/query/latest) has gained a lot of popularity recently and has an important similarity to the CQRS pattern.
 
-Tanstack query propone dos tipos de operaciones:
+Tanstack Query proposes two types of operations:
 
-- **Queries**: Se utilizan para obtener y mostrar datos. Estos son read-only y se pueden configurar para ser reactivos, es decir, que la vista se actualice automáticamente cuando los datos cambien.
-- **Mutations**: Se utilizan para realizar cambios en los datos. A través de `useMutation`, puedes definir funciones específicas para actualizar, crear o eliminar información, manteniendo la lógica de mutación claramente separada de la lógica de consulta.
+- **Queries**: Used to obtain and display data. These are read-only and can be configured to be reactive, that is, the view automatically updates when data changes.
+- **Mutations**: Used to make changes to data. Through `useMutation`, you can define specific functions to update, create, or delete information, keeping mutation logic clearly separated from query logic.
 
-Al implementar CQRS con Tanstack Query, estás aprovechando un modelo en el que las operaciones de lectura y escritura están claramente segregadas, lo que sigue el patrón CQRS.
+By implementing CQRS with Tanstack Query, you're leveraging a model in which read and write operations are clearly segregated, which follows the CQRS pattern.
 
-### Ejemplo: Aplicación de Tareas con CQRS usando Tanstack Query
+### Example: Task Application with CQRS using Tanstack Query
 
-Imaginemos una aplicación de tareas en la que los usuarios pueden marcar tareas como completadas o eliminarlas. Aquí es donde Tanstack Query brilla al permitirnos manejar estas responsabilidades de manera separada:
+Let's imagine a task application where users can mark tasks as completed or delete them. This is where Tanstack Query shines by allowing us to handle these responsibilities separately:
 
-**Consultas (Queries):**
+**Queries:**
   
-Usamos `useQuery` para obtener todas las tareas y mostrarlas en la interfaz:
+We use `useQuery` to get all tasks and display them in the interface:
    
 ```jsx
 const { data: tasks } = useQuery({ queryKey: 'tasks', queryFn: fetchTasks });
@@ -789,16 +777,16 @@ return tasks.map(task => (
 ));
 ```
 
-**Comandos (Mutations):**
+**Commands (Mutations):**
    
-Cuando el usuario marca una tarea como completada, utilizamos `useMutation` para realizar la mutación correspondiente:
+When the user marks a task as completed, we use `useMutation` to perform the corresponding mutation:
 
 ```jsx
 const mutation = useMutation(completeTask, {
   onSuccess: () => {
     queryClient.invalidateQueries({
     queryKey: ['tasks']
-  }); // Refresca la lista de tareas.
+  }); // Refreshes the task list.
   }
 });
 
@@ -807,17 +795,16 @@ const completeTask = (taskId) => {
 };
 ```
 
-En este caso, el **comando** es la mutación que se encarga de actualizar el estado de la tarea (completada o eliminada), y la **consulta** se encarga de mostrar las tareas actualizadas en la interfaz, desacoplando ambas operaciones de manera clara.
-Además, como veremos en capitulos posteriores, Tanstack Query bien utilizado tiene una serie de ventajas significativas a tener en cuenta al diseñar una app.
+In this case, the **command** is the mutation that handles updating the task state (completed or deleted), and the **query** handles displaying the updated tasks in the interface, clearly decoupling both operations.
+Additionally, as we will see in later chapters, Tanstack Query when used well has a series of significant advantages to consider when designing an app.
 
+## Conclusions
 
-## Conclusiónes
+In this chapter, we have seen a definition of "design pattern" and have linked to various websites that explain classic patterns. 
+Although it could be interesting to talk about more patterns in this text, we have limited ourselves to studying the patterns that are most relevant in the frontend context: 
+The observer pattern, MVC and its MVVM variation, the repository pattern, the singleton pattern, and the CQRS pattern.
 
-En este capítulo hemos visto una definición de "patrón de diseño" y hemos enlazado a varias webs que explican los patrones clásicos. 
-Aunque podría ser interesante hablar de más patrones en este texto, nos hemos limitado a estudiar los patrones que mas relevancia tienen en el contexto del frontend: 
-El patrón observador, MVC y su variación MVVM, el patron repositorio, el patron singleton y el patron CQRS.
+In later chapters, we will dedicate some time to explaining how to use these patterns effectively in a modern web application.
 
-En capítulos posteriores dedicaremos algo de tiempo a explicar como utilizar estos patrones de forma efectiva en una aplicación web moderna. 
-
-Por último invito al lector a [profundizar en los patrones de diseño](https://www.oreilly.com/library/view/head-first-design/9781492077992/) pero advirtiendo que cuando tienes un martillo nuevo todos los problemas parecen clavos. 
-Los patrones de diseño son una herramienta más y **deben intentar utilizarse únicamente cuando sea necesario y no por el simple hecho de utilizarlos.**
+Finally, I invite the reader to [deepen their understanding of design patterns](https://www.oreilly.com/library/view/head-first-design/9781492077992/) but warn that when you have a new hammer, all problems seem like nails. 
+Design patterns are just another tool and **should only be used when necessary and not just for the sake of using them.**

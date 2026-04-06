@@ -1,48 +1,48 @@
-# Gestión de Estado
+# State Management
 
-La gestión del estado es uno de los desafíos más significativos a los que se enfrentan los desarrolladores frontend. La falta de directrices claras en este aspecto puede hacer que un proyecto fracase y generar frustración y desmotivación entre quienes trabajan en él, ya que cada tarea pequeña puede convertirse en un problema de gran magnitud.
+State management is one of the most significant challenges faced by frontend developers. The lack of clear guidelines in this aspect can cause a project to fail and generate frustration and demotivation among those working on it, as each small task can become a major problem.
 
-Entre las consecuencias más habituales de una mala gestión del estado se incluyen una experiencia de usuario deficiente, problemas para mantener el código y un rendimiento deficiente de la aplicación.
+Among the most common consequences of poor state management are deficient user experience, problems maintaining code, and poor application performance.
 
-En este capítulo, vamos a comenzar analizando el concepto de estado desde una perspectiva teórica para, posteriormente, aplicarlo en la práctica. Examinaremos los distintos lugares donde podemos representar el estado en una aplicación web y exploraremos cómo comunicar los cambios en el estado a los diversos componentes de la interfaz de usuario.
+In this chapter, we will begin by analyzing the concept of state from a theoretical perspective and then apply it practically. We will examine the different places where we can represent state in a web application and explore how to communicate state changes to the various user interface components.
 
-## ¿Qué es el Estado?
+## What is State?
 
-En el contexto de una aplicación web, el estado puede definirse como *los valores de un conjunto de variables en un instante determinado.* Estos valores representan la situación exacta en la que se encuentra una aplicación en un momento específico.
+In the context of a web application, state can be defined as *the values of a set of variables at a specific instant.* These values represent the exact situation in which an application finds itself at a specific moment.
 
-Desde un punto de vista puramente teórico podríamos considerar que todas estas variables no son más que valores binarios almacenados en computadoras y, dado que estos valores binarios son difíciles de interpretar y generar por las personas, surgen las llamadas *interfaces humano-máquina* para facilitar esta interacción.
+From a purely theoretical point of view, we could consider that all these variables are nothing more than binary values stored in computers and, since these binary values are difficult to interpret and generate by people, so-called *human-machine interfaces* emerge to facilitate this interaction.
 
-Por ejemplo, el dinero en una cuenta bancaria sería una variable válida dentro del estado de una aplicación bancaria. Es probable que el valor del saldo de un cliente termine almacenado en formato binario en la base de datos del banco. Cuando una persona desea conocer su saldo, no accede directamente a ese valor; en su lugar, podrá hacerlo a través de diversas interfaces. Puede llamar por teléfono al banco, utilizar un asistente de voz conectado a su cuenta, solicitar que le envíen un fax o consultar el saldo en la página web del banco. En todos estos casos, estas interfaces cumplen una función similar: transformar ese valor binario que representa el saldo en información interpretable por el usuario.
+For example, the money in a bank account would be a valid variable within the state of a banking application. It's likely that the value of a customer's balance ends up stored in binary format in the bank's database. When a person wants to know their balance, they don't access that value directly; instead, they can do so through various interfaces. They can call the bank by phone, use a voice assistant connected to their account, request that they send them a fax, or check the balance on the bank's website. In all these cases, these interfaces fulfill a similar function: transforming that binary value that represents the balance into information interpretable by the user.
 
-Podemos, en base a todo lo anterior, decir que una de las funciones del frontend es actuar como intermediario y traductor. El frontend desempeña la función mágica de transformar un conjunto de valores de variables `v_{1}, v_{2}...v_{n}`$ o estado, `S`$ en una web con la que el usuario puede interactuar de manera sencilla `UI`$
+We can, based on all the above, say that one of the frontend's functions is to act as intermediary and translator. The frontend performs the magical function of transforming a set of variable values `v_{1}, v_{2}...v_{n}` or state, `S` into a web with which the user can interact in a simple way `UI`
 
-```$
+```
 f(S) = UI
 ```
 
-```$
+```
 f(v_{1},v_{2}...v_{n}) = UI
 ```
 
-O expresado en lenguaje formal:
+Or expressed in formal language:
 
-> El frontend tiene una función `f`$ que toma como argumento un estado `S`$ , compuesto por un conjunto de valores `v_{1},v_{2}...v_{n}`$ y devuelve una interfaz `UI`$ con la que el usuario puede interactuar.
+> The frontend has a function `f` that takes a state `S` as an argument, composed of a set of values `v_{1},v_{2}...v_{n}` and returns an interface `UI` with which the user can interact.
 
-Un siguiente paso en esta reflexión es preguntarse: ¿Qué son y de dónde vienen los valores de esas variables? ¿Cómo se generan? ¿Cómo se modifican? ¿Cómo se almacenan y cómo se recuperan?
+A next step in this reflection is to ask: What are the values of those variables and where do they come from? How are they generated? How are they modified? How are they stored and how are they retrieved?
 
-Poniendo un ejemplo concreto, en una aplicación bancaria, el saldo disponible será un número que se obtiene asíncronamente desde el backend. El idioma del navegador será otro valor que se inyecta automáticamente. La posición del ratón, el elemento con el foco, si un menú es visible o está oculto, la URL en la que se encuentra el usuario... Todos estos valores forman parte del estado de la aplicación y todos ellos pueden cambiar en cualquier momento, provocando que la interfaz de usuario se actualice.
+Putting a concrete example, in a banking application, the available balance will be a number that is obtained asynchronously from the backend. The browser language will be another value that is automatically injected. The mouse position, the element with focus, if a menu is visible or hidden, the URL where the user is located... All these values are part of the application state and all of them can change at any time, causing the user interface to update.
 
-Una de las tareas de la arquitectura del software es entender cómo representar correctamente el estado de una aplicación y cómo guardarlo de forma que el software resultante sea sencillo de mantener.
+One of the tasks of software architecture is to understand how to correctly represent an application's state and how to save it in a way that the resulting software is simple to maintain.
 
-## Tipos de variables de estado
+## Types of State Variables
 
-En el apartado anterior hemos definido el estado de una aplicación como el conjunto de valores de un conjunto de variables en un instante determinado. Ahora vamos a profundizar en este concepto y vamos a clasificar las variables de estado en dos grandes grupos: valores estáticos y valores dinámicos.
+In the previous section, we have defined an application's state as the set of values of a set of variables at a specific instant. Now we will delve deeper into this concept and classify state variables into two large groups: static values and dynamic values.
 
-Los valores estáticos se llaman así porque no cambian durante la ejecución del programa y es necesario publicar una nueva versión del software para modificarlos. Por otra parte, los valores dinámicos son aquellos que cambian durante la ejecución del programa y pueden ser modificados por el usuario o por el propio programa en cualquier momento.
+Static values are called this because they don't change during program execution and it's necessary to publish a new version of the software to modify them. On the other hand, dynamic values are those that change during program execution and can be modified by the user or by the program itself at any time.
 
-### Valores estáticos
+### Static Values
 
-En primer lugar, tenemos los valores estáticos o valores "hard-coded". Estos valores no son variables en el sentido tradicional de la palabra, ya que no cambian durante la ejecución del programa. No obstante, deben ser tenidos en cuenta como parte del estado según la definición anterior. Dentro de los valores *"hard-coded"* o estáticos, distinguimos a su vez dos categorías: Las **constantes de dominio** y **el código**.
+First, we have static values or "hard-coded" values. These values are not variables in the traditional sense of the word, since they don't change during program execution. However, they should be considered as part of the state according to the previous definition. Within the *"hard-coded"* or static values, we distinguish two categories: **Domain constants** and **code**.
 
 ```ts
 const BASE_URL = process.env.BASE_URL || "https://api.example.com";
@@ -51,160 +51,154 @@ const MAXIMUM_ITEMS_PER_PAGE: number = 20;
 
 
 function hello1(name: string): string {
-  return `<h1>Hola ${name}!<h1>`;
+  return `<h1>Hello ${name}!<h1>`;
 }
 
 function hello2(name: string): string {
-  return `<h1>Bienvenido, ${name}!<h1>`;
+  return `<h1>Welcome, ${name}!<h1>`;
 }
 ```
 
-#### Constantes de Dominio
+#### Domain Constants
 
-Las constantes de dominio son un tipo de variables que mantienen valores constantes durante la ejecución del programa y solo pueden ser modificadas por el programador.
+Domain constants are a type of variable that maintain constant values during program execution and can only be modified by the programmer.
 
-Un ejemplo podría ser la URL de una API REST o el número máximo de elementos que se desean solicitar en las peticiones. Estas variables forman parte del estado `S`$ porque cambios en sus valores pueden acabar produciendo una interfaz de usuario `UI`$ diferente. Por ejemplo, si la `BASE_URL` apunta al servidor de desarrollo, la aplicación, como es de esperar, mostrará datos totalmente diferentes a los que mostraría si la `BASE_URL` apunta al servidor de producción.
+An example could be the URL of a REST API or the maximum number of elements desired to be requested in requests. These variables are part of the state `S` because changes in their values can end up producing a different user interface `UI`. For example, if the `BASE_URL` points to the development server, the application, as expected, will show completely different data than it would if the `BASE_URL` points to the production server.
 
+#### Source Code
 
-#### Código fuente
-
-Aunque pueda resultar contraintuitivo, el propio código de una aplicación puede ser visto como una *variable* más dentro del estado `S`$ dado que cambios en esta variable producirán cambios en la interfaz de usuario. Supongamos un ejemplo, tenemos un programa cuya única funcionalidad es saludar al usuario. Para ello se escribe un componente `Hello` que recibe un nombre y devuelve un saludo:
+Although it may seem counterintuitive, an application's own code can be seen as another *variable* within the state `S` since changes in this variable will produce changes in the user interface. Suppose an example, we have a program whose only functionality is to greet the user. For this, a `Hello` component is written that receives a name and returns a greeting:
 
 ```ts
 function hello1(name: string): string {
-  return `<h1>Hola ${name}!<h1>`;
+  return `<h1>Hello ${name}!<h1>`;
 }
 
 function hello2(name: string): string {
-  return `<h1>Bienvenido, ${name}!<h1>`;
+  return `<h1>Welcome, ${name}!<h1>`;
 }
 ```
 
-Como podemos ver, en ambos componentes el saludo es diferente. En el primer caso se utiliza la palabra "Hola" y en el segundo caso se utiliza la palabra "Bienvenido". Si el programador desea cambiar el saludo, tendrá que modificar el código fuente de la aplicación.
+As we can see, in both components the greeting is different. In the first case, the word "Hello" is used and in the second case, the word "Welcome" is used. If the programmer wants to change the greeting, they will have to modify the application's source code.
 
-### Valores Dinámicos
+### Dynamic Values
 
-Además de los valores estáticos o *hard-coded*, identificamos las variables dinámicas, cuyo valor se conoce exclusivamente en tiempo de ejecución y no depende directamente del programador. Dentro de este grupo podemos distinguir: Variables de sistema, variables de servidor y variables de usuario.
+In addition to static or *hard-coded* values, we identify dynamic variables, whose value is known exclusively at runtime and doesn't depend directly on the programmer. Within this group we can distinguish: System variables, server variables, and user variables.
 
-#### Variables de sistema
+#### System Variables
 
-Incluyen todos aquellos *valores que dependen del sistema en el que se ejecute el programa*. Por ejemplo, el idioma, la fecha y hora, la versión del navegador y del sistema operativo, o el tamaño de pantalla. Dentro de este grupo incluimos también a todas aquellas variables presentes en el navegador como `cookies` o `localStorage`
+They include all those *values that depend on the system on which the program is executed*. For example, language, date and time, browser and operating system version, or screen size. Within this group, we also include all those variables present in the browser such as `cookies` or `localStorage`
 
-#### Variables de servidor
+#### Server Variables
 
-Se refiere a todos los valores que se almacenan en servidores externos y se transfieren dinámicamente al cliente utilizando tecnologías como APIs REST, GraphQL, RPC, WebSockets o Server-Sent Events.
+Refers to all values that are stored on external servers and are dynamically transferred to the client using technologies such as REST APIs, GraphQL, RPC, WebSockets, or Server-Sent Events.
 
-#### Variables de usuario
+#### User Variables
 
-Son los valores que el usuario introduce en la aplicación, como texto en formularios, opciones de selección, interacciones con elementos de la interfaz de usuario o incluso la posición del puntero del ratón.
+Are the values that the user enters into the application, such as text in forms, selection options, interactions with user interface elements, or even the mouse pointer position.
 
-## ¿Por qué analizar el estado?
+## Why Analyze State?
 
-Llegados a este punto es probable que el lector se esté preguntando a dónde nos lleva este apartado tan teórico.
+At this point, the reader is probably wondering where this very theoretical section is leading us.
 
-Como se ha mencionado, la tarea del frontend es transformar un estado en una interfaz de usuario `UI`$ . Por lo tanto, verificar el comportamiento de un frontend es tan "simple" como comprobar que, dado un estado `S`$ formado por un conjunto de variables `{v1,v2,v3...vn}`$ el resultado `UI`$ es el esperado.
+As mentioned, the frontend's task is to transform a state into a user interface `UI`. Therefore, verifying a frontend's behavior is as "simple" as checking that, given a state `S` formed by a set of variables `{v1,v2,v3...vn}`, the result `UI` is as expected.
 
-```$
-frontend(app, estado) = UI
+```
+frontend(app, state) = UI
 ```
 
-La tarea del programador es modificar una pequeña parte de este estado para que el resultado final sea el esperado. Si lo pensamos, cada programa, cada estado dinámico y cada interfaz gráfica pueden representarse, y de hecho se representan como números enteros. Todos ellos estarán almacenados en la memoria del ordenador en algún momento, y por lo tanto, todos ellos pueden representarse con un conjunto arbitrario de unos y ceros, y por lo tanto, con un número.
+The programmer's task is to modify a small part of this state so that the final result is as expected. If we think about it, every program, every dynamic state, and every graphical interface can be represented, and in fact are represented as integers. All of them will be stored in the computer's memory at some point, and therefore, all of them can be represented with an arbitrary set of ones and zeros, and therefore, with a number.
 
-Sabiendo esto, podríamos decir que una de las tareas del programador es encontrar el valor de `app`$ que dado cualquier conjunto de valores concreto `S`$ genere la interfaz de usuario `UI`$ adecuada:
+Knowing this, we could say that one of the programmer's tasks is to find the value of `app` that given any concrete set of values `S` generates the appropriate user interface `UI`:
 
-```$
+```
 f(app, S) = UI
 ```
 
-Para demostrar que el software es correcto y que funciona perfectamente en todos los casos podríamos aplicar la fuerza bruta y comprobar que para cada posible estado S, la interfaz obtenida es la esperada. El problema es que el número de valores posibles de S es infinito por lo que tenemos que aplicar toda nuestra inteligencia para tomar atajos y reducirlo. Es aquí donde entran en juego las principales ideas de este texto: Una de las funciones principales de la arquitectura de software es facilitar a los programadores la tarea de encontrar el subconjunto de valores relevantes del estado que afectan a la UI y comprobar que para todos los casos el programase comporta de la forma esperada.
+To demonstrate that the software is correct and works perfectly in all cases, we could apply brute force and check that for each possible state S, the obtained interface is as expected. The problem is that the number of possible values of S is infinite, so we have to apply all our intelligence to take shortcuts and reduce it. This is where the main ideas of this text come into play: One of the main functions of software architecture is to facilitate the task for programmers of finding the relevant subset of state values that affect the UI and checking that for all cases the program behaves as expected.
 
-Veámoslo con un ejemplo sencillo: Imaginemos que tenemos que escribir un programa que muestre por pantalla un encabezado `h1` con el texto `"SEGURO"` si el navegador usa HTTPS y `"INSEGURO"` en cualquier otro caso.
+Let's see it with a simple example: Let's imagine we have to write a program that displays on screen an `h1` header with the text `"SECURE"` if the browser uses HTTPS and `"INSECURE"` in any other case.
 
-Como podemos ver, en la propia definición del problema ya tenemos una pista de qué variables de estado son relevantes para este programa. En este caso, la única variable de estado que afecta al resultado es el protocolo de la url del navegador.
+As we can see, in the problem definition itself we already have a clue about which state variables are relevant for this program. In this case, the only state variable that affects the result is the browser's URL protocol.
 
 ```ts
 function App1() {
   const protocol = window.location.protocol;
 
   if (protocol === "https") {
-    return <h1>SEGURO</h1>;
+    return <h1>SECURE</h1>;
   }
 
-  return <h1>INSEGURO</h1>;
+  return <h1>INSECURE</h1>;
 }
 ```
 
-¿Influye la zona horaria en este programa? ¿Influye el lenguaje? ¿El tamaño de pantalla? Todo esto son variables que el programa contiene en su estado en el momento de su ejecución. Sin embargo, a poco que razonemos concluiremos que podemos ignorarlas y que no es necesario comprobar que el programa funciona de forma correcta con todas las infinitas combinaciones de valores que pueden tener.
+Does time zone influence this program? Does language influence it? Screen size? All these are variables that the program contains in its state at the moment of execution. However, with a little reasoning, we will conclude that we can ignore them and that it's not necessary to check that the program works correctly with all the infinite combinations of values they can have.
 
-Podemos abstraernos de ellas y asumir que la única variable que nos importa en este programa es `la url del navegador`.
+We can abstract from them and assume that the only variable that matters to us in this program is `the browser's URL`.
 
-Siguiendo este razonamiento podríamos preguntarnos. ¿Qué posibles valores puede tener una url? ¿Cómo se va a comportar el programa en cada uno de esos casos? ¿Tiene sentido que probemos todas las infinitas urls que se pueden construir o es suficiente con que probemos dos casos representativos?
+Following this reasoning, we could ask ourselves: What possible values can a URL have? How will the program behave in each of those cases? Does it make sense for us to test all the infinite URLs that can be constructed or is it enough to test two representative cases?
 
-En este caso nos basta probar únicamente dos casos: Una URL cuyo protocolo es `https` y otra cuyo protocolo es `http`. Si el programa funciona correctamente en estos dos casos, es razonable asumir que funciona correctamente en todos los casos.
+In this case, it's enough to test only two cases: A URL whose protocol is `https` and another whose protocol is `http`. If the program works correctly in these two cases, it's reasonable to assume it works correctly in all cases.
 
+| Relevant state variables | Expected UI |
+| ------------------------ | ----------- |
+| https://www.example.com  | SECURE      |
+| http://www.example.com   | INSECURE    |
 
-| Variables de estado relevantes | UI esperada |
-| ------------------------------ | ----------- |
-| https://www.example.com        | SEGURO      |
-| http://www.example.com         | INSEGURO    |
+Being formal, we'll say that we're choosing a representative element from each [equivalence class](https://en.wikipedia.org/wiki/Equivalence_class) and checking that the program behaves as expected in each case.
 
+We could perform more tests by modifying all the state variables we can think of. We could change the language, use different browsers, change screen size, or even test different URLs, but since from a functionality standpoint they belong to the same equivalence class, they wouldn't contribute anything new.
 
-Siendo formales diremos que estamos eligiendo un elemento representativo de cada [clase de equivalencia](https://es.wikipedia.org/wiki/Clase_de_equivalencia) y comprobando que el programa se comporta de la forma esperada en cada caso.
+We therefore say that **one of the fundamental tasks of software architecture is to make explicit which state variables affect a certain behavior**.
 
-Podríamos realizar más pruebas modificando todas las variables de estado que se nos ocurran. Podríamos cambiar el idioma, usar diferentes navegadores, cambiar el tamaño de pantalla o incluso probar diferentes URLs pero como desde el punto de vista de la funcionalidad pertenecen a la misma clase de equivalencia, no aportarían nada nuevo.
+The programmer should be able to abstract from as many variables as possible in order to reason about each functionality in isolation. This is one of the fundamental reasons behind all the principles and patterns studied in software design. Nobody likes to have many things in their head, and the more we reduce the *cognitive effort* necessary to understand a program, the easier it will be to maintain.
 
-Decimos por tanto que **una de las tareas fundamentales de la arquitectura de software es hacer explícito que variables de estado afectan a un determinado comportamiento**.
+When we talk about abstraction or encapsulation, we talk about reducing the number of variables we have to consider when performing a task; when we talk about cohesion, we talk about "putting on the table" all those variables; and when we talk about coupling, we talk about the need to know variables from other parts of the application when performing a task.
 
-El programador debe poder abstraerse de cuantas más variables mejor para poder razonar sobre cada funcionalidad de forma aislada. Ese es uno de los motivos fundamentales detrás de todos los principios y patrones estudiados en diseño de software. A nadie le gusta tener muchas cosas en la cabeza y cuanto más reduzcamos el *esfuerzo cognitivo* necesario para entender un programa, más fácil será mantenerlo.
+Let's imagine an app that decides whether or not to grant credit to a client. This app has 3 binary variables: Marital status (single or married), Stable income (yes or no), and Age (over or under 30 years). Credit is granted if they are over 30 years old or have stable income.
 
-Cuando hablamos de abstracción o encapsulación hablamos de reducir el número de variables que tenemos que tener en cuenta a la hora de realizar una tarea, cuando hablamos de cohesión hablamos de "poner encima de la mesa" todas esas variables y cuando hablamos de acoplamiento hablamos de la necesidad de conocer variables de otras partes de la aplicación cuando realizamos una tarea.
+If we represent all possible combinations of these variables in a truth table, we can see the relationships between the variables and the result:
 
-Imaginemos una app que decide si conceder o no un crédito a un cliente. Esta app tiene 3 variables binarias: Estado civil (soltero o casado), Ingresos estables (sí o no) y Edad (mayor o menor de 30 años). El crédito se concede si es mayor de 30 años o tiene ingresos estables.
+| Married | >30 | Stable Income | Grant Credit |
+| ------- | --- | ------------- | ------------ |
+| 0       | 0   | 0             | 0            |
+| 0       | 0   | 1             | 1            |
+| 0       | 1   | 0             | 1            |
+| 0       | 1   | 1             | 1            |
+| 1       | 0   | 0             | 0            |
+| 1       | 0   | 1             | 1            |
+| 1       | 1   | 0             | 1            |
+| 1       | 1   | 1             | 1            |
 
-Si representamos todas las combinaciones posibles de estas variables en una tabla de verdad podemos ver las relaciones entre las variables y el resultado:
+In this example, we can perfectly see how the "Married" variable doesn't influence the result and we can abstract from it. We can say that the "Married" variable is an irrelevant state variable for this program and focus on the other two variables.
 
+### Conclusion
 
-| Casado | >30 | Ingresos Estables | Conceder Crédito |
-| ------ | --- | ----------------- | ---------------- |
-| 0      | 0   | 0                 | 0                |
-| 0      | 0   | 1                 | 1                |
-| 0      | 1   | 0                 | 1                |
-| 0      | 1   | 1                 | 1                |
-| 1      | 0   | 0                 | 0                |
-| 1      | 0   | 1                 | 1                |
-| 1      | 1   | 0                 | 1                |
-| 1      | 1   | 1                 | 1                |
+We could define the state of a web application as the information that is maintained and updated during user interaction with the application. This encompasses data such as application configuration, user preferences, task progress, or search results. In short, *state represents the set of variables and data that determine how the application behaves and is displayed to the user at a given moment.*
 
+The URL we're on is part of the state, the text entered in a field is part of the state, the language and the user who is browsing are also part of the state. We can affirm again that one of the frontend's missions is to transform that state into HTML and CSS to represent the application so that the user can interact with it intuitively and pleasantly. Returning to theory, we can imagine our entire application as a function that receives the state and returns the user interface (UI) that will be displayed on the screen.
 
-En este ejemplo vemos perfectamente como la variable "Casado" no influye en el resultado y podemos abstraernos de ella. Podemos decir que la variable "Casado" es una variable de estado irrelevante para este programa y poner el foco en las otras dos variables.
-
-
-### Conclusión
-
-Podríamos definir el estado de una aplicación web como la información que se mantiene y actualiza durante la interacción del usuario con la aplicación. Esto abarca datos como la configuración de la aplicación, las preferencias del usuario, el progreso de una tarea o los resultados de una búsqueda. En definitiva, *el estado representa el conjunto de variables y datos que determinan cómo la aplicación se comporta y se muestra al usuario en un momento dado.*
-
-La URL en la que nos encontramos forma parte del estado, el texto introducido en un campo es parte del estado, el idioma y el propio usuario que está navegando también son parte del estado. Podemos afirmar de nuevo, que una de las misiónes del frontend es transformar ese estado en HTML y CSS para representar la aplicación de manera que el usuario pueda interactuar con ella de manera intuitiva y agradable. Volviendo a la teoría, podemos imaginar toda nuestra aplicación como una función que recibe el estado y devuelve la interfaz de usuario (UI) que se mostrará en la pantalla.
-
-```$
+```
 f(S) = UI
 ```
 
-Pero... si le damos una vuelta ¿No es exactamente esto [lo que hace React](https://react.dev/reference/react-dom/client/createRoot#createroot)? Recordemos que las aplicaciones escritas en frameworks como React tienen una forma parecida a esta:
+But... if we think about it, isn't this exactly [what React does](https://react.dev/reference/react-dom/client/createRoot#createroot)? Let's remember that applications written in frameworks like React have a form similar to this:
 
 ```ts
-// Importamos la función createRoot de react
+// We import the createRoot function from react
 import { createRoot } from "react-dom/client";
-// Importamos nuestro componente principal "App"
+// We import our main component "App"
 import App from "./App";
-// Obtenemos el nodo del DOM donde queremos renderizar nuestra aplicación
+// We get the DOM node where we want to render our application
 const domNode = document.getElementById("root");
-// Creamos un "root" en el que renderizar nuestra aplicación
+// We create a "root" in which to render our application
 const root = createRoot(domNode);
-// Renderizamos nuestra aplicación en el root
+// We render our application in the root
 root.render(<App />);
 ```
 
-Donde `App` no es más que es una función que dado un estado devuelve una UI.
+Where `App` is nothing more than a function that given a state returns a UI.
 
 ```ts
 function App() {
@@ -216,38 +210,38 @@ function App() {
 }
 ```
 
-En problema es que el estado de esta aplicación no es explícito y razonar sobre el comportamiento de la app ante todas las combinaciones posibles del estado es un problema totalmente inabarcable si no disponemos de la ayuda de una buena arquitectura.
+The problem is that this application's state is not explicit and reasoning about the app's behavior in all possible combinations of state is a completely unmanageable problem if we don't have the help of good architecture.
 
-En React (o Vue o Angular), el estado está repartido en diferentes lugares. En parámetros, en la URL, en hooks, en variables globales, en providers, en elementos del DOM, en el código fuente, en peticiones al servidor... Ordenar y clasificar todas estas variables de estado es una tarea compleja y es precisamente una de las tareas fundamentales de la arquitectura de software.
+In React (or Vue or Angular), state is distributed in different places. In parameters, in the URL, in hooks, in global variables, in providers, in DOM elements, in source code, in server requests... Ordering and classifying all these state variables is a complex task and is precisely one of the fundamental tasks of software architecture.
 
-## Ejemplos de Gestión de Estado
+## State Management Examples
 
-Ahora que hemos definido el concepto de estado y hemos explorado su relación con el frontend, vamos a observar algunos ejemplos básicos de gestión de estado en aplicaciones web.
+Now that we have defined the concept of state and explored its relationship with the frontend, let's observe some basic examples of state management in web applications.
 
-### Ejemplo 0: Variables de solo lectura
+### Example 0: Read-only Variables
 
-Además de clasificar las variables de estado en estáticas y dinámicas, es una buena idea considerar si se trata de variables de *"solo lectura"* o si se trata de variables de *lectura y escritura*.
+In addition to classifying state variables as static and dynamic, it's a good idea to consider whether they are *"read-only"* variables or if they are *read and write* variables.
 
-En el caso de las variables de solo lectura, no necesitamos notificar al framework de que se ha producido un cambio en su valor. Sin embargo, en el caso de las variables de lectura y escritura, sí necesitamos informar al framework de que se ha producido un cambio en su valor para que pueda volver a renderizar los componentes afectados.
+In the case of read-only variables, we don't need to notify the framework that a change has occurred in their value. However, in the case of read and write variables, we do need to inform the framework that a change has occurred in their value so it can re-render the affected components.
 
-Vamos a imaginar una aplicación tan simple que su único objetivo es mostrar al usuario la hora en la que la propia aplicación se ha renderizado.
+Let's imagine an application so simple that its only objective is to show the user the time at which the application itself was rendered.
 
 {pagebreak}
 
-En React tendríamos algo cómo esto:
+In React, we would have something like this:
 
 ```ts
-// Creamos una función App que representa nuestra aplicación
+// We create an App function that represents our application
 export default function App() {
   /**
-   * El estado de nuestra aplicación está formado por:
-   * La fecha y el idioma (locale) del navegador
+   * Our application's state is formed by:
+   * The date and language (locale) of the browser
    */
   const date = new Date();
   const locale = navigator.language;
   /**
-   * La lógica de negocio de nuestra aplicación consiste en formatear
-   * la fecha en el idioma del navegador
+   * Our application's business logic consists of formatting
+   * the date in the browser's language
    */
   const formatter = new Intl.DateTimeFormat(locale, {
     weekday: "long",
@@ -259,8 +253,8 @@ export default function App() {
   });
 
   /**
-   * Por último la inferfaz, donde simplemente
-   * renderizamos la fecha formateada en un elemento <pre>
+   * Finally the interface, where we simply
+   * render the formatted date in a <pre> element
    */
   return (
     <main>
@@ -276,15 +270,15 @@ export default function App() {
 }
 ```
 
-Podemos ver que el estado de esta aplicación está formado por dos variables dinámicas de sistema, `date` y `locale`. Podría ser tentador de almacenar estas variables en un estado reactivo usando la función `useState`, sin embargo estas variables son de sólo lectura y por tanto no necesitaremos notificar al framework de que se han producido cambios en su valor, por lo que para almacenarlas es suficiente con utilizar dos constantes.
+We can see that this application's state is formed by two dynamic system variables, `date` and `locale`. It might be tempting to store these variables in reactive state using the `useState` function; however, these variables are read-only and therefore we won't need to notify the framework that changes have occurred in their value, so to store them it's sufficient to use two constants.
 
-### Ejemplo 1: Variables de lectura y escritura
+### Example 1: Read and Write Variables
 
-Ahora vamos a modificar la aplicación añadiendo un formulario que permita al usuario elegir el idioma en el que se muestra la fecha. Por defecto se utilizará el idioma del navegador pero el usuario podrá cambiarlo y la aplicación debe reaccionar (volver a renderizarse) cuando estos cambios se produzcan.
+Now let's modify the application by adding a form that allows the user to choose the language in which the date is displayed. By default, the browser's language will be used, but the user can change it and the application must react (re-render) when these changes occur.
 
-Este ejemplo nos permitirá estudiar varios temas: En primer lugar podemos ver cómo funciona la reactividad en React, y como las llamadas a `setState` provocan que el framework vuelva a renderizar los componentes afectados. También veremos la diferencia entre componentes controlados y no controlados.
+This example will allow us to study several topics: First, we can see how reactivity works in React, and how calls to `setState` cause the framework to re-render the affected components. We'll also see the difference between controlled and uncontrolled components.
 
-Nota: Las llamadas a `useState` son equivalentes a [crear un objeto reactivo en Vue](https://vuejs.org/api/reactivity-core.html#reactive)
+Note: Calls to `useState` are equivalent to [creating a reactive object in Vue](https://vuejs.org/api/reactivity-core.html#reactive)
 
 ```ts
 // React
@@ -300,7 +294,7 @@ const state = reactive({
 });
 ```
 
-En Vue la vista se actualiza automáticamente cuando el estado cambia. En React, en cambio, es necesario llamar a la función `setState` para que el framework vuelva a renderizar los componentes afectados:
+In Vue, the view updates automatically when the state changes. In React, however, it's necessary to call the `setState` function for the framework to re-render the affected components:
 
 ```ts
 // React
@@ -313,10 +307,7 @@ setState({
 state.locale = "es-ES"
 ```
 
-Por simplicidad utilizaremos React en los controladores de los ejemplos, pero desde un punto de vista de arquitectura ambos frameworks son equivalentes.
-
-
-
+For simplicity, we'll use React in the example controllers, but from an architecture standpoint, both frameworks are equivalent.
 
 ```ts
 
@@ -325,8 +316,8 @@ import { useState } from "react";
 
 export function useAppController() {
   /**
-   * Tenemos una variable state donde
-   * guardamos el estado de la aplicación.
+   * We have a state variable where
+   * we store the application's state.
    */
   const [state, setState] = useState({
     date: new Date(),
@@ -334,7 +325,7 @@ export function useAppController() {
   });
 
   /**
-   * El formateador no cambia.
+   * The formatter doesn't change.
    */
   const formatter = new Intl.DateTimeFormat(state.locale, {
     weekday: "long",
@@ -346,7 +337,7 @@ export function useAppController() {
   });
 
   /**
-   * Añadimos un event-handler para cuando el usuario cambia el locale.
+   * We add an event-handler for when the user changes the locale.
    */
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -362,26 +353,27 @@ export function useAppController() {
   }
 }
 ```
-Cuando el usuario envía el formulario. Esto activa la función `handleSubmit`, que a su vez llama a `setState` con un nuevo valor para la variable `locale`. No obstante, en este ejemplo, algo muy interesante está ocurriendo. El valor del input con el id `locale` **no se está guardando en el estado**. En cambio, el valor de este input se está guardando implícitamente en el DOM.
 
-A pesar de no tener el valor asociado a ningún estado, todavía podemos acceder a él cuando el usuario envía el formulario mediante `e.target.elements.locale.value`. Sin embargo, no tenemos una variable de estado que esté sincronizada con su valor, como sucede en el caso de la fecha. Esto es lo que comúnmente se conoce como ["componentes no controlados"](https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components).
+When the user submits the form, this triggers the `handleSubmit` function, which in turn calls `setState` with a new value for the `locale` variable. However, in this example, something very interesting is happening. The value of the input with the id `locale` **is not being stored in the state**. Instead, the value of this input is being stored implicitly in the DOM.
 
-Aunque no existe una definición formal, podemos decir que **los componentes controlados son aquellos cuyo estado está representado mediante atributos o propiedades, mientras que los componentes no controlados mantienen un estado interno que no es visible desde fuera** y, por lo tanto, no se puede modificar.
+Despite not having the value associated with any state, we can still access it when the user submits the form through `e.target.elements.locale.value`. However, we don't have a state variable that is synchronized with its value, as happens in the case of the date. This is what is commonly known as ["uncontrolled components"](https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components).
 
-En nuestro ejemplo, el input para seleccionar un idioma es un componente no controlado, ya que su valor no se almacena en el estado reactivo, sino que se guarda en el DOM y solo se recupera cuando el usuario envía el formulario.
+Although there is no formal definition, we can say that **controlled components are those whose state is represented through attributes or properties, while uncontrolled components maintain an internal state that is not visible from the outside** and therefore cannot be modified.
 
-Mientras que la vista quedaría de la siguiente forma:
+In our example, the input for selecting a language is an uncontrolled component, since its value is not stored in reactive state, but is saved in the DOM and is only retrieved when the user submits the form.
+
+While the view would look like this:
 
 ```ts
 export function AppView() {
   /**
-   * Obtenemos del controlador 
-   * el estado y los event-handlers
+   * We get from the controller 
+   * the state and event-handlers
    */
   const { state, formatter, handleSubmit } = useAppController();
 
   /**
-   * Renderizamos la vista
+   * We render the view
    */
   return (
     <div>
@@ -410,17 +402,17 @@ export function AppView() {
 }
 ```
 
-Más de uno sentirá la tentación de convertir el input en un componente controlado y guardar su valor en el estado de la aplicación en la variable `locale`. Sin embargo, en este caso, esto no es una buena idea, ya que al guardar el locale en el estado, daríamos lugar a que la aplicación intente re-renderizarse cada vez que el usuario escriba un carácter en el input.
+More than one will feel tempted to convert the input into a controlled component and save its value in the application state in the `locale` variable. However, in this case, this is not a good idea, since by saving the locale in the state, we would cause the application to try to re-render every time the user types a character in the input.
 
-Ya de por sí, esto podría provocar problemas de rendimiento, pero un problema mucho más grave es que, por ejemplo, si el usuario escribe `ger`, la aplicación intentará formatear la fecha en el locale `g` y luego en el locale `ge`, los cuales no son locales válidos y provocarán un error.
+This alone could cause performance problems, but a much more serious problem is that, for example, if the user types `ger`, the application will try to format the date in the locale `g` and then in the locale `ge`, which are not valid locales and will cause an error.
 
 ```ts
 import { useState } from "react";
 
 export default function App() {
   /**
-   * Tenemos una variable state donde
-   * guardamos el estado de la aplicación.
+   * We have a state variable where
+   * we store the application's state.
    */
   const [state, setState] = useState({
     date: new Date(),
@@ -428,7 +420,7 @@ export default function App() {
   });
 
   /**
-   * Si `state.locale` no es válido dará un error!
+   * If `state.locale` is not valid it will give an error!
    */
   const formatter = new Intl.DateTimeFormat(state.locale, {
     weekday: "long",
@@ -440,13 +432,13 @@ export default function App() {
   });
 
   /**
-   * Añadimos un event-handler para cuando el usuario cambia el locale.
+   * We add an event-handler for when the user changes the locale.
    */
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const locale = e.target.value;
     /*
-     * Al actualizar el estado la aplicación se vuelve a renderizar.
-     * Si el locale no es válido, dará un error.
+     * By updating the state the application re-renders.
+     * If the locale is not valid, it will give an error.
      */
     setState({ ...state, locale });
   }
@@ -476,7 +468,7 @@ export default function App() {
 }
 ```
 
-Para arreglar esto podríamos modificar el estado añadiendo dos variables: Una para representar el contenido del input y otra para representar el locale que se está mostrando.
+To fix this, we could modify the state by adding two variables: One to represent the input content and another to represent the locale being displayed.
 
 ```ts
 import { useState } from "react";
@@ -485,7 +477,7 @@ export default function App() {
   const [state, setState] = useState({
     date: new Date(),
     locale: navigator.language,
-    input: "", // Añadimos la variable input
+    input: "", // We add the input variable
   });
 
   const formatter = new Intl.DateTimeFormat(state.locale, {
@@ -498,21 +490,21 @@ export default function App() {
   });
 
   /**
-   * Añadimos un event-handler para cuando el usuario cambia el locale.
+   * We add an event-handler for when the user changes the locale.
    */
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const input = e.target.value;
     /*
-     * Al actualizar el estado la aplicación se vuelve a renderizar.
-     * Si el locale no es válido, dará un error.
+     * By updating the state the application re-renders.
+     * If the locale is not valid, it will give an error.
      */
     setState({ ...state, input });
   }
 
   function handleSubmit(e: React.FormEvent) {
-    // Evitamos que la página se recargue
+    // We prevent the page from reloading
     e.preventDefault();
-    // Actualizamos el locale con el nuevo valor del input
+    // We update the locale with the new input value
     setState({ ...state, locale: state.input });
   }
 
@@ -544,31 +536,31 @@ export default function App() {
 }
 ```
 
-En esta versión el `input` es un componente controlado y el `locale` únicamente se actualiza cuando el usuario envía el formulario.
+In this version, the `input` is a controlled component and the `locale` is only updated when the user submits the form.
 
-### Ejemplo 2: Flotando el estado
+### Example 2: Lifting State Up
 
-Ahora vamos a intentar dividir el código en varios *componentes*. Un componente padre `App` y dos componentes hijos llamados `Sidebar` y `MainContent` respectivamente.
+Now let's try to divide the code into several *components*. A parent component `App` and two child components called `Sidebar` and `MainContent` respectively.
 
-![Ejemplo 2](resources/img/7_gestion_de_estado/example_2_app.png)
+![Example 2](resources/img/7_gestion_de_estado/example_2_app.png)
 
-Empecemos por `MainContent`: El objetivo de este componente será que dado un locale, formatee la fecha actual en el locale indicado.
+Let's start with `MainContent`: The objective of this component will be that given a locale, it formats the current date in the indicated locale.
 
-```$
-f(locale) = UI_{fechaLocal}
+```
+f(locale) = UI_{localDate}
 ```
 
 ```ts
 /**
- * El componente recibirá un locale
+ * The component will receive a locale
  */
 interface IProps {
   locale: string;
 }
 
 /**
- * El formateador se puede convertir en una función pura
- * definida fuera del componente.
+ * The formatter can be converted into a pure function
+ * defined outside the component.
  */
 function formatDate(locale: string, date: Date) {
   return new Intl.DateTimeFormat(locale, {
@@ -582,7 +574,7 @@ function formatDate(locale: string, date: Date) {
 }
 
 /**
- * MainContent simplemente formateará la fecha en el locale indicado
+ * MainContent simply formats the date in the indicated locale
  */
 export default function MainContent(props: IProps) {
   const [date] = useState(new Date());
@@ -599,22 +591,22 @@ export default function MainContent(props: IProps) {
 }
 ```
 
-Este componente tiene un estado interno que no es visible desde fuera y que no se puede modificar. El estado de este componente está formado por una variable `date` que representa la fecha actual.
+This component has internal state that is not visible from the outside and cannot be modified. This component's state is formed by a `date` variable that represents the current date.
 
-**¿Por qué no guardar la fecha en una constante?**
+**Why not save the date in a constant?**
 
 ```ts
 const date = new Date();
 ```
 
-La respuesta a esta pregunta es que si guardamos la fecha en una constante, esta se reasignará cada vez que se renderice el componente. Por lo tanto, cada vez que el usuario cambie el locale, el componente se volverá a renderizar y la fecha se actualizará. En cambio, si guardamos la fecha utilizando `useState` la fecha se inicializará únicamente la primera vez que se renderice el componente y no se volverá a actualizar. Además recibe un parámetro `locale` que representa el idioma en el que se desea mostrar la fecha.
+The answer to this question is that if we save the date in a constant, it will be reassigned every time the component renders. Therefore, every time the user changes the locale, the component will re-render and the date will update. Instead, if we save the date using `useState`, the date will be initialized only the first time the component renders and will not be updated again. Additionally, it receives a `locale` parameter that represents the language in which the date should be displayed.
 
-Por otra parte tenemos el componente `Aside`. Cuya función será recibir el input del usuario y emitir un evento cuando este elija un locale válido. Este `Aside` puede ser visto desde fuera como un componente no controlado. Una caja negra que emitirá un evento cada vez que el usuario cambie el valor del locale.
+On the other hand, we have the `Aside` component. Its function will be to receive user input and emit an event when they choose a valid locale. This `Aside` can be seen from the outside as an uncontrolled component. A black box that will emit an event every time the user changes the locale value.
 
 ```ts
 /**
- * El componente recibirá un callback que se ejecutará
- * cada vez que el usuario cambie el locale
+ * The component will receive a callback that will be executed
+ * every time the user changes the locale
  */
 interface ISidebarProps {
   onLocaleChange: (locale: string) => void;
@@ -622,16 +614,16 @@ interface ISidebarProps {
 
 function Sidebar(props: ISidebarProps) {
   /**
-   * El componente tendrá un estado interno
-   * en el que guardará el valor del input
+   * The component will have internal state
+   * where it will store the input value
    */
   const [state, setState] = useState({
     input: "",
   });
 
   /**
-   * Como el input es un componente controlado es
-   * necesario sincronizar su valor con el del estado.
+   * Since the input is a controlled component it is
+   * necessary to synchronize its value with that of the state.
    */
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const input = e.target.value;
@@ -639,8 +631,8 @@ function Sidebar(props: ISidebarProps) {
   }
 
   /**
-   * Cada vez que el usuario envíe el formulario
-   * se emitirá un evento con el valor del input
+   * Every time the user submits the form
+   * an event will be emitted with the input value
    */
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -665,7 +657,7 @@ function Sidebar(props: ISidebarProps) {
 }
 ```
 
-Finalmente, el componente padre `App` queda de la siguiente forma:
+Finally, the parent component `App` looks like this:
 
 ```ts
 export default function App() {
@@ -686,33 +678,32 @@ export default function App() {
 }
 ```
 
-Vamos a analizar algunos aspectos de la aplicación en este punto. En primer lugar podemos ver que razonar y entender los componentes de forma independiente es trivial. Todos exponen una interfaz clara hacia el *exterior* indicando que parámetros esperan recibir:
+Let's analyze some aspects of the application at this point. First, we can see that reasoning about and understanding the components independently is trivial. All expose a clear interface to the *outside* indicating what parameters they expect to receive:
 
-- `MainContent` recibe un locale y se encarga de formatear la fecha en ese locale.
-- `SideBar` recibe un callback que se ejecutará cada vez que el usuario cambie el locale.
-- `App` actua como "orquestador" y su responsabilidad es manejar los eventos que emite el sidebar enviando las propiedades adecuadas a los hijos correspondientes.
+- `MainContent` receives a locale and is responsible for formatting the date in that locale.
+- `SideBar` receives a callback that will be executed every time the user changes the locale.
+- `App` acts as "orchestrator" and its responsibility is to handle the events emitted by the sidebar by sending the appropriate properties to the corresponding children.
 
-¿Por qué tiene el componente `App` un estado donde se almacenan el locale? Debido a las normas básicas de gestión de estado. Podría ser tentador intentar conectar directamente el `Sidebar` con el `MainContent` y que el `Sidebar` actualice el `locale` del `MainContent` cada vez que el usuario cambie el valor del input. Pero la experiencia ha demostrado que conectar componentes hermanos es una muy mala idea.
+Why does the `App` component have a state where the locale is stored? Due to basic state management rules. It might be tempting to try to directly connect the `Sidebar` with the `MainContent` and have the `Sidebar` update the `MainContent`'s `locale` every time the user changes the input value. But experience has shown that connecting sibling components is a very bad idea.
 
-En su lugar, la norma básica de gestión de estado dice que **el estado debe estar lo más bajo posible en el árbol de nodos**. Es decir, el estado debe estar lo más cerca posible de los componentes que lo utilizan. Y en caso de que varios componentes necesiten el mismo estado, este debe moverse a su primer ancestro común.
+Instead, the basic state management rule says that **state should be as low as possible in the node tree**. That is, state should be as close as possible to the components that use it. And in case several components need the same state, it should be moved to their nearest common ancestor.
 
-![Ejemplo 2](resources/img/7_gestion_de_estado/gestion_estado_2.png)
+![Example 2](resources/img/7_gestion_de_estado/gestion_estado_2.png)
 
+In our case, the `Sidebar` needs a state to store the input value and the `MainContent` needs a state to store the locale. However, since we want the `locale` to change based on what the user writes, we need both components to share the same state, so we must move the `locale` to their nearest common ancestor, which in this case is the `App` component.
 
-En nuestro caso, el `Sidebar` necesita un estado para almacenar el valor del input y el `MainContent` necesita un estado para almacenar el locale. Sin embargo, como queremos que el `locale` cambie en función de lo que el usuario escriba, necesitamos que ambos componentes compartan el mismo estado por lo que debemos mover el `locale` a su primer ancestro común, que en este caso es el componente `App`.
+This way we manage to abstract the components from each other (low coupling) avoiding them having to know their implementation details and limiting them to interacting with an interface formed by the attributes/properties of each of them. In fact, the observant reader will have noticed that it's not necessary for `Sidebar` to have a state and that it's sufficient for it to execute the callback that is injected as a property with the input value entered by the user every time the form is *submitted*.
 
-De esta forma conseguimos abstraer los componentes entre sí (bajo acoplamiento) evitando que tengan que conocer sus detalles de implementación y se limiten a interactuar con una interfaz formada por los atributos/propiedades de cada uno de ellos. De hecho, el lector observador se habrá percatado de que no es necesario que `Sidebar` tenga un estado y que es suficiente con que ejecute el callback que se le inyecta como propiedad con el valor del input introducido por el usuario cada vez que el formulario se *envía*.
-
-Podríamos refactorizar este componente de la siguiente forma:
+We could refactor this component as follows:
 
 ```ts
 function Sidebar(props: ISidebarProps) {
   /**
-   * Cada vez que se envíe el formulario
-   * ejecutamos el callback con el valor del input.
+   * Every time the form is submitted
+   * we execute the callback with the input value.
    * 
-   * No es necesario guardar este valor en ninguna variable.
-   * El valor del input se recupera directamente del DOM.
+   * It's not necessary to save this value in any variable.
+   * The input value is retrieved directly from the DOM.
    */
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -733,39 +724,39 @@ function Sidebar(props: ISidebarProps) {
 }
 ```
 
-Mágicamente hemos conseguido uno de los objetivos de la arquitectura: Desacoplar cada una de las piezas que forman nuestro software para que únicamente conozcan sus interfaces e ignoren los detalles de implementación. En el caso de `Sidebar` su interfaz es algo así como *"tú pásame una función y la voy a ejecutar cada vez que el usuario cambie el locale, del resto me encargo yo"* Como desarrollador lo único que tienes que saber es que existe un componente `<Sidebar />` que recibe una propiedad `onLocaleChange` que contiene una función que se va a ejecutar con el `locale` nuevo cada vez que el usuario cambie el valor del input.
+Magically we have achieved one of the architecture objectives: Decouple each of the pieces that form our software so that they only know their interfaces and ignore implementation details. In the case of `Sidebar`, its interface is something like *"you pass me a function and I'm going to execute it every time the user changes the locale, I'll take care of the rest"*. As a developer, all you need to know is that there is a `<Sidebar />` component that receives an `onLocaleChange` property that contains a function that will be executed with the new `locale` every time the user changes the input value.
 
-En el caso de `MainContent` la interfaz dice algo así como: *"Tú pásame un locale y yo te lo renderizo"* Lo realmente importante es que mientras mantengamos estas interfaces estables, podremos realizar cambios en las diferentes piezas sin miedo a romper nada y sin necesidad de los temidos "cambios en cascada" por el cual para realizar un pequeño cambio en un componente tenemos que hacer cambios que se propagan inesperadamente por toda nuestra aplicación.
+In the case of `MainContent`, the interface says something like: *"You pass me a locale and I'll render it"*. What's really important is that as long as we keep these interfaces stable, we can make changes to the different pieces without fear of breaking anything and without needing the dreaded "cascading changes" whereby to make a small change to a component we have to make changes that propagate unexpectedly throughout our application.
 
-### Ejemplo 3: Añadiendo persistencia en el navegador (localstorage)
+### Example 3: Adding Browser Persistence (localStorage)
 
-Ahora pasemos a otro de esos temas que históricamente han planteado desafíos para los desarrolladores frontend: la gestión de la persistencia.
+Now let's move on to another of those topics that have historically posed challenges for frontend developers: persistence management.
 
-La persistencia, como su nombre indica, implica otorgar a una aplicación la capacidad de ser persistente, es decir, guardar y recuperar un estado previo. Como veremos a continuación, hay muchas formas de lograr esta funcionalidad, y cada una de ellas tiene sus ventajas e inconvenientes.
+Persistence, as its name indicates, involves giving an application the capacity to be persistent, that is, to save and recover a previous state. As we'll see next, there are many ways to achieve this functionality, and each of them has its advantages and disadvantages.
 
-Una de las soluciones más sencillas es la API de [LocalStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Esta API nos permite guardar datos en el navegador de manera persistente. En otras palabras, si guardamos un dato en LocalStorage y cerramos el navegador, al volver a abrirlo, el dato seguirá estando disponible.
+One of the simplest solutions is the [LocalStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) API. This API allows us to persistently save data in the browser. In other words, if we save data in LocalStorage and close the browser, when we open it again, the data will still be available.
 
-En nuestro caso, puede ser útil para guardar el locale que el usuario ha seleccionado, de modo que la próxima vez que abra la aplicación no tenga que volver a seleccionarlo. Veamos cómo quedaría el código:
+In our case, it can be useful to save the locale that the user has selected, so that the next time they open the application they don't have to select it again. Let's see how the code would look:
 
 ```ts
 export default function App() {
   /**
-   * Tenemos una variable state donde
-   * guardamos el estado de la aplicación.
+   * We have a state variable where
+   * we store the application's state.
    */
   const [state, setState] = useState({
     /**
-     * El valor inicial de state.locale se obtiene de localstorage
-     * o se establece a "en-US" si no existe.
+     * The initial value of state.locale is obtained from localStorage
+     * or set to "en-US" if it doesn't exist.
      */
     locale: localStorage.getItem("locale") || "en-US",
   });
 
   /**
-   * Esta función se ejecuta cada vez que el locale cambia.
+   * This function executes every time the locale changes.
    */
   function handleLocaleChange(locale: string) {
-    // Guardamos el valor en el navegador cada vez que se cambia
+    // We save the value in the browser every time it changes
     localStorage.setItem("locale", locale);
     setState({ ...state, locale });
   }
@@ -779,20 +770,20 @@ export default function App() {
 }
 ```
 
-Lo único que tenemos que tener en cuenta es que aunque el origen de los datos es localstorage, seguimos necesitando utilizar `useState`. 
+The only thing we need to keep in mind is that although the data source is localStorage, we still need to use `useState`.
 
-Esto es porque aunque el valor de `locale` se obtiene de localStorage, el estado reactivo no se actualiza automáticamente cuando el valor de `locale` cambia en localStorage y por tanto no se va a volver a renderizar el componente. Si queremos mantener la reactividad, tendremos que sincronizar manualmente el localStorage con un estado reactivo (`useState`), de forma que cada vez que se modifica el localStorage, se modifica también el estado reactivo forzando a que se vuelva a renderizar el componente.
+This is because although the `locale` value is obtained from localStorage, the reactive state doesn't automatically update when the `locale` value changes in localStorage and therefore the component won't re-render. If we want to maintain reactivity, we'll have to manually synchronize localStorage with a reactive state (`useState`), so that every time localStorage is modified, the reactive state is also modified, forcing the component to re-render.
 
-En el fragmento de código siguiente cada vez que hacemos un `localStorage.setItem('locale', x)` React no es consciente de que el valor del locale ha cambiado y no re-renderizará el componente. Esta es precisamente la función principal de `useState`, dar al programador un getter y un setter reactivos asociados al componente donde se declaran de forma que cada vez que se modifica el valor de una variable de estado, React vuelve a renderizar el componente:
+In the following code fragment, every time we do a `localStorage.setItem('locale', x)`, React is not aware that the locale value has changed and won't re-render the component. This is precisely the main function of `useState`: to give the programmer reactive getter and setter associated with the component where they are declared so that every time the value of a state variable is modified, React re-renders the component:
 
 ```ts
 export default function App() {
   const locale = localStorage.getItem("locale") || "en-US";
 
   /**
-   * Cuando el usuario cambia el locale la aplicación
-   * no reacciona porque React no es consciente de que
-   * el valor de locale en localStorage ha cambiado.
+   * When the user changes the locale the application
+   * doesn't react because React is not aware that
+   * the locale value in localStorage has changed.
    */
   function handleLocaleChange(locale: string) {
     localStorage.setItem("locale", locale);
@@ -807,91 +798,91 @@ export default function App() {
 }
 ```
 
-### Ejemplo 4: Persistiendo el estado en la URL.
+### Example 4: Persisting State in the URL
 
-En el ejemplo anterior, el estado de la aplicación se guarda en el navegador utilizando la API de LocalStorage. Sin embargo, como veremos a continuación, este método tiene algunas características que, según el caso, pueden resultar ventajas o inconvenientes. Veamos un ejemplo donde usar LocalStorage es limitante: Imaginemos que queremos modificar la aplicación anterior para que los usuarios puedan compartir el enlace a la aplicación con un estado determinado. Es decir, que yo pueda compartir un enlace a mi aplicación mostrando el texto `martes, 2 de mayo, 9:35:08`.
+In the previous example, the application state is saved in the browser using the LocalStorage API. However, as we'll see next, this method has some characteristics that, depending on the case, can be advantages or disadvantages. Let's see an example where using LocalStorage is limiting: Let's imagine we want to modify the previous application so that users can share the link to the application with a determined state. That is, so that I can share a link to my application showing the text `Tuesday, May 2, 9:35:08`.
 
-En este momento, si copio la URL y otra persona la abre, verá un texto completamente diferente según la hora en que lo abra y el idioma predeterminado de su navegador. Aunque este ejemplo puede parecer absurdo, pensemos en una aplicación como Google Maps, donde la capacidad de compartir enlaces representando un estado concreto de la aplicación como unas coordenadas o una ubicación específica es una característica fundamental. ¿Cómo podemos lograr esto?
+Currently, if I copy the URL and another person opens it, they will see completely different text depending on the time they open it and their browser's default language. Although this example may seem absurd, let's think about an application like Google Maps, where the ability to share links representing a concrete application state such as coordinates or a specific location is a fundamental feature. How can we achieve this?
 
-
-Una opción es modificar la aplicación para guardar y recuperar la `fecha` y el `locale` desde la URL. Para ello podemos crear un `servicio` que exporte una una función con estos comportamientos. En primer lugar para obtener la fecha de la URL:
+One option is to modify the application to save and retrieve the `date` and `locale` from the URL. For this, we can create a `service` that exports a function with these behaviors. First, to get the date from the URL:
 
 ```ts
 /**
- * Obtiene el valor de la fecha de la URL.
- * Si el valor no existe lo crea y lo persiste en la URL.
+ * Gets the date value from the URL.
+ * If the value doesn't exist, it creates and persists it in the URL.
  */
 function getDateAndPersistValueInURL(): Date {
-  // Obtenemos internamente los search parameters
+  // We get the search parameters internally
   const search = new URLSearchParams(window.location.search);
-  // Inicializamos una variable con la fecha actual
+  // We initialize a variable with the current date
   const now = new Date();
-  // Creamos un objeto search donde se almacenan los query parameters. const search = new URLSearchParams(window.location.search);
-  // Obtenemos el query parameter "date"
+  // We create a search object where query parameters are stored
+  const search = new URLSearchParams(window.location.search);
+  // We get the "date" query parameter
   const date = search.get("date");
-  // Si date no existe
+  // If date doesn't exist
   if (!date) {
-    // Creamos una nueva URL a partir de la actual
+    // We create a new URL from the current one
     const newUrl = new URL(window.location.href);
-    // Añadimos un parámetro date a esa URL con el valor de "now"
+    // We add a date parameter to that URL with the value of "now"
     newUrl.searchParams.set("date", now.toISOString());
-    // Navegamos a esa nueva URL
+    // We navigate to that new URL
     window.location.href = newUrl.href;
     return now;
   }
-  // Es el date existe simplemente devolvemos su fecha asociada
+  // If date exists we simply return its associated date
   return new Date(date);
 }
 ```
 
-Otra similar para obtener el `locale`:
+Another similar one to get the `locale`:
 
 ```ts
 /**
- * Obtiene el valor de la fecha de la URL.
- * Si el valor no existe lo crea y lo persiste en la URL.
+ * Gets the locale value from the URL.
+ * If the value doesn't exist, it creates and persists it in the URL.
  */
-function getDateAndPersistLocaleInURL(): string {
-  // Obtenemos internamente los search parameters
+function getLocaleAndPersistInURL(): string {
+  // We get the search parameters internally
   const search = new URLSearchParams(window.location.search);
-  // Obtenemos el query parameter "date"
+  // We get the "locale" query parameter
   const locale = search.get("locale");
-  // Si date no existe
+  // If locale doesn't exist
   if (!locale) {
-    // Creamos una nueva URL a partir de la actual
+    // We create a new URL from the current one
     const newUrl = new URL(window.location.href);
-    // Inicializamos una variable con el locale actual
+    // We initialize a variable with the current locale
     const currentLocale = navigator.language ?? "en-US";
-    // Añadimos un parámetro date a esa URL con el valor de "now"
+    // We add a locale parameter to that URL with the current locale value
     newUrl.searchParams.set("locale", currentLocale);
-    // Navegamos a esa nueva URL
+    // We navigate to that new URL
     window.location.href = newUrl.href;
     return currentLocale;
   }
-  // Es el date existe simplemente devolvemos su fecha asociada
+  // If locale exists we simply return it
   return locale;
 }
 ```
 
-Por último, el servicio exportará una función para persistir el `locale` en la URL específicamente:
+Finally, the service will export a function to persist the `locale` in the URL specifically:
 
 ```ts
 function persistLocale(locale: string) {
   const search = new URLSearchParams(window.location.search);
-  // Creamos una nueva URL a partir de la actual
+  // We create a new URL from the current one
   const newUrl = new URL(window.location.href);
-  // Guardamos el locale
+  // We save the locale
   newUrl.searchParams.set("locale", locale);
-  // Navegamos a esta url
+  // We navigate to this URL
   window.location.href = newUrl.href;
 }
 ```
 
-A continuación presentamos los cambios en el resto de la aplicación. A grandes rasgos consisten en utilizar este servicio en los diferentes componentes, empezando por `App`:
+Next, we present the changes in the rest of the application. Broadly speaking, they consist of using this service in the different components, starting with `App`:
 
 ```ts
 export default function App() {
-  const locale = urlService.getDateAndPersistLocaleInURL();
+  const locale = urlService.getLocaleAndPersistInURL();
 
   function handleLocaleChange(locale: string) {
     urlService.persistLocale(locale);
@@ -906,7 +897,7 @@ export default function App() {
 }
 ```
 
-Este componente utilizará el servicio para obtener el locale y actualizarlo cuando el `Sidebar` llame a `onLocaleChange`.  En el `Sidebar` es necesario añadir una nueva propiedad `initialLocale` a través de la cual se le dará un valor inicial al estado del input:
+This component will use the service to get the locale and update it when the `Sidebar` calls `onLocaleChange`. In the `Sidebar`, it's necessary to add a new `initialLocale` property through which an initial value will be given to the input state:
 
 ```ts
 interface ISidebarProps {
@@ -916,8 +907,8 @@ interface ISidebarProps {
 
 export default function Sidebar(props: ISidebarProps) {
   /**
-   * El estado interno del componente se inicializa
-   * con el valor pasado a través de la propiedad.
+   * The component's internal state is initialized
+   * with the value passed through the property.
    */
   const [state, setState] = useState({
     input: props.initialLocale,
@@ -952,7 +943,7 @@ export default function Sidebar(props: ISidebarProps) {
 }
 ```
 
-Por último el `MainContent` se actualiza para obtener la fecha desde el servicio:
+Finally, `MainContent` is updated to get the date from the service:
 
 ```ts
 interface IProps {
@@ -961,7 +952,7 @@ interface IProps {
 
 
 export default function MainContent(props: IProps) {
-  // Obtenemos la fecha desde el servicio directamente
+  // We get the date from the service directly
   const date = urlService.getDateAndPersistValueInURL();
 
   return (
@@ -976,69 +967,69 @@ export default function MainContent(props: IProps) {
 }
 ```
 
-Gracias a todo esto conseguimos recrear el estado relevante de la aplicación a partir de la URL. Esta técnica se conoce como [deep linking](https://es.wikipedia.org/wiki/Enlace_profundo).
+Thanks to all this, we manage to recreate the application's relevant state from the URL. This technique is known as [deep linking](https://en.wikipedia.org/wiki/Deep_linking).
 
-Esta técnica ofrece ventajas claras desde el punto de vista de la usabilidad y, lo que es más interesante desde el punto de vista del desarrollo. A grandes rasgos, el *Deep Linking* nos permite reproducir un estado y, por tanto, nos facilita la depuración de aplicaciones de forma relativamente sencilla.
+This technique offers clear advantages from the usability standpoint and, what's more interesting from the development standpoint. Broadly speaking, *Deep Linking* allows us to reproduce a state and, therefore, facilitates application debugging in a relatively simple way.
 
-Si recibiesemos un informe de error del tipo: *El usuario se queja de que la aplicación no le funciona, esta es la URL* y tras investigar un poco, vemos que esta es la URL que da error: [http://127.0.0.1:5173/?date=2023-05-02T07%3A55%3A39.927Z&locale=jap](http://127.0.0.1:5173/?date=2023-05-02T07%3A55%3A39.927Z&locale=jap). Simplemente viendo la URL podemos ver que el valor de `locale` es `jap`. Y investigando un poco veríamos que `jap` no es un valor válido (los únicos valores permitidos para el japones son `jp` y `ja_JP`).
+If we received an error report like: *The user complains that the application doesn't work for them, this is the URL* and after investigating a bit, we see that this is the URL that gives an error: [http://127.0.0.1:5173/?date=2023-05-02T07%3A55%3A39.927Z&locale=jap](http://127.0.0.1:5173/?date=2023-05-02T07%3A55%3A39.927Z&locale=jap). Just by seeing the URL we can see that the `locale` value is `jap`. And investigating a bit we would see that `jap` is not a valid value (the only allowed values for Japanese are `jp` and `ja_JP`).
 
-Tradicionalmente en la URL simplemente indicamos la *página* en la que se encuentra el usuario, `/dashboard`, `/ticket-details`, `/confirm-booking` pero rara vez la utilizamos para reflejar si un menú está desplegado, si un modal está abierto o incluso el texto introducido en un campo concreto. Esto hace que los desarrolladores almacenen en el estado muchas más variables de las estrictamente necesarias y que se pierda simplicidad, facilidad de desarrollo y usabilidad.
+Traditionally in the URL we simply indicate the *page* where the user is located, `/dashboard`, `/ticket-details`, `/confirm-booking` but we rarely use it to reflect if a menu is expanded, if a modal is open, or even the text entered in a specific field. This makes developers store many more variables than strictly necessary in the state and lose simplicity, development ease, and usability.
 
-Un ejemplo de deep linking donde gran parte del estado de la aplicación se refleja en la URL es Google Maps. Google Maps almacena muchísima información en la URL: la latitud, la longitud, el zoom, o incluso un identificador de un restaurante concreto.
+An example of deep linking where a large part of the application state is reflected in the URL is Google Maps. Google Maps stores a lot of information in the URL: latitude, longitude, zoom, or even an identifier of a specific restaurant.
 
-Por ejemplo, si buscamos restaurantes cerca de `pontevedra` tendremos la siguiente URL:
+For example, if we search for restaurants near `pontevedra` we will have the following URL:
 
 https://www.google.com/maps/search/restaurantes/@42.431465,-8.6459253,17.18z
 
-Si hago clic en uno de ellos, hago clic en la primera reseña y expando la primera foto de la misma, la URL cambia a esta
+If I click on one of them, click on the first review and expand the first photo of it, the URL changes to this:
 
 ```
 https://www.google.com/maps/place/La+Plater%C3%ADa/@42.4318586,-8.645273,3a,75y,90t/data=!3m7!1e2!3m5!1sAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3!2e10!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2FAF1QipPSM9jLzzaGAmCLTxIFvN3DSG0IbcspxNZyWMH3%3Dw150-h150-k-no-p!7i4032!8i3024!4m11!1m2!2m1!1srestaurantes!3m7!1s0xd2f71c5bbde4b8d:0x56e1b950dc181cf6!8m2!3d42.4318586!4d-8.645273!9m1!1b1!16s%2Fg%2F12ll16gwm
 ```
 
-y si alguien la abre debería ver exactamente la misma foto de una pizza que yo estoy viendo.
+and if someone opens it they should see exactly the same pizza photo I'm seeing.
 
-#### Entonces, ¿debemos persistir todo el estado en la URL?
+#### So, should we persist all state in the URL?
 
-¡Absolutamente no! El deep linking es una herramienta que conviene conocer y dominar. Además de sus ventajas en la interfaz de usuario y experiencia del usuario, también ofrece beneficios para el desarrollo al facilitar el razonamiento y la depuración de aplicaciones. Sin embargo, hay una serie de problemas y limitaciones que debemos tener en cuenta, especialmente el hecho de que **los datos de la URL son públicos y quedan almacenados en el historial del navegador.**
+Absolutely not! Deep linking is a tool that's worth knowing and mastering. In addition to its advantages in user interface and user experience, it also offers development benefits by facilitating application reasoning and debugging. However, there are a series of problems and limitations we must consider, especially the fact that **URL data is public and remains stored in the browser's history.**
 
-Imaginemos un formulario de "inicio de sesión" en el que los desarrolladores han decidido persistir absolutamente todo en la URL, de modo que a medida que el usuario escribe su nombre de usuario y contraseña, estos datos se almacenan en la URL. En un momento dado, la URL podría tener esta forma:
+Let's imagine a "login" form where developers have decided to persist absolutely everything in the URL, so that as the user types their username and password, this data is stored in the URL. At a given moment, the URL could have this form:
 
-*wwww.example.com/login?username=iagolast&password=123456*
+*www.example.com/login?username=iagolast&password=123456*
 
-Es evidente que esto plantea un riesgo significativo para la seguridad y, además, no aporta ninguna ventaja en términos de interfaz de usuario ni experiencia del usuario.
+It's evident that this poses a significant security risk and, furthermore, doesn't provide any advantage in terms of user interface or user experience.
 
-### Ejemplo 5: Interactuando con el servidor.
+### Example 5: Interacting with the Server
 
-Las técnicas que hemos visto anteriormente sirven para representar el estado en el cliente. Sin embargo, en la mayoría de las aplicaciones, es necesario almacenar los datos en un servidor central desde donde puedan ser recuperados por el cliente en cualquier momento.
+The techniques we've seen previously serve to represent state on the client. However, in most applications, it's necessary to store data on a central server from where it can be retrieved by the client at any time.
 
-Pensemos de nuevo en Google Maps. Google Maps no almacena fotos en alta resolución de la tierra en el dispositivo del usuario. En cambio, cartografía y guarda datos actualizados de la superficie terrestre en su servidor. Cada vez que un usuario abre la aplicación, esta detecta su latitud y longitud, y solicita al servidor la porción de *mapa* correspondiente a esa ubicación.
+Let's think again about Google Maps. Google Maps doesn't store high-resolution photos of the earth on the user's device. Instead, it maps and saves updated data of the earth's surface on its server. Every time a user opens the application, it detects their latitude and longitude, and requests the portion of *map* corresponding to that location from the server.
 
-Otro ejemplo podría ser la aplicación de un banco, donde cada vez que el usuario abra la aplicación, esta solicite al servidor del banco la lista actualizada de transacciones del usuario. Las transacciones se almacenan en el servidor del banco y la aplicación se las descarga y las muestra cuando el usuario las solicita.
+Another example could be a bank's application, where every time the user opens the application, it requests the updated list of the user's transactions from the bank's server. Transactions are stored on the bank's server and the application downloads and displays them when the user requests them.
 
-La comunicación con el servidor es un tema lo suficientemente interesante como para dedicarle un libro entero. Sin embargo, por ahora, vamos a limitarnos a estudiar algunos aspectos generales.
+Communication with the server is a topic interesting enough to dedicate an entire book to it. However, for now, we'll limit ourselves to studying some general aspects.
 
-En primer lugar vamos a estudiar la relación entre el estado y la comunicación asíncrona, utilizando como ejemplo una aplicación de pronóstico del tiempo. Para simplificar, crearemos una aplicación que simplemente muestre la previsión diaria para Pontevedra, utilizando [la API de Open-Meteo](https://open-meteo.com/).
+First, we'll study the relationship between state and asynchronous communication, using a weather forecast application as an example. To simplify, we'll create an application that simply shows the daily forecast for Pontevedra, using [the Open-Meteo API](https://open-meteo.com/).
 
-Open meteo nos ofrece un endpoint `forecast` que nos devuelve la previsión para una localización concreta. Por ejemplo, la previsión para Pontevedra se puede obtener en la siguiente URL:
+Open meteo offers us a `forecast` endpoint that returns the forecast for a specific location. For example, the forecast for Pontevedra can be obtained at the following URL:
 
 *[https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true](https://api.open-meteo.com/v1/forecast?latitude=42.4310000&longitude=-8.6443500&current_weather=true)*
 
-La aplicación funcionará de la siguiente forma:
+The application will work as follows:
 
-- El usuario abre la aplicación.
-- La aplicación solicita al servidor la previsión para Pontevedra.
-- El servidor contesta con un JSON con la previsión para Pontevedra.
-- La aplicación muestra la previsión obtenida de forma adecuada.
+- The user opens the application.
+- The application requests the forecast for Pontevedra from the server.
+- The server responds with a JSON with the forecast for Pontevedra.
+- The application displays the obtained forecast appropriately.
 
-La previsión meteorológica se representa mediante un [código de dos dígitos cuyo significado viene dado por la WMO](https://www.nodc.noaa.gov/archive/arc0021/0002199/1.1/data/0-data/HTML/WMO-CODE/WMO4677.HTM). Donde por ejemplo `00` significa "día despejado" y `21` significa "lluvisoso".
+The weather forecast is represented by a [two-digit code whose meaning is given by the WMO](https://www.nodc.noaa.gov/archive/arc0021/0002199/1.1/data/0-data/HTML/WMO-CODE/WMO4677.HTM). Where for example `00` means "clear day" and `21` means "rainy".
 
-Siguiendo los principios de las arquitecturas limpias, podríamos considerar que nuestros objetos de negocio serán las previsiones `IForecast` y podemos empezar por generar un servicio que se encargue de acceder a los datos en el servidor. Este servicio será un repositorio. En primer lugar necesitaremos un servicio que se encargue de acceder a los datos en el servidor. Y unos objetos de negocio.
+Following clean architecture principles, we could consider that our business objects will be the `IForecast` forecasts and we can start by generating a service that handles accessing data on the server. This service will be a repository. First, we'll need a service that handles accessing data on the server. And some business objects.
 
-Como hemos dicho, representaremos los objetos de negocio mediante tipos:
+As we said, we'll represent business objects through types:
 
 ```ts
-// IForceast.d.ts
+// IForecast.d.ts
 export interface IForecast {
   temperature: number;
   weathercode: number;
@@ -1047,7 +1038,7 @@ export interface IForecast {
 }
 ```
 
-Y crearemos un repositorio que ofrecerá una función `getForecast` que dada una ubicación devuelva un objeto `IForecast`:
+And we'll create a repository that will offer a `getForecast` function that given a location returns an `IForecast` object:
 
 ```ts
 // forecast.repository.ts
@@ -1082,15 +1073,15 @@ export function getForecast(args: IGetForecastArgs): Promise<IForecast> {
 export default { getForecast };
 ```
 
-A continuación tendremos que conectar la aplicación con este repositorio. Por simplicidad siempre mostrará el tiempo en la misma localización. Lo interesante es entender que cuando tenemos llamadas al servidor tendremos asincronía y es necesario tener en cuenta 3 posibles estados:
+Next, we'll have to connect the application with this repository. For simplicity, it will always show the weather in the same location. What's interesting is understanding that when we have server calls we'll have asynchrony and it's necessary to consider 3 possible states:
 
-- `success`: Las llamadas asíncronas se han completado correctamente.
-- `error`: Se ha producido un error en alguna llamada asíncrona.
-- `pending`: Se está ejecutando alguna llamada asíncrona.
+- `success`: Asynchronous calls have completed successfully.
+- `error`: An error has occurred in some asynchronous call.
+- `pending`: Some asynchronous call is executing.
 
-Tenemos por tanto, que reflejar estos 3 estados en nuestra aplicación. Dado que el framework tiene que poder reaccionar a cambios en este estado para poder pintar la aplicación correctamente y que no tiene sentido reflejarlo en la URL utilizaremos un `useState` de React para almacenar una variable `networkStatus` que representa el estado de la petición a `getForecast`.
+We therefore have to reflect these 3 states in our application. Since the framework has to be able to react to changes in this state to be able to render the application correctly and it doesn't make sense to reflect it in the URL, we'll use React's `useState` to store a `networkStatus` variable that represents the request state to `getForecast`.
 
-En función de este `networkStatus` mostraremos la aplicación en un estado diferente:
+Based on this `networkStatus` we'll show the application in a different state:
 
 {pagebreak}
 
@@ -1124,8 +1115,7 @@ export default function App() {
 }
 ```
 
-
-A continuación tendremos que ejecutar la función `getForecast` cada vez que el componente se renderize, para ello en React se utilizará [la función `useEffect`](https://es.react.dev/reference/react/useEffect) o en Vue [el hook onMounted](https://vuejs.org/api/composition-api-lifecycle.html#onmounted).
+Next, we'll have to execute the `getForecast` function every time the component renders. For this, in React [the `useEffect` function](https://react.dev/reference/react/useEffect) will be used or in Vue [the onMounted hook](https://vuejs.org/api/composition-api-lifecycle.html#onmounted).
 
 {pagebreak}
 
@@ -1151,22 +1141,22 @@ export default function App() {
         lon: -8.64435,
       })
       /**
-       * Cuando la llamada tenga éxito se guarda la predicción
-       * y se actualiza el estado.
+       * When the call succeeds the forecast is saved
+       * and the state is updated.
        */
       .then((forecast) => {
         console.log(forecast);
         setState({ network: "success", forecast });
       })
       /**
-       * En caso de error se borra la predicción
-       * y se indica error.
+       * In case of error the forecast is cleared
+       * and error is indicated.
        */
       .catch((err) => {
         console.error(err);
         setState({ network: "error", forecast: null });
       });
-      // Únicamente se ejecuta en el render inicial
+      // Only executes on initial render
   }, []);
 
   if (state.network === "pending") {
@@ -1185,10 +1175,9 @@ export default function App() {
 }
 ```
 
-#### Condiciones de carrera
+#### Race Conditions
 
-Vamos a realizar unos pocos cambios en la aplicación de previsión meteorológica para que el usuario pueda ver el tiempo en diferentes ciudades. Para conseguir esto basta con guardar las coordenadas en el estado y crear 3 botones:
-
+Let's make a few changes to the weather forecast application so the user can see the weather in different cities. To achieve this, it's enough to save the coordinates in the state and create 3 buttons:
 
 ```ts
 <div>
@@ -1216,7 +1205,7 @@ Vamos a realizar unos pocos cambios en la aplicación de previsión meteorológi
 </div>
 ```
 
-Cada vez que se haga click en un botón se cambiará la latitud o la logitud y se volverá a ejecutar el efecto para obtener la previsión meteorológica:
+Every time a button is clicked, the latitude or longitude will change and the effect will be re-executed to get the weather forecast:
 
 ```ts
   const [state, setState] = useState<IState>({
@@ -1244,31 +1233,30 @@ Cada vez que se haga click en un botón se cambiará la latitud o la logitud y s
   }, [state.lat, state.lon]);
 ```
 
-Sin embargo esta aproximación tiene un problema bastante frecuente: una [condición de carrera](https://es.wikipedia.org/wiki/Condici%C3%B3n_de_carrera) veámoslo con un diagrama de secuencia:
+However, this approach has a fairly frequent problem: a [race condition](https://en.wikipedia.org/wiki/Race_condition). Let's see it with a sequence diagram:
 
-![secuencia](resources/img/7_gestion_de_estado/asincronia.png)
+![sequence](resources/img/7_gestion_de_estado/asincronia.png)
 
-El flujo es el siguiente:
+The flow is as follows:
 
-1. El usuario abre la aplicación y solicita el tiempo en Pontevedra.
-2. Sin que el servidor llegue a responder el usuario solicita el tiempo en Oslo.
-3. Por un cualquier motivo la respuesta de Oslo se procesa antes que la de Pontevedra.
-4. La aplicación muestra el tiempo en Oslo
-5. Posteriormente se procesa la petición de Pontevedra y le llega la respuesta al frontend.
-6. La aplicación mostrará el tiempo en Pontevedra
+1. The user opens the application and requests the weather in Pontevedra.
+2. Without the server responding, the user requests the weather in Oslo.
+3. For any reason, the Oslo response is processed before the Pontevedra response.
+4. The application shows the weather in Oslo.
+5. Subsequently, the Pontevedra request is processed and the response reaches the frontend.
+6. The application will show the weather in Pontevedra.
 
-Vemos un caso claro de condición de carrera en la que el usuario espera ver el tiempo en Oslo y sin embargo ve el tiempo en Pontevedra. Este tipo de problemas son relativamente frecuentes en las aplicaciónes que interactuan con el servidor y manejarlas es complejo.
+We see a clear case of race condition where the user expects to see the weather in Oslo but instead sees the weather in Pontevedra. This type of problem is relatively frequent in applications that interact with the server and handling them is complex.
 
-Este problema en concreto se puede solucionar [abortando la petición inicial cuando se realice una nueva](https://developer.mozilla.org/en-US/docs/Web/API/AbortController). Realizar este proceso a mano es tedioso y propenso a errores por lo que se recomienda utilizar una librería como [Tanstack Query](https://tanstack.com/query/latest) que maneje el estado asíncrono y [este tipo de situaciones](https://stackoverflow.com/questions/75696558/how-to-prevent-race-conditions-using-react-query) por nosotros.
+This specific problem can be solved by [aborting the initial request when a new one is made](https://developer.mozilla.org/en-US/docs/Web/API/AbortController). Performing this process manually is tedious and error-prone, so it's recommended to use a library like [Tanstack Query](https://tanstack.com/query/latest) that handles asynchronous state and [this type of situation](https://stackoverflow.com/questions/75696558/how-to-prevent-race-conditions-using-react-query) for us.
 
+### Example 6: Adding Authentication and Authorization
 
-### Ejemplo 6: Añadiendo autenticación y autorización
+Finally, we'll discuss another important topic in state management: authentication. Basically, authentication in the frontend involves storing credentials. These credentials, attached to each request, ensure that the real user is the one making the request, since only they should have access to them.
 
-Finalmente, discutiremos otro tema importante en la gestión de estado: la autenticación. Básicamente, la autenticación en el frontend implica guardar credenciales. Estas credenciales, adjuntas a cada petición, aseguran que el usuario real es quien hace la petición, ya que solo él debería tener acceso a ellas.
+Generally, we want to be able to reload the page without needing to log in again and it's a bad idea to store these credentials publicly in the URL, so we're only left with localStorage or cookies.
 
-Por lo general, queremos que se pueda recargar la página sin necesidad de volver a iniciar sesión y es una mala idea guardar estas credenciales públicamente en la URL, por lo que únicamente nos queda el localStorage o las cookies.
-
-Cuando el usuario inicie sesión utilizando su usuario y su contraseña, o mediante [OIDC](https://es.wikipedia.org/wiki/OpenID_Connect), de alguna forma obtendrá un `token` que posteriormente deberá adjuntarse a las peticiones. 
+When the user logs in using their username and password, or through [OIDC](https://en.wikipedia.org/wiki/OpenID_Connect), they will somehow obtain a `token` that should subsequently be attached to requests.
 
 ```ts
 function login(username, password) {
@@ -1279,26 +1267,26 @@ function login(username, password) {
 }
 ```
 
-Posteriormente podremos enviar este token a nuestro cliente de la API para que automáticamente lo adjunte a nuestras peticiones:
+Subsequently, we can send this token to our API client so it automatically attaches it to our requests:
 
 ```ts
 // api-client.ts
 
-// Construimos el cliente de la API
+// We build the API client
 export const apiClient = { ... }
-// Obtenemos el token de sessionStorage
+// We get the token from sessionStorage
 const token = sessionStorage.getItem('token');
 apiClient.token = token;
 
 // ...
 
-// Si existe el token las peticiones estarán autenticadas.
+// If the token exists, requests will be authenticated.
 apiClient.getTodos()
 ```
 
-Por lo general no generaremos nuestros clientes de API y utilizaremos librerías como [Axios](https://axios-http.com/es/docs/intro).
+Generally, we won't generate our API clients and will use libraries like [Axios](https://axios-http.com/docs/intro).
 
-Axios nos permite [crear una instancia](https://axios-http.com/es/docs/instance) (un singleton) con el que centralizar las llamadas al backend:
+Axios allows us to [create an instance](https://axios-http.com/docs/instance) (a singleton) with which to centralize calls to the backend:
 
 ```ts
 const client = axios.create({
@@ -1310,7 +1298,7 @@ const client = axios.create({
 });
 ```
 
-Como por lo general no conoceremos el valor del token en el momento de crear el `cliente`, es frecuente que se utilicen [interceptores](https://axios-http.com/es/docs/interceptors). Los interceptores son funciones que se ejecutan cada vez que se realiza una petición y que la modifican, por ejemplo añadiendo headers de autenticación.
+Since we generally won't know the token value at the time of creating the `client`, it's common to use [interceptors](https://axios-http.com/docs/interceptors). Interceptors are functions that execute every time a request is made and modify it, for example by adding authentication headers.
 
 ```ts
 client.interceptors.request.use(
@@ -1326,65 +1314,63 @@ client.interceptors.request.use(
 );
 ```
 
-De esta forma conseguimos que en cada petición se evalúe dinámicamente si el token existe y en caso afirmativo se añadirá la cabecera correspondiente.
+This way we ensure that in each request it's dynamically evaluated whether the token exists and if so, the corresponding header will be added.
 
+## State Lifting
 
-## Flotación de estado
+Up to this point, we've explored various ways to persist state:
 
-Hasta este punto, hemos explorado diversas formas de persistir el estado:
+- Local variables
+- Reactive state
+- The URL
+- Browser storage
 
-- Variables locales
-- Estado reactivo
-- La URL
-- Almacenamiento en el navegador
+Among all these alternatives, the URL and browser variables act as global variables, that is, their value is accessible from any point in the application.
 
-Entre todas estas alternativas, la URL y las variables del navegador actúan como variables globales, es decir, su valor es accesible desde cualquier punto de la aplicación.
+Let's remember that frameworks don't react to changes in these global variables and that only reactive state (created through `useState` or `reactive`) will cause a new rendering of components when their value changes. In the previous examples, we've only used a few components, which makes it relatively simple to understand how state is communicated between them. However, in a real application, there will be numerous components, which will complicate state management and communication, making it a complex task. Over time, various solutions have been proposed such as [Redux](https://redux.js.org/) or [Pinia](https://pinia.vuejs.org/) and more recently [XState](https://stately.ai/docs/xstate).
 
-Recordemos que los frameworks no reaccionan a cambios en estas variables globales y que solamente el estado reactivo (creado mediante `useState` o `reactive`) provocará un nuevo renderizado de los componentes al cambiar su valor. En los ejemplos anteriores, solo hemos utilizado unos pocos componentes, lo que hace que sea relativamente sencillo entender cómo se comunica el estado entre ellos. No obstante, en una aplicación real, habrá numerosos componentes, lo que complicará la gestión y la comunicación del estado, convirtiéndola en una tarea compleja. A lo largo del tiempo se han propuesto diversas soluciones como [Redux](https://es.redux.js.org/) o [Pinia](https://pinia.vuejs.org/) y más recientemente [XState](https://stately.ai/docs/xstate).
+Personally, I believe that using components' local reactive state appropriately is sufficient in the vast majority of applications. In this section, we'll explore how to carry out proper state management using a technique known as **state lifting**.
 
-Personalmente, creo que utilizar el estado reactivo local de los componentes de forma adecuada es suficiente en la gran mayoría de las aplicaciones. En esta sección, exploraremos cómo llevar a cabo una gestión adecuada del estado utilizando una técnica conocida como **flotación del estado**.
+### Unidirectional Data Flow
 
-### Flujo de datos unidireccional
+Before going into details, it's important to understand a fundamental concept when talking about frontend applications, known as *unidirectional data flow*, known in English as *"One-way data flow"*. This technique, widely used in functional reactive programming, implies **that data has a single path to be transferred to other parts of the application**. In essence, **child components cannot directly update data from their parent component. Child components only have the ability to notify the parent component that an event has occurred, and it's the parent component who must update the state in response to this notification.** As a result of this update, a new rendering process will be triggered in the child components, thus reflecting the new state.
 
-Antes de adentrarnos en detalles, es importante comprender un concepto fundamental cuando hablamos de aplicaciones frontend, conocido como el *flujo de datos unidireccional*, conocido en inglés como *"One-way data flow"*. Esta técnica, ampliamente utilizada en la programación reactiva funcional, implica **que los datos tienen un único camino para ser transferidos a otras partes de la aplicación**. En esencia, los **componentes hijos no pueden actualizar directamente los datos provenientes de su componente padre. Los componentes hijos solamente tienen la capacidad de notificar al componente padre que ha ocurrido un evento, y es el componente padre quien debe actualizar el estado en respuesta a esta notificación.** Como resultado de esta actualización, se desencadenará un nuevo proceso de renderizado en los componentes hijos, reflejando así el nuevo estado.
+![Unidirectional data flow](resources/img/7_gestion_de_estado/one_way_data_flow.png)
 
-![Flujo de datos unidireccional](resources/img/7_gestion_de_estado/one_way_data_flow.png)
+Unidirectional data flow is a fundamental principle present in several of the main modern frameworks and as programmers we must keep it in mind at all times.
 
-El flujo de datos unidireccional es un principio fundamental presente en varios de los principales frameworks modernos y como programadores debemos tenerlo presente en todo momento.
+Data that flows from a parent component to its child components is called "props" (properties) or attributes and, generally, child components cannot alter their value. In other words, child components cannot directly update their parent component's state and must use events or `callbacks`. This limitation ensures a predictable architecture regarding data flow as follows:
 
-Los datos que fluyen desde un componente padre a sus componentes hijos se denominan "props" (propiedades) o atributos y, por lo general, los componentes hijos no pueden alterar su valor. En otras palabras, los componentes hijos no pueden actualizar directamente el estado de su componente padre y deben utilizar eventos o `callbacks`. Esta limitación asegura una arquitectura predecible en cuanto al flujo de datos de la siguiente forma:
-
-1. El componente padre mantiene un estado y lo comparte entre sus diversos hijos a través de propiedades.
-2. El componente padre proporciona *"callbacks"* a los hijos a través de las propiedades.
-3. Estos *callbacks* son funciones que los hijos pueden ejecutar cuando ocurren eventos específicos.
-4. Los componentes hijos pueden ejecutar las funciones suministradas por el padre.
-5. Al ejecutarse una función, el componente padre actualiza su estado.
-6. El framework detecta los cambios en el estado y actualiza los componentes correspondientes.
-7. Los componentes hijos reciben el nuevo estado y se actualizan en consecuencia.
-
+1. The parent component maintains a state and shares it among its various children through properties.
+2. The parent component provides *"callbacks"* to the children through properties.
+3. These *callbacks* are functions that children can execute when specific events occur.
+4. Child components can execute the functions supplied by the parent.
+5. When a function is executed, the parent component updates its state.
+6. The framework detects changes in the state and updates the corresponding components.
+7. Child components receive the new state and update accordingly.
 
 ```ts
 function Parent() {
   const [state, setState] = useState({ count: 0 });
 
   /**
-   * Callback que se ejecuta cuando el hijo notifica un click
+   * Callback that executes when the child notifies a click
    */
   function handleClick() {
     setState((s) => ({ ...s, count: s.count + 1 }));
   }
   /**
-   * El padre (App) inyecta al hijo:
-   * - El valor del contador (count) 
-   * - El callback (handleClick)
+   * The parent (App) injects into the child:
+   * - The counter value (count) 
+   * - The callback (handleClick)
    */
   return <Child onClick={handleClick} count={state.count} />;
 }
 ```
 
-En este ejemplo el componente hijo `<Child/>` no modifica directamente el estado del padre. Dispara el evento `onClick` que a su vez ejecuta el callback `handleClick` que se encarga de actualizar el estado en el padre.
+In this example, the child component `<Child/>` doesn't directly modify the parent's state. It triggers the `onClick` event which in turn executes the `handleClick` callback that handles updating the state in the parent.
 
-Esto se ve mejor en Vue donde en lugar de pasar el estado `state` al hijo y que este lo modifique en cada click...
+This is better seen in Vue where instead of passing the `state` to the child and having it modify it on each click...
 
 ```ts
 import Child from "./components/Child.vue";
@@ -1398,7 +1384,7 @@ function handleClick() {
 </script>
 ```
 
-...le añadimos un eventListener `@click` leido *on click* que ejecutará la función `handleClick` cada vez que el hijo emita un evento click.
+...we add an eventListener `@click` read *on click* that will execute the `handleClick` function every time the child emits a click event.
 
 ```html
 <template>
@@ -1408,27 +1394,27 @@ function handleClick() {
 </template>
 ```
 
-El flujo de datos unidireccional, ofrece múltiples ventajas que facilitan el desarrollo y mantenimiento de aplicaciones. A continuación, se destacan algunas de las más significativas:
+Unidirectional data flow offers multiple advantages that facilitate application development and maintenance. Some of the most significant are highlighted below:
 
-- **Facilidad de Depuración:** Al saber exactamente de dónde vienen los datos y hacia dónde van, los desarrolladores podemos detectar 
-- **Control y claridad:** Al fluir los datos en una sola dirección, se reduce significativamente la probabilidad de errores relacionados con el manejo de estados. La unidireccionalidad proporciona una estructura clara y predecible, lo que facilita la comprensión del flujo de datos en la aplicación.
-- **Eficiencia:** Dado que las bibliotecas utilizadas están diseñadas teniendo en cuenta las características del flujo unidireccional, se evita el desperdicio de recursos. Además la gestión eficiente del estado y el flujo de datos contribuye a un mejor rendimiento de la aplicación, especialmente en escenarios de gran escala.
+- **Debugging Ease:** By knowing exactly where data comes from and where it goes, we developers can detect errors more easily.
+- **Control and clarity:** By having data flow in one direction, the probability of errors related to state handling is significantly reduced. Unidirectionality provides a clear and predictable structure, which facilitates understanding of data flow in the application.
+- **Efficiency:** Since the libraries used are designed taking into account the characteristics of unidirectional flow, resource waste is avoided. Additionally, efficient state and data flow management contributes to better application performance, especially in large-scale scenarios.
 
-En conclusión, el flujo de datos unidireccional reduce la carga cognitiva que tienen que soportar los desarrolladores a la hora de razonar sobre una aplicación. Como contrapartida, nos restringe a la hora de comunicar datos entre componentes hermanos o componentes que no mantienen una relación directa de descendencia, como aquellos en diferentes ramas del árbol de componentes.
+In conclusion, unidirectional data flow reduces the cognitive load that developers have to bear when reasoning about an application. As a counterpart, it restricts us when communicating data between sibling components or components that don't maintain a direct descendant relationship, such as those in different branches of the component tree.
 
-### Flotando el estado
+### Lifting State Up
 
-Ahora que comprendemos los tipos de estados disponibles y cómo funciona el flujo de datos unidireccional, podemos establecer una regla para compartir el estado entre los diversos componentes de una aplicación de gran envergadura.
+Now that we understand the types of available states and how unidirectional data flow works, we can establish a rule for sharing state among the various components of a large-scale application.
 
-Como regla general, **debemos ubicar el estado lo más abajo posible del árbol de componentes**. Esto significa que el estado debe residir tan abajo y cercano al componente que lo requiere como sea posible y únicamente en casos donde necesitemos compartir ese estado entre dos o más componentes, debemos "flotar" dicho estado hacia el componente padre de todos ellos.
+As a general rule, **we should locate state as low as possible in the component tree**. This means that state should reside as low and close to the component that requires it as possible and only in cases where we need to share that state between two or more components, should we "lift" said state toward the parent component of all of them.
 
-Vamos a ilustrar esto con un ejemplo: un validador de contraseñas.
+Let's illustrate this with an example: a password validator.
 
 ```ts
-export default function ValidadorDeContraseñas() {
+export default function PasswordValidator() {
   return (
     <main>
-      <h1>Validador de contraseñas</h1>
+      <h1>Password validator</h1>
       <div>
         <PasswordInput />
       </div>
@@ -1437,7 +1423,7 @@ export default function ValidadorDeContraseñas() {
 }
 ```
 
-En este ejemplo, tenemos un componente padre llamado `ValidadorDeContraseñas`, que contiene un componente hijo llamado `PasswordInput`:
+In this example, we have a parent component called `PasswordValidator`, which contains a child component called `PasswordInput`:
 
 ```ts
 function PasswordInput() {
@@ -1448,7 +1434,7 @@ function PasswordInput() {
 
   return (
     <div>
-      <label htmlFor="password">Contraseña</label>
+      <label htmlFor="password">Password</label>
       <input
         id="password"
         type={state.isPasswordVisible ? "text" : "password"}
@@ -1465,20 +1451,18 @@ function PasswordInput() {
           }))
         }
       >
-        {state.isPasswordVisible ? "Ocultar" : "Mostrar"}
+        {state.isPasswordVisible ? "Hide" : "Show"}
       </button>
     </div>
   );
 }
 ```
 
+The `PasswordInput` component is an uncontrolled component that has its own state. Said state includes two properties: one to represent the password itself and another to control whether it should be visible to the user or not.
 
+Every time the user modifies the password, the `onChange` callback of the `input` element is triggered, which causes a component rendering process with the new password. Similarly, when the user clicks the button to show/hide the password, the button's `onClick` callback is executed, which triggers another component rendering process with the password visible or hidden.
 
-El componente `PasswordInput` es un componente no controlado que posee su propio estado. Dicho estado incluye dos propiedades: una para representar la contraseña en sí misma y otra para controlar si esta debe ser visible para el usuario o no.
-
-Cada vez que el usuario modifica la contraseña, se activa el callback `onChange` del elemento `input`, lo cual provoca un proceso de renderizado del componente con la nueva contraseña. Del mismo modo, cuando el usuario hace clic en el botón para mostrar/ocultar la contraseña, se ejecuta el callback `onClick` del botón, lo que desencadena otro proceso de renderizado del componente con la contraseña visible u oculta.
-
-Ahora, imaginemos que deseamos presentar un mensaje al usuario que indique los requisitos necesarios para que la contraseña sea considerada segura. Esta funcionalidad se implementará en un componente independiente llamado `PasswordErrors`, el cual se encargará de mostrar los errores asociados con la contraseña. Dicho componente recibirá la contraseña y proporcionará un mensaje de error si la contraseña no cumple con los requisitos establecidos. Por simplicidad, el único requisito que se considerará es que la contraseña debe contener al menos 8 caracteres.
+Now, let's imagine we want to present a message to the user indicating the requirements necessary for the password to be considered secure. This functionality will be implemented in an independent component called `PasswordErrors`, which will be responsible for showing the errors associated with the password. Said component will receive the password and provide an error message if the password doesn't meet the established requirements. For simplicity, the only requirement that will be considered is that the password must contain at least 8 characters.
 
 ```ts
 interface IPasswordErrorProps {
@@ -1489,17 +1473,17 @@ function PasswordErrors(props: IPasswordErrorProps) {
   if (props.password.length >= 8) {
     return null;
   }
-  return <p>La contraseña debe tener al menos 8 caracteres</p>;
+  return <p>Password must have at least 8 characters</p>;
 }
 ```
 
-El componente App nos queda de la siguiente forma:
+The App component looks like this:
 
 ```ts
-export default function ValidadorDeContraseñas() {
+export default function PasswordValidator() {
   return (
     <main>
-      <h1>Validador de contraseñas</h1>
+      <h1>Password validator</h1>
       <PasswordInput />
       <PasswordErrors />
     </main>
@@ -1507,16 +1491,16 @@ export default function ValidadorDeContraseñas() {
 }
 ```
 
-En esta situación, nos encontramos por primera vez con la necesidad de compartir un fragmento de estado. Debemos comunicar la contraseña ingresada en `PasswordInput` al componente `PasswordErrors`, de modo que este pueda mostrar el mensaje de error correspondiente.
+In this situation, we find ourselves for the first time with the need to share a fragment of state. We must communicate the password entered in `PasswordInput` to the `PasswordErrors` component, so that it can show the corresponding error message.
 
-La técnica más sencilla para lograr esto se conoce como **flotar el estado** e implica trasladar el fragmento de estado que deseamos compartir al ancestro común más cercano de los componentes que lo necesitan. En este caso, el ancestro común más cercano de `PasswordInput` y `PasswordErrors` es el propio `ValidadorDeContraseñas`.
+The simplest technique to achieve this is known as **lifting state up** and involves moving the state fragment we want to share to the nearest common ancestor of the components that need it. In this case, the nearest common ancestor of `PasswordInput` and `PasswordErrors` is `PasswordValidator` itself.
 
-El fragmento estado que deseamos compartir es la contraseña en sí. Dado que la contraseña se encuentra en el componente `PasswordInput`, debemos trasladarlo componente `ValidadorDeContraseñas`:
+The state fragment we want to share is the password itself. Since the password is in the `PasswordInput` component, we must move it to the `PasswordValidator` component:
 
 ```ts
-export default function ValidadorDeContraseñas() {
+export default function PasswordValidator() {
   /**
-   * El estado se flota al componente padre
+   * State is lifted to the parent component
    */
   const [state, setState] = useState({
     password: "",
@@ -1524,7 +1508,7 @@ export default function ValidadorDeContraseñas() {
 
   return (
     <main>
-      <h1>Validador de contraseñas</h1>
+      <h1>Password validator</h1>
       <PasswordInput
         onChange={(password) => setState((s) => ({ ...s, password }))}
         password={state.password}
@@ -1536,12 +1520,11 @@ export default function ValidadorDeContraseñas() {
 }
 ```
 
-El componente padre tendrá un estado reactivo donde almacenará la contraseña. El valor de la contraseña se transmite a los componentes hijos a través de propiedades. Por su parte el componente `PasswordInput` tendrá dos nuevos atributos: `password` y `onChange`.
+The parent component will have reactive state where it will store the password. The password value is transmitted to child components through properties. For its part, the `PasswordInput` component will have two new attributes: `password` and `onChange`.
 
 {pagebreak}
 
-El componente mantiene un estado reactivo propio para saber si la contraseña es visible o no.
-
+The component maintains its own reactive state to know if the password is visible or not.
 
 ```ts
 interface IPasswordInputProps {
@@ -1557,7 +1540,7 @@ function PasswordInput(props: IPasswordInputProps) {
 
   return (
     <div>
-      <label htmlFor="password">Contraseña</label>
+      <label htmlFor="password">Password</label>
       <input
         id="password"
         type={state.isPasswordVisible ? "text" : "password"}
@@ -1572,14 +1555,14 @@ function PasswordInput(props: IPasswordInputProps) {
           }))
         }
       >
-        {state.isPasswordVisible ? "Ocultar" : "Mostrar"}
+        {state.isPasswordVisible ? "Hide" : "Show"}
       </button>
     </div>
   );
 }
 ```
 
-El componente `PasswordErrors` simplemente recibe el valor de la contraseña como parámetro y renderizará los errores en caso de que existan.
+The `PasswordErrors` component simply receives the password value as a parameter and will render errors if they exist.
 
 ```ts
 interface IPasswordErrorProps {
@@ -1590,33 +1573,33 @@ function PasswordErrors(props: IPasswordErrorProps) {
   if (props.password.length >= 8) {
     return null;
   }
-  return <p>La contraseña debe tener al menos 8 caracteres</p>;
+  return <p>Password must have at least 8 characters</p>;
 }
 ```
 
-Como suele ser habitual en las buenas soluciones flotar el estado parece una técnica increiblemente sencilla pero la realidad es que funciona sin problemas en aplicaciones mucho más grandes que este ejemplo y las normas de aplicación son exáctamente las mismas.
+As is usually the case with good solutions, lifting state up seems like an incredibly simple technique, but the reality is that it works without problems in applications much larger than this example and the application rules are exactly the same.
 
-#### Estado reactivo global
+#### Global Reactive State
 
-En ocasiones especiales, puede ser necesario compartir un estado entre múltiples componentes dentro del árbol de componentes. En tales casos, la técnica de "flotar el estado" podría volverse tediosa, ya que en última instancia el estado debería flotarse casi hasta el componente superior del árbol de componentes, compartiendo la misma variable entre todos ellos. Un ejemplo típico es el tema de la aplicación (oscuro/claro). Imaginemos que la aplicación cuenta con miles de componentes en su árbol y cada uno de ellos debe conocer si el usuario está en el modo oscuro o claro para renderizarse correctamente. ¿Tiene sentido que todos ellos reciban obligatoriamente una propiedad llamada `theme`?
+On special occasions, it may be necessary to share state between multiple components within the component tree. In such cases, the "lifting state up" technique could become tedious, since ultimately the state should be lifted almost to the top component of the component tree, sharing the same variable among all of them. A typical example is the application theme (dark/light). Let's imagine the application has thousands of components in its tree and each of them must know if the user is in dark or light mode to render correctly. Does it make sense for all of them to obligatorily receive a property called `theme`?
 
-En principio, sí, pero esto puede resultar problemático en cuanto a mantenimiento, ya que el código podría volverse redundante y engorroso. Por esta razón, [React nos brinda una API especial llamada Context API] y [Vue ofrece la API provide/inject](https://vuejs.org/guide/components/provide-inject). Ambas APIs permtiten la creación de una suerte de *"estado global reactivo"* que puede ser consumido por cualquier componente dentro del árbol, sin necesidad de pasar el estado mediante propiedades a través de todas las capas de componentes intermedios.
+In principle, yes, but this can be problematic in terms of maintenance, since the code could become redundant and cumbersome. For this reason, [React provides us with a special API called Context API] and [Vue offers the provide/inject API](https://vuejs.org/guide/components/provide-inject). Both APIs allow the creation of a sort of *"global reactive state"* that can be consumed by any component within the tree, without needing to pass the state through properties across all intermediate component layers.
 
-La web está repleta de ejemplos sobre cómo utilizar estas APIs, por lo que no entraremos en detalles. En lugar de eso, reflexionaremos sobre algunos casos en los que su uso es apropiado y cuál es su propósito.
+The web is full of examples on how to use these APIs, so we won't go into details. Instead, we'll reflect on some cases where their use is appropriate and what their purpose is.
 
-El primer caso en el que he visto el uso de la Context API es para evitar lo que se conoce como [prop drilling](https://vuejs.org/guide/components/provide-inject#prop-drilling) (el proceso de pasar las mismas propiedades a través de los distintos elementos del árbol de componentes de una aplicación).
+The first case where I've seen the use of Context API is to avoid what's known as [prop drilling](https://vuejs.org/guide/components/provide-inject#prop-drilling) (the process of passing the same properties through different elements of an application's component tree).
 
-Imaginemos la siguiente estructura de componentes
+Let's imagine the following component structure:
 
 ```
 App > Sidebar > Menu > Profile > Avatar
 ```
 
-En este caso, el componente `Avatar` necesita conocer las iniciales nombre del usuario para poder renderizarse correctamente. El componente `App` es el que tiene acceso al nombre del usuario, por lo que el estado se tiene que pasar por todos los componentes del árbol de componentes hasta llegar al componente `Avatar`.
+In this case, the `Avatar` component needs to know the user's name initials to be able to render correctly. The `App` component is the one that has access to the user's name, so the state has to be passed through all the components in the component tree until reaching the `Avatar` component.
 
 ```ts
 function App() {
-  // La app tiene acceso a las iniciales del nombre del usuario
+  // The app has access to the user's name initials
   const { initials } = useApp();
 
   return (
@@ -1655,23 +1638,23 @@ function Avatar(props: { initials: string }) {
 }
 ```
 
-Puede resultar tentador crear un contexto en el componente `App` que permita a cualquiera de sus descendientes acceder a estas propiedades iniciales y, de este modo, evitar el [prop drilling](https://vuejs.org/guide/components/provide-inject#prop-drilling). No obstante, en casos en los que necesitemos valores globales que vayan a ser utilizados por numerosos componentes de la aplicación, y que generarían complicaciones si intentáramos pasarlos manualmente a través de propiedades, puede ser una alternativa trasladarlos a contextos. Sin embargo, en mi experiencia personal, no representa un problema pasar diversas propiedades a los componentes a lo largo del árbol de manera explícita. De hecho, en ocasiones incluso considero esto beneficioso, ya que permite al programador identificar rápidamente qué propiedades recibe cada componente y de dónde provienen.
+It may be tempting to create a context in the `App` component that allows any of its descendants to access these initial properties and, in this way, avoid [prop drilling](https://vuejs.org/guide/components/provide-inject#prop-drilling). However, in cases where we need global values that will be used by numerous application components, and that would generate complications if we tried to pass them manually through properties, it can be an alternative to move them to contexts. However, in my personal experience, it doesn't represent a problem to pass various properties to components along the tree explicitly. In fact, sometimes I even consider this beneficial, since it allows the programmer to quickly identify what properties each component receives and where they come from.
 
-## Estado derivado
+## Derived State
 
-Un último concepto sobre el que que hablar en el capítulo de gestión de estado es sobre el *estado derivado*. El estado derivado es el conjunto de variables cuyo valor puede conocerse a partir de otras variables del estado. Veámoslo con un ejemplo, imaginemos de nuevo nuestra aplicación de lista de tareas. En esta aplicación queremos una pantalla donde se muestren las tareas y un texto diciendo *"Tienes N tareas pendientes"* donde N se interpolará al número de tareas pendientes.
+A final concept to discuss in the state management chapter is *derived state*. Derived state is the set of variables whose value can be known from other state variables. Let's see it with an example, let's imagine our task list application again. In this application, we want a screen where tasks are shown and text saying *"You have N pending tasks"* where N will be interpolated to the number of pending tasks.
 
-Podría ser que alguien se sienta tentado de guardar en el estado del controlador todos esos valores:
+It could be that someone feels tempted to store all those values in the controller's state:
 
 ```ts
 function useTodoListController() {
   const [state] = useState({
     tasks: [],
     taskLength: 0,
-    taskMessage: `Tienes ${state.tasks.length} tareas pendientes`,
+    taskMessage: `You have ${state.tasks.length} pending tasks`,
   });
 
-  // El controlador expone a la vista variables y funciones
+  // The controller exposes variables and functions to the view
   return {
     tasks: state.tasks,
     taskLength: state.taskLength,
@@ -1680,11 +1663,11 @@ function useTodoListController() {
 }
 ```
 
-Y luego utilizarlo en la vista:
+And then use it in the view:
 
 ```ts
 function TodoListView() {
-  // La vista usa el controlador y obtiene las variables necesarias
+  // The view uses the controller and gets the necessary variables
   const { tasks, taskLength, taskMessage } = useTodoListController();
 
   return (
@@ -1695,58 +1678,57 @@ function TodoListView() {
 }
 ```
 
-El problema es que **no es necesario guardar todas las variables en el estado reactivo**, en este ejemplo basta con persistir la lista de tareas y tanto `taskLength` como `taskMessage` se pueden derivar a partir de el valor de `tasks`:
+The problem is that **it's not necessary to store all variables in reactive state**. In this example, it's enough to persist the task list and both `taskLength` and `taskMessage` can be derived from the value of `tasks`:
 
 ```ts
 function useTodoListController() {
   /**
-   * El estado reactivo contiene únicamente
-   * las variables realmente necesarias
+   * Reactive state contains only
+   * the really necessary variables
    */
   const [state] = useState({
     tasks: [],
   });
 
   /**
-   * El controlador expone a la vista variables y funciones
+   * The controller exposes variables and functions to the view
    */
   return {
     tasks: state.tasks,
     taskLength: state.tasks.length,
-    taskMessage: `Tienes ${state.tasks.length} tareas pendientes`,
+    taskMessage: `You have ${state.tasks.length} pending tasks`,
   }
 }
 ```
 
-Una crítica posible es que estamos recalculando en cada renderizado los valores, afectando al rendimiento de forma negativa. En el caso concreto de [React se ofrecen APIs para evitar realizar cálculos más veces de las necesarias](https://es.react.dev/reference/react/useMemo). En Vue todo este proceso se realiza utilizando [la API de computed](https://vuejs.org/guide/essentials/computed) que de forma similar, nos sirve para exponer valores en la vista que se recalculan a partir de un *estado primario*.
+A possible criticism is that we're recalculating values on each render, negatively affecting performance. In the specific case of [React, APIs are offered to avoid performing calculations more times than necessary](https://react.dev/reference/react/useMemo). In Vue, this entire process is performed using [the computed API](https://vuejs.org/guide/essentials/computed) which, similarly, serves to expose values in the view that are recalculated from a *primary state*.
 
 ```ts
 import { reactive, computed } from 'vue'
 
 /**
- * El estado reactivo contiene únicamente las tareas.
+ * Reactive state contains only tasks.
  */
 const state = reactive({ tasks: [] })
 
 /**
- * Las otras propiedades se calculan dinámicamente.
+ * Other properties are calculated dynamically.
  */
 const taskLength = computed(() => {
-  return state.books.length;
+  return state.tasks.length;
 })
 /**
- * Las otras propiedades se calculan dinámicamente.
+ * Other properties are calculated dynamically.
  */
 const taskMessage = computed(() => {
-  return `Tienes ${state.tasks.length} tareas pendientes`;
+  return `You have ${state.tasks.length} pending tasks`;
 })
 ```
 
-En conclusión, antes de almacenar variables en el estado reactivo, es esencial evaluar si es realmente necesario hacerlo o si, en cambio, su valor puede ser derivado de otras variables del estado. En situaciones donde se pueda calcular el valor de esta manera, la variable debe ser tratada como un estado derivado y manejarse de forma correspondiente.
+In conclusion, before storing variables in reactive state, it's essential to evaluate whether it's really necessary to do so or if, instead, their value can be derived from other state variables. In situations where the value can be calculated this way, the variable should be treated as derived state and handled correspondingly.
 
+## Conclusion
 
-## Conclusión
+In this chapter, we have performed a theoretical reflection on how an app can be seen as a function that transforms a state into a graphical interface. This point of view helps us reason and, therefore, organize our code in a way that will facilitate development tasks.
 
-En este capítulo hemos realizado una reflexión teórica sobre cómo una app puede verse como una función que transforma un estado en una interfaz gráfica. Este punto de vista nos ayuda a razonar y, por lo tanto, a organizar nuestro código de una forma que facilitará las tareas de desarrollo.
-
-Hemos visto los tipos de variables de estado que se pueden considerar y cómo gestionarlas en diferentes escenarios. Por último, hemos visto la técnica de flotación de estado y cómo evitar guardar información redundante a través del estado derivado.
+We have seen the types of state variables that can be considered and how to manage them in different scenarios. Finally, we have seen the state lifting technique and how to avoid storing redundant information through derived state.

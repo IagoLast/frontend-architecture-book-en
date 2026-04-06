@@ -1,110 +1,110 @@
-# Arquitecturas limpias
+# Clean Architectures
 
-A lo largo de la historia de la informática, se han propuesto innumerables principios y patrones para ayudarnos a ordenar las dependencias y, en definitiva, mejorar la arquitectura de un sistema. Por diferentes motivos, la mayoría de esta literatura ha estado casi siempre orientada exclusivamente al *backend*; sin embargo, muchos de esos conceptos pueden considerarse "universales" y pueden utilizarse como punto de partida para proponer diferentes soluciones adaptadas al mundo del *frontend*.
+Throughout the history of computer science, countless principles and patterns have been proposed to help us organize dependencies and, ultimately, improve a system's architecture. For various reasons, most of this literature has almost always been oriented exclusively toward the *backend*; however, many of these concepts can be considered "universal" and can be used as a starting point to propose different solutions adapted to the *frontend* world.
 
-«Arquitectura limpia» es el término utilizado para describir una forma de estructurar el *software* mostrada en el [libro homónimo escrito por Robert C Martin](https://www.amazon.com/Clean-Architecture-Craftsmans-Software-Structure/dp/0134494164). Este tipo de arquitecturas ha sentado las bases para muchas otras, pero sus principios básicos se conservan en todas ellas.
+"Clean Architecture" is the term used to describe a way of structuring *software* shown in [the homonymous book written by Robert C. Martin](https://www.amazon.com/Clean-Architecture-Craftsmans-Software-Structure/dp/0134494164). This type of architecture has laid the foundation for many others, but its basic principles are preserved in all of them.
 
-A mi entender, la idea fundamental detrás de las arquitecturas limpias consiste en separar claramente *"el código de nuestras aplicaciones que da dinero"*, tambien llamado **lógica de negocio**, del resto código necesario para que las aplicaciones funcionen.
+In my understanding, the fundamental idea behind clean architectures is to clearly separate *"the code in our applications that makes money"*, also called **business logic**, from the rest of the code necessary for applications to function.
 
-Veámoslo con un ejemplo que creo que todo el mundo entenderá: "las hipotecas bancarias". A grandes rasgos, podemos decir que los bancos ofrecen préstamos a un determinado tipo de interés durante un número de años y obtienen un beneficio de esto. Dentro del argot bancario, se definen una serie de *"entidades"* como *Préstamo*, *Tipo de interés* o *Cliente* que todo banquero conoce y maneja a diario.
+Let's see this with an example that I think everyone will understand: "bank mortgages". Broadly speaking, we can say that banks offer loans at a certain interest rate for a number of years and make a profit from this. Within banking jargon, a series of *"entities"* are defined such as *Loan*, *Interest rate*, or *Client* that every banker knows and handles daily.
 
-A partir de estas entidades, los banqueros aplicarán diferentes reglas que darán sentido a su negocio y les permitirán ganar dinero. Este conjunto de reglas es lo que se conoce como **lógica de negocio**.
+From these entities, bankers will apply different rules that will give meaning to their business and allow them to make money. This set of rules is what's known as **business logic**.
 
-Obsérvese que las hipotecas y los bancos existían mucho antes de que existiese el primer ordenador. Todo lo anteriormente mencionado puede existir sin la necesidad de que existan ordenadores y es perfectamente posible anotar los datos de un cliente en un folio, calcular con papel y bolígrafo las condiciones de su hipoteca, firmarla y generar dinero con ello. Por ello, llamamos a este tipo de reglas **lógica de negocio**.
+Note that mortgages and banks existed long before the first computer existed. Everything mentioned above can exist without the need for computers to exist, and it's perfectly possible to write down a client's data on paper, calculate their mortgage conditions with pen and paper, sign it, and generate money from it. Therefore, we call this type of rules **business logic**.
 
-Por otra parte, el medio por el cual se recolectan los datos del cliente, el medio para calcular las condiciones de la hipoteca y cómo se firma son **detalles** que la lógica de negocio no necesita conocer.
+On the other hand, the means by which client data is collected, the means to calculate mortgage conditions, and how it's signed are **details** that the business logic doesn't need to know.
 
-Simplificándolo, la lógica de negocio se limita a establecer reglas que podrán ser implementadas de diferentes formas. Por ejemplo, una regla de negocio sería:
+Simplifying, business logic is limited to establishing rules that can be implemented in different ways. For example, a business rule would be:
 
-> *"Se notificará mensualmente al cliente de su saldo actual y de su deuda pendiente."*
+> *"The client will be notified monthly of their current balance and pending debt."*
 
-Esta regla de negocio no nos dice cómo se notificará al cliente. Esa notificación se considera un detalle de implementación. ¿Se envía un correo físico? ¿Un SMS? ¿Estará disponible en la web? ¿Se le llamará por teléfono? ¿O lo haremos mediante un asistente de voz?
+This business rule doesn't tell us how the client will be notified. That notification is considered an implementation detail. Is a physical letter sent? An SMS? Will it be available on the web? Will they be called by phone? Or will we do it through a voice assistant?
 
-Uno de los grandes éxitos de las arquitecturas limpias es que separan claramente la lógica de negocio de los detalles de implementación. En terminos vistos en este texto, las arquitecturas limpias crean abstracciones e interfaces de forma que la lógica de negocio no depende de los detalles de implementación y son estos últimos los que dependen de la lógica de negocio.
+One of the great successes of clean architectures is that they clearly separate business logic from implementation details. In terms seen in this text, clean architectures create abstractions and interfaces so that business logic doesn't depend on implementation details, and it's the latter that depend on business logic.
 
-## La regla de la dependencia
+## The dependency rule
 
-Uno de los conceptos fundamentales de las arquitecturas limpias es **que la dependencia fluye desde fuera hacia dentro.** En la parte interior se encuentran las entidades. Las entidades no saben nada de las reglas de negocio pero las reglas de negocio si que conocen las entidades. A su vez las reglas de negocio no saben nada de los detalles de implementación. Bajo este enfoque, la forma en la que se guarda la información es un detalle, la interfaz de usuario es un detalle y las comunicaciones con otros sistemas son considerados detalles. A continuación veremos en más profundidad cada una de estas capas.
+One of the fundamental concepts of clean architectures is **that dependency flows from outside to inside.** On the inside are the entities. Entities know nothing about business rules, but business rules do know about entities. In turn, business rules know nothing about implementation details. Under this approach, the way information is stored is a detail, the user interface is a detail, and communications with other systems are considered details. Next, we'll see each of these layers in more depth.
 
 {width: "40%"}
-![El flujo de las dependencias en las arquitecturas limpias.](resources/img//2_arquitectura/arquitectura_limpia.png)
+![The flow of dependencies in clean architectures.](resources/img//2_arquitectura/arquitectura_limpia.png)
 
-## Entidades
+## Entities
 
-En el marco de las Arquitecturas Limpias las entidades son los objetos de software que representan los elementos esenciales del negocio. Un `Préstamo`, un `Cliente`, o un `Tipo de interés` serían ejemplos de entidades.
+In the framework of Clean Architectures, entities are software objects that represent the essential elements of the business. A `Loan`, a `Client`, or an `Interest rate` would be examples of entities.
 
-Por lo general las entidades presentan las siguientes características:
+Generally, entities present the following characteristics:
 
-1. **Entidad intrínseca:** Como su propio nombre indica, las entidades son conceptos que pueden existir por sí mismos y no dependen de la informática para existir. El concepto *Cuenta bancaria* y *Historial de movimientos* existen aunque no existiesen los ordenadores. Decimos por tanto que tienen entidad por si mismos. Por otra parte un archivo que transforma datos a XML para que lo entienda otro sistema no se considera una entidad de negocio.
-2. **Independencia de detalles:** Las entidades son independientes de cualquier detalle de implementación.
-   1. El framework: El framework elegido para desarrollar una aplicación se considera un un detalle de implementación por lo que las entidades no deben depender de él ni conocerlo de ninguna manera.
-   2. La UI: De forma similar, la interfaz de usuario elegida para mostrar las entidades es un detalle de implementación. Las entidades no deben saber si se muestran en una página con texto verde en mayúsculas o en un canvas con gráficos 3D.
-   3. La persistencia: Las entidades no deben saber cómo se almacenan y recuperan. Nuestra aplicación puede utilizar una API REST, GraphQL o RPC. En cualquier caso, las entidades no deben conocer los detalles de implementación de la persistencia.
-3. **Resistencia al Cambio:** Las entidades son menos susceptibles a cambios en comparación con otras capas de la aplicación. Una librería de validación de formularios o de analíticas puede cambiar cada cierto tiempo, pero el concepto `Usuario` se mantendrá más estable a lo largo del tiempo.
+1. **Intrinsic entity:** As their name indicates, entities are concepts that can exist by themselves and don't depend on computer science to exist. The concept *Bank account* and *Transaction history* exist even if computers didn't exist. We therefore say they have entity by themselves. On the other hand, a file that transforms data to XML so another system can understand it is not considered a business entity.
+2. **Independence from details:** Entities are independent of any implementation detail.
+   1. The framework: The framework chosen to develop an application is considered an implementation detail, so entities shouldn't depend on it or know about it in any way.
+   2. The UI: Similarly, the user interface chosen to display entities is an implementation detail. Entities shouldn't know if they're shown on a page with green text in uppercase or on a canvas with 3D graphics.
+   3. Persistence: Entities shouldn't know how they're stored and retrieved. Our application can use a REST API, GraphQL, or RPC. In any case, entities shouldn't know the implementation details of persistence.
+3. **Resistance to change:** Entities are less susceptible to changes compared to other application layers. A form validation or analytics library can change from time to time, but the concept `User` will remain more stable over time.
 
-Las entidades son los cimientos sobre los que se construirá el resto de la aplicación y todo el código dependerá de ellas de una forma u otra. Por esto tienen que ser bastante estables y la única dependencia que tendrán en el caso ideal es el propio lenguaje de programación que elijamos. En el caso de *TypeScript*, me gusta modelar las entidades utilizando tipos e interfaces definidos en [archivos de declaraciones de tipos](https://www.typescriptlang.org/docs/handbook/2/type-declarations.html#dts-files).
+Entities are the foundation on which the rest of the application will be built, and all code will depend on them in one way or another. That's why they have to be quite stable, and the only dependency they'll have in the ideal case is the programming language we choose. In the case of *TypeScript*, I like to model entities using types and interfaces defined in [type declaration files](https://www.typescriptlang.org/docs/handbook/2/type-declarations.html#dts-files).
 
-Por ejemplo, para modelar el concepto de hipoteca, podríamos crear un archivo `IMortage.d.ts` con el siguiente contenido:
+For example, to model the concept of a mortgage, we could create an `IMortgage.d.ts` file with the following content:
 
 ```ts
-// IMortage.d.ts
+// IMortgage.d.ts
 
-export interface IMortage {
+export interface IMortgage {
   interest: number;
   amount: number;
   years: number;
 }
 ```
 
-D> Hay personas que recomiendan utilizar clases; sin embargo, a lo largo de este texto se verá que soy partidario de seguir un estilo de programación ampliamente influenciado por la programación funcional. Por lo tanto, prefiero utilizar [POJOs](https://es.wikipedia.org/wiki/Plain_Old_Java_Object) fuertemente tipados en su lugar. En el contexto de este texto, un POJO no es más que un objeto literal cuyo propósito es almacenar y transmitir datos.
+D> There are people who recommend using classes; however, throughout this text you'll see that I'm in favor of following a programming style widely influenced by functional programming. Therefore, I prefer to use strongly typed [POJOs](https://en.wikipedia.org/wiki/Plain_old_Java_object) instead. In the context of this text, a POJO is nothing more than a literal object whose purpose is to store and transmit data.
 
-## Reglas de negocio
+## Business rules
 
-Aunque en el libro de clean architecture [Robert C Martin hace una distinción más precisa entre reglas de negocio, reglas de negocio críticas y casos de uso](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html), en este texto trataremos con una versión resumida de las mismas.
+Although in the clean architecture book [Robert C. Martin makes a more precise distinction between business rules, critical business rules, and use cases](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html), in this text we'll deal with a summarized version of them.
 
-Consideraremos lógica de negocio a todas esas reglas que permiten que "el negocio funcione" y que **existen independientemente de la informática**. Por ejemplo, calcular el total de una hipoteca o mover dinero de una cuenta a otra serían ejemplos reglas de negocio porque tanto el concepto de hipoteca como el de movimiento bancario existían desde muchos años antes de que se construyera el primer computador y permitían a los bancos ganar dinero.
+We'll consider business logic to be all those rules that allow "the business to function" and that **exist independently of computer science**. For example, calculating the total of a mortgage or moving money from one account to another would be examples of business rules because both the concept of a mortgage and bank transactions existed many years before the first computer was built and allowed banks to make money.
 
-De acuerdo con la regla de la dependencia la lógica de negocio estará limitada a conocer únicamente las entidades y nunca, bajo ninguna circunstancia, deben tener conocimiento de detalles como el framework, la interfaz de usuario o el origen de los datos.
+According to the dependency rule, business logic will be limited to knowing only entities and should never, under any circumstances, have knowledge of details like the framework, user interface, or data source.
 
-Personalmente, me gusta agrupar la lógica de negocio en funciones puras dentro de archivos cohesionados a los que llamo `servicios`, por ejemplo, un archivo llamado `mortage.service.ts` contendrá la lógica de negocio relacionados con las hipotecas.
+Personally, I like to group business logic into pure functions within cohesive files that I call `services`. For example, a file called `mortgage.service.ts` will contain business logic related to mortgages.
 
 ```ts
-// Importamos las entidades necesarias
-import { IMortage } from "types/IMortage";
+// Import necessary entities
+import { IMortgage } from "types/IMortgage";
 
 /**
- * Caso de uso: Calcular el total de una hipoteca
+ * Use case: Calculate the total of a mortgage
  */
-export function computeTotal(mortage: IMortage): number {
-  return mortage.amount * mortage.interest * mortage.years;
+export function computeTotal(mortgage: IMortgage): number {
+  return mortgage.amount * mortgage.interest * mortgage.years;
 }
 
 /**
- * Caso de uso: Conceder una hipoteca a un cliente
+ * Use case: Grant a mortgage to a client
  */
-export function grant(mortage: IMortage, userId: string): IMortage {}
+export function grant(mortgage: IMortgage, userId: string): IMortgage {}
 
 /**
- * Caso de uso: Cancelar una hipoteca
+ * Use case: Cancel a mortgage
  */
-export function cancel(mortage: IMortage): IMortage {}
+export function cancel(mortgage: IMortgage): IMortgage {}
 ```
 
-La ventaja de esta aproximación es que, al tratarse de funciones puras, la lógica de negocio es muy fácil de probar. Por ejemplo la función `computeTotal` es una función pura que recibe una hipoteca y devuelve un número. Por lo tanto, podemos probarla de la siguiente forma:
+The advantage of this approach is that, being pure functions, business logic is very easy to test. For example, the `computeTotal` function is a pure function that receives a mortgage and returns a number. Therefore, we can test it as follows:
 
 ```ts
-import { computeTotal } from "services/mortage.service";
+import { computeTotal } from "services/mortgage.service";
 
-describe("mortage.service", () => {
+describe("mortgage.service", () => {
   describe("computeTotal", () => {
-    it("should compute the total of a mortage", () => {
-      const mortage = {
+    it("should compute the total of a mortgage", () => {
+      const mortgage = {
         amount: 100000,
         interest: 0.05,
         years: 30,
       };
 
-      const total = computeTotal(mortage);
+      const total = computeTotal(mortgage);
 
       expect(total).toBe(150000);
     });
@@ -112,67 +112,67 @@ describe("mortage.service", () => {
 });
 ```
 
-Una vez tenemos las entidades y los la lógiaca de negocio definidos y probados, podemos empezar a hablar de los detalles de implementación. Entre estos detalles se encuentran la interfaz de usuario, la persistencia de datos, la comunicación con otros sistemas, etc.
+Once we have the entities and business logic defined and tested, we can start talking about implementation details. Among these details are the user interface, data persistence, communication with other systems, etc.
 
-La parte interesante de las arquitecturas limpias es que desacoplan la lógica de negocio de los detalles de implementación. Por lo tanto, podemos cambiar los detalles de implementación sin que la lógica de negocio se vea afectada reduciendo la carga cognitiva que soportan los programadores.
+The interesting part of clean architectures is that they decouple business logic from implementation details. Therefore, we can change implementation details without the business logic being affected, reducing the cognitive load that programmers bear.
 
-### ¿Existe lógica de negocio en el frontend?
+### Does business logic exist in the frontend?
 
-Una de las preguntas que más debate ha generado mientras escribía este texto es si existe o no lógica de negocio en el frontend.
+One of the questions that has generated the most debate while writing this text is whether business logic exists in the frontend or not.
 
-Es evidente que, por diversas razones (seguridad, coherencia entre múltiples clientes, etc.), la mayor parte de la lógica de negocio debería residir en el backend. Sin embargo, existen pequeños fragmentos de funcionalidad en el frontend que podríamos (y en mi opinión, deberíamos) considerar como lógica de negocio.
+It's evident that, for various reasons (security, consistency between multiple clients, etc.), most business logic should reside in the backend. However, there are small fragments of functionality in the frontend that we could (and in my opinion, should) consider as business logic.
 
-¿Cómo validamos un formulario antes de enviarlo? ¿Debemos mostrar un campo vacío como erróneo? ¿Deberíamos indicar que el correo electrónico es incorrecto cada vez que se escriba un carácter o al perder el foco? ¿Debemos deshabilitar el botón de enviar hasta que el formulario sea válido?
+How do we validate a form before sending it? Should we show an empty field as incorrect? Should we indicate that the email is incorrect every time a character is typed or when it loses focus? Should we disable the send button until the form is valid?
 
-Algunas personas argumentan que, dado que esta lógica no es estrictamente necesaria para el funcionamiento del negocio, por ejemplo, en el caso de hipotecas, el requisito "Deshabilitar el botón de calcular hipoteca mientras no se han introducido todos los datos" no debe considerarse como tal. Muchos autores lo denominan "lógica de presentación" o "lógica de vista".
+Some people argue that, since this logic is not strictly necessary for the business to function, for example, in the case of mortgages, the requirement "Disable the calculate mortgage button while not all data has been entered" should not be considered as such. Many authors call it "presentation logic" or "view logic."
 
-En el otro extremo, tenemos aplicaciones como Google Maps, cuya lógica de vista es tan compleja y aporta tanto valor que puede considerarse como lógica de negocio.
+On the other extreme, we have applications like Google Maps, whose view logic is so complex and provides so much value that it can be considered business logic.
 
-Independientemente de la denominación, lo que sí parece claro es que el frontend tiene una serie lógica que debe programarse de forma correcta para que que la aplicación ofrezca una buena experiencia de usuario. En mi experiencia si la tratamos como lógica de negocio desde un punto de vista arquitectónico y la separamos de los detalles de implementación, el código resultante es más fácil de mantener y evolucionar.
+Regardless of the denomination, what does seem clear is that the frontend has a series of logic that must be programmed correctly so that the application offers a good user experience. In my experience, if we treat it as business logic from an architectural point of view and separate it from implementation details, the resulting code is easier to maintain and evolve.
 
-## Detalles
+## Details
 
-Una vez modelado el concepto de `Hipoteca` como entidad, y un servicio que nos permite calcular el dinero total y los intereses pagados como lógica de negocio. ¿Cómo queremos mostrar estos al usuario?
+Once we've modeled the concept of `Mortgage` as an entity, and a service that allows us to calculate the total money and interest paid as business logic, how do we want to show these to the user?
 
-La maravilla de las arquitecturas limpias es que, en este punto, tenemos todas las opciones disponibles. El código que hemos escrito hasta ahora podría utilizarse en un servidor de *Node.js* y ofrecer una API REST para calcular hipotecas. Podríamos implementarlo en un asistente de voz y pedirle que calcule los costes de las hipotecas, e incluso podríamos utilizarlo dentro de nuestra aplicación web desarrollada en React, Angular o Vue.
+The beauty of clean architectures is that, at this point, we have all options available. The code we've written so far could be used in a *Node.js* server and offer a REST API to calculate mortgages. We could implement it in a voice assistant and ask it to calculate mortgage costs, and we could even use it within our web application developed in React, Angular, or Vue.
 
-Precisamente, uno de los aspectos clave de una buena arquitectura, presentado en el primer capítulo, es este. Una buena arquitectura permite, entre otras cosas, retrasar decisiones y brindar tiempo al equipo para pensar en la mejor solución posible.
+Precisely, this is one of the key aspects of good architecture, presented in the first chapter. Good architecture allows, among other things, delaying decisions and giving the team time to think about the best possible solution.
 
-De nuevo, en términos formales, podemos decir que la lógica de negocio y las entidades son totalmente independientes de los detalles de implementación. Ambos se limitan a ofrecer una interfaz conocida de forma que pueden ser utilizados por cualquier otra pieza de código.
+Again, in formal terms, we can say that business logic and entities are totally independent of implementation details. Both are limited to offering a known interface so they can be used by any other piece of code.
 
-Por ejemplo, un componente escrito en React podría utilizar el servicio de hipotecas para calcular el total de una hipoteca y mostrarlo en pantalla.
+For example, a component written in React could use the mortgage service to calculate the total of a mortgage and display it on screen.
 
 ```tsx
-import IMortage from "types/IMortage";
-import mortageService from "services/mortage.service";
+import IMortgage from "types/IMortgage";
+import mortgageService from "services/mortgage.service";
 
-interface IMortageComponentProps {
-  mortage: IMortage;
+interface IMortgageComponentProps {
+  mortgage: IMortgage;
 }
 
-function MortageComponent(props: IMortageComponentProps) {
+function MortgageComponent(props: IMortgageComponentProps) {
   return (
     <section>
-      <h2>Calculador de hipoteca </h2>
-      <span>Cantidad prestada: {props.mortage.amount}</span>
-      <span>Tipo de interes: {props.mortage.interest}</span>
-      <span>Años de duración: {props.mortage.years}</span>
-      <span>Total: {mortageService.computeTotal(props.mortage)}</span>
+      <h2>Mortgage Calculator</h2>
+      <span>Amount borrowed: {props.mortgage.amount}</span>
+      <span>Interest rate: {props.mortgage.interest}</span>
+      <span>Years duration: {props.mortgage.years}</span>
+      <span>Total: {mortgageService.computeTotal(props.mortgage)}</span>
     </section>
   );
 }
 ```
 
-Es importante destacar que, en este punto, el componente no sabe cómo se calcula el total de la hipoteca. Desde el punto de vista del componente, esto es un detalle de implementación. El componente solo sabe que, si le pasamos la entidad `Hipoteca`, el servicio de hipotecas nos devolverá un número que representa el coste total.
+It's important to highlight that, at this point, the component doesn't know how the mortgage total is calculated. From the component's point of view, this is an implementation detail. The component only knows that, if we pass it the `Mortgage` entity, the mortgage service will return a number that represents the total cost.
 
-![Diagrama de dependencias del calculador de hipotecas](resources/img/2_arquitectura/arquitectura_2.png)
+![Mortgage calculator dependency diagram](resources/img/2_arquitectura/arquitectura_2.png)
 
-Por lo tanto, decimos que existe un *conacimiento* estático de nombre y tipo entre el `MortageComponent` y la entidad `IMortage`, ya que ambas partes deben ponerse de acuerdo en los nombres y tipos de las entidades que se intercambian.
+Therefore, we say there is static *connascence* of name and type between the `MortgageComponent` and the `IMortgage` entity, since both parties must agree on the names and types of the entities that are exchanged.
 
-Si `IMortage` pasa a llamarse `Mortage` o `Hipoteca`, el programa dejará de funcionar. Si `IMortage` pasa a tener un campo `amount` de tipo `string` en lugar de `number`, el programa también dejará de funcionar.
+If `IMortgage` becomes `Mortgage` or `Hipoteca`, the program will stop working. If `IMortgage` has an `amount` field of type `string` instead of `number`, the program will also stop working.
 
-Estos tipos de *conacimiento* son prácticamente inevitables y son los más débiles que podemos tener en un sistema. Debido a que se trata de un *conacimiento* estático, el compilador o herramientas como [ESLint](https://eslint.org/) pueden detectarlos y prevenirlos antes de que el programa se ejecute.
+These types of *connascence* are practically inevitable and are the weakest we can have in a system. Because it's static *connascence*, the compiler or tools like [ESLint](https://eslint.org/) can detect and prevent them before the program runs.
 
-## Resumen
+## Summary
 
-En este capítulo hemos visto que las arquitecturas limpias proponen separar la lógica de negocio de los detalles de implementación. A su vez la lógica de negocio se divide en dos grupos, las entidades y las reglas de negocio. Las entidades representan los conceptos clave del negocio y la lógica de negocio representan las reglas que se aplican a esas entidades. Por último, los detalles de implementación son los encargados de realizar todas las tareas restantes como mostrar la información al usuario, persistir los datos, gestionar una caché o comunicarse con otros sistemas.
+In this chapter we've seen that clean architectures propose separating business logic from implementation details. In turn, business logic is divided into two groups: entities and business rules. Entities represent the key concepts of the business and business logic represents the rules that apply to those entities. Finally, implementation details are responsible for performing all remaining tasks such as displaying information to the user, persisting data, managing a cache, or communicating with other systems.

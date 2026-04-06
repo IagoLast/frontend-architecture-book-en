@@ -1,33 +1,33 @@
-# Tipos de arquitecturas frontend
+# Types of Frontend Architectures
 
-## Introducción
+## Introduction
 
-Para comprender correctamente las implicaciones y los motivos detrás de las decisiones tomadas en una arquitectura, es importante tener un conocimiento previo de las diferentes aproximaciones al desarrollo web que han existido a lo largo de los años.
+To properly understand the implications and reasons behind the decisions made in an architecture, it's important to have prior knowledge of the different approaches to web development that have existed over the years.
 
-La web está en constante evolución y, aunque sus orígenes se remontan a antes de los primeros navegadores, HTML, HTTP y CSS fueron creados en la década de los 90. Desde entonces, han surgido diferentes enfoques en el desarrollo web, cada uno con sus propias ventajas y desventajas. En este capítulo, exploraremos las distintas aproximaciones al desarrollo web a lo largo de los años y las implicaciones que tienen en el desarrollo frontend, poniendo el foco en cómo se gestionan aspectos como el enrutado y la navegación, la persistencia de datos, en especial las solicitudes de datos y las subidas de información, la autenticación y la vista.
+The web is constantly evolving and, although its origins go back to before the first browsers, HTML, HTTP, and CSS were created in the 1990s. Since then, different approaches to web development have emerged, each with its own advantages and disadvantages. In this chapter, we will explore the different approaches to web development over the years and the implications they have for frontend development, focusing on how aspects such as routing and navigation, data persistence, especially data requests and information uploads, authentication, and view are managed.
 
-En sus inicios, las aplicaciones web consistían en una serie de documentos HTML estáticos (no cambian con el tiempo) referenciados por un *Unifom Resource Locator* (URL). Estas aplicaciones se conocen como MPA (Multi Page Application). Las MPA tienen la ventaja de ser muy sencillas de desarrollar y presentaban una carga inicial muy rápida. Sin embargo, la única forma de interacción era recargar la página por completo. Esto resultaba ineficiente en situaciones donde solo deseábamos actualizar una parte específica del [DOM](https://developer.mozilla.org/es/docs/Web/API/Document_Object_Model), como por ejemplo navegar entre las diferentes fotos de un producto en una tienda en línea.
+In its early days, web applications consisted of a series of static HTML documents (they don't change over time) referenced by a *Uniform Resource Locator* (URL). These applications are known as MPA (Multi Page Application). MPAs have the advantage of being very simple to develop and presented a very fast initial load. However, the only form of interaction was to reload the entire page. This was inefficient in situations where we only wanted to update a specific part of the [DOM](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model), such as navigating between different photos of a product in an online store.
 
-Para abordar esta limitación y dotar de interactividad a las MPA, se empezaron a añadir fragmentos de javascript que mejoraban la experiencia de usuario, añadiendo animaciones y permitiendo manipular fragmentos del DOM sin necesidad de recargar la página por completo.
+To address this limitation and provide interactivity to MPAs, JavaScript fragments began to be added that improved the user experience, adding animations and allowing manipulation of DOM fragments without the need to reload the entire page.
 
-Con el tiempo, el código javascript fue creciendo y se empezó a utilizar para gestionar más y más aspectos de la aplicación. En este punto, las aplicaciones web se conocen como SPA, siglas en inglés de Single Page Application o "aplicaciones de una sola página". Estas aplicaciones tienen un único archivo HTML desde el cual se carga una gran cantidad de javascript que, una vez cargado, se encarga de gestionar todos los aspectos de la aplicación, incluyendo el enrutado, la persistencia de datos y la vista. Aunque inicialmente esto parecía una idea prometedora, el tiempo necesario para descargar, procesar y ejecutar toda esa cantidad de javascript resulta bastante elevado, lo que ralentiza el inicio de la aplicación y da lugar a una experiencia de usuario deficiente en la primera renderización.
+Over time, JavaScript code grew and began to be used to manage more and more aspects of the application. At this point, web applications are known as SPAs, acronym for Single Page Application. These applications have a single HTML file from which a large amount of JavaScript is loaded that, once loaded, is responsible for managing all aspects of the application, including routing, data persistence, and view. Although initially this seemed like a promising idea, the time needed to download, process, and execute all that JavaScript is quite high, which slows down the application startup and results in a poor user experience on first render.
 
-Esto era un problema grave para webs donde el tiempo de carga inicial es crítico, así que se comenzaron a utilizar técnicas de pre-renderización, donde la aplicación se renderiza primero en el servidor y se envía el HTML resultante al cliente (Server side rendering o SSR). De esta forma, el usuario puede ver la aplicación de manera instantánea mientras se descarga y ejecuta el resto del javascript.
+This was a serious problem for websites where initial load time is critical, so pre-rendering techniques began to be used, where the application is first rendered on the server and the resulting HTML is sent to the client (Server-side rendering or SSR). This way, the user can see the application instantly while the rest of the JavaScript is downloaded and executed.
 
-En el momento de escribir estas lineas se está hablando bastante de las nuevas aproximaciones propuestas por Vercel y Next.js, basadas en [SSC (Server-Side Components)](https://nextjs.org/docs/app/building-your-application/rendering/server-components) sobre las que todavía no tengo una opinión fuerte.
+At the time of writing these lines, there's a lot of discussion about the new approaches proposed by Vercel and Next.js, based on [SSC (Server-Side Components)](https://nextjs.org/docs/app/building-your-application/rendering/server-components) about which I don't yet have a strong opinion.
 
 ## MPA
 
-MPA es la abreviatura de **M**ulti **P**age **A**pplication. Se trata de una aplicación web que se compone de varias páginas web, cada una de ellas con su propio HTML, CSS y JavaScript. En esta arquitectura, cada vez que el usuario hace una petición al servidor, este responde con una página HTML completa, la cual incluye todos los recursos necesarios para que la página se muestre correctamente. 
+MPA is the abbreviation for **M**ulti **P**age **A**pplication. It's a web application that consists of several web pages, each with its own HTML, CSS, and JavaScript. In this architecture, every time the user makes a request to the server, it responds with a complete HTML page, which includes all the necessary resources for the page to display correctly.
 
-Como ejemplo imaginemos una aplicación de lista de tareas. Esta aplicación consta de las siguientes páginas:
+As an example, let's imagine a task list application. This application consists of the following pages:
 
-- Una página de inicio de sesión, donde el usuario puede acceder: `login.html`
-- Una página para visualizar todas sus tareas: `list-taks.html`
-- Una página para ver una tarea en concreto y realizar modificaciones o eliminarla: `view-task.html`
-- Una página para crear una nueva tarea: `create-task.html`
+- A login page, where the user can access: `login.html`
+- A page to view all their tasks: `list-tasks.html`
+- A page to view a specific task and make modifications or delete it: `view-task.html`
+- A page to create a new task: `create-task.html`
 
-Con el enfoque de MPA, cada una de estas páginas tendrá un archivo asociado en el backend con el código necesario para que se muestre correctamente. Es importante destacar que este archivo puede ser estático o dinámico. Por ejemplo, el arhivo `login.html` podría ser un archivo estático que nunca cambia y se almacena en el servidor tal cual:
+With the MPA approach, each of these pages will have an associated file in the backend with the necessary code for it to display correctly. It's important to note that this file can be static or dynamic. For example, the `login.html` file could be a static file that never changes and is stored on the server as is:
 
 ```html
 <!-- login.html -->
@@ -47,7 +47,7 @@ Con el enfoque de MPA, cada una de estas páginas tendrá un archivo asociado en
 </html>
 ```
 
-Sin embargo la lista de tareas `list-tasks.html` sería un archivo que se genera dinámicamente en el servidor cada vez que un usuario hace una petición. El servidor utilizará algún dato, como por ejemplo las cookies, para identificar al usuario y generar el HTML correspondiente. Dados dos usuarios distintos, Alice y Bob, Alice recibirá esta lista de tareas:
+However, the task list `list-tasks.html` would be a file that is dynamically generated on the server every time a user makes a request. The server will use some data, such as cookies, to identify the user and generate the corresponding HTML. Given two different users, Alice and Bob, Alice will receive this task list:
 
 ```html
 <!-- list-tasks.html -->
@@ -59,15 +59,15 @@ Sin embargo la lista de tareas `list-tasks.html` sería un archivo que se genera
   <body>
     <h1>TODO List</h1>
     <ul>
-      <li>Ir a la compra</li>
-      <li>Ir al gimnasio</li>
-      <li>Ir a la peluquería</li>
+      <li>Go shopping</li>
+      <li>Go to the gym</li>
+      <li>Go to the hairdresser</li>
     </ul>
   </body>
 </html>
 ```
 
-Y Bob recibirá otra diferente:
+And Bob will receive a different one:
 
 ```html
 <!-- list-tasks.html -->
@@ -79,107 +79,106 @@ Y Bob recibirá otra diferente:
   <body>
     <h1>TODO List</h1>
     <ul>
-      <li>Ir a la biblioteca</li>
+      <li>Go to the library</li>
     </ul>
   </body>
 </html>
 ```
 
-### Características de las MPA
+### Characteristics of MPAs
 
-#### Enrutado y navegación
+#### Routing and navigation
 
-Aunque es interesante conocer todo lo anterior, desde el punto de vista del cliente, no nos importa cómo se genera este HTML, ni si es estático o dinámico. En última instancia cuando el usuario escribe una URL en la barra de navegación, `www.ejemplo-todo-list.com`, el navegador hará una petición "GET" al servidor en esa URL
+Although it's interesting to know all of the above, from the client's point of view, we don't care how this HTML is generated, or whether it's static or dynamic. Ultimately, when the user types a URL in the navigation bar, `www.example-todo-list.com`, the browser will make a "GET" request to the server at that URL
 
 ```
-GET www.ejemplo-todo-list.com
+GET www.example-todo-list.com
 ```
 
-Si todo va bien, el servidor devolverá una respuesta `200 OK` con un contenido HTML `content-type: text/html` que el navegador interpreta y renderiza.
+If everything goes well, the server will return a `200 OK` response with HTML content `content-type: text/html` that the browser interprets and renders.
 
-Este proceso es exáctamente el mismo para la navegación entre páginas. En las MPA, la navegación se realiza mediante enlaces. Un enlace no es más que un elemento HTML con una etiqueta `a` y un atributo `href` que indica la URL a la que se quiere navegar. Cuando el usuario hace click en un enlace, el navegador vuelve a hacer una petición "GET" al servidor con la URL del enlace y se repite el proceso, cargando la nueva página de forma íntegra.
+This process is exactly the same for navigation between pages. In MPAs, navigation is performed through links. A link is simply an HTML element with an `a` tag and an `href` attribute that indicates the URL to navigate to. When the user clicks on a link, the browser makes a "GET" request to the server with the link's URL and repeats the process, loading the new page completely.
 
-Vemos por tanto que en las MPA, la navegación y el enrutado son muy sencillos, porque el navegador está diseñado para ello y no requieren de ningún tipo de configuración adicional por parte del programador.
+We can therefore see that in MPAs, navigation and routing are very simple, because the browser is designed for this and they don't require any additional configuration by the programmer.
 
-#### Persistencia de datos
+#### Data persistence
 
-Con las MPAs, es el servidor quien se encarga de persistir y almacenar los datos, dejando al cliente únicamente la responsabilidad de mostrarlos.
+With MPAs, it's the server that's responsible for persisting and storing data, leaving the client only responsible for displaying it.
 
-Para poder distinguir quién es el usuario que está haciendo la petición y devolver los datos adecuados, el cliente debe añadir a las peticiones un identificador único y secreto. Si el usuario está autenticado y quiere ver su lista de tareas, cuando el navegador hace una petición a `www.ejemplo-todo-list.com/tasks` añadirá un *token*, por ejemplo una cookie, que el servidor podrá utilizar para identificar al usuario y generar un HTML con la lista de tareas de ese usuario.
+To be able to distinguish who the user making the request is and return the appropriate data, the client must add a unique and secret identifier to requests. If the user is authenticated and wants to see their task list, when the browser makes a request to `www.example-todo-list.com/tasks` it will add a *token*, for example a cookie, that the server can use to identify the user and generate HTML with that user's task list.
 
-La lista de tareas, son datos que habitualmente estarán almacenados en una base de datos a la que el servidor tiene acceso. El servidor, al recibir la petición, identifica al usuario, se conecta a la base de datos, hace una consulta y transforma los datos en HTML válido para devolverlos al navegador.
+The task list consists of data that will usually be stored in a database that the server has access to. The server, upon receiving the request, identifies the user, connects to the database, makes a query, and transforms the data into valid HTML to return to the browser.
 
-Vemos, por tanto, que en las MPA la responsabilidad del cliente es *mantener una sesión de usuario*, es decir, conservar alguna forma que permita identificar al usuario y enviarla en cada petición.
+We can therefore see that in MPAs, the client's responsibility is to *maintain a user session*, that is, to preserve some form that allows identifying the user and sending it in each request.
 
-##### Formularios
+##### Forms
 
-Cuando en lugar de solicitar datos al servidor, el usuario quiere enviar información al servidor, podemos utilizar formularios HTML. Por ejemplo, si el usuario quiere crear una nueva tarea, se podría usar el método "POST" de HTTP y un formulario como en siguiente:
+When instead of requesting data from the server, the user wants to send information to the server, we can use HTML forms. For example, if the user wants to create a new task, we could use the HTTP "POST" method and a form like the following:
 
 ```html
-<form action="www.ejemplo-todo-list.com/tasks" method="POST">
+<form action="www.example-todo-list.com/tasks" method="POST">
   <input type="text" name="title" />
   <input type="text" name="description" />
-  <input type="submit" value="Crear tarea" />
+  <input type="submit" value="Create task" />
 </form>
 ```
 
-Recordemos que el comportamiento por defecto de un `form` es hacer una petición HTTP a la url indicada en el atributo `action` del formulario. En este caso, el navegador haría una petición "POST" a `www.ejemplo-todo-list.com/tasks` con los datos del formulario como parámetros de la url.
+Remember that the default behavior of a `form` is to make an HTTP request to the URL indicated in the form's `action` attribute. In this case, the browser would make a "POST" request to `www.example-todo-list.com/tasks` with the form data as URL parameters.
 
-Por lo tanto, cuando un usuario rellena los datos y hace click en el botón de enviar, el navegador automáticamente hace una petición `POST` al servidor en la URL indicada en el atributo `action` del formulario, añadiendo los campos a petición como parámetros de la url, por ejemplo:
+Therefore, when a user fills in the data and clicks the submit button, the browser automatically makes a `POST` request to the server at the URL indicated in the form's `action` attribute, adding the fields to the request as URL parameters, for example:
 
 ```
 POST
 
-www.example.com/tasks?title=Mi%20tarea&description=Descripción%20de%20la%20tarea`
+www.example.com/tasks?title=My%20task&description=Task%20description
 ```
 
-En este caso, el servidor recibe la petición, procesa los datos del formulario, los almacena en la base de datos y redirige al usuario a la página de la lista de tareas actualizada, utilizando el código de respuesta HTTP apropiado. El servidor puede aceptar la solicitud y responder redirigiendo al usuario a la página de la lista de tareas, utilizando [el código de respuesta HTTP correspondiente](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/303). También puede redirigir al usuario a una página de error si los datos no son válidos.
+In this case, the server receives the request, processes the form data, stores it in the database, and redirects the user to the updated task list page, using the appropriate HTTP response code. The server can accept the request and respond by redirecting the user to the task list page, using [the corresponding HTTP response code](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/303). It can also redirect the user to an error page if the data is not valid.
 
-Aunque esta aproximación es relativamente sencilla, el programador se enfrenta a algunas limitaciones claras. De nuevo, el hecho de que la única forma de dar feedback al usuario sea redirigir a otra página, limita la interacción a recargar la página por completo para realizar acciones como dar información al usuario sobre una contraseña incorrecta.
+Although this approach is relatively simple, the programmer faces some clear limitations. Again, the fact that the only way to give feedback to the user is to redirect to another page limits interaction to reloading the entire page to perform actions like giving the user information about an incorrect password.
 
-#### Autenticación
+#### Authentication
 
-Como hemos visto, toda la comunicación entre el cliente y el servidor se realiza mediante peticiones HTTP aisladas.
+As we have seen, all communication between client and server is done through isolated HTTP requests.
 
-¿Cómo llevamos a cabo la autenticación de usuarios en una MPA? Es decir, ¿cómo podemos asegurarnos de que el servidor le devuelva a `Alice` únicamente las tareas de `Alice`, y a `Bob` las tareas de `Bob`, sin permitirles ver las tareas de otros usuarios?
+How do we carry out user authentication in an MPA? That is, how can we ensure that the server returns to `Alice` only Alice's tasks, and to `Bob` Bob's tasks, without allowing them to see other users' tasks?
 
-La solución habitual consiste en agregar un texto único a cada petición, el cual permita identificar al usuario. Este identificador se conoce como *token*, y es responsabilidad del navegador almacenarlo de manera segura y adjuntarlo en cada petición que requiera autenticación.
+The usual solution consists of adding a unique text to each request, which allows identifying the user. This identifier is known as a *token*, and it's the browser's responsibility to store it securely and attach it to each request that requires authentication.
 
-Un enfoque primitivo para el *token* podría ser que en cada petición, el navegador adjunte el nombre de usuario y su contraseña, de manera que el servidor pueda comprobar de manera sencilla si estos datos son correctos para devolver la información correspondiente.
+A primitive approach to the *token* could be that in each request, the browser attaches the username and password, so that the server can easily check if this data is correct to return the corresponding information.
 
 ```
 GET /task-list?user=alice&password=1234
 ```
 
-El problema de esta solución radica en que si alguien intercepta la petición, podría visualizar el nombre de usuario y la contraseña, lo que le permitiría acceder a la cuenta del usuario. Para abordar este problema, en lugar de adjuntar la contraseña en cada petición, se utilizan contraseñas temporales.
+The problem with this solution is that if someone intercepts the request, they could view the username and password, which would allow them to access the user's account. To address this problem, instead of attaching the password to each request, temporary passwords are used.
 
-Estas contraseñas son pequeños fragmentos de texto que se almacenan en el navegador del usuario, tradicionalmente en cookies y recientemente en el [sessionStorage](https://developer.mozilla.org/es/docs/Web/API/Window/sessionStorage) y se envían automáticamente en cada solicitud al servidor. A diferencia de las contraseñas, estos fragmentos caducan al poco tiempo, de forma que si alguien llegara a robarlas, no podría utilizarlas indefinidamente.
+These passwords are small text fragments that are stored in the user's browser, traditionally in cookies and recently in [sessionStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage), and are sent automatically with each request to the server. Unlike passwords, these fragments expire after a short time, so that if someone were to steal them, they couldn't use them indefinitely.
 
 ```
 GET /task-list
 Cookie: some-random-secret-text
 ```
 
-Las cookies se generan en el servidor cada vez que el usuario inicia sesión, es decir, cuando realiza una petición POST a `/login` con un correo electrónico y una contraseña válidos.
+Cookies are generated on the server every time the user logs in, that is, when they make a POST request to `/login` with a valid email and password.
 
-Una vez que el usuario ha iniciado sesión, el servidor genera un token y lo almacena en la base de datos. Además, el servidor envía una cookie al navegador que contiene este token. Luego, cada vez que el usuario efectúa una petición al servidor, este verifica que el token presente en la cookie coincide con el almacenado en la base de datos.
+Once the user has logged in, the server generates a token and stores it in the database. Additionally, the server sends a cookie to the browser containing this token. Then, every time the user makes a request to the server, it verifies that the token present in the cookie matches the one stored in the database.
 
-#### Vista
+#### View
 
-En una MPA, es el servidor quien se encarga de generar los HTML necesarios para que la aplicación web funcione correctamente. Por lo que desde el punto de vista del cliente, la vista es simplemente el HTML que recibe del servidor. Por cada URL, el servidor enviará un HTML diferente y la tarea del frontend se reduce a renderizarlo.
+In an MPA, it's the server that's responsible for generating the HTML necessary for the web application to function correctly. So from the client's point of view, the view is simply the HTML it receives from the server. For each URL, the server will send different HTML, and the frontend's task is reduced to rendering it.
 
+### Conclusion
 
-### Conclusión
+MPAs represent the most basic form of web applications. These are based on the client-server model, in which the client requests data from the server and the server is responsible for generating the necessary HTML so that the client can visualize it. Since the browser is designed to support this model natively, the use of JavaScript is barely necessary.
 
-Las MPAs representan la forma más básica de las aplicaciones web. Estas se fundamentan en el modelo cliente-servidor, en el que el cliente solicita datos al servidor y este se encarga de generar el HTML necesario para que el cliente los pueda visualizar. Dado que el navegador está diseñado para soportar este modelo de manera nativa, el uso de JavaScript es apenas necesario.
-
-A pesar de esto, las MPA presentan ciertas limitaciones que pueden afectar negativamente la experiencia del usuario. Por ejemplo, funcionalidades tan simples como mostrar un cuadro emergente con un mensaje de error en caso de contraseña incorrecta o desplegar un mensaje de "cargando" mientras se obtienen los datos del servidor no resultan posibles en este enfoque.
+Despite this, MPAs present certain limitations that can negatively affect the user experience. For example, functionalities as simple as showing a popup with an error message in case of an incorrect password or displaying a "loading" message while data is obtained from the server are not possible with this approach.
 
 ## AJAX
 
-Para solucionar los problemas y limitaciones de las MPAs, se comenzaron a usar pequeños fragmentos de JavaScript que daban interactividad a las aplicaciones web. Estos fragmentos modificaban el DOM cuando el usuario realiza ciertas acciones, sin necesidad de recargar la página íntegramente. Por ejemplo, en una aplicación de lista de tareas, podríamos utilizar JavaScript para dotar de interactividad a dos botones: uno para "Mostrar todas las tareas" y otro para "Mostrar solo las tareas pendientes".
+To solve the problems and limitations of MPAs, small JavaScript fragments began to be used that gave interactivity to web applications. These fragments modified the DOM when the user performed certain actions, without the need to reload the entire page. For example, in a task list application, we could use JavaScript to provide interactivity to two buttons: one to "Show all tasks" and another to "Show only pending tasks".
 
-Imaginemos que el código HTML de la aplicación es el siguiente:
+Let's imagine that the application's HTML code is as follows:
 
 ```html
 <html>
@@ -193,38 +192,38 @@ Imaginemos que el código HTML de la aplicación es el siguiente:
   </style>
   <body>
     <h1>TODO List</h1>
-    <button id="show-all">Mostrar todas las tareas</button>
+    <button id="show-all">Show all tasks</button>
     <button id="show-pending">
-      Mostrar solo las tareas pendientes
+      Show only pending tasks
     </button>
     <ul id="tasks">
-      <li class="Task Task--completed">Ir a la compra</li>
-      <li class="Task Task--completed">Ir al gimnasio</li>
-      <li class="Task">Ir a la peluquería</li>
+      <li class="Task Task--completed">Go shopping</li>
+      <li class="Task Task--completed">Go to the gym</li>
+      <li class="Task">Go to the hairdresser</li>
     </ul>
   </body>
 </html>
 ```
 
-Podríamos utilizar el siguiente código JavaScript para mostrar u ocultar las tareas completadas:
+We could use the following JavaScript code to show or hide completed tasks:
 
 ```js
-// Obtenemos los elementos del DOM
+// We get the DOM elements
 const showAllButton = document.getElementById("show-all");
 const showPendingButton = document.getElementById("show-pending");
 const tasksList = document.getElementById("tasks");
 
 showAllButton.addEventListener("click", () => {
-  // Obtenemos todos los elementos de la lista
+  // We get all list elements
   const tasks = tasksList.querySelectorAll("li");
-  // Los mostramos todos
+  // We show them all
   tasks.forEach((task) => (task.style.display = "block"));
 });
 
 showPendingButton.addEventListener("click", () => {
-  // Obtenemos todos los elementos de la lista
+  // We get all list elements
   const tasks = tasksList.querySelectorAll("li");
-  // Mostramos la tarea si no está completada
+  // We show the task if it's not completed
   tasks.forEach(
     (task) =>
       (task.style.display = task.classList.contains(
@@ -236,15 +235,15 @@ showPendingButton.addEventListener("click", () => {
 });
 ```
 
-Cuando el usuario introduce la URL de la aplicación en el navegador, este realiza una petición GET a la URL `/` y recibe el HTML de la página. Luego, el navegador interpreta el HTML y muestra la página al usuario.
+When the user enters the application's URL in the browser, it makes a GET request to the URL `/` and receives the page's HTML. Then, the browser interprets the HTML and shows the page to the user.
 
-Como parte de este HTML se incluye el pequeño fragmento de JavaScript que se encarga de añadir interactividad a la página. Es importante recordar que este fragmento de javascript debe descargarse, procesarse y ejecutarse antes de que el usuario pueda interactuar con la página. Por lo tanto, el tamaño de este fragmento afectará directamente al tiempo de carga de la página.
+As part of this HTML, the small JavaScript fragment that's responsible for adding interactivity to the page is included. It's important to remember that this JavaScript fragment must be downloaded, processed, and executed before the user can interact with the page. Therefore, the size of this fragment will directly affect the page's loading time.
 
-Una vez el navegador ha interpretado el HTML y ejecutado el código JavaScript, el usuario puede interactuar con la página. Al hacer clic en el botón "Mostrar solo las tareas pendientes", el navegador ejecuta el código JavaScript correspondiente y modifica el DOM para ocultar las tareas ya completadas. Es crucial entender que, en este ejemplo, aunque se ajusta el DOM para ocultar o mostrar elementos, estos no se eliminan de la base de datos ni se realizan peticiones al servidor. Se trata de una modificación puramente visual, cuyo objetivo es mejorar la experiencia del usuario.
+Once the browser has interpreted the HTML and executed the JavaScript code, the user can interact with the page. By clicking on the "Show only pending tasks" button, the browser executes the corresponding JavaScript code and modifies the DOM to hide the already completed tasks. It's crucial to understand that, in this example, although the DOM is adjusted to hide or show elements, they are not removed from the database nor are requests made to the server. It's a purely visual modification, whose objective is to improve the user experience.
 
-Estas adaptaciones demostraron ser beneficiosas y, gradualmente, se popularizaron hasta el punto de que los desarrolladores comenzaron a utilizar javascript para casi todo, incluyendo la navegación y el enrutado alejandose del modelo seguido por las MPAs. Si ya estábamos usando JavaScript para modificar pequeñas partes del DOM, ¿por qué no emplearlo para alterar secciones más extensas de la página, simulando así una navegación? De este modo, elementos comunes como el encabezado (`header`) o el menú lateral de un sitio web podrían reutilizarse en todas las páginas. Así, solo tendríamos que cambiar el contenido principal (`main`) de la página usando JavaScript, y hacer una petición al servidor para obtener un fragmento de HTML que se insertaría en el DOM en el lugar correspondiente.
+These adaptations proved to be beneficial and gradually became popular to the point where developers began to use JavaScript for almost everything, including navigation and routing, moving away from the model followed by MPAs. If we were already using JavaScript to modify small parts of the DOM, why not use it to alter more extensive sections of the page, thus simulating navigation? This way, common elements like the header or sidebar menu of a website could be reused on all pages. Thus, we would only have to change the main content of the page using JavaScript, and make a request to the server to obtain an HTML fragment that would be inserted into the DOM in the corresponding place.
 
-Supongamos que el código de la web sigue la siguiente estructura:
+Suppose the website's code follows the following structure:
 
 ```html
 <html>
@@ -256,76 +255,76 @@ Supongamos que el código de la web sigue la siguiente estructura:
 </html>
 ```
 
-Podríamos tener un código javascript como el siguiente para modificar únicamente el elemento `máin` de la página y por ejemplo, mostrar una página de login:
+We could have JavaScript code like the following to modify only the `main` element of the page and for example, show a login page:
 
 ```ts
 const main = document.querySelector("main");
 
 /**
- * Esta función simula una navegación a la página de login.
+ * This function simulates navigation to the login page.
  *
  */
-function simularNavegacionAlLogin() {
+function simulateNavigationToLogin() {
   fetch("/login-fragment.html")
     .then((response) => response.text())
     .then((html) => (main.innerHTML = html));
 }
 ```
 
-Este código hace una petición al servidor para obtener el fragmento de HTML correspondiente a la página de login y lo inserta en el DOM dentro del elemento `main`. De esta forma, podemos "navegar" a la página de login sin tener que recargar la página por completo, dado que el encabezado y el menú lateral se mantienen intactos y solo cambia el contenido principal. Esta metodología se conoce como "AJAX" por las siglas en inglés de "JavaScript asíncrono y XML".
+This code makes a request to the server to obtain the HTML fragment corresponding to the login page and inserts it into the DOM within the `main` element. This way, we can "navigate" to the login page without having to reload the entire page, since the header and sidebar menu remain intact and only the main content changes. This methodology is known as "AJAX" from the English acronym "Asynchronous JavaScript and XML".
 
-AJAX consiste en una serie de técnicas que permiten realizar peticiones HTTP desde el navegador con el fin de cargar fragmentos de HTML. Esto posibilita reemplazar partes del contenido de la página sin tener que recargarla íntegramente. En el ejemplo mencionado, observamos cómo la función `simularNavegacionAlLogin` realiza una petición al servidor para obtener el fragmento de HTML pertinente a la página de inicio de sesión (login) y, posteriormente, lo inserta en el DOM dentro del elemento `main`.
+AJAX consists of a series of techniques that allow making HTTP requests from the browser in order to load HTML fragments. This makes it possible to replace parts of the page content without having to reload it entirely. In the mentioned example, we observe how the `simulateNavigationToLogin` function makes a request to the server to obtain the HTML fragment pertinent to the login page and subsequently inserts it into the DOM within the `main` element.
 
-Ahora, imaginemos nuestra todo-list implementada a través de AJAX. De forma que para pasar entre la lista de tareas y la vista de detalles de una tarea no es necesario recargar la página.
+Now, let's imagine our todo-list implemented through AJAX. So that to move between the task list and the task detail view it's not necessary to reload the page.
 
-Suponiendo un usuario autenticado, el navegador solicitará la página inicial con la lista de tareas y el servidor responderá de manera usual. Sin embargo, la diferencia radica en que se incluirá un script con código para que, cada vez que el usuario haga clic en una tarea:
+Assuming an authenticated user, the browser will request the initial page with the task list and the server will respond as usual. However, the difference is that a script with code will be included so that, every time the user clicks on a task:
 
-- La aplicación se marcará como "cargando".
-- Se enviará una petición al servidor para obtener los detalles de la tarea seleccionada.
-- Una vez que el servidor responda, si la petición es exitosa, el contenido del `main` será sustituido por la respuesta HTML proporcionada por el servidor. En este caso un fragmento de HTML con los detalles de la tarea seleccionada.
+- The application will be marked as "loading".
+- A request will be sent to the server to obtain the details of the selected task.
+- Once the server responds, if the request is successful, the `main` content will be replaced by the HTML response provided by the server. In this case, an HTML fragment with the details of the selected task.
 
-Nuevamente, esta solución presenta ventajas significativas: evita la recarga de las partes reutilizables de la aplicación (como el encabezado y menú, entre otros) y proporciona feedback inmediato al usuario durante la carga de la aplicación. No obstante, también surgen desafíos, algunos de estos son:
+Again, this solution presents significant advantages: it avoids reloading the reusable parts of the application (like the header and menu, among others) and provides immediate feedback to the user during application loading. However, challenges also arise, some of these are:
 
-- Se pierden funcionalidades nativas del navegador, como el botón de "atrás".
-- Se elimina la capacidad de recuperar el estado de la aplicación a partir de una URL específica. El botón de "recargar" tampoco funciona correctamente.
-- Surgen [problemas de seguridad relacionados con AJAX y CORS](https://stackoverflow.com/questions/21854516/understanding-ajax-cors-and-security-considerations).
+- Native browser functionalities, like the "back" button, are lost.
+- The ability to recover the application state from a specific URL is eliminated. The "reload" button doesn't work correctly either.
+- [Security problems related to AJAX and CORS](https://stackoverflow.com/questions/21854516/understanding-ajax-cors-and-security-considerations) arise.
 
-A pesar de los desafíos, AJAX dominó el desarrollo web hasta el surgimiento y la popularización de los teléfonos móviles y sus aplicaciones. Simplificando, se puede decir que, con AJAX, el cliente solicita al servidor fragmentos de XML (principalmente HTML) para completar o actualizar elementos del DOM. Sin embargo, al entrar en la década de 2010, ese mismo servidor tuvo que comenzar a brindar soporte tanto para aplicaciones iOS como para Android. Estas aplicaciones utilizan diferentes sistemas para renderizar la vista, lo que plantea un nuevo escenario en el que enviar fragmentos de HTML ya no es viable. De aquí surge la pregunta: *¿Cómo adaptar el servidor para que sea reutilizable de manera eficiente en distintas aplicaciones?*
+Despite the challenges, AJAX dominated web development until the emergence and popularization of mobile phones and their applications. Simplifying, it can be said that, with AJAX, the client requests XML fragments (mainly HTML) from the server to complete or update DOM elements. However, entering the 2010s, that same server had to begin providing support for both iOS and Android applications. These applications use different systems to render the view, which poses a new scenario where sending HTML fragments is no longer viable. Hence the question arises: *How to adapt the server so that it can be efficiently reused in different applications?*
 
-La solución fue similar a la propuesta por el patrón MVC visto anteriormente. En lugar de enviar fragmentos de HTML, el servidor se limita a exponer una API donde se sirven exclusivamente los datos en un formato como JSON, delegando todas las tareas de visualización en los clientes. De repente, pasamos de un modelo en el que el cliente solicitaba al servidor una página por cada URL, a un modelo en el que solo tenemos una página que carga una gran cantidad de JavaScript y posteriormente este se encarga de solicitar los datos al servidor y representarlos visualmente. Así empezaba la era de las (**Single** **P**age **A**pplications).
+The solution was similar to the one proposed by the MVC pattern seen earlier. Instead of sending HTML fragments, the server is limited to exposing an API where only data is served in a format like JSON, delegating all visualization tasks to the clients. Suddenly, we went from a model where the client requested a page from the server for each URL, to a model where we only have one page that loads a large amount of JavaScript and subsequently this is responsible for requesting data from the server and representing it visually. Thus began the era of (**Single** **P**age **A**pplications).
 
 ## SPA
 
-Las single page applications son aplicaciones web que se ejecutan en un único documento HTML y que, mediante el uso de JavaScript, se encargan de gestionar todos los aspectos de la aplicación, incluyendo el enrutado, la persistencia de datos y la vista.
+Single page applications are web applications that run on a single HTML document and that, through the use of JavaScript, are responsible for managing all aspects of the application, including routing, data persistence, and view.
 
-A diferencia de las MPA, o las aplicaciones AJAX, las SPAs se ejecutan asociadas a un única página HTML. Este documento contiene todo el código necesario para que la aplicación funcione correctamente, incluyendo el código JavaScript, la vista y los estilos. Por lo tanto, cuando el usuario accede a la aplicación, el navegador tiene que descargar, procesar y ejecutar todo el código JavaScript antes de que la aplicación pueda funcionar correctamente.
+Unlike MPAs, or AJAX applications, SPAs run associated with a single HTML page. This document contains all the code necessary for the application to function correctly, including JavaScript code, view, and styles. Therefore, when the user accesses the application, the browser has to download, process, and execute all the JavaScript code before the application can function correctly.
 
-Las SPAs recibieron un impulso importante con la aparición de AngularJS. Por primera vez los frontenders tenían a su disposición una herramienta que prescribe de forma precisa cómo desarrollar una SPA de principio a fin. AngularJS da respuesta a cómo solicitar datos al servidor, a cómo asociar páginas a fragmentos de urls, y a cómo separar el modelo de datos de la vista de una forma más que elegante.
+SPAs received an important boost with the appearance of AngularJS. For the first time, frontend developers had at their disposal a tool that precisely prescribes how to develop a SPA from start to finish. AngularJS provides answers to how to request data from the server, how to associate pages with URL fragments, and how to separate the data model from the view in an elegant way.
 
 ### AngularJS
 
-#### Enrutado y navegación
+#### Routing and navigation
 
-Es importante recordar que uno de los problemas fundamentales de las aplicaciones AJAX era la incapacidad para coordinar adecuadamente la URL y el estado de la aplicación, lo que resultaba en que funciones básicas como el botón de "atrás" o "recargar" del navegador quedaran inutilizadas.
+It's important to remember that one of the fundamental problems of AJAX applications was the inability to properly coordinate the URL and the application state, which resulted in basic functions like the browser's "back" or "reload" buttons being rendered useless.
 
-En la época de AngularJS (y otros frameworks similares), se aprovechó una peculiaridad de los navegadores para lograr una navegación funcional: Los [fragmentos de las URLs](https://en.wikipedia.org/wiki/URI_fragment)
+In the era of AngularJS (and other similar frameworks), a peculiarity of browsers was leveraged to achieve functional navigation: [URL fragments](https://en.wikipedia.org/wiki/URI_fragment)
 
-Las URIs se componen de diferentes partes, entre ellas el protocolo, el dominio, la ruta (path) y el fragmento.
+URIs are composed of different parts, including the protocol, domain, path, and fragment.
 
 ```md
-https://www.ejemplo.com/index.html#ejemplo-1
+https://www.example.com/index.html#example-1
 ```
 
-- **Protocolo:** https
-- **Dominio:** www.ejemplo.com
-- **Ruta:** /index.html
-- **Fragmento:** ejemplo-1
+- **Protocol:** https
+- **Domain:** www.example.com
+- **Path:** /index.html
+- **Fragment:** example-1
 
-Oficialmente, el fragmento de una URI es un conjunto de caracteres que *identifica un recurso secundario de un recurso primario*, el fragmento va precedido del símbolo de almohadilla (#) y, en teoría, debería ser el último elemento de la URI.
+Officially, the fragment of a URI is a set of characters that *identifies a secondary resource of a primary resource*, the fragment is preceded by the hash symbol (#) and, in theory, should be the last element of the URI.
 
-Por ejemplo, en la URI `https://www.ejemplo.com/index.html#ejemplo-1`, `ejemplo-1` representa un recurso secundario llamado "ejemplo 1" dentro del recurso primario "index.html". Gracias a los fragmentos, las aplicaciones de la época podían disponer de un sistema de enrutado totalmente funcional, en el que el recurso primaro siempre era la página index.html y el recurso secundario era cada una de las *"páginas virtuales"* de la aplicación.
+For example, in the URI `https://www.example.com/index.html#example-1`, `example-1` represents a secondary resource called "example 1" within the primary resource "index.html". Thanks to fragments, applications of that era could have a fully functional routing system, where the primary resource was always the index.html page and the secondary resource was each of the *"virtual pages"* of the application.
 
-Las rutas tenian esta forma:
+The routes had this form:
 
 ```md
 todolist.com/#/
@@ -333,67 +332,66 @@ todolist.com/#/create
 todolist.com/#/details/:id
 ```
 
-El framework se encargaba de sobreescribir el comportamiento por defecto de los enlaces y los formularios para controlar totalmente la navegación. Esta sobreescritura era relativamente sencilla, y el router del framework "simplemente" tenía que tener en cuenta el fragmento de la url para cargar la página correspondiente.
+The framework was responsible for overwriting the default behavior of links and forms to completely control navigation. This overwriting was relatively simple, and the framework's router "simply" had to take into account the URL fragment to load the corresponding page.
 
-#### Modelo de Datos
+#### Data Model
 
-AngularJS también consolidó una arquitectura MVVC para el frontend, en la que todos los datos residían en "modelos", se representaban en la vista y existía una capa intermedia que los comunicaba.
+AngularJS also consolidated an MVVM architecture for the frontend, where all data resided in "models", was represented in the view, and there was an intermediate layer that communicated them.
 
-Entre otras cosas, esta distinción permitió establecer el concepto de [servicios](https://docs.angularjs.org/guide/services), que son pequeños fragmentos de funcionalidad cuya responsabilidad radica en manipular modelos (objetos de dominio).
+Among other things, this distinction allowed establishing the concept of [services](https://docs.angularjs.org/guide/services), which are small fragments of functionality whose responsibility lies in manipulating models (domain objects).
 
+An attentive observer will have noticed that all these concepts are reinterpretations of the clean architectures mentioned previously in this text. This observation is essential, as it confirms that, despite technological progress and seemingly innovative new approaches, these fundamental concepts about architecture remain present in all of them in some way. For this reason, I considered it necessary for this book to have a solid theoretical foundation, which would allow deepening concepts that could be valuable even when React or Vue become memories of a bygone era.
 
-Un observador atento habrá notado que todos estos conceptos son reinterpretaciones de las arquitecturas limpias mencionadas previamente en este texto. Esta observación resulta esencial, ya que confirma que, a pesar del progreso tecnológico y de las nuevas aproximaciones aparentemente innovadoras, estos conceptos fundamentales sobre arquitectura siguen presentes en todas ellas de alguna manera. Por este motivo, consideraba necesario que este libro tuviese una base teórica sólida, que permitiese profundizar en conceptos que pudiesen resultar valiosos incluso cuando React o Vue queden como recuerdos de una época pasada.
-
-Una de estas premisas que se mantiene constante, independientemente del framework elegido, es la segregación entre el modelo de datos y la vista. Veamos esto con un ejemplo: El siguiente HTML muestra una lista con 2 tareas pendientes y una tarea completada:
+One of these premises that remains constant, regardless of the chosen framework, is the segregation between the data model and the view. Let's see this with an example: The following HTML shows a list with 2 pending tasks and one completed task:
 
 ```html
 <ul>
   <li class="todo-item">
     <input type="checkbox" checked="checked" />
-    <span>Comprar pan</span>
+    <span>Buy bread</span>
   </li>
   <li class="todo-item">
     <input type="checkbox" />
-    <span>Comprar leche</span>
+    <span>Buy milk</span>
   </li>
   <li class="todo-item">
     <input type="checkbox" />
-    <span>Comprar huevos</span>
+    <span>Buy eggs</span>
   </li>
 </ul>
 ```
 
-Supongamos que la función para añadir una tarea es la siguiente:
+Let's suppose the function to add a task is the following:
 
 ```ts
 function addTodo(id: number, title: string, completed: boolean) {
-  // En primer lugar crearmos un elemento LI
+  // First we create an LI element
   const todoItem = document.createElement("li");
-  // Le añadimos la clase correspondiente
+  // We add the corresponding class
   todoItem.classList.add("todo-item");
-  // Generamos el contenido
+  // We generate the content
   todoItem.innerHTML = `
     <input type="checkbox" ${todo.completed ? "checked" : ""} />
     <span>${todo.title}</span>
   `;
-  // Y lo añadimos al DOM
+  // And we add it to the DOM
   document.querySelector("ul").appendChild(todoItem);
 }
 ```
 
-En estos fragmentos de código, el modelo y la vista están mezclados entre sí. Esto tiene una serie de implicaciones. Por ejemplo, si queremos cambiar el estilo y mostrar una tabla `table` en lugar de una lista desordenada `<ul>` tendriamos que cambiar todo el código, incluyendo la lógica para añadir una nueva tarea.
+In these code fragments, the model and view are mixed together. This has a series of implications. For example, if we want to change the style and show a `table` instead of an unordered list `<ul>`, we would have to change all the code, including the logic for adding a new task.
 
-Ahora veamos que pasaría si separamos el modelo de datos de la vista. El modelo de datos no sería más que un array de tareas:
+Now let's see what would happen if we separate the data model from the view. The data model would be nothing more than an array of tasks:
 
 ```ts
 const todos = [
-  { id: 1, title: "Comprar pan", completed: true },
-  { id: 2, title: "Comprar leche", completed: false },
-  { id: 3, title: "Comprar huevos", completed: false },
+  { id: 1, title: "Buy bread", completed: true },
+  { id: 2, title: "Buy milk", completed: false },
+  { id: 3, title: "Buy eggs", completed: false },
 ];
 ```
 
-La función de añadir una tarea se centra exclusivamente en los datos, y no en la vista, por lo que quedará asi:
+The function to add a task focuses exclusively on the data, and not on the view, so it would look like this:
 
 ```ts
 function addTodo(id: number, title: string, completed: boolean) {
@@ -401,9 +399,9 @@ function addTodo(id: number, title: string, completed: boolean) {
 }
 ```
 
-¿Y la vista? Pues gracias a aplicar una arquitectura limpia, el modelo no conoce nada de la vista, por lo que conociendo el modelo podemos crear tantas vistas como queramos o realizar cambios en ella sin tener que tocar el modelo.
+What about the view? Well, thanks to applying a clean architecture, the model doesn't know anything about the view, so knowing the model we can create as many views as we want or make changes to it without having to touch the model.
 
-Por ejemplo, dado un array de tareas generar una tabla con los TODOs
+For example, given an array of tasks, generate a table with the TODOs:
 
 ```ts
 function renderTodosAsTable(todos: Todo[]) {
@@ -412,8 +410,8 @@ function renderTodosAsTable(todos: Todo[]) {
     <thead>
       <tr>
         <th>Id</th>
-        <th>Titulo</th>
-        <th>Completado</th>
+        <th>Title</th>
+        <th>Completed</th>
       </tr>
     </thead>
     <tbody>
@@ -423,7 +421,7 @@ function renderTodosAsTable(todos: Todo[]) {
         <tr>
           <td>${todo.id}</td>
           <td>${todo.title}</td>
-          <td>${todo.completed ? "Si" : "No"}</td>
+          <td>${todo.completed ? "Yes" : "No"}</td>
         </tr>
       `
         )
@@ -434,7 +432,7 @@ function renderTodosAsTable(todos: Todo[]) {
 }
 ```
 
-O generar una lista desordenada
+Or generate an unordered list:
 
 ```ts
 function renderTodosAsList(todos: Todo[]) {
@@ -453,76 +451,76 @@ function renderTodosAsList(todos: Todo[]) {
 }
 ```
 
-Este proceso, de dado un modelo generar una vista, se conoce como "renderizado" y es una de las principales responsabilidades de los frameworks de frontend modernos.
+This process, of given a model generate a view, is known as "rendering" and is one of the main responsibilities of modern frontend frameworks.
 
-Aunque esta aproximación tiene muchas ventajas desde el punto de vista del desarrollador, también presenta algunos inconvenientes claros, principalmente relacionados con el rendimiento.
+Although this approach has many advantages from the developer's point of view, it also presents some clear drawbacks, mainly related to performance.
 
-¿Cuándo se cambia el modelo? ¿Cómo se actualiza la vista? ¿Cómo se detectan los cambios en el modelo? ¿Qué parte de la vista se debería actualizar?
+When does the model change? How is the view updated? How are changes in the model detected? What part of the view should be updated?
 
-Por suerte, es un detalle de implementación del framework, donde entiendo que casi todos implementarán variantes sobre los patrones observador o proxy vistos anteriormente.
+Fortunately, it's an implementation detail of the framework, where I understand that almost all will implement variants on the observer or proxy patterns seen earlier.
 
-#### Componentes y reactividad
+#### Components and reactivity
 
-Esta separación entre vista y datos, unida al enfoque por el que AngularJS apostaba, popularizó el uso de los llamados "componentes". AngularJS permitia crear elementos HTML personalizados que recibian datos como atributos y renderizaban la vista correspondiente.
+This separation between view and data, combined with the approach that AngularJS advocated, popularized the use of so-called "components". AngularJS allowed creating custom HTML elements that received data as attributes and rendered the corresponding view.
 
-En AngularJS podríamos crear un componente <todo-list/> de la siguiente forma:
+In AngularJS we could create a <todo-list/> component as follows:
 
 ```html
 <!-- todo-list.html -->
 <ul ng-controller="TodoListController">
-  <li ng-repeat="tarea in tareas">
+  <li ng-repeat="task in tasks">
     <input
       type="checkbox"
-      ng-model="tarea.completada"
-      ng-click="completarTarea(tarea)"
+      ng-model="task.completed"
+      ng-click="completeTask(task)"
     />
-    <span ng-class="{completada: tarea.completada}"
-      >{{tarea.nombre}}</span
+    <span ng-class="{completed: task.completed}"
+      >{{task.name}}</span
     >
   </li>
 </ul>
 ```
 
-Con su controlador correspondiente
+With its corresponding controller:
 
 ```ts
 // todo-list.controller.ts
 app.controller("TodoListController", function ($scope) {
-  $scope.tareas = [
-    { nombre: "Comprar leche", completada: false },
-    { nombre: "Pasear al perro", completada: true },
+  $scope.tasks = [
+    { name: "Buy milk", completed: false },
+    { name: "Walk the dog", completed: true },
   ];
 
-  $scope.agregarTarea = function () {
-    $scope.tareas.push({
-      nombre: $scope.nuevaTarea,
-      completada: false,
+  $scope.addTask = function () {
+    $scope.tasks.push({
+      name: $scope.newTask,
+      completed: false,
     });
-    $scope.nuevaTarea = "";
+    $scope.newTask = "";
   };
 
-  $scope.completarTarea = function (tarea) {
-    tarea.completada = !tarea.completada;
+  $scope.completeTask = function (task) {
+    task.completed = !task.completed;
   };
 });
 ```
 
-Entrando en detalle en AngularJS, el $scope actúa como una capa de abstracción entre la vista y el controlador. Cuando se crea un controlador en AngularJS, se crea automáticamente un nuevo objeto $scope que está asociado con ese controlador. Este objeto $scope actúa como un modelo de datos para la vista, es decir, es donde se almacenan los datos que se van a mostrar en la vista.
+Going into detail in AngularJS, the $scope acts as an abstraction layer between the view and the controller. When a controller is created in AngularJS, a new $scope object is automatically created that is associated with that controller. This $scope object acts as a data model for the view, that is, it's where the data that will be displayed in the view is stored.
 
-Para que la vista sepa que tiene que re-renderizarse, AngularJS utiliza [un proceso llamado "digest cycle"](https://docs.angularjs.org/guide/scope#scope-life-cycle). El digest cycle es un bucle que se ejecuta continuamente en segundo plano para detectar cambios en el $scope y actualizar la vista en consecuencia. Cada vez que se produce un cambio en el $scope (por ejemplo, cuando el usuario hace clic en un botón), AngularJS ejecuta un ciclo de digestión para verificar si hay cambios adicionales en el $scope que deben reflejarse en la vista.
+For the view to know that it has to re-render, AngularJS uses [a process called "digest cycle"](https://docs.angularjs.org/guide/scope#scope-life-cycle). The digest cycle is a loop that runs continuously in the background to detect changes in the $scope and update the view accordingly. Every time a change occurs in the $scope (for example, when the user clicks a button), AngularJS executes a digest cycle to verify if there are additional changes in the $scope that should be reflected in the view.
 
-Durante el ciclo de digestión, AngularJS compara los valores actuales del $scope con los valores anteriores y determina si se han producido cambios. Si se detecta algún cambio, AngularJS actualiza automáticamente la vista para reflejar los nuevos datos. De esta manera, AngularJS mantiene la vista y el modelo sincronizados en todo momento.
+During the digest cycle, AngularJS compares the current values of the $scope with the previous values and determines if changes have occurred. If any change is detected, AngularJS automatically updates the view to reflect the new data. This way, AngularJS keeps the view and model synchronized at all times.
 
-La clave aquí es que todo este proceso es transparente para el desarrollador. El desarrollador simplemente tiene que definir el modelo de datos y su funcionamiento, y cómo se debe mostrar la vista dados unos datos. Esta "reactividad" es una de las ideas fundamentales de los frameworks de frontend modernos, incluyendo, obviamente, React.
+The key here is that this entire process is transparent to the developer. The developer simply has to define the data model and its functioning, and how the view should be displayed given some data. This "reactivity" is one of the fundamental ideas of modern frontend frameworks, obviously including React.
 
-En su variante más sencilla, los componentes no tienen ningún tipo de estado interno y su vista depende exclusivamente de los datos que reciben como atributos. Por ejemplo, un componente `<hello-world>` que recibe como atributo un nombre quedaría de la siguiente forma:
+In its simplest variant, components don't have any type of internal state and their view depends exclusively on the data they receive as attributes. For example, a `<hello-world>` component that receives a name as an attribute would look like this:
 
 ```html
 <!-- hello-world.html -->
 <h1>Hello {{name}}</h1>
 ```
 
-El controlador obtiene el nombre de los atributos y lo expone en el $scope para que la vista lo pueda utilizar.
+The controller gets the name from the attributes and exposes it in the $scope so the view can use it.
 
 ```ts
 // hello-world.controller.ts
@@ -531,15 +529,15 @@ app.controller("HelloWorldController", function ($scope, $attrs) {
 });
 ```
 
-#### Persistencia de datos
+#### Data persistence
 
-Una vez tenemos un modelo de datos, una vista y una conexión automática entre ambos, nos queda por resolver el problema de la persistencia de datos. ¿Cómo podemos recuperar y guardar los datos que generan los usuarios?
+Once we have a data model, a view, and an automatic connection between both, we have left to solve the problem of data persistence. How can we retrieve and save the data that users generate?
 
-Como hemos dicho, tradicionalmente estos datos estarán almacenados en una base de datos y para acceder a esa base de datos se utilizará una API expuesta en un servidor.
+As we have said, traditionally this data will be stored in a database and to access that database an API exposed on a server will be used.
 
-AngularJS también preescribia una solución a este problema. AngularJS permitia generar servicios que [encapsulaban la lógica de acceso a la API](https://docs.angularjs.org/api/ng/service/$http) y que podían ser inyectados en los controladores para que estos pudiesen acceder a los datos de forma transparente.
+AngularJS also prescribed a solution to this problem. AngularJS allowed generating services that [encapsulated the API access logic](https://docs.angularjs.org/api/ng/service/$http) and that could be injected into controllers so they could access data transparently.
 
-Por ejemplo, podríamos tener un `todo-service` que se encargase de gestionar las tareas y que expusiese operaciones CRUD (create, read, update, delete) para que los controladores pudiesen utilizarlas.
+For example, we could have a `todo-service` that was responsible for managing tasks and that exposed CRUD (create, read, update, delete) operations so controllers could use them.
 
 ```ts
 // todo-service.ts
@@ -562,43 +560,43 @@ app.service("todoService", function ($http) {
 });
 ```
 
-Estas ideas evolucionaron hasta el actual patrón repositorio que veremos en capítulos posteriores.
+These ideas evolved into the current repository pattern that we'll see in later chapters.
 
-#### Conclusión
+#### Conclusion
 
-AngularJS sentó las bases del desarrollo web con SPAs y definió arquitecturas y patrones que se mantienen vigentes en la actualidad.
+AngularJS laid the foundations for web development with SPAs and defined architectures and patterns that remain current today.
 
-Con todo, AngularJS tenía problemas de rendimiento bastante serios, que unido a la aparición de nuevos frameworks, hicieron que poco a poco AngularJS perdiese popularidad en favor de alternativas como React.
+However, AngularJS had quite serious performance problems, which combined with the appearance of new frameworks, gradually made AngularJS lose popularity in favor of alternatives like React.
 
 ### React
 
-React nació como "una librería de componentes" destinada al desarrollo de interfaces de usuario. Su objetivo principal es simplificar la creación de interfaces de usuario complejas mediante la composición de componentes reutilizables.
+React was born as "a component library" intended for user interface development. Its main objective is to simplify the creation of complex user interfaces through the composition of reusable components.
 
-Sin embargo, surge un problema importante: **React no es un framework**. A diferencia de Vue o Angular, no define cómo manejar el enrutado, cómo gestionar la persistencia ni, por supuesto, cómo estructurar el código de la aplicación.
+However, an important problem arises: **React is not a framework**. Unlike Vue or Angular, it doesn't define how to handle routing, how to manage persistence, or, of course, how to structure the application code.
 
-Esta situación ha generado cierto caos. En la versión más reciente de la documentación de React, [se recomienda expresamente utilizar algún framework](https://react.dev/learn/start-a-new-react-project#production-grade-react-frameworks). Aunque estos frameworks son más prescriptivos en cuanto a cómo estructurar el código, su documentación sigue siendo bastante flexible en temas fundamentales de la arquitectura de software. Y es precisamente en este punto donde este texto busca arrojar un poco de luz.
+This situation has generated some chaos. In the most recent version of React's documentation, [using some framework is expressly recommended](https://react.dev/learn/start-a-new-react-project#production-grade-react-frameworks). Although these frameworks are more prescriptive about how to structure code, their documentation is still quite flexible on fundamental software architecture topics. And it's precisely at this point where this text seeks to shed some light.
 
 ## HSPA / PESPA
 
-Uno de los desafíos principales que presentan las Single Page Applications (SPA) radica en los pasos necesarios antes de que se pueda realizar el proceso de renderización inicial:
+One of the main challenges presented by Single Page Applications (SPA) lies in the necessary steps before the initial rendering process can be performed:
 
-- Descargar el JavaScript de la SPA.
-- Interpretar este JavaScript.
-- Descargar los recursos requeridos, como por ejemplo, la lista de tareas (TODOS).
-- Finalmente, Realizar el renderizado de la vista.
+- Download the SPA's JavaScript.
+- Interpret this JavaScript.
+- Download the required resources, such as the task list (TODOS).
+- Finally, perform the view rendering.
 
-Este problema ha ido empeorando con el tiempo, porque a medida que los desarrolladores añaden cada vez más líneas de código a sus aplicaciones, el tamaño de los archivos JavaScript aumenta, lo que se traduce en un mayor tiempo de descarga y procesamiento.
+This problem has gotten worse over time, because as developers add more and more lines of code to their applications, the size of JavaScript files increases, which translates to greater download and processing time.
 
-En respuesta a esta problemática, se han desarrollado una serie de técnicas conocidas como "hidratación". La hidratación consiste en pre-renderizar la aplicación en el servidor y luego enviar el HTML resultante al cliente. De esta manera, el cliente no necesita esperar a que el JavaScript se descargue y ejecute para visualizar la aplicación, sino que puede hacerlo de manera inmediata.
+In response to this problem, a series of techniques known as "hydration" have been developed. Hydration consists of pre-rendering the application on the server and then sending the resulting HTML to the client. This way, the client doesn't need to wait for the JavaScript to download and execute to visualize the application, but can do so immediately.
 
-Con una SPA hidratada en el servidor (HSPA), el cliente recibe un HTML inicial que contiene el resultado del renderizado de la aplicación en el servidor de forma que el usuario puede visualizarlo de manera inmediata mientras el JavaScript se descarga y se ejecuta en segundo plano. Una vez la SPA se ha cargado se conecta con el HTML inicial y continúa con la ejecución de la aplicación de manera normal como si se tratase de una SPA.
+With a server-hydrated SPA (HSPA), the client receives initial HTML that contains the result of rendering the application on the server so that the user can visualize it immediately while the JavaScript downloads and executes in the background. Once the SPA has loaded, it connects with the initial HTML and continues with the application execution normally as if it were a SPA.
 
-Aunque esta solución parece sencilla, presenta algunos inconvenientes bastante importantes. Para empezar, como equipo pasamos de tener una aplicación puramente frontend, a tener una aplicación híbrida en la que parte de la lógica reside en el servidor. Necesitar un servidor significa, por un lado adaptar el propio código de la aplicación para que pueda ejecutarse en el servidor y, por otro, tener que mantener un servidor en producción.
+Although this solution seems simple, it presents some quite important drawbacks. To begin with, as a team we go from having a purely frontend application, to having a hybrid application where part of the logic resides on the server. Needing a server means, on one hand, adapting the application code itself so it can run on the server and, on the other hand, having to maintain a server in production.
 
-Mantener un servidor en producción no es una tarea sencilla y es precisamente por esto por lo que frameworks como [Remix](https://remix.run/) o [Next](https://nextjs.org/) han ganado popularidad, dado que las empresas que los promueven ofrecen soluciones de hosting relativamente sencillas de utilizar que ya incluyen el servidor.
+Maintaining a server in production is not a simple task and it's precisely for this reason that frameworks like [Remix](https://remix.run/) or [Next](https://nextjs.org/) have gained popularity, since the companies that promote them offer relatively simple hosting solutions that already include the server.
 
-Personalmente soy un poco reticente a este tipo de soluciones. Por un lado porque creo que como desarrolladores tenemos que ser cautelosos con el [vendor lock-in](https://es.wikipedia.org/wiki/Dependencia_del_proveedor) que supone utilizar una solución de hosting de un tercero. Y por otro, porque muchas veces la complejidad que añaden estas soluciones no compensa las ventajas que ofrecen. 
+Personally, I'm a bit reluctant to this type of solution. On one hand, because I think as developers we have to be cautious with the [vendor lock-in](https://en.wikipedia.org/wiki/Vendor_lock-in) that using a third-party hosting solution entails. And on the other hand, because many times the complexity that these solutions add doesn't compensate for the advantages they offer.
 
-Las SPA hidratadas en el servidor (HSPA) requieren de un servidor para funcionar, lo que implica que el equipo de desarrollo debe tener conocimientos de backend para hacer que la aplicación debe ser capaz de ejecutarse en el servidor en un entorno Node.js. Además, el equipo debe ser capaz de mantener un servidor en producción con todas las implicaciones que esto conlleva.
+Server-hydrated SPAs (HSPA) require a server to function, which implies that the development team must have backend knowledge to make the application capable of running on the server in a Node.js environment. Additionally, the team must be able to maintain a server in production with all the implications this entails.
 
-Dado que no se puede considerar programación frontend y únicamente supone una ventaja en las aplicaciones donde el tiempo de carga inicial es un requisito crítico, no vamos a profundizar en este tipo de arquitecturas.
+Since it cannot be considered frontend programming and only provides an advantage in applications where initial load time is a critical requirement, we will not delve into this type of architecture.
