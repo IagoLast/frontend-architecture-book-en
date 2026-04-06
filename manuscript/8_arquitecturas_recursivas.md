@@ -1,28 +1,28 @@
-# Arquitecturas recursivas
+# Recursive Architectures
 
-Siempre me han interesado las buenas prácticas de programación. Desde mi época universitaria hasta mis últimos trabajos, he observado cómo algunos programadores utilizan la falta de tiempo y la presión como justificación para desarrollar software de calidad cuestionable. Lamentablemente, esta baja calidad del software a menudo ralentiza a los programadores, provocando aún más retrasos y presión. Esto da lugar a un círculo vicioso del que es difícil salir.
+I have always been interested in good programming practices. From my university days to my most recent jobs, I have observed how some programmers use the lack of time and pressure as justification for developing software of questionable quality. Unfortunately, this low software quality often slows programmers down, causing even more delays and pressure. This creates a vicious cycle that is hard to break out of.
 
-De todas las buenas prácticas, me he centrado durante los últimos años en los tests automáticos y las arquitecturas de software. Creo que, hoy en día, ningún buen programador cuestiona la importancia de tener pruebas automáticas, y la mayoría, con mayor o menor éxito, escriben tests unitarios. Sin embargo, tras trabajar en distintas empresas y proyectos, he percibido que, a menudo, la arquitectura de software queda relegada a un segundo plano, y raramente se ofrecen directrices claras sobre cómo estructurar las carpetas, gestionar las dependencias o administrar el estado. La mayoría de intentos al respecto son, en el mejor de los casos, tímidos esfuerzos provenientes de "seniors" que repiten ciegamente *buzzwords* como Redux, Sagas, RXJS, o cualquier tecnología de moda, lo que termina generando problemas más complejos de los que se pretendían solucionar.
+Of all the good practices, I have focused in recent years on automated testing and software architecture. I believe that, today, no good programmer questions the importance of having automated tests, and most, with greater or lesser success, write unit tests. However, after working at different companies and projects, I have noticed that software architecture is often relegated to the background, and clear guidelines on how to structure folders, manage dependencies, or handle state are rarely provided. Most attempts in this regard are, at best, timid efforts from "seniors" who blindly repeat *buzzwords* like Redux, Sagas, RXJS, or whatever technology is trendy, which ends up creating more complex problems than the ones they were trying to solve.
 
-Por si fuera poco, la realidad es que las documentaciones de los frameworks más populares hoy en día no profundizan en estos aspectos. Por ende, si quieres profundizar en conceptos de arquitecturas frontend o incluso de testing, es imprescindible hacer un esfuerzo adicional y explorar una variedad de blogs y libros por cuenta propia.
+To make matters worse, the reality is that the documentation of the most popular frameworks today does not go deep into these aspects. Therefore, if you want to dive deeper into frontend architecture concepts or even testing, it is essential to make an extra effort and explore a variety of blogs and books on your own.
 
-A lo largo de los últimos años, he investigado exhaustivamente sobre arquitecturas de frontend, buscando responder a distintas preguntas y encontrar soluciones óptimas a los problemas que surgían. Como fruto de este esfuerzo, he desarrollado lo que denomino "arquitecturas de frontend recursivas". Estas arquitecturas no son meramente teóricas; han demostrado su eficacia en todos los proyectos reales en los que se han implementado, recibiendo además un feedback positivo por parte de quienes estuvieron involucrados.
+Over the past few years, I have researched frontend architectures extensively, seeking to answer different questions and find optimal solutions to the problems that arose. As a result of this effort, I have developed what I call "recursive frontend architectures." These architectures are not merely theoretical; they have proven their effectiveness in all the real projects where they have been implemented, also receiving positive feedback from those who were involved.
 
-Gracias a este feedback, comencé a redactar un documento que detalla las características generales de estas arquitecturas, facilitando así que cualquier desarrollador que se una al equipo pueda comprenderlas y aplicarlas rápidamente. Con el paso del tiempo, este documento ha evolucionado y se ha convertido en el texto que estás leyendo ahora mismo.
+Thanks to this feedback, I began writing a document detailing the general characteristics of these architectures, making it easier for any developer joining the team to understand and apply them quickly. Over time, this document has evolved and has become the text you are reading right now.
 
-Todo lo que has leído en este libro hasta el momento es una suerte de "prólogo" cuyo objetivo es realizar una introducción a las bases y principios que condujeron a las *arquitecturas recursivas* que se detallan en este capítulo.
+Everything you have read in this book up to this point is a kind of "prologue" whose goal is to provide an introduction to the foundations and principles that led to the *recursive architectures* detailed in this chapter.
 
-## Introducción y principios
+## Introduction and Principles
 
-Las arquitecturas recursivas están basadas en un único principio, **la sencillez**.
+Recursive architectures are based on a single principle: **simplicity**.
 
-Las arquitecturas recursivas tienen este nombre porque organizan los proyectos de una forma que se repite una y otra vez de forma recursiva en cada una de las carpetas correspondientes a las páginas de la aplicación. De esta forma los programadores sólo tienen que recordar una serie de sencillas normas. Estas normas permiten un bajo acoplamiento, una alta cohesión, una mayor testabilidad y facilitan notablemente el *onboarding* de los desarrolladores.
+Recursive architectures have this name because they organize projects in a way that repeats itself over and over recursively in each of the folders corresponding to the application's pages. This way, programmers only need to remember a set of simple rules. These rules enable low coupling, high cohesion, greater testability, and significantly ease the *onboarding* of developers.
 
-Las arquitecturas recursivas están basadas en las arquitecturas limpias y como estas, las dependencias están organizadas de forma que siempre fluyen desde las capas más externas a las más internas.
+Recursive architectures are based on clean architectures, and like them, dependencies are organized so that they always flow from the outermost layers to the innermost ones.
 
-![Flujo de la dependencia](resources/img/8/dependencia_ar.png)
+![Dependency flow](resources/img/8/dependencia_ar.png)
 
-En el núcleo de la arquitectura tenemos las entidades u objetos de dominio. Estos objetos representan los conceptos de negocio de nuestra aplicación y no deben tener ningún tipo de dependencia externa. Por ejemplo, si estamos desarrollando una aplicación de gestión de reservas de hoteles, podríamos tener una entidad `Booking` que represente una reserva o una entidad `Hotel` y `Customer` que representen un hotel y un cliente respectivamente.
+At the core of the architecture, we have the entities or domain objects. These objects represent the business concepts of our application and must not have any kind of external dependency. For example, if we are developing a hotel booking management application, we could have a `Booking` entity representing a reservation, or `Hotel` and `Customer` entities representing a hotel and a customer respectively.
 
 ```ts
 interface Booking {
@@ -35,7 +35,7 @@ interface Booking {
 }
 ```
 
-Inmediatamente después, tenemos la lógica de negocio representados mediante servicios. Los servicios serán agrupaciones de funciones puras, fáciles de probar y que únicamente dependen de los objetos de dominio y de las constantes de negocio. Por ejemplo, podríamos tener un servicio `cancelBooking` que reciba una reserva y la cancele.
+Immediately after, we have the business logic represented through services. Services are groupings of pure functions, easy to test, that only depend on domain objects and business constants. For example, we could have a `cancelBooking` service that receives a booking and cancels it.
 
 ```ts
 function cancelBooking(booking: Booking): Booking {
@@ -43,11 +43,11 @@ function cancelBooking(booking: Booking): Booking {
 }
 ```
 
-A continuación tenemos la capa mas externa, que podemos denominar "frameworks & drivers" donde se encuentran los "detalles". La web es un detalle, la persistencia es un detalle, el framework que se utilice en el frontend es un detalle.
+Next, we have the outermost layer, which we can call "frameworks & drivers," where the "details" are found. The web is a detail, persistence is a detail, the framework used on the frontend is a detail.
 
-Estos detalles a su vez, se organizan en sub-capas internas donde la dependencia fluye también desde las capas más externas hacia las internas.
+These details, in turn, are organized into internal sub-layers where the dependency also flows from the outermost layers to the innermost ones.
 
-En primer lugar tenemos las `vistas`. Componentes escritos en el framework que elijamos que únicamente se encargan de renderizar la UI. Las vistas no tienen ningún tipo de lógica de negocio y obtienen todos los datos que necesitan a través de controladres.
+First, we have the `views`. Components written in whichever framework we choose that are solely responsible for rendering the UI. Views have no business logic whatsoever and obtain all the data they need through controllers.
 
 ```tsx
 // booking.view.tsx
@@ -68,7 +68,7 @@ function BookingView() {
 }
 ```
 
-Los controladores son la capa que se encarga de proveer a la vista de los datos y funciones necesarias para que esta pueda funcionar. Para gestionar la asincronía, los controladores se apoyan en las queries y mutaciones.
+Controllers are the layer responsible for providing the view with the data and functions it needs to operate. To manage asynchrony, controllers rely on queries and mutations.
 
 ```tsx
 // booking.controller.ts
@@ -88,10 +88,10 @@ export function useBookingController() {
 }
 ```
 
-Las queries y las mutaciones son funciones que se encargan de realizar tareas asíncronas, generalmente para interactuar con el servidor. Estan basadas en el [patrón command-query separation](https://es.wikipedia.org/wiki/Command%E2%80%93query_separation) según el cual una función puede ser de dos tipos:
+Queries and mutations are functions responsible for performing asynchronous tasks, generally to interact with the server. They are based on the [command-query separation pattern](https://en.wikipedia.org/wiki/Command%E2%80%93query_separation) according to which a function can be one of two types:
 
-- Una función de consulta (query) que devuelve un valor y no tiene efectos secundarios.
-- Una función de comando (command) que no devuelve un valor y tiene efectos secundarios.
+- A query function that returns a value and has no side effects.
+- A command function that does not return a value and has side effects.
 
 ```tsx
 // booking.queries.ts
@@ -112,7 +112,7 @@ export function useCancelBookingMutation() {
 }
 ```
 
-A continuación tenemos los llamados `repositorios`. Los repositorios son funciones que nos permiten realizar operaciones CRUD sobre una fuente de datos. Por ejemplo, podríamos tener un repositorio `bookingsRepository` que nos permita crear, leer, actualizar y eliminar reservas.
+Next, we have the so-called `repositories`. Repositories are functions that allow us to perform CRUD operations on a data source. For example, we could have a `bookingsRepository` that allows us to create, read, update, and delete bookings.
 
 ```ts
 // booking.repository.ts
@@ -132,9 +132,9 @@ export function edit(
 }
 ```
 
-## Estructura recursiva de componentes
+## Recursive Component Structure
 
-En ocasiones, una vista estará formada por otros componentes. Por ejemplo, podríamos tener un componente `BookingList` que renderice una lista de reservas.
+Sometimes, a view will be composed of other components. For example, we could have a `BookingList` component that renders a list of bookings.
 
 ```tsx
 // booking-list.view.tsx
@@ -149,7 +149,7 @@ function BookingListView() {
 }
 ```
 
-A su vez el componente `BookingItem` podría estar formado de los componentes `BookerData` `BookingDates` y `BookingActions` cada uno formado a su vez por mas componentes. Además, es posible que un componente tenga un controlador y unos tests unitarios, por lo que la carpeta `booking-list` tendría la siguiente estructura de archivos:
+In turn, the `BookingItem` component could be composed of the `BookerData`, `BookingDates`, and `BookingActions` components, each in turn made up of more components. Additionally, a component may have a controller and unit tests, so the `booking-list` folder would have the following file structure:
 
 ```
 ├── booking-list.controller.ts
@@ -157,7 +157,7 @@ A su vez el componente `BookingItem` podría estar formado de los componentes `B
 ├── booking-list.view.tsx
 ```
 
-La regla de oro de las arquitecturas recursivas es que **los componentes únicamente pueden conocer a componentes que estén dentro de su carpeta `components` o de los componentes globales de la aplicación.** En este caso, como `BookingListView` tiene un componente `BookingItem`, este componente debe estar dentro de la carpeta `components` de `BookingListView`.
+The golden rule of recursive architectures is that **components can only reference components that are inside their `components` folder or the application's global components.** In this case, since `BookingListView` has a `BookingItem` component, this component must be inside the `components` folder of `BookingListView`.
 
 ```
 ├── booking-list.controller.ts
@@ -170,7 +170,7 @@ La regla de oro de las arquitecturas recursivas es que **los componentes únicam
 ├────── booking-item.view.tsx
 ```
 
-A su vez `BookingItem` tiene 3 componentes hijos `BookerData` `BookingDates` y `BookingActions` por lo que estos componentes deben estar dentro de la carpeta `components` de `BookingItem`.
+In turn, `BookingItem` has 3 child components `BookerData`, `BookingDates`, and `BookingActions`, so these components must be inside the `components` folder of `BookingItem`.
 
 ```
 ├── booking-list.controller.ts
@@ -187,104 +187,104 @@ A su vez `BookingItem` tiene 3 componentes hijos `BookerData` `BookingDates` y `
 ├──────── booking-actions (...)
 ```
 
-Esta regla se repite de forma recursiva en cada uno de los componentes de la aplicación y aunque pueda parecer restrictiva o verbosa tiene una serie de ventajas importantes.
+This rule is repeated recursively in each of the application's components, and although it may seem restrictive or verbose, it has a series of important advantages.
 
-En primer lugar indicamos de forma sencilla cómo estructurar los componentes de la aplicación de forma que cualquier desarrollador tarda minutos en entender toda una aplicación independiente de su tamaño.
+First, it provides a straightforward way to structure the application's components so that any developer can understand an entire application in minutes, regardless of its size.
 
-En segundo lugar, al tener una estructura de carpetas tan clara, es muy fácil encontrar el componente que estamos buscando dada una vista.
- 
-Por último y lo más importante las dependencias fluye siempre de padres a hijos pero nunca entre componentes "hermanos". Esto se consigue prohibiendo los imports relativos hacia arriba `import foo from '../..'`. 
+Second, with such a clear folder structure, it is very easy to find the component we are looking for given a view.
 
-Gracias a esto sabemos que componentes pueden verse afectados por que cambios. En el ejemplo anterior, cambios en `BookingItem` pueden afectar a `BookingListView`. De la misma forma, cambios dentro de `booker-data` podrían afectar a `booking-item` o a `booking-list` pero en ningún caso cambios en `booking-item` podrán afectar a `booking-dates` o `booking-actions` si se sigue de forma correcta esta gestión de dependencias.
+Finally, and most importantly, dependencies always flow from parents to children but never between "sibling" components. This is achieved by prohibiting relative imports going upward `import foo from '../..'`.
 
-## Reglas estrictas de importación
+Thanks to this, we know which components can be affected by which changes. In the previous example, changes to `BookingItem` can affect `BookingListView`. Similarly, changes inside `booker-data` could affect `booking-item` or `booking-list`, but under no circumstances can changes in `booking-item` affect `booking-dates` or `booking-actions` if this dependency management is followed correctly.
 
-A lo largo de mi experiencia trabajando con diferentes equipos, he sido testigo de cómo proyectos con estructuras de carpetas aparentemente bien organizadas terminaban convirtiéndose en un laberinto de dependencias. El problema no era la estructura en sí, sino la falta de reglas claras sobre qué componentes podían importar de dónde. Sin estas reglas, los desarrolladores terminaban creando dependencias circulares, importando componentes de carpetas "hermanas", o peor aún, navegando varios niveles hacia arriba con imports como `../../../components/something`.
+## Strict Import Rules
 
-Las arquitecturas recursivas resuelven este problema mediante un conjunto de reglas estrictas y simples que, si se siguen correctamente, garantizan un flujo de dependencias unidireccional y predecible.
+Throughout my experience working with different teams, I have witnessed how projects with seemingly well-organized folder structures ended up becoming a labyrinth of dependencies. The problem was not the structure itself, but the lack of clear rules about which components could import from where. Without these rules, developers ended up creating circular dependencies, importing components from "sibling" folders, or worse, navigating several levels upward with imports like `../../../components/something`.
 
-### Imports permitidos y prohibidos
+Recursive architectures solve this problem through a set of strict and simple rules that, if followed correctly, guarantee a unidirectional and predictable dependency flow.
 
-Cada componente en nuestra aplicación puede importar únicamente de tres lugares:
+### Allowed and Prohibited Imports
 
-| Tipo de Import | Permitido | Razón |
-|----------------|-----------|--------|
-| Propio controlador (`./component-name.controller.ts`) | ✅ Sí | El controlador pertenece al componente y contiene su lógica |
-| Componentes hijos (`./components/child-component/`) | ✅ Sí | Las dependencias fluyen de padres a hijos |
-| Componentes globales (`@/components`) | ✅ Sí | Son componentes compartidos diseñados para uso general |
-| Componente padre (`../parent-component`) | ❌ No | Crearía dependencias bidireccionales |
-| Componente hermano (`../sibling-component`) | ❌ No | Los hermanos deben estar desacoplados entre sí |
-| Cualquier uso de `../../` o superior | ❌ No | Navegar hacia arriba rompe el encapsulamiento |
+Each component in our application can only import from three places:
 
-Veamos un ejemplo concreto de lo que **NO** debemos hacer:
+| Import Type | Allowed | Reason |
+|-------------|---------|--------|
+| Own controller (`./component-name.controller.ts`) | Yes | The controller belongs to the component and contains its logic |
+| Child components (`./components/child-component/`) | Yes | Dependencies flow from parents to children |
+| Global components (`@/components`) | Yes | These are shared components designed for general use |
+| Parent component (`../parent-component`) | No | Would create bidirectional dependencies |
+| Sibling component (`../sibling-component`) | No | Siblings must be decoupled from each other |
+| Any use of `../../` or higher | No | Navigating upward breaks encapsulation |
+
+Let's see a concrete example of what we should **NOT** do:
 
 ```tsx
-// ❌ INCORRECTO
-// En: booking-list/components/booking-item/booking-item.view.tsx
+// INCORRECT
+// In: booking-list/components/booking-item/booking-item.view.tsx
 
-// Intento de importar un componente hermano
+// Attempting to import a sibling component
 import BookingCard from '../booking-card/booking-card.view';
 
-// Intento de importar desde el componente padre
+// Attempting to import from the parent component
 import { useBookingListController } from '../../booking-list.controller';
 
-// Navegación excesiva hacia arriba
+// Excessive upward navigation
 import SomeUtil from '../../../../utils/some-util';
 ```
 
-Y así es como **SÍ** debemos estructurar nuestros imports:
+And this is how we **SHOULD** structure our imports:
 
 ```tsx
-// ✅ CORRECTO
-// En: booking-list/components/booking-item/booking-item.view.tsx
+// CORRECT
+// In: booking-list/components/booking-item/booking-item.view.tsx
 
-// Import del propio controlador
+// Import of own controller
 import { useBookingItemController } from './booking-item.controller';
 
-// Import de un componente hijo
+// Import of a child component
 import BookerData from './components/booker-data/booker-data.view';
 
-// Import de un componente global
+// Import of a global component
 import Button from '@/components/button/button.view';
 ```
 
-### Beneficios del aislamiento
+### Benefits of Isolation
 
-Esta restricción puede parecer severa al principio, especialmente para desarrolladores acostumbrados a importar libremente desde cualquier parte del proyecto. Sin embargo, los beneficios son significativos:
+This restriction may seem severe at first, especially for developers accustomed to freely importing from anywhere in the project. However, the benefits are significant:
 
-**1. Scope de impacto predecible**
+**1. Predictable Impact Scope**
 
-Cuando necesitas modificar un componente, sabes exactamente qué otros componentes pueden verse afectados: únicamente sus ancestros en el árbol de componentes. En nuestro ejemplo anterior:
+When you need to modify a component, you know exactly which other components can be affected: only its ancestors in the component tree. In our previous example:
 
 ```
 booking-list/
-├── booking-list.view.tsx           ← Puede ser afectado
+├── booking-list.view.tsx           ← Can be affected
 └── components/
     └── booking-item/
-        ├── booking-item.view.tsx   ← El componente que estamos modificando
+        ├── booking-item.view.tsx   ← The component we are modifying
         └── components/
-            ├── booker-data/        ← Puede ser afectado
-            ├── booking-dates/      ← NO será afectado (es hermano de booker-data)
-            └── booking-actions/    ← NO será afectado (es hermano de booker-data)
+            ├── booker-data/        ← Can be affected
+            ├── booking-dates/      ← Will NOT be affected (sibling of booker-data)
+            └── booking-actions/    ← Will NOT be affected (sibling of booker-data)
 ```
 
-Si modificamos `booking-item`, sabemos que puede afectar a `booking-list` (su padre) pero nunca a `booking-dates` o `booking-actions` (sus hijos). De la misma forma, si modificamos `booker-data`, puede afectar a `booking-item` y a `booking-list`, pero jamás a sus hermanos `booking-dates` o `booking-actions`.
+If we modify `booking-item`, we know it can affect `booking-list` (its parent) but never `booking-dates` or `booking-actions` (its children). Similarly, if we modify `booker-data`, it can affect `booking-item` and `booking-list`, but never its siblings `booking-dates` or `booking-actions`.
 
-**2. Testing más sencillo**
+**2. Simpler Testing**
 
-Al tener dependencias unidireccionales, probar un componente es mucho más directo. Solo necesitas mockear sus componentes hijos y sus servicios, nunca te encontrarás con dependencias circulares que compliquen tus tests.
+With unidirectional dependencies, testing a component is much more straightforward. You only need to mock its child components and its services; you will never encounter circular dependencies that complicate your tests.
 
-**3. Prevención de dependencias circulares**
+**3. Prevention of Circular Dependencies**
 
-Las dependencias circulares son uno de los problemas más comunes y difíciles de debuggear en aplicaciones grandes. Con estas reglas, es imposible crear una dependencia circular entre componentes, ya que la información siempre fluye en una sola dirección.
+Circular dependencies are one of the most common and hardest-to-debug problems in large applications. With these rules, it is impossible to create a circular dependency between components, since information always flows in a single direction.
 
-**4. Refactoring seguro**
+**4. Safe Refactoring**
 
-Cuando necesitas extraer un componente a una carpeta global o moverlo a otra parte del árbol, las reglas claras de importación hacen que el impacto sea obvio y fácil de rastrear.
+When you need to extract a component to a global folder or move it to another part of the tree, the clear import rules make the impact obvious and easy to trace.
 
-### Enforcing automático con ESLint
+### Automatic Enforcement with ESLint
 
-Por supuesto, confiar únicamente en que los desarrolladores recuerden estas reglas no es suficiente. Podemos configurar ESLint para que valide automáticamente que se cumplan:
+Of course, relying solely on developers remembering these rules is not enough. We can configure ESLint to automatically validate compliance:
 
 ```js
 // .eslintrc.js
@@ -296,7 +296,7 @@ module.exports = {
         patterns: [
           {
             group: ['../**/'],
-            message: 'Imports relativos hacia arriba están prohibidos. Solo puedes importar de: 1) Tu propio controlador, 2) Componentes hijos en ./components/, 3) Componentes globales con @/components'
+            message: 'Upward relative imports are prohibited. You can only import from: 1) Your own controller, 2) Child components in ./components/, 3) Global components with @/components'
           }
         ]
       }
@@ -305,17 +305,17 @@ module.exports = {
 };
 ```
 
-Esta configuración de ESLint detectará cualquier import que utilice `../` y mostrará un error con un mensaje claro explicando las reglas. Si un desarrollador intenta hacer un import prohibido, su editor le mostrará inmediatamente el error, y el pipeline de CI/CD rechazará el commit.
+This ESLint configuration will detect any import that uses `../` and display an error with a clear message explaining the rules. If a developer attempts a prohibited import, their editor will immediately show the error, and the CI/CD pipeline will reject the commit.
 
-En proyectos donde he implementado esta configuración, la cantidad de tiempo invertido en resolver problemas de dependencias circulares o en entender el impacto de cambios ha disminuido drásticamente. El pequeño coste inicial de aprender estas reglas se ve más que compensado por la claridad y mantenibilidad a largo plazo.
+In projects where I have implemented this configuration, the amount of time spent resolving circular dependency issues or understanding the impact of changes has decreased dramatically. The small initial cost of learning these rules is more than offset by the long-term clarity and maintainability.
 
-### Componentes globales
+### Global Components
 
-Una pregunta que puede surgir en este punto es ¿Qué pasa si un componente, por ejemplo un botón, se utiliza en varias partes de la aplicación? ¿Debería estar duplicado en cada una de las carpetas de los componentes que lo utilizan?
+A question that may arise at this point is: What happens if a component, for example a button, is used in multiple parts of the application? Should it be duplicated in each of the folders of the components that use it?
 
-La respuesta es que no. En estos casos, los componentes globales se colocarán en una carpeta `components` en la raíz de la aplicación donde se almacenan todos los componentes globales de la aplicación. Por lo general estos componentes serán componentes de vista, casi si lógica de negocio y sin estado y por supuesto sin peticiones al servidor.
+The answer is no. In these cases, global components are placed in a `components` folder at the root of the application where all global application components are stored. Typically, these components will be view components, with almost no business logic, stateless, and of course without server requests.
 
-*Ejemplo: Un componente "Tip" que renderiza una caja de texto azul con consejos útiles para el usuario:*
+*Example: A "Tip" component that renders a blue text box with helpful tips for the user:*
 
 ```tsx
 import { Box } from '@chakra-ui/layout';
@@ -330,9 +330,9 @@ export default function Tip(props: PropsWithChildren) {
 }
 ```
 
-## Organización de carpetas
+## Folder Organization
 
-Además de la carpeta `components` existen una serie de carpetas de primer nivel donde se almacenan los distintos tipos de archivos que se utilizan en la aplicación que generalmente serán los siguientes:
+In addition to the `components` folder, there are a series of top-level folders where the different types of files used in the application are stored, which will generally be the following:
 
 ```
 ├── client
@@ -345,20 +345,20 @@ Además de la carpeta `components` existen una serie de carpetas de primer nivel
 ├── types
 ```
 
-- `client`: En esta carpeta se almacena el cliente que se utiliza para comunicarse con el servidor. En el caso de que se utilice una API REST, se utilizará `axios` o `fetch` y en el caso de que se utilice graphQL se utilizará `apollo-client` o `relay`.
-- `components`: En esta carpeta se almacenan todos los componentes globales de la aplicación como un `Button` o un `Text`
-- `constants`: En esta carpeta se almacenan todas las constantes de negocio de la aplicación. Por ejemplo, si estamos desarrollando una aplicación de gestión de reservas de hoteles, podríamos tener una constante `MIN_REQUIRED_PASSWORD_LENGTH` que indique la longitud mínima de una contraseña.
-- `queries`: En esta carpeta se almacenan todas las queries y mutaciones que se utilizan en la aplicación.
-- `repositories`: En esta carpeta se almacenan todos los repositorios que se utilizan en la aplicación.
-- `services`: En esta carpeta se almacenan todos los servicios que se utilizan en la aplicación.
-- `types`: En esta carpeta se almacenan todos los tipos que se utilizan en la aplicación.
-- `pages`: En esta carpeta se almacenan todas las páginas de la aplicación.
+- `client`: This folder stores the client used to communicate with the server. If a REST API is used, `axios` or `fetch` will be employed, and if graphQL is used, `apollo-client` or `relay` will be employed.
+- `components`: This folder stores all global application components such as a `Button` or a `Text`
+- `constants`: This folder stores all of the application's business constants. For example, if we are developing a hotel booking management application, we could have a constant `MIN_REQUIRED_PASSWORD_LENGTH` indicating the minimum length of a password.
+- `queries`: This folder stores all queries and mutations used in the application.
+- `repositories`: This folder stores all repositories used in the application.
+- `services`: This folder stores all services used in the application.
+- `types`: This folder stores all types used in the application.
+- `pages`: This folder stores all pages of the application.
 
-### Páginas
+### Pages
 
-Existen un tipo especial de componentes llamados `páginas`. La peculiaridad de estos componentes es que **estan asociados a una ruta de nuestra aplicación**. Por ejemplo si entramos en www.example.com/bookings se debería renderizar el componente `BookingsPage`.
+There is a special type of component called `pages`. The peculiarity of these components is that **they are associated with a route in our application**. For example, if we navigate to www.example.com/bookings, the `BookingsPage` component should be rendered.
 
-Recordemos que React nace como una librería de UI para generar componentes de forma declarativa. React no es un frámework y como tal no tiene una forma estándard de definir rutas. En la mayoría de los proyectos SPA se utiliza [React router](https://reactrouter.com/) y creo que el futuro [Tanstack router](https://tanstack.com/router) va a dar bastante que hablar. En última instancia, la función de ambas librerías es mapear una ruta (URL) del navegador a un componente especial que denominaremos "página".
+Let's remember that React was born as a UI library for generating components declaratively. React is not a framework, and as such, it does not have a standard way to define routes. In most SPA projects, [React router](https://reactrouter.com/) is used, and I believe [Tanstack router](https://tanstack.com/router) will have a lot to say in the future. Ultimately, the function of both libraries is to map a browser route (URL) to a special component that we will call a "page."
 
 ```tsx
 import React from "react";
@@ -369,7 +369,7 @@ import {
 } from "react-router-dom";
 
 /**
- * El router se encarga de asociar una ruta (path) a un componente react (element).
+ * The router is responsible for associating a route (path) with a React component (element).
  */
 const router = createBrowserRouter([
   {
@@ -389,7 +389,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
 );
 ```
 
-En mi caso, me gusta denominar a estos componentes asociados a una ruta como páginas. Estas páginas pueden tener a su vez componentes hijos asociados a una url que también denominaremos `páginas`
+Personally, I like to refer to these components associated with a route as pages. These pages can in turn have child components associated with a URL that we will also call `pages`.
 
 ```tsx
 const router = createBrowserRouter([
@@ -410,43 +410,43 @@ const router = createBrowserRouter([
 ]);
 ```
 
-Esta regla, también recursiva, nos permite tener separados los diferentes dominios de nuestra aplicación. La carpeta `bookings` estará totalmente desacoplada de la carpeta `profile` y será trivial para cualquier desarrollador encontrar el componente que está buscando dada una URL.
+This rule, also recursive, allows us to keep the different domains of our application separate. The `bookings` folder will be completely decoupled from the `profile` folder, and it will be trivial for any developer to find the component they are looking for given a URL.
 
-Este sistema se está imponiendo en el desarrollo de aplicaciones web y los dos grandes frameworks de aplicaciones como Next.js y Remix ya basan en esta estructura.
+This system is gaining ground in web application development, and the two major application frameworks, Next.js and Remix, already base their structure on this approach.
 
-De hecho [Remix.run](remix.run) promueve esta característica en su landing page y aunque se centra en las ventajas que ofrece desde un punto de vista de performance y SEO, también es muy interesante desde un punto de vista de desarrollo de software.
+In fact, [Remix.run](remix.run) promotes this feature on its landing page, and although it focuses on the advantages it offers from a performance and SEO perspective, it is also very interesting from a software development point of view.
 
-![Ruta 1](resources/img/8/remix_0.png)
-![Ruta 2](resources/img/8/remix_1.png)
-![Ruta 3](resources/img/8/remix_2.png)
-![Ruta 4](resources/img/8/remix_3.png)
+![Route 1](resources/img/8/remix_0.png)
+![Route 2](resources/img/8/remix_1.png)
+![Route 3](resources/img/8/remix_2.png)
+![Route 4](resources/img/8/remix_3.png)
 
-Next.js por su parte, en su versión 13, sugiere usar lo que llaman *el directorio app* donde cada carpeta se corresponde a un fragmento de la url y estas carpetas pueden contener a su vez otras carpetas que representan otros fragmentos. Se establece por tanto un sistema análogo, con la diferencia de que en el caso de Next.js la relación entre las rutas y los componentes es es implícita y se deduce a partir de una convención de nombres y estructuras de carpetas y en el caso de react router esta relación se define de forma explícita en el código.
+Next.js, for its part, in version 13, suggests using what they call *the app directory* where each folder corresponds to a URL segment and these folders can in turn contain other folders representing other segments. This establishes an analogous system, with the difference that in Next.js the relationship between routes and components is implicit and inferred from a naming and folder structure convention, while in React Router this relationship is explicitly defined in the code.
 
-Sabiendo esto, y aunque no sea necesario, creo que es muy recomendable que las SPA escritas con diferentes tecnologías sigan una estructura similar a la establecida por Next.js que se puede resumir de la siguiente manera:
+Knowing this, and although it is not necessary, I believe it is highly recommended that SPAs written with different technologies follow a structure similar to the one established by Next.js, which can be summarized as follows:
 
-1. Tener una carpeta `pages` en el directorio `src` del proyecto.
-2. Dentro de esta carpeta crear una carpeta por cada ruta de la aplicación.
-3. En el caso de tener rutas anidadas, crear una carpeta pages por cada ruta anidada y repetir recursivamente.
+1. Have a `pages` folder in the project's `src` directory.
+2. Inside this folder, create a folder for each route of the application.
+3. In the case of nested routes, create a pages folder for each nested route and repeat recursively.
 
 ---
 
-## Tipos de archivos en detalle
+## File Types in Detail
 
-A continuación se detallan los tipos de archivos que se utilizan en las arquitecturas recursivas y las diferentes normas y recomendaciones que se aplican a cada uno de ellos.
+Below we detail the types of files used in recursive architectures and the different rules and recommendations that apply to each of them.
 
 ### Core
 
-Estos archivos se corresponden al núcleo interno de las arquitecturas limpias. Donde se encuentran las entidades, los casos de uso y las constantes de negocio.
+These files correspond to the inner core of clean architectures, where the entities, use cases, and business constants are found.
 
-#### Entidades: Interfaces y tipos
+#### Entities: Interfaces and Types
 
-Como se ha comentado a lo largo de este texto, javascript, y por lo tanto typescript, son lenguajes que soportan tanto orientación a objetos como programación funcional. Para muchos programadores, especialmente aquellos con experiencia en lenguajes como Java, los objetos son la forma natural de representar las entidades de dominio. Yo mismo seguía esta aproximación cuando programava en javascript, pero gracias a los tipos, creo que tiene más sentido utilizar POJOs fuertemente tipados para representar las entidades de dominio.
+As discussed throughout this text, JavaScript, and therefore TypeScript, are languages that support both object-oriented and functional programming. For many programmers, especially those with experience in languages like Java, objects are the natural way to represent domain entities. I myself followed this approach when programming in JavaScript, but thanks to types, I believe it makes more sense to use strongly typed POJOs to represent domain entities.
 
-Esto tiene bastantes ventajas. Para empezar separamos los datos (entidades) de las operaciones que se pueden realizar sobre ellos. Además podemos beneficiarnos de características funcionales como la inmutabilidad o la facilidad para escribir pruebas automáticas. Por último y no menos importante, esta aproximación elimina mucha de la verbosidad que se genera al utilizar clases.
+This has quite a few advantages. To begin with, we separate the data (entities) from the operations that can be performed on them. Additionally, we can benefit from functional features like immutability and the ease of writing automated tests. Last but not least, this approach eliminates much of the verbosity generated by using classes.
 
 ```ts
-// Aproximación orientada a objetos
+// Object-oriented approach
 class User {
   constructor(public name: string, public birthYear: number) {}
 
@@ -460,7 +460,7 @@ const user2 = new User("bob", 1995);
 ```
 
 ```ts
-// Aproximación "funcional"
+// "Functional" approach
 export interface IUser {
   name: string;
   birthYear: number;
@@ -470,30 +470,30 @@ const user1 = { name: "alice", birthYear: 1990 };
 const user2 = { name: "bob", birthYear: 1995 };
 ```
 
-#### Constantes
+#### Constants
 
-En esta carpeta se encontrarán agrupadas todas las constantes de negocio que se utilizan en la aplicación. Es importante no confundir estas constantes de negocio con variables constantes definidas utilizando la palabra reservada `const`.
+This folder contains all business constants used in the application. It is important not to confuse these business constants with constant variables defined using the `const` keyword.
 
-Las constantes son simplemnete variables que no cambian de valor, mientras que las constantes de negocio son valores concretos que tienen algún tipo de significado en nuestra app y se suelen identificar porque están escritas con mayúsculas y separadas por guiones bajos.
+Constants are simply variables that do not change value, while business constants are specific values that have some kind of meaning in our app and are typically identified because they are written in uppercase and separated by underscores.
 
 ```ts
-// Constante de negocio.
+// Business constant.
 import { MIN_REQUIRED_PASSWORD_LENGTH } from "constants/passwords";
 
 function checkPasswordLength(value: string): boolean {
-  // Constante normal.
+  // Regular constant.
   const length = value.length; 
   return length >= MIN_REQUIRED_PASSWORD_LENGTH;
 }
 ```
 
-#### Reglas de negocio: Servicios
+#### Business Rules: Services
 
-En los servicios se encuentra toda la lógica de negocio de la aplicación. Los servicios son archivos que exportan funciones puras que sólamente dependen de los objetos de negocio. Pero en ningún caso del framework o de la vista (regla de la dependencia).
+Services contain all of the application's business logic. Services are files that export pure functions that only depend on business objects, but never on the framework or the view (dependency rule).
 
-En caso de que una función crezca demasiado, se puede descomponer en funciones privadas más pequeñas dentro del mismo archivo o moverlas a un nuevo servicio que agrupe funcionalidades relacionadas. Además, al tratarse de funciones puras será muy fácil probarlas mediante tests unitarios.
+If a function grows too large, it can be decomposed into smaller private functions within the same file or moved to a new service that groups related functionality. Furthermore, since they are pure functions, they will be very easy to test with unit tests.
 
-Los servicios deben tener un nombre significativo que representa su dominio, tratando siempre de seguir los principios de bajo acoplamiento y alta cohesión. Por ejemplo, podríamos tener un servicio `passwordService` que se encargue de todo lo relacionado con las contraseñas.
+Services should have a meaningful name that represents their domain, always trying to follow the principles of low coupling and high cohesion. For example, we could have a `passwordService` that handles everything related to passwords.
 
 ```ts
 // password.service.ts
@@ -501,45 +501,45 @@ Los servicios deben tener un nombre significativo que representa su dominio, tra
 import { MIN_REQUIRED_PASSWORD_LENGTH } from "constants/passwords";
 
 /**
- * Función pura, fácil de probar y entender
+ * Pure function, easy to test and understand
  */
 function checkPasswordLength(value: string): boolean {
   const length = value.length;
   return length >= MIN_REQUIRED_PASSWORD_LENGTH;
 }
 
-// Exportamos un único objeto con todas las funciones públicas del servicio
+// We export a single object with all public functions of the service
 export default {
   checkPasswordLength,
 };
 ```
 
-> Nota: Personalmente me gusta que los servicios exporten un objeto por defecto con el nombre del servicio y que este objeto tenga dentro una serie de funciones. Aunque esto puede suponer algunas desventajas (tree shaking) considero que el cógido mejora su legibilidad si se agrupan las funciones dentro de un espacio de nombres.Este export por defecto tiene dos ventajas importantes: Por un lado para usar las funciones hay que especificar a qué servicio pertenecen, imaginemos que tuviesemos dos funciones `checkLength` en dos servicios diferentes, si no especificamos a qué servicio pertenece cada una, no sabremos cuál es la que se está utilizando.
+> Note: Personally, I like services to export a default object with the service name and that this object contains a set of functions. Although this may have some disadvantages (tree shaking), I consider that the code improves its readability if functions are grouped within a namespace. This default export has two important advantages: On one hand, to use the functions you have to specify which service they belong to. Imagine we had two `checkLength` functions in two different services; if we don't specify which service each one belongs to, we won't know which one is being used.
 
 ```ts
-// En primer lugar tendríamos una colisión de nombres que habría que solucionar
+// First, we would have a name collision that would need to be resolved
 import { checkLength } from "password.service";
 import { checkLength } from "user.service";
 
-// ... imaginemos un archivo relativamente grande
+// ... imagine a relatively large file
 
-// Al llegar a esta linea es más complicado saber cual se esta utilizando.
+// When reaching this line, it's harder to know which one is being used.
 checkLength("123456");
 ```
 
-Este problema se agrava cuanto más crece la aplicación y se ve más claro con nombres de funciones comúnes como `get` `check` ...etc. Ahora comparémoslo con el mismo archivo, donde los servicios se importan con un espacio de nombres:
+This problem gets worse as the application grows and becomes more apparent with common function names like `get`, `check`, etc. Now let's compare it with the same file, where services are imported with a namespace:
 
 ```ts
 import passwordService from "password.service";
 import userService from "user.service";
 
-// ... imaginemos un archivo relativamente grande
+// ... imagine a relatively large file
 
-// Al llegar a esta linea se sabe perfectamente que se está utilizando la función checkLength del servicio passwordService
+// When reaching this line, you know perfectly well that the checkLength function from passwordService is being used
 passwordService.checkLength("123456");
 ```
 
-La otra gran ventaja que tienen los servicios es que son funciones puras, fáciles de probar, de entender y de descomponer en funciones más pequeñas.
+The other great advantage of services is that they are pure functions, easy to test, understand, and decompose into smaller functions.
 
 ```ts
 describe("passwordService", () => {
@@ -562,29 +562,29 @@ describe("passwordService", () => {
 });
 ```
 
-Por último, la gran ventaja de tener un export por defecto es que **los servicios son muy fáciles de reemplazar por dobles de pruebas**. Por ejemplo, si queremos probar una función que utiliza el servicio de contraseñas, podemos hacer que este devuelva siempre `true` y así poder probar la función sin tener que preocuparnos por la lógica del servicio:
+Lastly, the great advantage of having a default export is that **services are very easy to replace with test doubles**. For example, if we want to test a function that uses the password service, we can make it always return `true` and thus test the function without having to worry about the service's logic:
 
 ```ts
 import passwordService from "password.service";
 
 test("some test that uses passwordService", () => {
-  // La función devolverá siempre true
+  // The function will always return true
   spyOn(passwordService, "checkPasswordLength")
     .mockReturnValue(true);
 
-  // ... el resto del test
+  // ... the rest of the test
 });
 ```
 
-Este es un ejemplo relativamente sencillo, pero hay casos en los que los servicios son más complicados y puede ser muy útil poder reemplazarlo por un doble de pruebas. En todo caso, tal y como se explica en el libro de [frontend-testing](wwww.frontend-testing.org), no conviene abusar de dobles de pruebas.
+This is a relatively simple example, but there are cases where services are more complex and it can be very useful to replace them with test doubles. In any case, as explained in the [frontend-testing](wwww.frontend-testing.org) book, test doubles should not be overused.
 
-#### Servicios con efectos secundarios
+#### Services with Side Effects
 
-Aunque hemos hablado extensamente sobre funciones puras y servicios sin estado, la realidad del desarrollo frontend nos obliga a ser pragmáticos. Las aplicaciones web reales necesitan interactuar con APIs del navegador como `localStorage`, `sessionStorage`, `cookies`, o incluso `IndexedDB`. Estas interacciones implican efectos secundarios, y sin embargo, siguen siendo lógica de negocio que debe estar organizada y accesible desde toda la aplicación.
+Although we have talked extensively about pure functions and stateless services, the reality of frontend development forces us to be pragmatic. Real web applications need to interact with browser APIs like `localStorage`, `sessionStorage`, `cookies`, or even `IndexedDB`. These interactions involve side effects, and yet they are still business logic that must be organized and accessible from across the application.
 
-Un caso particularmente común es la gestión de la autenticación. Necesitamos almacenar el token de autenticación en algún lugar persistente del navegador, verificar si un usuario está autenticado, y limpiar esa información cuando cierra sesión. Todo esto son operaciones con efectos secundarios, pero claramente pertenecen al dominio de nuestro negocio, no a la capa de comunicación HTTP.
+A particularly common case is authentication management. We need to store the authentication token in some persistent location in the browser, verify whether a user is authenticated, and clear that information when they log out. All of these are operations with side effects, but they clearly belong to our business domain, not to the HTTP communication layer.
 
-Veamos cómo podemos implementar un servicio de autenticación manteniendo los principios de arquitectura limpia:
+Let's see how we can implement an authentication service while maintaining clean architecture principles:
 
 ```typescript
 // services/auth.service.ts
@@ -592,39 +592,39 @@ Veamos cómo podemos implementar un servicio de autenticación manteniendo los p
 const TOKEN_STORAGE_KEY = 'auth_token';
 
 /**
- * Obtiene el token de autenticación almacenado
- * @returns El token o null si no existe
+ * Gets the stored authentication token
+ * @returns The token or null if it doesn't exist
  */
 function getToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
 }
 
 /**
- * Almacena el token de autenticación
- * @param token - El token JWT a almacenar
+ * Stores the authentication token
+ * @param token - The JWT token to store
  */
 function setToken(token: string): void {
   localStorage.setItem(TOKEN_STORAGE_KEY, token);
 }
 
 /**
- * Elimina el token de autenticación
+ * Removes the authentication token
  */
 function clearToken(): void {
   localStorage.removeItem(TOKEN_STORAGE_KEY);
 }
 
 /**
- * Verifica si existe un token de autenticación
- * @returns true si el usuario está autenticado
+ * Checks if an authentication token exists
+ * @returns true if the user is authenticated
  */
 function isAuthenticated(): boolean {
   return getToken() !== null;
 }
 
 /**
- * Decodifica el token JWT para extraer información del usuario
- * (Función pura que no tiene efectos secundarios)
+ * Decodes the JWT token to extract user information
+ * (Pure function with no side effects)
  */
 function decodeToken(token: string): { userId: string; email: string; exp: number } | null {
   try {
@@ -651,33 +651,33 @@ export default {
 };
 ```
 
-Observa cómo este servicio mezcla funciones con efectos secundarios (`getToken`, `setToken`, `clearToken`) con funciones puras (`decodeToken`, `isAuthenticated`). Todas siguen siendo funciones sencillas, testables y bien definidas.
+Notice how this service mixes functions with side effects (`getToken`, `setToken`, `clearToken`) with pure functions (`decodeToken`, `isAuthenticated`). They are all still simple, testable, and well-defined functions.
 
-**Separación de responsabilidades: Auth Service vs HTTP Client**
+**Separation of Responsibilities: Auth Service vs HTTP Client**
 
-Un error común que he visto en muchos proyectos es colocar la lógica de autenticación dentro del cliente HTTP. Por ejemplo:
+A common mistake I have seen in many projects is placing authentication logic inside the HTTP client. For example:
 
 ```typescript
-// ❌ INCORRECTO - Lógica de negocio en el cliente HTTP
+// INCORRECT - Business logic in the HTTP client
 import axios from 'axios';
 
 export const client = axios.create({ baseURL: BASE_URL });
 
-// Estas funciones NO deberían estar aquí
+// These functions should NOT be here
 export function login(token: string) {
-  localStorage.setItem('token', token); // ← Lógica de negocio en la capa incorrecta
+  localStorage.setItem('token', token); // <- Business logic in the wrong layer
   client.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 }
 
 export function logout() {
-  localStorage.removeItem('token'); // ← Lógica de negocio en la capa incorrecta
+  localStorage.removeItem('token'); // <- Business logic in the wrong layer
   delete client.defaults.headers.common["Authorization"];
 }
 ```
 
-El problema con este enfoque es que estamos mezclando dos responsabilidades diferentes: la gestión del token (lógica de negocio) y la configuración de las cabeceras HTTP (detalle de implementación de transporte). Esto viola el principio de separación de capas de las arquitecturas limpias.
+The problem with this approach is that we are mixing two different responsibilities: token management (business logic) and HTTP header configuration (transport implementation detail). This violates the layer separation principle of clean architectures.
 
-La forma correcta es separar claramente estas responsabilidades:
+The correct way is to clearly separate these responsibilities:
 
 ```typescript
 // client/index.ts
@@ -685,26 +685,26 @@ import axios from 'axios';
 import { BASE_URL } from '@/constants/api';
 import authService from '@/services/auth.service';
 
-// Creamos el cliente
+// Create the client
 export const client = axios.create({ baseURL: BASE_URL });
 
 /**
- * Configura la cabecera de autorización con el token proporcionado
+ * Configures the authorization header with the provided token
  */
 function setAuthHeader(token: string): void {
   client.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 }
 
 /**
- * Elimina la cabecera de autorización
+ * Removes the authorization header
  */
 function clearAuthHeader(): void {
   delete client.defaults.headers.common["Authorization"];
 }
 
 /**
- * Inicializa el cliente con el token almacenado si existe
- * Esta función se ejecuta al cargar la aplicación
+ * Initializes the client with the stored token if it exists
+ * This function is executed when the application loads
  */
 function initializeAuth(): void {
   const token = authService.getToken();
@@ -713,31 +713,31 @@ function initializeAuth(): void {
   }
 }
 
-// Inicializamos la autenticación al cargar el módulo
+// Initialize authentication when the module loads
 initializeAuth();
 
 /**
- * Función de utilidad que combina guardar el token y configurar el header
- * Esta es la función que se usa típicamente después de un login exitoso
+ * Utility function that combines saving the token and configuring the header
+ * This is the function typically used after a successful login
  */
 export function setAuthToken(token: string): void {
-  authService.setToken(token);  // ← Guarda en localStorage (lógica de negocio)
-  setAuthHeader(token);           // ← Configura HTTP client (detalle de transporte)
+  authService.setToken(token);  // <- Saves to localStorage (business logic)
+  setAuthHeader(token);           // <- Configures HTTP client (transport detail)
 }
 
 /**
- * Función de utilidad que combina limpiar el token y el header
- * Esta es la función que se usa típicamente al hacer logout
+ * Utility function that combines clearing the token and the header
+ * This is the function typically used when logging out
  */
 export function clearAuthToken(): void {
-  authService.clearToken();  // ← Elimina de localStorage (lógica de negocio)
-  clearAuthHeader();          // ← Limpia HTTP client (detalle de transporte)
+  authService.clearToken();  // <- Removes from localStorage (business logic)
+  clearAuthHeader();          // <- Clears HTTP client (transport detail)
 }
 ```
 
-Con esta estructura, la lógica de negocio (gestión del token) permanece en el servicio de autenticación, y el cliente HTTP solo se encarga de configurar las cabeceras necesarias para las peticiones. Si mañana decidimos cambiar de `localStorage` a `sessionStorage`, o de `axios` a `fetch`, el cambio está perfectamente aislado.
+With this structure, the business logic (token management) remains in the authentication service, and the HTTP client only handles configuring the necessary headers for requests. If tomorrow we decide to change from `localStorage` to `sessionStorage`, or from `axios` to `fetch`, the change is perfectly isolated.
 
-Desde un componente o controlador, usaríamos estas funciones así:
+From a component or controller, we would use these functions like this:
 
 ```typescript
 // login-page.controller.ts
@@ -751,12 +751,12 @@ export function useLoginController() {
   async function handleLogin(email: string, password: string) {
     try {
       const response = await loginMutation.mutateAsync({ email, password });
-      // Guardamos el token y configuramos el cliente
+      // Save the token and configure the client
       setAuthToken(response.token);
-      // Ahora podemos navegar al dashboard
+      // Now we can navigate to the dashboard
       navigate('/dashboard');
     } catch (error) {
-      // Manejar error
+      // Handle error
     }
   }
 
@@ -765,7 +765,7 @@ export function useLoginController() {
     navigate('/login');
   }
 
-  // Verificar si el usuario está autenticado
+  // Check if the user is authenticated
   const isAuthenticated = authService.isAuthenticated();
 
   return {
@@ -776,9 +776,9 @@ export function useLoginController() {
 }
 ```
 
-**Testing de servicios con efectos secundarios**
+**Testing Services with Side Effects**
 
-Una ventaja de encapsular los efectos secundarios en servicios bien definidos es que se vuelven muy fáciles de testear. Podemos usar mocks del `localStorage` o verificar que las funciones se llamen correctamente:
+An advantage of encapsulating side effects in well-defined services is that they become very easy to test. We can use `localStorage` mocks or verify that functions are called correctly:
 
 ```typescript
 // auth.service.spec.ts
@@ -786,7 +786,7 @@ import authService from './auth.service';
 
 describe('authService', () => {
   beforeEach(() => {
-    // Limpiar localStorage antes de cada test
+    // Clear localStorage before each test
     localStorage.clear();
   });
 
@@ -834,29 +834,29 @@ describe('authService', () => {
 });
 ```
 
-Los servicios con efectos secundarios son una necesidad práctica en el desarrollo frontend. Lo importante es mantenerlos bien organizados, claramente documentados, y separados de otros detalles de implementación. De esta forma, aunque no sean funciones puras en el sentido estricto, siguen los principios de las arquitecturas limpias y son fáciles de mantener y testear.
+Services with side effects are a practical necessity in frontend development. The important thing is to keep them well organized, clearly documented, and separated from other implementation details. This way, even though they are not pure functions in the strict sense, they follow the principles of clean architectures and are easy to maintain and test.
 
-### Aplicación
+### Application
 
-En estos archivos encontramos todos los *detalles de implementación* necesarios para el correcto funcionamiento de la aplicación como la persistencia, la comunicación con el servidor y la interfaz de usuario.
+In these files, we find all the *implementation details* necessary for the correct functioning of the application, such as persistence, server communication, and the user interface.
 
-La regla de la dependencia también se aplica en esta sección, de forma que las vistas y el framework se encuentran en la capa más externa y las capas de acceso a datos, como los repositorios, se encuentran en la capa más interna totalmente agnósticas del framework y de los detalles de implementación de la vista gracias a que los controladores actúan como una capa intermedia.
+The dependency rule also applies in this section, so that the views and the framework are in the outermost layer, and data access layers, like repositories, are in the innermost layer, completely agnostic of the framework and view implementation details, thanks to controllers acting as an intermediate layer.
 
-#### Cliente
+#### Client
 
-El cliente es el objeto que se encarga de comunicarse con el servidor. Dado que frecuentemente tendremos que realizar algún tipo de autenticación, como por ejemplo añadir cabeceras a las peticiones, el cliente será uno de los pocos objetos que tendrá estado en nuestra aplicación.
+The client is the object responsible for communicating with the server. Since we will frequently need to perform some type of authentication, such as adding headers to requests, the client will be one of the few objects that will have state in our application.
 
-Herramientas como `axios` permiten crear una única instancia de un objeto cliente y permiten añadir interceptores que se ejecutan antes de cada petición para por ejemplo añadir cabeceras de autenticación.
+Tools like `axios` allow creating a single instance of a client object and allow adding interceptors that execute before each request to, for example, add authentication headers.
 
 ```ts
 import axios from "axios";
 import { BASE_URL } from "constants/api";
 
-// Exportamos el singleton "client" para que pueda ser utilizado desde el resto de la aplicación.
+// We export the "client" singleton so it can be used from the rest of the application.
 
 export const client = axios.create({ baseURL: BASE_URL });
 
-// Exportamos dos funciones para que se pueda gestionar el estado del cliente
+// We export two functions so the client state can be managed
 
 export function login(token: string) {
   client.defaults.headers.common["Authorization"] = `Bearer ${token}`;
@@ -867,12 +867,12 @@ export function logout(token: string) {
 }
 ```
 
-En ocasiones podemos tener un cliente que utiliza tecnologías como `graphQL`.
+Sometimes we may have a client that uses technologies like `graphQL`.
 
 ```ts
 import { ApolloClient, InMemoryCache } from "@apollo/client";
 
-// Exportamos un único objeto cliente que se puede utilizar desde el resto de la aplicación
+// We export a single client object that can be used from the rest of the application
 export const client = new ApolloClient({
   // Exaple url
   uri: "www.example.com/graphql",
@@ -880,13 +880,13 @@ export const client = new ApolloClient({
 });
 ```
 
-En ambos casos, el cliente actuará como capa que nos permite abstraernos de la implementación concreta de la comunicación con el servidor.
+In both cases, the client acts as a layer that allows us to abstract away the concrete implementation of server communication.
 
-#### Repositorios
+#### Repositories
 
-Los repositorios son una serie de servicios que se encargan de realizar operaciones sobre una fuente de datos. Por ejemplo, podríamos tener un repositorio `bookingsRepository` que nos permita crear, leer, actualizar y eliminar reservas.
+Repositories are a set of services responsible for performing operations on a data source. For example, we could have a `bookingsRepository` that allows us to create, read, update, and delete bookings.
 
-Los repositorios únicamente conocen al cliente dentro de la capa de aplicación y a los objetos de negocio y servicios dentro del core. Los repositorios son abstracciones que nos permiten desacoplar el resto de la aplicación de los detalles de implementación de la persistencia. Además pueden actuar como adaptadores transformando los objetos externos a la app devueltos por el servidor, en objetos de negocio conocidos por la aplicación.
+Repositories only know about the client within the application layer and about business objects and services within the core. Repositories are abstractions that allow us to decouple the rest of the application from persistence implementation details. They can also act as adapters, transforming the external objects returned by the server into business objects known by the application.
 
 ```ts
 // bookings.repository.ts
@@ -895,10 +895,10 @@ import { EP_BOOKINGS } from "constants/endpoints";
 import IBooking from "types/IBooking";
 
 /**
- * Función que permite obtener un listado de reservas.
- * Devuelve una promesa que se resuelve con un array de reservas.
- * Además, transforma el objeto devuelto por el servidor (raw) en un objeto de negocio (IBooking)
- * Observese que init pasa a ser start y finish_date pasa a ser end.
+ * Function that retrieves a list of bookings.
+ * Returns a promise that resolves with an array of bookings.
+ * It also transforms the object returned by the server (raw) into a business object (IBooking).
+ * Note that init becomes start and finish_date becomes end.
  */
 async function list(): Promise<Array<IBooking>> {
   return client.get(EP_BOOKINGS)
@@ -907,7 +907,7 @@ async function list(): Promise<Array<IBooking>> {
 }
 
 /**
- * El repositorio también permite realizar operaciones como cancelar una reserva.
+ * The repository also allows performing operations such as cancelling a booking.
  */
 async function cancelBooking(id: string): Promise<IBooking> {
   return client
@@ -916,21 +916,21 @@ async function cancelBooking(id: string): Promise<IBooking> {
 }
 ```
 
-#### Queries y mutaciones
+#### Queries and Mutations
 
-Como hemos visto anteriormente, muchas de las funcionalidades expuestas en los repositorios son asíncronas. Por ejemplo, cuando queremos obtener un listado de reservas, tenemos que realizar una petición al servidor y esperar a que este nos devuelva los datos. Muchos programadores ignoran esta asincronía y sus aplicaciones no funcionan correctamente cuando la conexión a internet es lenta o cuando el servidor tarda en responder.
+As we have seen previously, many of the functionalities exposed in repositories are asynchronous. For example, when we want to get a list of bookings, we have to make a request to the server and wait for it to return the data. Many programmers ignore this asynchrony, and their applications do not work correctly when the internet connection is slow or when the server takes time to respond.
 
-Estas operaciones asíncronas pueden clasificarse en dos grandes grupos: Operaciones que solicitan datos al servidor y operaciones que causan modificaciones en los datos del servidor. Además estas operaciones pueden estar en tres estados diferentes:
+These asynchronous operations can be classified into two main groups: operations that request data from the server and operations that cause modifications to server data. Furthermore, these operations can be in three different states:
 
-- **Loading**: La operación está en curso y todavía no se ha resuelto.
-- **Success**: La operación se ha resuelto correctamente.
-- **Error**: La operación ha fallado.
+- **Loading**: The operation is in progress and has not yet resolved.
+- **Success**: The operation has resolved successfully.
+- **Error**: The operation has failed.
 
-Manejar correctamente todos estos estados puede suponer un gran esfuerzo y es muy fácil cometer errores. Por suerte, existen librerías como [tanstack-query](https://tanstack.com/query/latest/) que nos permiten gestionar de forma sencilla la asincronía y los diferentes estados de las operaciones. El objetivo de este libro no es explicar en profundidad el funcionamiento de tanstack-query, pero por lo que recomiendo al lector que lea la documentación oficial de la librería y entienda sus ventajas y casos de uso.
+Correctly handling all these states can require a great deal of effort and it is very easy to make mistakes. Fortunately, libraries like [tanstack-query](https://tanstack.com/query/latest/) allow us to easily manage asynchrony and the different states of operations. The purpose of this book is not to explain in depth how tanstack-query works, so I recommend the reader to read the library's official documentation and understand its advantages and use cases.
 
-Para el caso que nos ocupa, basta con decir que las queries y las mutaciones son funciones que permiten realizar tareas asíncronas de forma sencilla, manejando automáticamente los diferentes estados de la operación. Además tansctack-query nos permite definir un sistema de caché que nos permite recargar o invalidar datos según sea necesario.
+For our purposes, it suffices to say that queries and mutations are functions that allow performing asynchronous tasks easily, automatically handling the different states of the operation. Additionally, tanstack-query allows us to define a caching system that lets us reload or invalidate data as needed.
 
-Por ejemplo, si tenemos una query para listar reservas `useListBookings` y una mutación para crear una reserva `useCreateBooking` puede ser interesante que cada vez que se genere una nueva reserva se invalide y se actualice la lista de reservas que ya teníamos.
+For example, if we have a query to list bookings `useListBookings` and a mutation to create a booking `useCreateBooking`, it may be interesting that each time a new booking is created, the list of bookings we already had is invalidated and refreshed.
 
 ```tsx
 // booking.queries.ts
@@ -938,7 +938,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import bookingsRepository from "@/repositories/bookings.repository";
 
 /**
- * query que nos permite obtener una lista de reservas
+ * Query that retrieves a list of bookings
  */
 export function useListBookings() {
   return useQuery({
@@ -948,9 +948,9 @@ export function useListBookings() {
 }
 
 /**
- * Mutación para crear una reserva.
- * Cuando se ejecuta correctamente se invalida
- * la lista de reservas de forma que siempre estará actualizada.
+ * Mutation to create a booking.
+ * When it executes successfully, the booking list is invalidated
+ * so it will always be up to date.
  */
 export function useCreateBookingMutation() {
   return useMutation({
@@ -962,11 +962,11 @@ export function useCreateBookingMutation() {
 }
 ```
 
-#### Controladores
+#### Controllers
 
-Un controlador es la pieza que une la vista con el resto del código, concretamente las consultas, mutaciones y servicios. Tanto en React como en Vue, los controladores pueden implementarse mediante lo que se conocen como `hooks`. Personalmente, me gusta asociar a cada vista un `hook` que exponga todas las variables y funciones que esta requiera.
+A controller is the piece that connects the view with the rest of the code, specifically the queries, mutations, and services. In both React and Vue, controllers can be implemented through what are known as `hooks`. Personally, I like to associate a `hook` with each view that exposes all the variables and functions it requires.
 
-Los controladores contarán con funciones privadas auxiliares destinadas a realizar tareas como la validación de datos o la gestión de errores. Además, se apoyarán en las queries y las mutaciones para llevar a cabo las tareas asíncronas mencionadas anteriormente.
+Controllers will have private helper functions intended to perform tasks such as data validation or error handling. Additionally, they rely on queries and mutations to carry out the asynchronous tasks mentioned earlier.
 
 ```ts
 // change_password.page.ts
@@ -987,9 +987,9 @@ function ChangePasswordPage() {
 }
 ```
 
-En este ejemplo, observamos un componente de React que presenta un `input` para ingresar la contraseña y un mensaje de error que se muestra cuando la contraseña es demasiado corta. En el componente, notamos que gran parte del código se centra en la vista (HTML). El comportamiento definido por `handleChange`, así como las variables `password` y `passwordError`, son proporcionadas por el hook `useChangePasswordComponent`.
+In this example, we observe a React component that presents an `input` for entering the password and an error message that is displayed when the password is too short. In the component, we notice that a large part of the code focuses on the view (HTML). The behavior defined by `handleChange`, as well as the variables `password` and `passwordError`, are provided by the `useChangePasswordComponent` hook.
 
-Esta forma de estructurar el código permite desacoplar la vista de cualquier tipo de lógica, logrando una arquitectura limpia que tiene la vista en la capa más externa y se conecta con el resto de la aplicación a través de los controladores. Por su parte el controlador tendría este aspecto:
+This way of structuring the code allows decoupling the view from any kind of logic, achieving a clean architecture that has the view in the outermost layer and connects to the rest of the application through controllers. The controller, for its part, would look like this:
 
 ```ts
 // change_password.controller.ts
@@ -1013,13 +1013,13 @@ export function useChangePasswordComponent() {
 }
 ```
 
-Vemos que el controlador no tiene conocimiento de lo que sucede en la vista y simplemente mantiene una variable reactiva `password` y proporciona una función `handleChange` que la vista puede utilizar para actualizar el valor de `password`. Es importante mencionar que `passwordError` no se almacena en un estado, sino que se deriva dinámicamente a partir del estado de `password` utilizando el servicio de contraseñas.
+We see that the controller has no knowledge of what happens in the view and simply maintains a reactive variable `password` and provides a `handleChange` function that the view can use to update the value of `password`. It is important to mention that `passwordError` is not stored in state but is dynamically derived from the state of `password` using the password service.
 
-#### Vistas y componentes
+#### Views and Components
 
-Por último, en la capa más externa de la arquitectura se encuentran las vistas. Las vistas son componentes cuya función principal es renderizar la UI. En el caso de React, las vistas son componentes funcionales que reciben los datos y las funciones que necesitan a través de sus propiedades.
+Finally, in the outermost layer of the architecture, we find the views. Views are components whose main function is to render the UI. In the case of React, views are functional components that receive the data and functions they need through their properties.
 
-Idealmente la vista no debería tener ningún tipo de lógica y esta debería estar encapsulada en los controladores, sin embargo en la práctica las vistas tendrán lo que se conoce como `lógica de vista` que generalmente se limitará a mostrar u ocultar elementos en función a ciertos datos o iterar sobre una lista de elementos para renderizarlos.
+Ideally, the view should not have any kind of logic, and this should be encapsulated in the controllers. However, in practice, views will have what is known as `view logic`, which will generally be limited to showing or hiding elements based on certain data or iterating over a list of elements to render them.
 
 ```tsx
 // calendar_events.page.tsx
@@ -1041,32 +1041,32 @@ export default function CalendarEvents() {
 }
 ```
 
-En este ejemplo vemos un componente `CalendarEvents` que utiliza el controlador para obtener una lista de eventos `events` y una variable `isLoading` que determina si se están cargando datos.
+In this example, we see a `CalendarEvents` component that uses the controller to obtain a list of events `events` and a variable `isLoading` that determines whether data is being loaded.
 
-En este caso la vista tiene una lógica muy sencilla que consiste en mostrar un loader mientras se cargan los datos y una lista de eventos cuando los datos se han cargado. Cuando estamos ante lógicas más complejas, es recomendable extraer la lógica de vista para mantenerla lo más sencilla posible.
+In this case, the view has very simple logic that consists of showing a loader while data is being loaded and a list of events when the data has loaded. When dealing with more complex logic, it is recommended to extract the view logic to keep it as simple as possible.
 
-##### Componentes con estado
+##### Stateful Components
 
-Uno de los objetivos fundamentales de la arquitectura del software es definir cómo se organiza la gestión de estado. Este tema se explicará de forma detallada en su sección correspondiente. Por ahora, basta con decir que podemos distinguir dos tipos de componentes: Componentes con estado y componentes "puros". A grandes rasgos podemos decir que los componentes puros son aquellos cuya UI resultante depende exclusivamente de sus propiedades.
+One of the fundamental goals of software architecture is to define how state management is organized. This topic will be explained in detail in its corresponding section. For now, it suffices to say that we can distinguish two types of components: stateful components and "pure" components. Broadly speaking, we can say that pure components are those whose resulting UI depends exclusively on their properties.
 
 ```tsx
-function Saludar(props: PropsWithChildren<{ name: string }>) {
-  return <div>Hola {props.name}</div>;
+function Greet(props: PropsWithChildren<{ name: string }>) {
+  return <div>Hello {props.name}</div>;
 }
 ```
 
-Este componente tiene un comportamiento determinista que depende exclusivamente del valor de `nombre`:
+This component has deterministic behavior that depends exclusively on the value of `name`:
 
 ```tsx
-<Saludar nombre="alice" /> // => <div>Hola alice</div>
-<Saludar nombre="bob" /> // => <div>Hola bob</div>
+<Greet nombre="alice" /> // => <div>Hello alice</div>
+<Greet nombre="bob" /> // => <div>Hello bob</div>
 ```
 
-Por el contrario podríamos crear un componente `Counter` que tiene un estado interno que se incrementa cada vez que se hace click en un botón:
+On the other hand, we could create a `Counter` component that has internal state that increments each time a button is clicked:
 
 ```tsx
 function Counter() {
-  // Para complicarlo mas, se inicializa con un valor aleatorio entre 0 y 100
+  // To make it more complex, it initializes with a random value between 0 and 100
   const [count, setCount] = useState(Math.floor(Math.random() * 100));
 
   return (
@@ -1078,30 +1078,30 @@ function Counter() {
 }
 ```
 
-Al renderizar el Counter es imposible saber el valor que tendrá el contador:
+When rendering the Counter, it is impossible to know the value the counter will have:
 
 ```tsx
 <Counter /> // => <div><button>Increment</button><span>???</span></div>
 ```
 
-Este ejemplo puede parecer trivial, pero el problema radica en que estamos estableciendo una relación oculta entre el estado y la UI resultante. Imaginemos el caos que podría representar encontrar un error originado por un estado incorrecto en una aplicación con un árbol de más de 1000 componentes, todos interactuando entre sí.
+This example may seem trivial, but the problem is that we are establishing a hidden relationship between the state and the resulting UI. Imagine the chaos that could result from finding an error caused by incorrect state in an application with a tree of more than 1000 components, all interacting with each other.
 
-No es intrínsecamente malo que los componentes tengan estado, pero es esencial seguir ciertas normas para que las dependencias sean lo más explícitas y claras posible. La norma general sugiere:
+It is not inherently bad for components to have state, but it is essential to follow certain rules so that dependencies are as explicit and clear as possible. The general rule suggests:
 
-**Mantén el estado lo más cerca posible de la UI que lo utiliza. Si dos componentes comparten el mismo estado, trasládalo al primer componente padre e inyéctalo mediante atributos.**
+**Keep state as close as possible to the UI that uses it. If two components share the same state, move it to the first common parent component and inject it through attributes.**
 
-##### Componentes puros
+##### Pure Components
 
-Cualquier componente con estado puede transformarse en un componente funcional (puro) de forma sencilla siguiendo los siguientes pasos:
+Any stateful component can be transformed into a functional (pure) component easily by following these steps:
 
-1. Identificar el estado que se utiliza en el componente.
-2. Identificar los métodos que modifican el estado.
-3. Crear un componente puro que reciba el estado y los métodos como atributos.
-4. Crear un componente contenedor que se encargue de gestionar el estado y pasarle comunicárselo al componente puro.
+1. Identify the state used in the component.
+2. Identify the methods that modify the state.
+3. Create a pure component that receives the state and methods as attributes.
+4. Create a container component that handles state management and communicates it to the pure component.
 
 ```tsx
 /**
- * Componente contenedor cuya función es gestionar el estado.
+ * Container component whose function is to manage state.
  */
 function CounterContainer() {
   const [count, setCount] = useState(Math.floor(Math.random() * 100));
@@ -1111,9 +1111,9 @@ function CounterContainer() {
 }
 
 /**
- * Componente puro que recibe el estado y los métodos como atributos.
- * No tiene estado interno y su resultado depende exclusivamente de sus propiedades.
- * Emite eventos que el componente contendedor puede utilizar para modificar el estado.
+ * Pure component that receives state and methods as attributes.
+ * It has no internal state and its result depends exclusively on its properties.
+ * It emits events that the container component can use to modify the state.
  */
 function Counter(
   props: PropsWithChildren<{ count: number; increment: () => void }>
@@ -1127,7 +1127,7 @@ function Counter(
 }
 ```
 
-Trabajar con componentes puros ofrece varias ventajas. Para comenzar, un componente puro es muy sencillo de probar unitariamente. Simplemente hay que renderizarlo con un conjunto de propiedades conocidas y verificar que el resultado sea el esperado. Para probar los _callbacks_, basta con asegurarse de que se ejecuten cuando el usuario interactúa con el componente de una manera específica.
+Working with pure components offers several advantages. To begin with, a pure component is very easy to unit test. Simply render it with a known set of properties and verify that the result is as expected. To test _callbacks_, just make sure they execute when the user interacts with the component in a specific way.
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -1146,46 +1146,46 @@ test("Counter call the increment spy when the increment button is clicked", asyn
 });
 ```
 
-Es importante recordar que, en muchas ocasiones, no resulta complicado realizar las pruebas desde el componente contenedor. Si ese es el caso, es preferible hacerlo desde ese punto. Esto se debe a que los tests deben parecerse, en la medida de lo posible, al código de producción, lo que implica minimizar el uso de "test doubles" o dobles de prueba.
+It is important to remember that, in many cases, it is not difficult to run the tests from the container component. If that is the case, it is preferable to do it from there. This is because tests should resemble production code as closely as possible, which means minimizing the use of test doubles.
 
-En este escenario específico, el principal desafío radica en conocer el estado inicial. Sin embargo, podemos inyectar un _stub_ en el método `Math.random` para que siempre retorne el mismo valor. De esta manera, podremos predecir el valor inicial del contador dentro del entorno de prueba. Conociendo esto, es posible probar el componente contenedor de la siguiente manera:
+In this specific scenario, the main challenge lies in knowing the initial state. However, we can inject a _stub_ into the `Math.random` method so that it always returns the same value. This way, we can predict the counter's initial value within the test environment. Knowing this, we can test the container component as follows:
 
 ```tsx
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 test('Counter should render "123" when count is 123', async () => {
-  // Inyectamos un stub en Math.random para que siempre devuelva el mismo valor 0.123
+  // We inject a stub into Math.random so it always returns the same value 0.123
   jest.spyOn(Math, "random").mockReturnValue(0.123);
   render(<CounterContainer />);
-  // Comprobamos que el contador se ha inicializado correctamente
+  // We verify that the counter has been initialized correctly
   expect(screen.getByText("123")).toBeVisible();
-  // Incrementamos el contador
+  // We increment the counter
   await userEvent.click(screen.getByText("Increment"));
-  // Comprobamos que el contador se ha incrementado correctamente
+  // We verify that the counter has been incremented correctly
   expect(screen.getByText("124")).toBeVisible();
 });
 ```
 
-De nuevo, y como ocurre en muchos aspectos de la ingeniería, no se debe aplicar una regla de manera ciega y convertir todos nuestros componentes en componentes puros con un contenedor. Incluso [Dan Abramov reniega parcialmente de esta práctica](https://medium.com/@dan_abramov/smart-and-dumb-components-7ca2f9a7c7d0) porque considera que la gente la aplica de forma dogmática y sin sentido.
+Again, and as happens in many aspects of engineering, one should not apply a rule blindly and convert all our components into pure components with a container. Even [Dan Abramov partially renounces this practice](https://medium.com/@dan_abramov/smart-and-dumb-components-7ca2f9a7c7d0) because he considers that people apply it dogmatically and without purpose.
 
-## Routing y navegación
+## Routing and Navigation
 
-Uno de los aspectos que más confunde a desarrolladores que se incorporan a un proyecto es cómo están organizadas las rutas. En aplicaciones pequeñas esto puede no ser un problema, pero en proyectos con decenas o incluso cientos de páginas, la falta de una estructura clara para gestionar el routing puede convertirse en una pesadilla.
+One of the aspects that most confuses developers joining a project is how routes are organized. In small applications, this may not be a problem, but in projects with dozens or even hundreds of pages, the lack of a clear structure for managing routing can become a nightmare.
 
-He trabajado en proyectos donde todas las rutas estaban definidas en un único archivo gigante de 500+ líneas, mezclando rutas públicas, privadas, anidadas, y redirects sin ningún tipo de organización. Encontrar qué componente se renderizaba para una URL específica requería una búsqueda detective que podía tomar varios minutos.
+I have worked on projects where all routes were defined in a single giant file of 500+ lines, mixing public, private, nested routes, and redirects without any kind of organization. Finding which component rendered for a specific URL required a detective search that could take several minutes.
 
-Las arquitecturas recursivas solucionan esto aplicando los mismos principios de organización recursiva que hemos visto con los componentes. Cada página conoce sus propias rutas y las de sus hijos, pero no las de sus hermanas o padres.
+Recursive architectures solve this by applying the same recursive organization principles we have seen with components. Each page knows its own routes and those of its children, but not those of its siblings or parents.
 
-### Estructura de rutas y archivos
+### Route and File Structure
 
-Como mencionamos en la sección de páginas, cada ruta de nuestra aplicación se corresponde con una página, y cada página vive en su propia carpeta siguiendo la estructura recursiva. Para hacer esto aún más claro y mantenible, adoptamos una convención: **cada página tiene su propio archivo de ruta** con el sufijo `.route.tsx`.
+As we mentioned in the pages section, each route of our application corresponds to a page, and each page lives in its own folder following the recursive structure. To make this even clearer and more maintainable, we adopt a convention: **each page has its own route file** with the `.route.tsx` suffix.
 
 ```
 pages/
 ├── login-page/
-│   ├── login-page.route.tsx    # Configuración de la ruta
-│   ├── login-page.view.tsx     # Componente de la página
+│   ├── login-page.route.tsx    # Route configuration
+│   ├── login-page.view.tsx     # Page component
 │   ├── login-page.controller.ts
 │   └── login-page.spec.tsx
 ├── dashboard-page/
@@ -1201,9 +1201,9 @@ pages/
     └── customer-details-page.controller.ts
 ```
 
-Cada archivo `.route.tsx` exporta un objeto de tipo `RouteObject` (de React Router) que contiene toda la configuración necesaria para esa ruta: el path, el componente a renderizar, loaders para data fetching, y las rutas hijas si las tiene.
+Each `.route.tsx` file exports a `RouteObject` (from React Router) that contains all the necessary configuration for that route: the path, the component to render, loaders for data fetching, and child routes if any.
 
-Veamos un ejemplo completo de una ruta de login:
+Let's see a complete example of a login route:
 
 ```typescript
 // pages/login-page/login-page.route.tsx
@@ -1217,51 +1217,51 @@ export const loginRoute: RouteObject = {
   path: ROUTE_LOGIN,
   element: <LoginPage />,
   loader() {
-    // Pre-cargar las traducciones de esta página
+    // Pre-load the translations for this page
     return i18next.loadNamespaces([NS_LOGIN]).then(() => null);
   },
 };
 ```
 
-Este enfoque tiene varias ventajas:
+This approach has several advantages:
 
-1. **Colocalización**: La configuración de la ruta está junto al componente que renderiza
-2. **Encapsulación**: Cada página gestiona su propia configuración de routing
-3. **Facilidad de navegación**: Si estás viendo una URL y quieres encontrar su código, simplemente buscas la página correspondiente
-4. **Testing**: Cada ruta puede testearse de forma independiente
+1. **Colocation**: The route configuration is next to the component it renders
+2. **Encapsulation**: Each page manages its own routing configuration
+3. **Easy navigation**: If you are looking at a URL and want to find its code, simply search for the corresponding page
+4. **Testing**: Each route can be tested independently
 
-### Constantes de rutas
+### Route Constants
 
-Para evitar errores tipográficos y facilitar el refactoring, todas las rutas se definen como constantes en un archivo centralizado `constants/routes.ts`. Estas constantes se construyen de forma jerárquica:
+To avoid typos and facilitate refactoring, all routes are defined as constants in a centralized file `constants/routes.ts`. These constants are built hierarchically:
 
 ```typescript
 // constants/routes.ts
 
-// Rutas base
+// Base routes
 export const ROUTE_ROOT = "/";
 export const ROUTE_LOGIN = "/login";
 export const ROUTE_REGISTER = "/register";
 export const ROUTE_DASHBOARD = "/d";
 
-// Rutas anidadas bajo dashboard, construidas a partir de la base
+// Nested routes under dashboard, built from the base
 export const ROUTE_DASHBOARD_CUSTOMERS = `${ROUTE_DASHBOARD}/customers`;
 export const ROUTE_DASHBOARD_CUSTOMER_DETAILS = `${ROUTE_DASHBOARD}/customers/:id`;
 
-// Rutas con múltiples niveles de anidación
+// Routes with multiple levels of nesting
 export const ROUTE_DASHBOARD_CUSTOMER_PHOTOS = `${ROUTE_DASHBOARD}/customers/:id/photos`;
 export const ROUTE_DASHBOARD_CUSTOMER_METRICS = `${ROUTE_DASHBOARD}/customers/:id/metrics`;
 ```
 
-Esta estructura jerárquica tiene varios beneficios:
+This hierarchical structure has several benefits:
 
-- **DRY (Don't Repeat Yourself)**: Si decides cambiar `/d` a `/dashboard`, solo modificas `ROUTE_DASHBOARD` y todas las rutas hijas se actualizan automáticamente
-- **Autocompletado**: Tu editor puede sugerirte las rutas disponibles
-- **Type safety**: Si una ruta no existe, TypeScript te lo hará saber
-- **Refactoring seguro**: Puedes renombrar rutas con confianza usando las herramientas de refactoring de tu IDE
+- **DRY (Don't Repeat Yourself)**: If you decide to change `/d` to `/dashboard`, you only modify `ROUTE_DASHBOARD` and all child routes update automatically
+- **Autocompletion**: Your editor can suggest available routes
+- **Type safety**: If a route doesn't exist, TypeScript will let you know
+- **Safe refactoring**: You can rename routes with confidence using your IDE's refactoring tools
 
-### Configuración del router principal
+### Main Router Configuration
 
-El router principal (`router.tsx`) importa y ensambla todas las rutas exportadas por las páginas:
+The main router (`router.tsx`) imports and assembles all routes exported by the pages:
 
 ```typescript
 // router.tsx
@@ -1275,15 +1275,15 @@ import { dashboardRoute } from "@/pages/dashboard-page/dashboard-page.route";
 export const routes: RouteObject[] = [
   {
     path: ROUTE_ROOT,
-    element: <Outlet />, // Permite renderizar rutas hijas
+    element: <Outlet />, // Allows rendering child routes
     children: [
       loginRoute,
       registerRoute,
       dashboardRoute,
-      // ... otras rutas
+      // ... other routes
     ],
     loader(args) {
-      // Lógica de la ruta raíz: redirect si estamos en "/"
+      // Root route logic: redirect if we are at "/"
       const url = new URL(args.request.url);
       if (url.pathname === ROUTE_ROOT) {
         return redirect(ROUTE_DASHBOARD);
@@ -1296,18 +1296,18 @@ export const routes: RouteObject[] = [
 export const router = createBrowserRouter(routes);
 ```
 
-Observa cómo el archivo principal del router es extremadamente simple: solo importa y ensambla. Toda la lógica específica de cada ruta está en su archivo correspondiente.
+Notice how the main router file is extremely simple: it only imports and assembles. All the specific logic for each route is in its corresponding file.
 
-### Rutas protegidas con loaders
+### Protected Routes with Loaders
 
-Uno de los patrones más potentes de React Router v6 son los loaders. Los loaders son funciones que se ejecutan antes de renderizar una ruta, y pueden:
+One of the most powerful patterns of React Router v6 are loaders. Loaders are functions that execute before rendering a route, and they can:
 
-1. Cargar datos necesarios para la página
-2. Verificar autenticación
-3. Pre-cargar recursos (como traducciones)
-4. Redirigir a otra página si es necesario
+1. Load data needed for the page
+2. Verify authentication
+3. Pre-load resources (such as translations)
+4. Redirect to another page if necessary
 
-Veamos un ejemplo de una ruta protegida que requiere autenticación:
+Let's see an example of a protected route that requires authentication:
 
 ```typescript
 // pages/dashboard-page/dashboard-page.route.tsx
@@ -1325,35 +1325,35 @@ export const dashboardRoute: RouteObject = {
   element: <DashboardPage />,
   children: [
     customersRoute,
-    // ... otras rutas anidadas
+    // ... other nested routes
   ],
   async loader() {
-    // 1. Pre-cargar las traducciones necesarias
+    // 1. Pre-load necessary translations
     await i18next.loadNamespaces([NS_DASHBOARD]);
 
-    // 2. Verificar autenticación
+    // 2. Verify authentication
     if (!authService.isAuthenticated()) {
-      // Si no está autenticado, redirigir al login
+      // If not authenticated, redirect to login
       return redirect(ROUTE_LOGIN);
     }
 
-    // 3. Todo OK, permitir acceso
+    // 3. All OK, allow access
     return null;
   },
 };
 ```
 
-Este patrón es extremadamente potente porque:
+This pattern is extremely powerful because:
 
-- **La autenticación es declarativa**: Miras la ruta y sabes inmediatamente que requiere autenticación
-- **No hay flickering**: El componente nunca se renderiza si el usuario no está autenticado
-- **Separa responsabilidades**: La lógica de autenticación no contamina el componente
+- **Authentication is declarative**: You look at the route and immediately know it requires authentication
+- **No flickering**: The component is never rendered if the user is not authenticated
+- **Separates responsibilities**: Authentication logic does not contaminate the component
 
-### Rutas anidadas
+### Nested Routes
 
-Las rutas anidadas son una de las características más potentes de las arquitecturas recursivas aplicadas al routing. Permiten que las páginas tengan subpáginas, y estas a su vez tengan sus propias subpáginas, todo de forma recursiva.
+Nested routes are one of the most powerful features of recursive architectures applied to routing. They allow pages to have sub-pages, and these in turn have their own sub-pages, all recursively.
 
-Imaginemos que tenemos una página de detalle de cliente que tiene varias sub-páginas: fotos, métricas, y planes de entrenamiento. La estructura sería:
+Imagine we have a customer detail page with several sub-pages: photos, metrics, and training plans. The structure would be:
 
 ```
 pages/
@@ -1372,7 +1372,7 @@ pages/
             └── planner.view.tsx
 ```
 
-Y la configuración de rutas sería:
+And the route configuration would be:
 
 ```typescript
 // pages/customer-details-page/customer-details-page.route.tsx
@@ -1392,13 +1392,13 @@ export const customerDetailsRoute: RouteObject = {
     plannerRoute,   // "/d/customers/:id/planner"
   ],
   loader() {
-    // Loader común para todas las sub-páginas
+    // Common loader for all sub-pages
     return i18next.loadNamespaces([NS_CUSTOMER_DETAILS]).then(() => null);
   },
 };
 ```
 
-El componente padre (`CustomerDetailsPage`) debe renderizar un `<Outlet />` para mostrar las rutas hijas:
+The parent component (`CustomerDetailsPage`) must render an `<Outlet />` to display child routes:
 
 ```typescript
 // pages/customer-details-page/customer-details-page.view.tsx
@@ -1420,18 +1420,18 @@ export default function CustomerDetailsPage() {
         <NavLink to="planner">Planner</NavLink>
       </Navigation>
 
-      {/* Aquí se renderizarán las rutas hijas */}
+      {/* Child routes will be rendered here */}
       <Outlet />
     </div>
   );
 }
 ```
 
-Esta estructura recursiva de rutas mantiene la misma filosofía que hemos aplicado a los componentes: cada nivel es auto-contenido, las dependencias fluyen de padres a hijos, y la estructura del código refleja la estructura de URLs.
+This recursive route structure maintains the same philosophy we have applied to components: each level is self-contained, dependencies flow from parents to children, and the code structure reflects the URL structure.
 
-### Integración con internacionalización
+### Integration with Internationalization
 
-Como habrás notado en los ejemplos anteriores, usamos los loaders de las rutas para pre-cargar los namespaces de traducción necesarios para cada página. Esto garantiza que cuando un componente se renderiza, todas sus traducciones ya están disponibles, evitando el problema común de ver claves de traducción parpadeando en la pantalla.
+As you may have noticed in the previous examples, we use route loaders to pre-load the translation namespaces needed for each page. This ensures that when a component is rendered, all its translations are already available, avoiding the common problem of seeing translation keys flickering on screen.
 
 ```typescript
 loader() {
@@ -1439,19 +1439,19 @@ loader() {
 }
 ```
 
-Este patrón crea una relación clara entre rutas y traducciones: cada ruta conoce qué traducciones necesita. Si mañana decides dividir una página grande en varias más pequeñas, solo necesitas actualizar qué namespaces carga cada loader.
+This pattern creates a clear relationship between routes and translations: each route knows which translations it needs. If tomorrow you decide to split a large page into several smaller ones, you only need to update which namespaces each loader loads.
 
-El sistema de routing en las arquitecturas recursivas no es solo una forma de mapear URLs a componentes, es una extensión natural de todos los principios que hemos discutido: estructura recursiva, dependencias unidireccionales, separación de responsabilidades, y facilidad de mantenimiento. Cuando un desarrollador nuevo se une al equipo y pregunta "¿dónde está el código de la página X?", la respuesta es siempre predecible y directa.
+The routing system in recursive architectures is not just a way to map URLs to components; it is a natural extension of all the principles we have discussed: recursive structure, unidirectional dependencies, separation of responsibilities, and ease of maintenance. When a new developer joins the team and asks "where is the code for page X?", the answer is always predictable and straightforward.
 
-## Internacionalización (i18n)
+## Internationalization (i18n)
 
-La internacionalización es a menudo tratada como una ocurrencia tardía en muchos proyectos, algo que se añade al final cuando alguien menciona "ah, por cierto, esto también tiene que funcionar en francés". He visto equipos enteros teniendo que refactorizar aplicaciones completas porque las traducciones se implementaron como parches sobre parches, sin una estrategia clara.
+Internationalization is often treated as an afterthought in many projects, something that gets added at the end when someone mentions "oh, by the way, this also needs to work in French." I have seen entire teams having to refactor complete applications because translations were implemented as patches upon patches, without a clear strategy.
 
-Lo frustrante de muchos sistemas de i18n no es la tecnología en sí (librerías como i18next son excelentes), sino las decisiones arquitectónicas alrededor de cómo se organizan las traducciones, cómo se cargan, y cómo se integran con el resto de la aplicación. Las arquitecturas recursivas ofrecen una solución clara y escalable a estos problemas.
+What is frustrating about many i18n systems is not the technology itself (libraries like i18next are excellent), but the architectural decisions around how translations are organized, how they are loaded, and how they integrate with the rest of the application. Recursive architectures offer a clear and scalable solution to these problems.
 
-### Filosofía de traducción: las claves son el texto en inglés
+### Translation Philosophy: Keys Are the English Text
 
-Una de las decisiones más importantes, y a menudo más debatidas, es cómo nombrar las claves de traducción. Tradicionalmente, muchos proyectos usan claves abstractas:
+One of the most important, and often most debated, decisions is how to name translation keys. Traditionally, many projects use abstract keys:
 
 ```json
 {
@@ -1462,32 +1462,32 @@ Una de las decisiones más importantes, y a menudo más debatidas, es cómo nomb
 }
 ```
 
-Este enfoque tiene varios problemas:
+This approach has several problems:
 
-1. **Mapping mental constante**: Tienes que mirar el archivo de traducciones para saber qué dice realmente
-2. **Claves huérfanas**: Es difícil saber si una clave se está usando o no
-3. **Fallback complicado**: Si falta una traducción, ves la clave abstracta en pantalla
-4. **No es self-documenting**: El código no se explica a sí mismo
+1. **Constant mental mapping**: You have to look at the translation file to know what it actually says
+2. **Orphaned keys**: It is difficult to know whether a key is being used or not
+3. **Complicated fallback**: If a translation is missing, you see the abstract key on screen
+4. **Not self-documenting**: The code does not explain itself
 
-Después de probar varios enfoques, en las arquitecturas recursivas adoptamos una convención diferente: **las claves de traducción son el texto en inglés**. Sí, exactamente lo que lees:
+After trying various approaches, in recursive architectures we adopt a different convention: **translation keys are the English text**. Yes, exactly what you read:
 
 ```json
 {
   "Welcome back": "Bienvenido de nuevo",
-  "Here's what happened today": "Esto es lo que pasó hoy",
+  "Here's what happened today": "Esto es lo que paso hoy",
   "Save": "Guardar",
   "Cancel": "Cancelar"
 }
 ```
 
-Al principio esto puede parecer extraño, pero tiene ventajas enormes:
+At first this may seem strange, but it has enormous advantages:
 
-1. **Self-documenting**: El código se lee naturalmente en inglés
-2. **Fallback automático**: Si falta una traducción, se muestra el inglés (mejor que `user.profile.welcome.title`)
-3. **No mapping mental**: Sabes exactamente qué dice sin consultar archivos
-4. **Menos errores**: Es imposible tener una clave mal escrita sin darte cuenta
+1. **Self-documenting**: The code reads naturally in English
+2. **Automatic fallback**: If a translation is missing, English is shown (better than `user.profile.welcome.title`)
+3. **No mental mapping**: You know exactly what it says without consulting files
+4. **Fewer errors**: It is impossible to have a misspelled key without noticing
 
-Veamos cómo se ve en el código:
+Let's see how it looks in the code:
 
 ```typescript
 import { t } from "i18next";
@@ -1506,21 +1506,21 @@ export function WelcomeMessage() {
 }
 ```
 
-Compara esto con la alternativa:
+Compare this with the alternative:
 
 ```typescript
-// ❌ Menos legible
+// Less readable
 <h1>{t("user.profile.welcome.title", { ns })}</h1>
 <p>{t("user.profile.welcome.subtitle", { ns })}</p>
 ```
 
-El código con texto en inglés como clave se lee naturalmente, incluso si no miras el archivo de traducciones. Para alguien que no conoce español, el primer ejemplo sigue siendo completamente comprensible.
+The code with English text as keys reads naturally, even if you don't look at the translation file. For someone who doesn't know Spanish, the first example is still completely understandable.
 
-### Namespaces por feature
+### Namespaces per Feature
 
-Con una aplicación grande, no queremos cargar todas las traducciones de todas las páginas al inicio. Esto sería lento e ineficiente. En su lugar, organizamos las traducciones en **namespaces** que se corresponden con las features o páginas de la aplicación.
+With a large application, we don't want to load all translations from all pages at startup. That would be slow and inefficient. Instead, we organize translations into **namespaces** that correspond to the application's features or pages.
 
-La estructura de carpetas de traducciones se vería así:
+The translation folder structure would look like this:
 
 ```
 public/locales/
@@ -1538,7 +1538,7 @@ public/locales/
     └── ns-common.json
 ```
 
-Cada namespace contiene las traducciones específicas de esa feature:
+Each namespace contains the translations specific to that feature:
 
 ```json
 // public/locales/es/ns-customer-details.json
@@ -1553,7 +1553,7 @@ Cada namespace contiene las traducciones específicas de esa feature:
 }
 ```
 
-Para evitar errores tipográficos y facilitar el refactoring, todos los namespaces se definen como constantes en un archivo centralizado:
+To avoid typos and facilitate refactoring, all namespaces are defined as constants in a centralized file:
 
 ```typescript
 // constants/namespaces.ts
@@ -1564,7 +1564,7 @@ export const NS_PROFILE = "ns-profile";
 export const NS_COMMON = "ns-common";
 ```
 
-Luego, en cualquier parte de la aplicación, importamos y usamos estas constantes:
+Then, anywhere in the application, we import and use these constants:
 
 ```typescript
 import { t } from "i18next";
@@ -1580,9 +1580,9 @@ export function CustomerDetailsView() {
 }
 ```
 
-### Integración con routing: carga de traducciones en loaders
+### Integration with Routing: Loading Translations in Loaders
 
-Como vimos en la sección de routing, los loaders son funciones que se ejecutan antes de renderizar una página. Este es el lugar perfecto para cargar las traducciones necesarias para esa página, garantizando que cuando el componente se monte, todas las traducciones ya estén disponibles.
+As we saw in the routing section, loaders are functions that execute before rendering a page. This is the perfect place to load the translations needed for that page, ensuring that when the component mounts, all its translations are already available.
 
 ```typescript
 // pages/customer-details-page/customer-details-page.route.tsx
@@ -1596,21 +1596,21 @@ export const customerDetailsRoute: RouteObject = {
   path: ROUTE_DASHBOARD_CUSTOMER_DETAILS,
   element: <CustomerDetailsPage />,
   async loader() {
-    // Cargar los namespaces necesarios para esta página
+    // Load the namespaces needed for this page
     await i18next.loadNamespaces([NS_CUSTOMER_DETAILS, NS_COMMON]);
     return null;
   },
 };
 ```
 
-Este patrón tiene varias ventajas:
+This pattern has several advantages:
 
-1. **No flickering**: El usuario nunca ve claves de traducción sin traducir
-2. **Carga optimizada**: Solo se cargan las traducciones de la página actual
-3. **Declarativo**: Mirando el loader sabes qué traducciones usa la página
-4. **Facilita testing**: Puedes pre-cargar namespaces en tests fácilmente
+1. **No flickering**: The user never sees untranslated translation keys
+2. **Optimized loading**: Only the translations for the current page are loaded
+3. **Declarative**: Looking at the loader, you know which translations the page uses
+4. **Facilitates testing**: You can pre-load namespaces in tests easily
 
-Si una página necesita múltiples namespaces (por ejemplo, usa traducciones comunes además de las específicas), simplemente los listamos todos:
+If a page needs multiple namespaces (for example, it uses common translations in addition to specific ones), we simply list them all:
 
 ```typescript
 loader() {
@@ -1622,9 +1622,9 @@ loader() {
 }
 ```
 
-### Uso del hook t en componentes
+### Using the t Hook in Components
 
-Para usar las traducciones en los componentes, importamos la función `t` directamente desde i18next:
+To use translations in components, we import the `t` function directly from i18next:
 
 ```typescript
 import { t } from "i18next";
@@ -1645,20 +1645,20 @@ export default function LoginPage() {
 }
 ```
 
-**¿Por qué usar `t` directamente en lugar del hook `useTranslation`?**
+**Why use `t` directly instead of the `useTranslation` hook?**
 
-Aunque i18next ofrece el hook `useTranslation`, preferimos usar la función `t` directa por varias razones:
+Although i18next offers the `useTranslation` hook, we prefer using the `t` function directly for several reasons:
 
-1. **Funciona en cualquier contexto**: No solo en componentes React, también en servicios, utils, etc.
-2. **Más simple**: Un import menos y menos verbosidad
-3. **Consistencia**: El mismo patrón en toda la aplicación
-4. **Menor bundle size**: Aunque mínimo, es una optimización más
+1. **Works in any context**: Not just in React components, but also in services, utils, etc.
+2. **Simpler**: One less import and less verbosity
+3. **Consistency**: The same pattern throughout the application
+4. **Smaller bundle size**: Although minimal, it is one more optimization
 
-El único "coste" es que debemos especificar el namespace en cada llamada a `t`, pero esto es realmente una ventaja: hace explícito de dónde vienen las traducciones.
+The only "cost" is that we must specify the namespace in each call to `t`, but this is actually an advantage: it makes explicit where the translations come from.
 
-### Traducciones con variables
+### Translations with Variables
 
-Para traducciones que requieren interpolación de variables, usamos el siguiente patrón:
+For translations that require variable interpolation, we use the following pattern:
 
 ```json
 {
@@ -1667,7 +1667,7 @@ Para traducciones que requieren interpolación de variables, usamos el siguiente
 }
 ```
 
-Y en el código:
+And in the code:
 
 ```typescript
 const userName = "Alice";
@@ -1681,9 +1681,9 @@ return (
 );
 ```
 
-### Pluralización
+### Pluralization
 
-i18next tiene soporte built-in para pluralización. La convención es agregar sufijos `_one`, `_other` a las claves:
+i18next has built-in support for pluralization. The convention is to add `_one`, `_other` suffixes to the keys:
 
 ```json
 {
@@ -1692,17 +1692,17 @@ i18next tiene soporte built-in para pluralización. La convención es agregar su
 }
 ```
 
-Y i18next automáticamente elegirá la versión correcta basada en el count:
+And i18next will automatically choose the correct version based on the count:
 
 ```typescript
-// Si count es 1, usa "You have one message"
-// Si count es diferente, usa "You have {{count}} messages"
+// If count is 1, uses "You have one message"
+// If count is different, uses "You have {{count}} messages"
 t("You have {{count}} messages", { ns: NS_DASHBOARD, count: messageCount });
 ```
 
-### Namespace común para traducciones compartidas
+### Common Namespace for Shared Translations
 
-Algunas traducciones se usan en múltiples páginas (botones como "Save", "Cancel", "Delete", etc.). Para evitar duplicación, creamos un namespace `ns-common` que contiene estas traducciones compartidas:
+Some translations are used across multiple pages (buttons like "Save", "Cancel", "Delete", etc.). To avoid duplication, we create a `ns-common` namespace that contains these shared translations:
 
 ```json
 // public/locales/es/ns-common.json
@@ -1713,15 +1713,15 @@ Algunas traducciones se usan en múltiples páginas (botones como "Save", "Cance
   "Edit": "Editar",
   "Close": "Cerrar",
   "Confirm": "Confirmar",
-  "Yes": "Sí",
+  "Yes": "Si",
   "No": "No",
   "Loading...": "Cargando...",
   "Error": "Error",
-  "Success": "Éxito"
+  "Success": "Exito"
 }
 ```
 
-Este namespace generalmente se carga en el loader de la ruta raíz para que esté disponible en toda la aplicación:
+This namespace is generally loaded in the root route loader so it is available throughout the application:
 
 ```typescript
 // router.tsx
@@ -1729,41 +1729,41 @@ Este namespace generalmente se carga en el loader de la ruta raíz para que est�
   path: ROUTE_ROOT,
   element: <Outlet />,
   loader() {
-    // Cargar traducciones comunes para toda la app
+    // Load common translations for the entire app
     return i18next.loadNamespaces([NS_COMMON]).then(() => null);
   },
   children: [
-    // ... rutas
+    // ... routes
   ],
 }
 ```
 
-### Ventajas del sistema i18n en arquitecturas recursivas
+### Advantages of the i18n System in Recursive Architectures
 
-Este sistema de internacionalización se integra perfectamente con los principios de las arquitecturas recursivas:
+This internationalization system integrates perfectly with the principles of recursive architectures:
 
-1. **Recursivo**: Cada página conoce sus propias traducciones y las de sus hijos
-2. **Declarativo**: Los loaders hacen explícito qué traducciones usa cada ruta
-3. **Escalable**: Añadir un nuevo idioma es simplemente copiar la estructura de carpetas
-4. **Mantenible**: Las claves legibles hacen obvio qué traducción está faltando
-5. **Type-safe**: Las constantes de namespaces previenen errores tipográficos
-6. **Performante**: Solo cargamos las traducciones que necesitamos
-7. **Testeable**: Es trivial pre-cargar namespaces en tests
+1. **Recursive**: Each page knows its own translations and those of its children
+2. **Declarative**: Loaders make explicit which translations each route uses
+3. **Scalable**: Adding a new language is simply copying the folder structure
+4. **Maintainable**: Readable keys make it obvious which translation is missing
+5. **Type-safe**: Namespace constants prevent typos
+6. **Performant**: We only load the translations we need
+7. **Testable**: It is trivial to pre-load namespaces in tests
 
-La internacionalización ya no es una preocupación secundaria que añadimos al final, sino una parte integral de la arquitectura desde el principio.
+Internationalization is no longer a secondary concern that we add at the end, but an integral part of the architecture from the beginning.
 
-## Manejo de formularios
+## Form Handling
 
-Los formularios son probablemente el elemento más común en las aplicaciones web y, paradójicamente, uno de los más problemáticos. He visto developers senior luchar con formularios complejos, creando un mar de `useState`, validaciones manuales dispersas por el componente, y lógica de submit mezclada con lógica de presentación. El resultado suele ser código difícil de testear, imposible de mantener, y lleno de bugs sutiles.
+Forms are probably the most common element in web applications and, paradoxically, one of the most problematic. I have seen senior developers struggle with complex forms, creating a sea of `useState`, manual validations scattered across the component, and submit logic mixed with presentation logic. The result is usually code that is hard to test, impossible to maintain, and full of subtle bugs.
 
-El problema no es que los formularios sean intrínsecamente difíciles, sino que sin una estrategia clara y herramientas adecuadas, la complejidad se nos escapa de las manos rápidamente. Las arquitecturas recursivas, combinadas con bibliotecas modernas como `react-hook-form`, ofrecen una solución elegante y escalable.
+The problem is not that forms are inherently difficult, but that without a clear strategy and adequate tools, complexity quickly gets out of hand. Recursive architectures, combined with modern libraries like `react-hook-form`, offer an elegant and scalable solution.
 
-### El problema con el enfoque tradicional
+### The Problem with the Traditional Approach
 
-Antes de ver la solución, entendamos por qué el enfoque tradicional es problemático. Un formulario típico con estado manual se vería así:
+Before seeing the solution, let's understand why the traditional approach is problematic. A typical form with manual state would look like this:
 
 ```typescript
-// ❌ Enfoque tradicional - difícil de mantener
+// Traditional approach - hard to maintain
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -1810,7 +1810,7 @@ export default function LoginPage() {
     try {
       await loginUser({ email, password });
     } catch (error) {
-      // manejar error
+      // handle error
     } finally {
       setIsSubmitting(false);
     }
@@ -1841,21 +1841,21 @@ export default function LoginPage() {
 }
 ```
 
-Este código tiene múltiples problemas:
+This code has multiple problems:
 
-1. **Lógica mezclada con presentación**: Validación, estado, y UI en el mismo lugar
-2. **Difícil de testear**: Tendrías que renderizar el componente completo para probar la validación
-3. **No escalable**: Añadir un campo nuevo requiere duplicar mucho código
-4. **Validación manual**: Fácilmente se pueden introducir bugs
-5. **Sin type-safety real**: Los tipos no garantizan que los datos sean válidos
+1. **Logic mixed with presentation**: Validation, state, and UI in the same place
+2. **Hard to test**: You would have to render the complete component to test validation
+3. **Not scalable**: Adding a new field requires duplicating a lot of code
+4. **Manual validation**: Bugs can easily be introduced
+5. **No real type-safety**: Types don't guarantee that the data is valid
 
-### La solución: Controller + View con react-hook-form
+### The Solution: Controller + View with react-hook-form
 
-Las arquitecturas recursivas aplican el mismo principio de separación que hemos usado en todos los componentes: **Controller + View**. El controller gestiona toda la lógica del formulario (estado, validación, submit), y la view solo se encarga de renderizar.
+Recursive architectures apply the same separation principle we have used in all components: **Controller + View**. The controller manages all the form logic (state, validation, submit), and the view only handles rendering.
 
-Para la gestión del formulario usamos `react-hook-form`, una biblioteca ligera y potente que maneja el estado del form de forma eficiente. Para la validación, usamos bibliotecas de schemas tipados como `arktype` o `zod`.
+For form management, we use `react-hook-form`, a lightweight and powerful library that handles form state efficiently. For validation, we use typed schema libraries like `arktype` or `zod`.
 
-Veamos el mismo formulario de login implementado correctamente:
+Let's see the same login form implemented correctly:
 
 ```typescript
 // login-page.controller.ts
@@ -1867,20 +1867,20 @@ import { setAuthToken } from "@/client";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_DASHBOARD } from "@/constants/routes";
 
-// Definimos el schema de validación usando arktype
+// Define the validation schema using arktype
 const LoginForm = type({
   email: "string.email",
   password: "string>=8",
 });
 
-// Inferimos el tipo de TypeScript desde el schema
+// Infer the TypeScript type from the schema
 type LoginFormData = typeof LoginForm.infer;
 
 export function useLoginPageController() {
   const navigate = useNavigate();
   const loginMutation = useLoginMutation();
 
-  // Configuramos react-hook-form con el resolver de arktype
+  // Configure react-hook-form with the arktype resolver
   const form = useForm<LoginFormData>({
     resolver: arktypeResolver(LoginForm),
     defaultValues: {
@@ -1889,14 +1889,14 @@ export function useLoginPageController() {
     },
   });
 
-  // Función de submit que recibe datos ya validados
+  // Submit function that receives already validated data
   async function onSubmit(data: LoginFormData) {
     try {
       const response = await loginMutation.mutateAsync(data);
       setAuthToken(response.token);
       navigate(ROUTE_DASHBOARD);
     } catch (error) {
-      // react-hook-form puede manejar errores del servidor también
+      // react-hook-form can handle server errors too
       form.setError("root", {
         message: "Invalid email or password",
       });
@@ -1964,29 +1964,29 @@ export default function LoginPage() {
 }
 ```
 
-Observa las diferencias fundamentales:
+Notice the fundamental differences:
 
-1. **Separación clara**: Controller tiene toda la lógica, view solo renderiza
-2. **Validación tipada**: El schema de arktype define tanto la validación como los tipos
-3. **Type safety real**: TypeScript sabe que `data` en `onSubmit` es válido
-4. **Menos código**: react-hook-form maneja estado, validación, y submit automáticamente
-5. **Fácil de testear**: Puedes testear el controller sin renderizar nada
+1. **Clear separation**: Controller has all the logic, view only renders
+2. **Typed validation**: The arktype schema defines both validation and types
+3. **Real type safety**: TypeScript knows that `data` in `onSubmit` is valid
+4. **Less code**: react-hook-form handles state, validation, and submit automatically
+5. **Easy to test**: You can test the controller without rendering anything
 
-### Schemas de validación con arktype
+### Validation Schemas with arktype
 
-Arktype (o alternativamente zod) nos permite definir schemas de validación que son simultáneamente validadores en runtime y generadores de tipos en compile time:
+Arktype (or alternatively zod) allows us to define validation schemas that are simultaneously runtime validators and compile-time type generators:
 
 ```typescript
 import { type } from "arktype";
 
-// Schema simple
+// Simple schema
 const UserForm = type({
   name: "string",
   age: "number>0",
   email: "string.email",
 });
 
-// Schema con validaciones complejas
+// Schema with complex validations
 const RegistrationForm = type({
   username: "string>=3<=20",
   email: "string.email",
@@ -1994,18 +1994,18 @@ const RegistrationForm = type({
   confirmPassword: "string",
   acceptTerms: "boolean",
   age: "number>=18",
-  country: "'US' | 'UK' | 'ES'", // Union de literales
+  country: "'US' | 'UK' | 'ES'", // Literal union
 });
 
-// Schema con campos opcionales
+// Schema with optional fields
 const ProfileUpdateForm = type({
   name: "string",
-  bio: "string?", // opcional
-  website: "string.url?", // opcional y debe ser URL
-  phone: "(string | number)?", // opcional, string o número
+  bio: "string?", // optional
+  website: "string.url?", // optional and must be a URL
+  phone: "(string | number)?", // optional, string or number
 });
 
-// Podemos crear validadores custom también
+// We can create custom validators too
 const PasswordMatchForm = type({
   password: "string>=8",
   confirmPassword: "string",
@@ -2017,32 +2017,32 @@ const PasswordMatchForm = type({
 });
 ```
 
-Los beneficios de usar schemas son enormes:
+The benefits of using schemas are enormous:
 
-- **Single source of truth**: La validación y los tipos vienen del mismo lugar
-- **Validación consistente**: Mismas reglas en cliente y servidor
-- **Mensajes de error claros**: arktype genera mensajes descriptivos automáticamente
-- **Reutilizables**: Puedes componer schemas para crear validaciones complejas
+- **Single source of truth**: Validation and types come from the same place
+- **Consistent validation**: Same rules on client and server
+- **Clear error messages**: arktype generates descriptive messages automatically
+- **Reusable**: You can compose schemas to create complex validations
 
-### Regla importante: No destructurar
+### Important Rule: Do Not Destructure
 
-Un detalle importante al usar react-hook-form es **no destructurar el objeto `form`**. Siempre usa `form.register` y `form.formState.errors` directamente:
+An important detail when using react-hook-form is to **not destructure the `form` object**. Always use `form.register` and `form.formState.errors` directly:
 
 ```typescript
-// ✅ CORRECTO
+// CORRECT
 <Input {...form.register("email")} />
 {form.formState.errors.email && <Text>{form.formState.errors.email.message}</Text>}
 
-// ❌ INCORRECTO - no destructurar
+// INCORRECT - do not destructure
 const { register, formState } = form;
 <Input {...register("email")} />
 ```
 
-La razón es que react-hook-form usa Proxies para detectar qué campos se están usando y optimizar re-renders. Destructurar rompe esta optimización y puede causar problemas sutiles de performance.
+The reason is that react-hook-form uses Proxies to detect which fields are being used and optimize re-renders. Destructuring breaks this optimization and can cause subtle performance issues.
 
-### Formulario completo con múltiples campos
+### Complete Form with Multiple Fields
 
-Veamos un ejemplo más complejo - un formulario de registro de usuario con múltiples validaciones:
+Let's see a more complex example - a user registration form with multiple validations:
 
 ```typescript
 // register-page.controller.ts
@@ -2091,7 +2091,7 @@ export function useRegisterPageController() {
       lastName: "",
       acceptTerms: false,
     },
-    // Validar al cambiar (onBlur por defecto)
+    // Validate on change (onBlur by default)
     mode: "onBlur",
   });
 
@@ -2104,9 +2104,9 @@ export function useRegisterPageController() {
         firstName: data.firstName,
         lastName: data.lastName,
       });
-      // Redirigir o mostrar success
+      // Redirect or show success
     } catch (error: any) {
-      // Manejar errores del servidor
+      // Handle server errors
       if (error.code === "USERNAME_TAKEN") {
         form.setError("username", {
           message: "This username is already taken",
@@ -2226,22 +2226,21 @@ export default function RegisterPage() {
 }
 ```
 
-### Ventajas del enfoque Controller + View en formularios
+### Advantages of the Controller + View Approach in Forms
 
-Este patrón se integra perfectamente con las arquitecturas recursivas:
+This pattern integrates perfectly with recursive architectures:
 
-1. **Testeable**: El controller puede testearse sin renderizar UI
-2. **Reutilizable**: La lógica del formulario se puede reutilizar en diferentes vistas
-3. **Type-safe**: Validación y tipos van de la mano
-4. **Performante**: react-hook-form minimiza re-renders
-5. **Escalable**: Añadir campos es agregar líneas al schema y al template
-6. **Mantenible**: La lógica está centralizada y organizada
-7. **Consistente**: Mismo patrón que todos nuestros otros componentes
+1. **Testable**: The controller can be tested without rendering UI
+2. **Reusable**: The form logic can be reused in different views
+3. **Type-safe**: Validation and types go hand in hand
+4. **Performant**: react-hook-form minimizes re-renders
+5. **Scalable**: Adding fields means adding lines to the schema and template
+6. **Maintainable**: Logic is centralized and organized
+7. **Consistent**: Same pattern as all our other components
 
-Los formularios ya no son el dolor de cabeza que eran antes. Con el patrón Controller + View y herramientas modernas como react-hook-form y arktype, se convierten en una parte más de nuestra arquitectura, siguiendo los mismos principios de separación, type-safety, y mantenibilidad que aplicamos en el resto de la aplicación.
+Forms are no longer the headache they used to be. With the Controller + View pattern and modern tools like react-hook-form and arktype, they become just another part of our architecture, following the same principles of separation, type-safety, and maintainability that we apply throughout the rest of the application.
 
 ---
 
-Con esto completamos nuestra exploración de las arquitecturas recursivas. Hemos visto cómo un conjunto simple de principios - recursividad, separación de responsabilidades, dependencias unidireccionales, y type-safety - se aplican consistentemente en todos los niveles de una aplicación frontend moderna, desde la estructura de carpetas hasta el manejo de formularios complejos. Esta consistencia es lo que hace que estas arquitecturas sean tan potentes y fáciles de adoptar por equipos de cualquier tamaño.
-
+With this, we complete our exploration of recursive architectures. We have seen how a simple set of principles - recursion, separation of responsibilities, unidirectional dependencies, and type-safety - are consistently applied at all levels of a modern frontend application, from the folder structure to complex form handling. This consistency is what makes these architectures so powerful and easy to adopt by teams of any size.
 

@@ -1,6 +1,6 @@
-# Bibliografía
+# Bibliography
 
-- Pusher. (s.f.). Clean Architecture Introduction. Recuperado de [https://pusher.com/tutorials/clean-architecture-introduction/](https://pusher.com/tutorials/clean-architecture-introduction/)
+- Pusher. (n.d.). Clean Architecture Introduction. Retrieved from [https://pusher.com/tutorials/clean-architecture-introduction/](https://pusher.com/tutorials/clean-architecture-introduction/)
 - [Comparing Techniques by Means of Encapsulation and Connasence](https://dl.acm.org/doi/pdf/10.1145/130994.131004)
 - [What Every Programmer Should Know About Object-Oriented Design](https://www.amazon.com/Every-Programmer-Should-Object-Oriented-Design/dp/0932633315)
 
@@ -13,6 +13,3 @@
 - https://www.amazon.es/Enterprise-Application-Architecture-Addison-Wesley-Signature/dp/0321127420
 - https://blog.inf.ed.ac.uk/sapm/2014/02/04/the-anaemic-domain-model-is-no-anti-pattern-its-a-solid-design/
 - https://franiglesias.github.io/anemic-objects/
-
-
-
